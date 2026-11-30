@@ -1,8 +1,22 @@
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+
+/**
+ * Security headers for `vite preview`, read from vercel.json (the production source of truth) so the
+ * e2e suite runs under the same CSP as production. A CSP violation shows up as a console error.
+ */
+function previewSecurityHeaders(): Record<string, string> {
+  const config = JSON.parse(
+    readFileSync(path.resolve(import.meta.dirname, 'vercel.json'), 'utf8'),
+  ) as { headers: { source: string; headers: { key: string; value: string }[] }[] };
+  const catchAll = config.headers.find((block) => block.source === '/(.*)');
+  if (!catchAll) throw new Error('vercel.json has no "/(.*)" headers block');
+  return Object.fromEntries(catchAll.headers.map(({ key, value }) => [key, value]));
+}
 
 /**
  * Vite configuration for My DeMolay Bulgaria.
@@ -107,6 +121,7 @@ export default defineConfig({
   preview: {
     port: 4173,
     strictPort: true,
+    headers: previewSecurityHeaders(),
   },
   build: {
     target: 'es2022',

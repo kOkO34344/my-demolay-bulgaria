@@ -1,8 +1,25 @@
 import path from 'node:path';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+
+import { validateBuildEnv } from './src/lib/envValidation.ts';
+
+/** Fails `vite build` on a malformed VITE_* environment instead of silently falling back. */
+function validateEnv(): Plugin {
+  return {
+    name: 'mdb-validate-env',
+    apply: 'build',
+    config(config, { mode }) {
+      const raw = loadEnv(mode, config.envDir ?? process.cwd(), 'VITE_');
+      const problems = validateBuildEnv(raw);
+      if (problems.length > 0) {
+        throw new Error(`Invalid build environment:\n - ${problems.join('\n - ')}`);
+      }
+    },
+  };
+}
 
 /**
  * Vite configuration for My DeMolay Bulgaria.
@@ -15,6 +32,7 @@ import { VitePWA } from 'vite-plugin-pwa';
  */
 export default defineConfig({
   plugins: [
+    validateEnv(),
     react(),
     tailwindcss(),
     VitePWA({

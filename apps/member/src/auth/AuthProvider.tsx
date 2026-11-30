@@ -4,7 +4,7 @@ import { ForbiddenError } from '@/data/errors';
 import { useLogin, useLogout, useSession, useSwitchDemoRole } from '@/data/hooks/auth';
 import type { DemoPersonaId, LoginInput } from '@/domain';
 
-import { personaOfUser } from './demoCredentials';
+import { personaOfUser } from './demoPersonas';
 
 import { AuthContext, type AuthContextValue, type AuthStatus } from './context';
 import { isDemoModeEnabled } from './subject';

@@ -70,10 +70,12 @@ Only `VITE_*` variables reach the browser, so never put secrets in them. See `ap
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `VITE_DEMO_MODE` | `true` | Shows the demo login cards and the role switcher. Set to `false` for a production-like preview. |
-| `VITE_DATA_SOURCE` | `mock` | `mock` uses the in-memory repositories; `api` uses the placeholder API client. |
-| `VITE_API_BASE_URL` | empty | Base URL of a future backend (unused while the data source is `mock`). |
+| `VITE_DEMO_MODE` | `true` in `npm run dev` and tests, `false` in production builds | Shows the demo login cards and the role switcher. An explicit `true` or `false` wins. Production builds without it leave the demo credentials out of the bundle. |
+| `VITE_DATA_SOURCE` | `mock` | `mock` uses the in-memory repositories; `api` uses the placeholder API client and leaves all mock code and seed data out of the bundle. |
+| `VITE_API_BASE_URL` | empty | Base URL of the backend. Required (a valid http(s) URL) when `VITE_DATA_SOURCE=api`; `vite build` fails otherwise. |
 | `VITE_MOCK_LATENCY_MS` | `250-450` | Simulated network latency for mock data, as a number or a range. `0` makes it instant. |
+
+`vite build` fails on a malformed value of any of these. `npm run check:bundle -w @demolay-bg/member` builds with `VITE_DATA_SOURCE=api VITE_DEMO_MODE=false` and fails if demo credentials, seed data or mock code are in the output.
 
 ### Scripts
 

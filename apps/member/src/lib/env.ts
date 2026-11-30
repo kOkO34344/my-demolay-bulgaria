@@ -9,6 +9,8 @@ export interface RawEnv {
   VITE_API_BASE_URL?: string;
   VITE_MOCK_LATENCY_MS?: string;
   MODE?: string;
+  /** True in the dev server and in tests; false in production builds. */
+  DEV?: boolean;
 }
 
 export type DataSource = 'mock' | 'api';
@@ -19,7 +21,7 @@ export interface LatencyRange {
 }
 
 export interface AppEnv {
-  /** Demo mode (default ON). Off only when VITE_DEMO_MODE === 'false'. */
+  /** Demo mode. Defaults to the dev server/tests (on) and production builds (off); an explicit true/false wins. */
   demoMode: boolean;
   dataSource: DataSource;
   apiBaseUrl: string | null;
@@ -30,7 +32,10 @@ export interface AppEnv {
 export const DEFAULT_LATENCY: LatencyRange = { min: 250, max: 450 };
 
 export function parseDemoMode(raw: RawEnv): boolean {
-  return raw.VITE_DEMO_MODE?.trim().toLowerCase() !== 'false';
+  const value = raw.VITE_DEMO_MODE?.trim().toLowerCase();
+  if (value === 'true') return true;
+  if (value === 'false') return false;
+  return raw.DEV === true;
 }
 
 export function parseDataSource(raw: RawEnv): DataSource {
@@ -60,3 +65,5 @@ export function parseEnv(raw: RawEnv): AppEnv {
 }
 
 export const env: AppEnv = parseEnv(import.meta.env);
+
+export { validateBuildEnv } from './envValidation';

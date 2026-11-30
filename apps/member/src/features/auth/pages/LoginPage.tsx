@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { CircleAlertIcon, LockKeyholeIcon } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
@@ -24,7 +24,19 @@ import { useLocalized } from '@/i18n/public';
 import { paths } from '@/lib/routes';
 
 import { AuthLayout } from '../components/AuthLayout';
-import { DemoAccessPanel } from '../components/DemoAccessPanel';
+
+/**
+ * The demo cards (and the fictional credentials behind them) load on demand and are compiled out of
+ * production builds, where demo mode is off unless VITE_DEMO_MODE=true.
+ */
+const DEMO_BUILD =
+  import.meta.env.VITE_DEMO_MODE === 'true' ||
+  (import.meta.env.VITE_DEMO_MODE !== 'false' && import.meta.env.DEV);
+const DemoAccessPanel = DEMO_BUILD
+  ? lazy(() =>
+      import('../components/DemoAccessPanel').then((m) => ({ default: m.DemoAccessPanel })),
+    )
+  : null;
 
 /** Wall-clock time for the lockout countdown (kept outside render code). */
 function currentTime(): number {
@@ -194,7 +206,11 @@ export default function LoginPage() {
         </Link>
       </p>
 
-      <DemoAccessPanel enabled={isDemoMode} onSelect={fillDemoAccount} />
+      {DemoAccessPanel && (
+        <Suspense fallback={null}>
+          <DemoAccessPanel enabled={isDemoMode} onSelect={fillDemoAccount} />
+        </Suspense>
+      )}
     </AuthLayout>
   );
 }

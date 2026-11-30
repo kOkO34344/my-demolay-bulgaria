@@ -62,6 +62,8 @@ export default defineConfig({
     timeout: 240_000,
     env: {
       VITE_MOCK_LATENCY_MS: '0',
+      // The smoke tests use the Demo access cards, which production builds leave out by default.
+      VITE_DEMO_MODE: 'true',
     },
   },
 });

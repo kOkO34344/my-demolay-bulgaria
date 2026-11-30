@@ -219,9 +219,13 @@ describe('formatting (Europe/Sofia)', () => {
   });
 
   it('formats ranges, sizes and relative times', () => {
-    expect(formatDateRange(instant, '2026-10-17T09:00:00.000Z', 'en', { withTime: false })).toBe(
-      '15–17 October 2026',
-    );
+    // ICU versions differ on spacing around the range dash ("15–17" vs "15 – 17"); both are right.
+    expect(
+      formatDateRange(instant, '2026-10-17T09:00:00.000Z', 'en', { withTime: false }).replace(
+        /\s*–\s*/u,
+        '–',
+      ),
+    ).toBe('15–17 October 2026');
     expect(formatFileSize(1_250_000, 'bg')).toBe('1,3 MB');
     expect(formatFileSize(512_000, 'en')).toBe('512 kB');
     const now = new Date('2026-10-15T16:00:00.000Z');

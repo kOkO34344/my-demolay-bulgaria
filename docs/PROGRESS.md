@@ -50,7 +50,7 @@ Working rules (agreed 2026-11-30):
 | # | Milestone | Depends on | Status | PR |
 |---|---|---|---|---|
 | M0 | Finish feed editor branch: fix 3 failing tests, content e2e spec, commit, PR | — | **In review** | [#5](https://github.com/kOkO34344/my-demolay-bulgaria/pull/5) |
-| M1 | Foundation: monorepo, CI, branch protection, CSP/HSTS, env hardening, mock out of prod bundle, Sentry EU, CLAUDE.md + `.claude/` agents and workflows | M0 | **In review** | (PR link below) |
+| M1 | Foundation: monorepo, CI, branch protection, CSP/HSTS, env hardening, mock out of prod bundle, Sentry EU, CLAUDE.md + `.claude/` agents and workflows | M0 | **In review** | [#6](https://github.com/kOkO34344/my-demolay-bulgaria/pull/6) (stacked on #5) |
 | M2a | Screens: profile (password change), notifications page and preferences, resources and rituals, My Chapter and directory, members roster | M1 | Not started | |
 | M2b | Screens: event editor, attendance sheet, seven obligatory days, officer workspace, helpdesk (domain, mock, screens), global search | M1 | Not started | |
 | M2c | Admin console: roles and special assignments, audit log, chapters, translations, DI-export CSV import (replacing "sync") | M1 | Not started | |
@@ -83,7 +83,7 @@ Working rules (agreed 2026-11-30):
 ## Done milestones
 
 - **M0** (PR #5, in review): post editor, approval queue, photos and public sign-off. 784/784 unit, 12/12 e2e.
-- **M1** (in review): foundation. 810/810 unit, 12/12 e2e under the production CSP, `check:bundle` clean.
+- **M1** (PR #6, in review): foundation. 810/810 unit, 12/12 e2e under the production CSP, `check:bundle` clean.
 
 ## Known issues to fix (from the 2026-11-30 audit)
 

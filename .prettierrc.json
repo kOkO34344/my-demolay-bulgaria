@@ -8,6 +8,6 @@
   "arrowParens": "always",
   "endOfLine": "lf",
   "plugins": ["prettier-plugin-tailwindcss"],
-  "tailwindStylesheet": "./src/styles/globals.css",
+  "tailwindStylesheet": "./apps/member/src/styles/globals.css",
   "tailwindFunctions": ["cn", "cva"]
 }

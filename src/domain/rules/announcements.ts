@@ -5,6 +5,8 @@ import type {
   AnnouncementFeed,
   Audience,
   ID,
+  PublicMirror,
+  PublicMirrorState,
   Subject,
 } from '@/domain';
 
@@ -17,12 +19,16 @@ import { incompleteLocales } from './translations';
  * (`allowedAnnouncementTransitions` in '@/auth/policy'); these rules decide what the action DOES.
  */
 
-/** Canonical audience: national → no chapters; chapter → exactly its first chapter; multi → unique ids. */
+/**
+ * Canonical audience: national / europe → no chapters; chapter → exactly its first chapter;
+ * multi → unique ids.
+ */
 export function normalizeAudience(audience: Audience): Audience {
   const unique = [...new Set(audience.chapterIds)];
   switch (audience.scope) {
     case 'national':
-      return { scope: 'national', chapterIds: [], visibility: audience.visibility };
+    case 'europe':
+      return { scope: audience.scope, chapterIds: [], visibility: audience.visibility };
     case 'chapter':
       return { scope: 'chapter', chapterIds: unique.slice(0, 1), visibility: audience.visibility };
     case 'multi_chapter':
@@ -35,15 +41,20 @@ export function owningChapterId(audience: Audience): ID | null {
   return audience.scope === 'chapter' ? (audience.chapterIds[0] ?? null) : null;
 }
 
+/** National and Europe audiences address the whole organisation rather than chapters. */
+export function isOrganisationWideAudience(audience: Pick<Audience, 'scope'>): boolean {
+  return audience.scope === 'national' || audience.scope === 'europe';
+}
+
 /** Chapter-level audience (chapter or multi-chapter) that names `chapterId`. */
 export function audienceAddressesChapter(audience: Audience, chapterId: ID): boolean {
-  return audience.scope !== 'national' && audience.chapterIds.includes(chapterId);
+  return !isOrganisationWideAudience(audience) && audience.chapterIds.includes(chapterId);
 }
 
 /**
- * Feed filter: 'national' = national audience; 'chapter' = chapter / multi-chapter content
- * addressed to one of `myChapterIds` (the viewer's home chapter, or the chapters of a
- * chapter-level role); 'all' = everything visible.
+ * Feed filter: 'national' = national audience; 'europe' = posts from DeMolay Europe; 'chapter' =
+ * chapter / multi-chapter content addressed to one of `myChapterIds` (the viewer's home chapter, or
+ * the chapters of a chapter-level role); 'all' = everything visible.
  */
 export function matchesFeed(
   post: Pick<Announcement, 'audience'>,
@@ -52,6 +63,7 @@ export function matchesFeed(
 ): boolean {
   if (!feed || feed === 'all') return true;
   if (feed === 'national') return post.audience.scope === 'national';
+  if (feed === 'europe') return post.audience.scope === 'europe';
   return myChapterIds.some((id) => audienceAddressesChapter(post.audience, id));
 }
 
@@ -88,6 +100,62 @@ export function compareFeedOrder(
 }
 
 // -------------------------------------------------------------------------------------------------
+// Public news page (docs/BRIEF.md: nothing by a member under 18 goes public without an adult)
+// -------------------------------------------------------------------------------------------------
+
+export const NO_PUBLIC_MIRROR: PublicMirror = {
+  requested: false,
+  approvedBy: null,
+  approvedAt: null,
+};
+
+export function publicMirrorState(post: Pick<Announcement, 'publicMirror'>): PublicMirrorState {
+  if (!post.publicMirror.requested) return 'off';
+  return post.publicMirror.approvedBy ? 'approved' : 'awaiting_adult';
+}
+
+/** On the public news page right now: published, asked for and signed off. */
+export function isOnPublicSite(post: Pick<Announcement, 'status' | 'publicMirror'>): boolean {
+  return post.status === 'published' && publicMirrorState(post) === 'approved';
+}
+
+export interface PublicSignOff {
+  actorId: ID;
+  authorIsAdult: boolean;
+  actorIsAdult: boolean;
+  /** The actor holds post.approve for the post's audience. */
+  actorMayApprove: boolean;
+}
+
+/**
+ * Who signs the public mirror off when `actorId` publishes (or edits a published post). Never an
+ * actor under 18 (or of unknown age), whoever wrote the post, because the actor may have changed
+ * its text. An adult actor signs an adult author's post off; for an author under 18 (or of unknown
+ * age), only an adult approver. Otherwise nobody yet, and the post waits for an adult.
+ */
+export function publicSignOffBy(signOff: PublicSignOff): ID | null {
+  if (!signOff.actorIsAdult) return null;
+  if (signOff.authorIsAdult) return signOff.actorId;
+  return signOff.actorMayApprove ? signOff.actorId : null;
+}
+
+/**
+ * The public mirror after a save or a publish. Only published posts carry a sign-off; drafts and
+ * submissions are signed off when they are published.
+ */
+export function resolvePublicMirror(
+  requested: boolean,
+  status: Announcement['status'],
+  signOff: PublicSignOff,
+  now: Date,
+): PublicMirror {
+  if (!requested) return NO_PUBLIC_MIRROR;
+  if (status !== 'published') return { requested, approvedBy: null, approvedAt: null };
+  const approvedBy = publicSignOffBy(signOff);
+  return { requested, approvedBy, approvedAt: approvedBy ? now.toISOString() : null };
+}
+
+// -------------------------------------------------------------------------------------------------
 // Workflow state machine
 // -------------------------------------------------------------------------------------------------
 
@@ -104,6 +172,8 @@ export interface TransitionContext {
   now: Date;
   /** Reviewer note (required for return_to_draft). */
   note?: string;
+  /** Publish only: who signs the public mirror off (see publicSignOffBy); null = waits for an adult. */
+  publicApproverId?: ID | null;
 }
 
 /** Actions that require complete EN and BG versions. */
@@ -141,6 +211,8 @@ export function applyAnnouncementTransition(
   }
   const at = context.now.toISOString();
   const base: Announcement = { ...post, updatedAt: at };
+  // Leaving "published" drops the public sign-off; the next publish signs it off again.
+  const unsigned = { ...post.publicMirror, approvedBy: null, approvedAt: null };
   switch (action) {
     case 'submit':
       return {
@@ -148,8 +220,12 @@ export function applyAnnouncementTransition(
         post: { ...base, status: 'submitted', submittedAt: at, reviewNote: null },
       };
     case 'withdraw':
-      return { ok: true, post: { ...base, status: 'draft', submittedAt: null } };
-    case 'publish':
+      return {
+        ok: true,
+        post: { ...base, status: 'draft', submittedAt: null, publicMirror: unsigned },
+      };
+    case 'publish': {
+      const approvedBy = post.publicMirror.requested ? (context.publicApproverId ?? null) : null;
       return {
         ok: true,
         post: {
@@ -159,12 +235,24 @@ export function applyAnnouncementTransition(
           archivedAt: null,
           reviewerId: context.actorId,
           reviewNote: null,
+          publicMirror: {
+            requested: post.publicMirror.requested,
+            approvedBy,
+            approvedAt: approvedBy ? at : null,
+          },
         },
       };
+    }
     case 'return_to_draft':
       return {
         ok: true,
-        post: { ...base, status: 'draft', reviewerId: context.actorId, reviewNote: note },
+        post: {
+          ...base,
+          status: 'draft',
+          reviewerId: context.actorId,
+          reviewNote: note,
+          publicMirror: unsigned,
+        },
       };
     case 'archive':
       return { ok: true, post: { ...base, status: 'archived', archivedAt: at, pinned: false } };
@@ -178,6 +266,7 @@ export function applyAnnouncementTransition(
           archivedAt: null,
           submittedAt: null,
           reviewNote: null,
+          publicMirror: unsigned,
         },
       };
   }

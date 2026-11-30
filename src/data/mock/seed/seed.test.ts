@@ -235,6 +235,8 @@ describe('session persistence and reset', () => {
       pinned: false,
       attachments: [],
       relatedIds: [],
+      photos: [],
+      publicMirror: false,
     });
     expect(window.sessionStorage.getItem(STORAGE_KEYS.database)).toContain(created.id);
     db.unload();

@@ -17,6 +17,7 @@ export const AUDIT_ACTIONS = [
   'post.returned',
   'post.archived',
   'post.restored',
+  'post.public_approved',
   'event.created',
   'event.updated',
   'event.published',

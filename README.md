@@ -1,8 +1,8 @@
 # My DeMolay Bulgaria
 
-A bilingual (Bulgarian and English) member area prototype for DeMolay Bulgaria. It runs entirely in the browser on fictional demo data, using a mock backend that sits behind the same repository interfaces a real API will implement.
+The bilingual (Bulgarian and English) member area of DeMolay Bulgaria. Today it runs entirely in the browser on fictional demo data, using a mock backend that sits behind the same repository interfaces the real API will implement.
 
-It is the Phase 1 member area described in the project brief. The brief is the source of truth:
+The project's direction is set by these documents:
 
 | Document | Contents |
 |---|---|
@@ -12,17 +12,17 @@ It is the Phase 1 member area described in the project brief. The brief is the s
 | [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md) | DeMolay International brand rules. Binding |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | What was decided and why. Append only |
 
-The four brief documents are imported from the original project repository and should only change when the source changes. Local decisions go in `DECISIONS.md`.
+The first four are imported from the original project repository and change only when the source changes. Decisions made while building go in `DECISIONS.md`.
 
-## Brief vs. prototype
+## Status
 
-"Backend" is the mock repository layer in `src/data/mock` (the contract a real API will implement) with its React Query hooks. "Screens" are the pages a member uses.
+Phase 1 (identity and content). "Backend" is the mock repository layer in `src/data/mock` (the contract the real API will implement) with its React Query hooks. "Screens" are the pages a member uses.
 
-| Brief, Phase 1 | Backend | Screens |
+| Feature | Backend | Screens |
 |---|---|---|
 | Roles and permissions | Done: member types plus national and chapter roles (zero or more per person), enforced in `src/auth` and pinned to the matrix by `src/auth/policy.test.ts` | Navigation and route guards; role administration screens not yet |
 | Home | n/a | Done: greeting, key dates, latest news |
-| Feed with approval flow | Done: draft → submitted → published | Reading done (feed, post). Editor and approval queue not yet |
+| Feed with approval flow | Done: draft → submitted → published, audiences national, Europe, chapter and several chapters, photos, public news page request with adult sign-off for authors under 18 | Done: feed (with a Europe filter), post page with photos, `/content` (to review, my posts, all posts) and the editor at `/content/new` and `/content/<id>/edit` |
 | Calendar | Done: events with RSVP and attendance | Reading and RSVP done (list, event, add to calendar). Editor and attendance sheet not yet |
 | Documents and rituals | Done: resources by category, with rituals restricted | Not yet |
 | Member directory and chapter pages | Done | Not yet |
@@ -35,7 +35,7 @@ The four brief documents are imported from the original project repository and s
 
 Pages that are not built yet show a "being built" placeholder.
 
-The brief's production stack (Next.js, Supabase in Frankfurt, Vercel, Stripe, Resend) applies to the real backend. Here, `VITE_DATA_SOURCE=mock` selects the in-memory repositories in `src/data/mock`.
+The production stack (Next.js, Supabase in Frankfurt, Vercel, Stripe, Resend) applies to the real backend. Here, `VITE_DATA_SOURCE=mock` selects the in-memory repositories in `src/data/mock`.
 
 ## Tech stack
 
@@ -106,6 +106,8 @@ Demo mode (`VITE_DEMO_MODE=true`, the default) shows sign-in cards on the login 
 The role switcher lets any signed-in demo account act as one of these personas.
 
 To try signup, choose "Create an account" on the login page; the email and SMS codes are shown on screen. Sign in as `national.officer.demo` or `admin.demo` and open Account verification to approve or reject it. The seed already has two pending accounts, one of them a parent. For invitations, sign in as `officer.demo` and open Invitations; the seeded open invitation's link is `/invite/5eed1a7e000000000000000000000001` (sign out first).
+
+For posts, sign in as `officer.demo`, open Content and write a post: it saves as a draft and is submitted for review. Sign in as `advisor.demo` to publish or return it from "To review". The seeded "Autumn hike on Vitosha" was written by a member under 18 and published by the Master Councillor, so it waits there for the advisor to approve it for the public news page.
 
 ## Project structure
 

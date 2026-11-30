@@ -1,4 +1,4 @@
-import { PaperclipIcon, PinIcon } from 'lucide-react';
+import { ImageIcon, PaperclipIcon, PinIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
@@ -9,6 +9,8 @@ import type { AnnouncementView } from '@/domain';
 import { useLocalized } from '@/i18n/public';
 import { paths } from '@/lib/routes';
 import { cn } from '@/lib/utils';
+
+import { usePhotoAlt } from './photoAlt';
 
 /**
  * One published post in a list. The whole card is a single link target (the title link is
@@ -30,6 +32,9 @@ export function PostCard({
   const content = pick(post.translations);
   const Heading = headingLevel === 2 ? 'h2' : 'h3';
   const publishedAt = post.publishedAt ?? post.updatedAt;
+  const altOf = usePhotoAlt();
+  const cover = compact ? undefined : post.photos[0];
+  const coverAlt = cover ? altOf(cover) : null;
 
   return (
     <article
@@ -39,6 +44,18 @@ export function PostCard({
         !post.isRead && 'border-l-4 border-l-primary',
       )}
     >
+      {cover && coverAlt ? (
+        <img
+          src={cover.src}
+          alt={coverAlt.alt}
+          lang={coverAlt.lang}
+          width={cover.width}
+          height={cover.height}
+          loading="lazy"
+          decoding="async"
+          className="order-first aspect-[16/9] w-full rounded-md bg-muted object-cover"
+        />
+      ) : null}
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
         {post.pinned ? (
           <span className="inline-flex items-center gap-1 font-bold text-foreground">
@@ -76,6 +93,12 @@ export function PostCard({
           <span className="truncate">{text(post.author.displayName)}</span>
         </span>
         {!compact ? <AudienceBadge audience={post.audience} /> : null}
+        {!compact && post.photos.length > 1 ? (
+          <span className="inline-flex items-center gap-1 text-muted-foreground">
+            <ImageIcon aria-hidden="true" className="size-3.5" />
+            {t('news.photoCount', { count: post.photos.length })}
+          </span>
+        ) : null}
         {!compact && post.attachments.length > 0 ? (
           <span className="inline-flex items-center gap-1 text-muted-foreground">
             <PaperclipIcon aria-hidden="true" className="size-3.5" />

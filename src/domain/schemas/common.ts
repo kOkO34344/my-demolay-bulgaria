@@ -33,6 +33,12 @@ export const LIMITS = {
   capacity: 10_000,
   attachments: 10,
   related: 10,
+  /** Photos per post. */
+  photos: 6,
+  photoAlt: 250,
+  /** A downscaled photo as a data URL (about 1.5 MB of text at most). */
+  photoSrc: 1_500_000,
+  photoEdge: 4_000,
   priority: 1_000,
 } as const;
 

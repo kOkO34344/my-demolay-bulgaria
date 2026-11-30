@@ -9,6 +9,7 @@ import {
   CircleXIcon,
   ClockIcon,
   DatabaseIcon,
+  EarthIcon,
   EyeOffIcon,
   GlobeIcon,
   LayersIcon,
@@ -241,6 +242,13 @@ export function ScopeBadge({ scope, className }: { scope: Scope; className?: str
   );
 }
 
+const AUDIENCE_ICONS: Record<Audience['scope'], LucideIcon> = {
+  national: GlobeIcon,
+  europe: EarthIcon,
+  chapter: MapPinIcon,
+  multi_chapter: UsersIcon,
+};
+
 /**
  * Who content is addressed to: "National" / chapter name / "Several chapters", plus a separate
  * "Leadership only" badge when restricted.
@@ -257,12 +265,7 @@ export function AudienceBadge({
   const { t } = useTranslation();
   const chapterName = useChapterName(audience.scope === 'chapter');
   const named = audience.scope === 'chapter' ? chapterName(audience.chapterIds[0]) : null;
-  const Icon =
-    audience.scope === 'national'
-      ? GlobeIcon
-      : audience.scope === 'chapter'
-        ? MapPinIcon
-        : UsersIcon;
+  const Icon = AUDIENCE_ICONS[audience.scope];
   return (
     <span className={cn('inline-flex flex-wrap items-center gap-1.5', className)}>
       <Badge variant="neutral">

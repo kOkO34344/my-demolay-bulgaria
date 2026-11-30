@@ -1,0 +1,179 @@
+{
+  "content": {
+    "description": "Write posts, follow them through approval and publish them.",
+    "newPost": "New post",
+    "tabs": {
+      "label": "Posts",
+      "review": "To review",
+      "mine": "My posts",
+      "all": "All posts"
+    },
+    "filters": {
+      "status": "Status",
+      "scope": "Audience",
+      "allStatuses": "All statuses",
+      "allScopes": "All audiences",
+      "searchLabel": "Search posts",
+      "searchPlaceholder": "Search posts…"
+    },
+    "empty": {
+      "review": {
+        "title": "Nothing to review",
+        "description": "Posts submitted for your approval, and posts waiting for your sign-off for the public site, appear here."
+      },
+      "mine": {
+        "title": "You haven't written any posts yet",
+        "description": "Start a post. You can save it as a draft and finish it later."
+      },
+      "all": {
+        "title": "No posts here",
+        "description": "Posts you can manage appear here."
+      }
+    },
+    "card": {
+      "by": "By {{name}}",
+      "updated": "Updated",
+      "untitled": "Untitled post",
+      "returnedBy": "Changes requested by {{name}}",
+      "review": "Review",
+      "open": "Open"
+    },
+    "public": {
+      "awaiting_adult": "Public site: waiting for an adult",
+      "approved": "On the public site",
+      "requested": "Public site after publishing"
+    },
+    "editor": {
+      "back": "Back to posts",
+      "viewTitle": "Post",
+      "workflowLabel": "Approval steps",
+      "steps": {
+        "draft": "Draft",
+        "submitted": "In review",
+        "published": "Published"
+      },
+      "sections": {
+        "audience": "Who it's for",
+        "content": "Content",
+        "photos": "Photos",
+        "options": "Options"
+      },
+      "audience": {
+        "scope": "Audience",
+        "chapter": "Chapter",
+        "chapters": "Chapters",
+        "chaptersHint": "Choose at least two chapters.",
+        "visibility": "Who can read it",
+        "help": {
+          "national": "Every member of DeMolay Bulgaria.",
+          "europe": "News from DeMolay Europe, shown to every member under Europe.",
+          "chapter": "Members of one chapter.",
+          "multi_chapter": "Members of the chapters you choose."
+        }
+      },
+      "languages": {
+        "label": "Language",
+        "complete": "Complete",
+        "incomplete": "Incomplete"
+      },
+      "contentHint": "Write the post in English and Bulgarian before you submit it. A draft can be saved with a title in one language.",
+      "fields": {
+        "summaryHint": "One or two sentences, shown in the feed.",
+        "bodyHint": "Plain text. Leave an empty line between paragraphs."
+      },
+      "photos": {
+        "description_one": "Up to {{count}} photo. Photos are shown to members only, never on the public site.",
+        "description_other": "Up to {{count}} photos. Photos are shown to members only, never on the public site.",
+        "consent": "Only add photos of members who have given photo consent.",
+        "add": "Add photos",
+        "adding": "Preparing photos…",
+        "limitReached_one": "You've added the most photos a post can have ({{count}}).",
+        "limitReached_other": "You've added the most photos a post can have ({{count}}).",
+        "photoLabel": "Photo {{index}}",
+        "altLabelEn": "Photo {{index}}: description in English",
+        "altLabelBg": "Photo {{index}}: description in Bulgarian",
+        "altHint": "Say what the photo shows, for people who can't see it.",
+        "remove": "Remove photo {{index}}",
+        "moveEarlier": "Move photo {{index}} earlier",
+        "moveLater": "Move photo {{index}} later",
+        "moved": "Photo {{from}} is now photo {{to}}.",
+        "removed": "Photo {{index}} removed.",
+        "tooMany_one": "Only {{count}} more photo fits, so the rest were not added.",
+        "tooMany_other": "Only {{count}} more photos fit, so the rest were not added.",
+        "errors": {
+          "type": "{{name}} isn't a JPEG, PNG or WebP image.",
+          "size": "{{name}} is too large to add.",
+          "decode": "{{name}} couldn't be read."
+        }
+      },
+      "publicMirror": {
+        "label": "Also show on the public news page",
+        "description": "The public page shows the title, summary and text. Photos stay in the member area.",
+        "minorRule": "If the author is under 18, an adult approver has to sign the post off before it goes public.",
+        "leadershipOnly": "Posts for leadership only can't go on the public site.",
+        "state": {
+          "requested": "It goes on the public site when it's published.",
+          "awaiting_adult": "Published for members. It waits for an adult to approve it for the public site.",
+          "approved": "On the public site. Approved by {{name}}.",
+          "approvedPending": "Approved for the public site."
+        }
+      },
+      "pinned": {
+        "label": "Pin to the top of the feed",
+        "description": "Pinned posts stay above newer ones until you unpin them."
+      },
+      "returned": {
+        "title": "Changes requested",
+        "by": "{{name}} returned this post to you:"
+      },
+      "readOnly": {
+        "submittedByMe": "This post is waiting for review. Withdraw it if you need to change something.",
+        "default": "You can't change this post. You can still see what it says."
+      },
+      "actions": {
+        "approvePublic": "Approve for public site",
+        "viewPost": "View post"
+      },
+      "toasts": {
+        "created": "Draft saved.",
+        "saved": "Changes saved.",
+        "submitted": "Post submitted for review.",
+        "withdrawn": "Submission withdrawn. The post is a draft again.",
+        "published": "Post published.",
+        "returned": "Post returned to the author.",
+        "archived": "Post archived.",
+        "restored": "Post restored as a draft.",
+        "publicApproved": "Approved for the public site."
+      },
+      "publishDialog": {
+        "title": "Publish this post?",
+        "description": "Members in the audience will see it in their feed and get a notification."
+      },
+      "returnDialog": {
+        "title": "Return to the author",
+        "description": "Say what needs to change. The author sees your note and the post becomes a draft again.",
+        "noteLabel": "Note for the author"
+      },
+      "archiveDialog": {
+        "title": "Archive this post?",
+        "description": "It leaves the feed and the public site. You can restore it later as a draft."
+      },
+      "approvePublicDialog": {
+        "title": "Approve for the public site?",
+        "description": "The title, summary and text will appear on the public news page. Photos stay in the member area."
+      },
+      "unsaved": {
+        "title": "Leave without saving?",
+        "description": "Your changes to this post will be lost.",
+        "leave": "Leave",
+        "stay": "Keep editing"
+      },
+      "preview": {
+        "title": "Preview",
+        "description": "How members will see the post.",
+        "feed": "In the feed",
+        "page": "On its own page"
+      }
+    }
+  }
+}

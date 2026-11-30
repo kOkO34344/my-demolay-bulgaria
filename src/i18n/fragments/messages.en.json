@@ -32,7 +32,11 @@
       "phoneFormat": "Enter a valid phone number.",
       "unknownChapter": "Choose an existing chapter.",
       "unknownMember": "Choose an existing member.",
-      "capacityBelowGoing": "The capacity can't be lower than the number of members already going ({{count}})."
+      "capacityBelowGoing": "The capacity can't be lower than the number of members already going ({{count}}).",
+      "photoInvalid": "This photo can’t be used. Add it again.",
+      "photoTooLarge": "This photo is too large. Add a smaller one.",
+      "photoDescriptionRequired": "Describe the photo in this language.",
+      "publicNeedsAllMembers": "Only posts for all members can go on the public site."
     },
     "notifications": {
       "postPublished": {
@@ -194,6 +198,14 @@
       "invitationAccepted": {
         "title": "{{name}} accepted your invitation",
         "body": "They have signed up. Accounts you cannot approve yourself wait in Account verification."
+      },
+      "postPublicSignOff": {
+        "title": "Approve for the public site: {{title}}",
+        "body": "{{author}} is under 18, so an adult has to approve this post before it goes on the public news page."
+      },
+      "postPublicApproved": {
+        "title": "On the public site: {{title}}",
+        "body": "{{approver}} approved your post for the public news page."
       }
     },
     "audit": {
@@ -205,6 +217,7 @@
       "postReturned": "Returned “{{title}}” to draft: {{note}}",
       "postArchived": "Archived “{{title}}”",
       "postRestored": "Restored “{{title}}” as a draft",
+      "postPublicApproved": "Approved “{{title}}” for the public site",
       "eventCreated": "Created the event “{{title}}”",
       "eventUpdated": "Edited the event “{{title}}”",
       "eventPublished": "Published the event “{{title}}”",

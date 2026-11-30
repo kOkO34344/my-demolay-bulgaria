@@ -51,6 +51,8 @@ describe('audit repository — scope filtering', () => {
       pinned: false,
       attachments: [],
       relatedIds: [],
+      photos: [],
+      publicMirror: false,
     });
     const history = await audit.forEntity('announcement', SEED_IDS.posts.officerDraft);
     expect(history[0]).toMatchObject({ action: 'post.updated', actor: { id: 'u-officer' } });

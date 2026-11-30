@@ -4,12 +4,15 @@
     "unread": "Unread",
     "attachmentCount_one": "{{count}} attachment",
     "attachmentCount_other": "{{count}} attachments",
+    "photoCount_one": "{{count}} photo",
+    "photoCount_other": "{{count}} photos",
     "feed": {
-      "description": "Publications from your chapter and from DeMolay Bulgaria.",
+      "description": "Publications from your chapter, DeMolay Bulgaria and DeMolay Europe.",
       "feedLabel": "Show posts from",
       "feeds": {
         "all": "All",
         "national": "National",
+        "europe": "Europe",
         "chapter": "My chapter"
       },
       "searchLabel": "Search news",
@@ -24,7 +27,9 @@
     },
     "detail": {
       "back": "Back to news",
-      "related": "Related posts"
+      "related": "Related posts",
+      "photos": "Photos",
+      "photoOf": "Photo {{index}} of {{count}}"
     }
   }
 }

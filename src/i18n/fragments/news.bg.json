@@ -4,12 +4,15 @@
     "unread": "Непрочетено",
     "attachmentCount_one": "{{count}} прикачен файл",
     "attachmentCount_other": "{{count}} прикачени файла",
+    "photoCount_one": "{{count}} снимка",
+    "photoCount_other": "{{count}} снимки",
     "feed": {
-      "description": "Публикации от вашата обител и от DeMolay България.",
+      "description": "Публикации от вашата обител, DeMolay България и DeMolay Europe.",
       "feedLabel": "Покажи публикации от",
       "feeds": {
         "all": "Всички",
         "national": "Национални",
+        "europe": "Европа",
         "chapter": "Моята обител"
       },
       "searchLabel": "Търсене в новините",
@@ -24,7 +27,9 @@
     },
     "detail": {
       "back": "Обратно към новините",
-      "related": "Свързани публикации"
+      "related": "Свързани публикации",
+      "photos": "Снимки",
+      "photoOf": "Снимка {{index}} от {{count}}"
     }
   }
 }

@@ -134,6 +134,7 @@ export function createApiPostRepository(api: ApiClient): PostRepository {
     returnToDraft: (id, note) => api.post<AnnouncementView>(`/posts/${e(id)}/return`, { note }),
     archive: (id) => api.post<AnnouncementView>(`/posts/${e(id)}/archive`),
     restore: (id) => api.post<AnnouncementView>(`/posts/${e(id)}/restore`),
+    approvePublic: (id) => api.post<AnnouncementView>(`/posts/${e(id)}/approve-public`),
     markRead: (id) => api.put<void>(`/posts/${e(id)}/read`),
   };
 }

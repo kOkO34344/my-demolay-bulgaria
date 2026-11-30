@@ -3,6 +3,7 @@ import type {
   AnnouncementAction,
   AnnouncementStatus,
   Audience,
+  AudienceScope,
   EffectiveGrant,
   Event,
   ID,
@@ -162,6 +163,7 @@ export function audienceTarget(
 ): PolicyTarget {
   switch (audience.scope) {
     case 'national':
+    case 'europe':
       return { chapterId: null, level: 'national' };
     case 'chapter':
       return { chapterId: owningChapterId ?? audience.chapterIds[0] ?? null };
@@ -188,18 +190,24 @@ export function resourceTarget(resource: Pick<Resource, 'chapterId'>): PolicyTar
     : { chapterId: resource.chapterId };
 }
 
+/** National and Europe content addresses the whole organisation; the rest names chapters. */
+function isOrganisationWide(scope: AudienceScope): boolean {
+  return scope === 'national' || scope === 'europe';
+}
+
 /**
- * Read access to audience-addressed content: national content is readable with the permission at
- * any scope; chapter / multi-chapter content needs a grant covering at least ONE addressed chapter.
+ * Read access to audience-addressed content: national (and Europe) content is readable with the
+ * permission at any scope; chapter / multi-chapter content needs a grant covering at least ONE
+ * addressed chapter.
  */
 function canReadAddressed(
   subject: Subject,
   permission: Permission,
-  scope: 'national' | 'chapter' | 'multi_chapter',
+  scope: AudienceScope,
   chapterIds: ID[],
   now: Date,
 ): boolean {
-  if (scope === 'national') return can(subject, permission, undefined, now);
+  if (isOrganisationWide(scope)) return can(subject, permission, undefined, now);
   return chapterIds.some((chapterId) => can(subject, permission, { chapterId }, now));
 }
 
@@ -209,13 +217,13 @@ function canReadAddressed(
  */
 export function isLeadershipFor(
   subject: Subject | null | undefined,
-  scope: 'national' | 'chapter' | 'multi_chapter',
+  scope: AudienceScope,
   chapterIds: ID[],
   now: Date = clock.now(),
 ): boolean {
   if (!subject) return false;
   const leaderPerms: Permission[] = ['post.create', 'event.create'];
-  if (scope === 'national') return canAny(subject, leaderPerms, undefined, now);
+  if (isOrganisationWide(scope)) return canAny(subject, leaderPerms, undefined, now);
   return chapterIds.some((chapterId) => canAny(subject, leaderPerms, { chapterId }, now));
 }
 
@@ -323,6 +331,27 @@ export const ANNOUNCEMENT_TRANSITIONS: Record<
   archive: { from: ['published'], to: 'archived' },
   restore: { from: ['archived'], to: 'draft' },
 };
+
+/**
+ * Signing a published post off for the public site (docs/BRIEF.md: nothing published by a member
+ * under 18 reaches the public site without an adult approving it). The approver is an adult who may
+ * approve posts for the audience. Ages are private, so the caller (the server) says whether the
+ * subject is an adult.
+ */
+export function canApprovePublicMirror(
+  subject: Subject | null | undefined,
+  post: PostLike & Pick<Announcement, 'publicMirror'>,
+  subjectIsAdult: boolean,
+  now: Date = clock.now(),
+): boolean {
+  return (
+    subjectIsAdult &&
+    post.status === 'published' &&
+    post.publicMirror.requested &&
+    post.publicMirror.approvedBy === null &&
+    can(subject, 'post.approve', announcementTarget(post), now)
+  );
+}
 
 /** Workflow actions the subject may perform on this announcement right now. */
 export function allowedAnnouncementTransitions(

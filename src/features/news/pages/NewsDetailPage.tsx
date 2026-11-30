@@ -17,6 +17,7 @@ import { useFormatters, useLocalized } from '@/i18n/public';
 import { paths } from '@/lib/routes';
 
 import { PostCard } from '../components/PostCard';
+import { PostPhotos } from '../components/PostPhotos';
 
 function Attachments({ post }: { post: AnnouncementView }) {
   const { t } = useTranslation();
@@ -145,6 +146,7 @@ export default function NewsDetailPage() {
               {content.value.summary}
             </p>
           ) : null}
+          <PostPhotos photos={post.photos} />
           <PlainTextBody text={content.value?.body} lang={content.lang} />
         </article>
         <Attachments post={post} />

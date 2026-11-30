@@ -31,6 +31,8 @@ const chapterInput = (overrides: Partial<AnnouncementInput> = {}): AnnouncementI
   pinned: false,
   attachments: [],
   relatedIds: [],
+  photos: [],
+  publicMirror: false,
   ...overrides,
 });
 

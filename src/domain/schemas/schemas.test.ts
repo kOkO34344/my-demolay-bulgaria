@@ -54,6 +54,8 @@ describe('shared command schemas', () => {
       pinned: false,
       attachments: [],
       relatedIds: [],
+      photos: [],
+      publicMirror: false,
     };
     expect(
       issues(

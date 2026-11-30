@@ -107,6 +107,26 @@ export function scrubEvent<T extends ErrorEvent>(event: T): T {
   return next;
 }
 
+/** A streamed span as `beforeSendSpan` receives it (SDK v11 streams spans by default). */
+export type SpanPayload = Parameters<NonNullable<SentryReact.BrowserOptions['beforeSendSpan']>>[0];
+
+const PATH_QUERY = /(\/[^\s?#]*)[?#]\S*/g;
+
+/**
+ * Scrubs a performance span: its name (e.g. "GET /invite/<token>?x=1") and string attributes such
+ * as `url.full`. Query-string attributes are dropped. Without this, enabling tracing would send
+ * invite tokens and query strings that `beforeSend` never sees.
+ */
+export function scrubSpan(span: SpanPayload): SpanPayload {
+  const clean = (text: string) => scrubText(text).replace(PATH_QUERY, '$1');
+  const attributes: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(span.attributes ?? {})) {
+    if (/query/i.test(key)) continue;
+    attributes[key] = typeof value === 'string' ? clean(value) : scrubValue(value);
+  }
+  return { ...span, name: clean(span.name), attributes };
+}
+
 export function parseTracesSampleRate(raw: string | undefined): number {
   const n = Number(raw?.trim());
   return raw && Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : 0;
@@ -144,6 +164,7 @@ export async function initMonitoring(raw: MonitoringEnv): Promise<boolean> {
       },
       tracesSampleRate: parseTracesSampleRate(raw.VITE_SENTRY_TRACES_SAMPLE_RATE),
       beforeSend: (event) => scrubEvent(event),
+      beforeSendSpan: (span) => scrubSpan(span),
       beforeBreadcrumb: (breadcrumb) => scrubBreadcrumb(breadcrumb),
     });
     sentry = mod;

@@ -42,7 +42,8 @@ function previewSecurityHeaders(): Record<string, string> {
  * - PWA: manifest + Workbox service worker (offline app shell). Icons are generated at build/dev time
  *   from the source image named in `pwa-assets.config.ts` (currently the DeMolay Bulgaria seal) —
  *   point it at approved DeMolay Bulgaria artwork to rebrand every icon.
- * - Preview runs on a fixed port (4173) so Playwright can rely on it.
+ * - Preview serves the production security headers from vercel.json; Playwright previews on 4173
+ *   (or $E2E_PORT, see playwright.config.ts).
  */
 export default defineConfig({
   plugins: [

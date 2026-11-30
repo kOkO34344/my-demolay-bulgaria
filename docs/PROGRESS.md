@@ -29,8 +29,8 @@ Working rules (agreed 2026-11-30):
 | Last updated | 2026-11-30 |
 | Current milestones | **M2a** member screens and **M3** Supabase core, in parallel |
 | Branches | `milestone/M2a-member-screens` and `milestone/M3-supabase-core` (both from M1). Each has an integration worktree, `.claude/worktrees/milestone-M2a` and `.claude/worktrees/milestone-M3` |
-| In flight | **#5 (M0) and #6 (M1) are still open on GitHub, not merged.** The first CI run on #6 failed `quality` because of ICU date-range spacing; fixed in `edecb55`. Planning workflow `wf_fe614e51-52b` is mapping, designing and drafting the M2a and M3 specs |
-| Next | Finalize the M2a.md and M3.md specs, then run `build-milestone` for both (separate workdirs and port bases). The owner merges #5 and then #6 (tick "bypass rules"); after that, retarget the M2a and M3 branches and add the required checks to ruleset 28409370 |
+| In flight | **M0 (#5) and M1 (#6) merged into `main`** (`f01de0b`). Planning workflow `wf_fe614e51-52b` paused at the usage limit; resuming from its cache, then finalize the M2a and M3 specs |
+| Next | Finalize M2a.md and M3.md, run `build-milestone` for both. **Owner decision:** GitHub Pro (about $4 a month) or a public repo, because `main` is unprotected while the repo is private on Free |
 
 ## Architecture (decided 2026-11-30)
 
@@ -54,8 +54,8 @@ Working rules (agreed 2026-11-30):
 
 | # | Milestone | Depends on | Status | PR |
 |---|---|---|---|---|
-| M0 | Finish feed editor branch: fix 3 failing tests, content e2e spec, commit, PR | — | **In review** | [#5](https://github.com/kOkO34344/my-demolay-bulgaria/pull/5) |
-| M1 | Foundation: monorepo, CI, branch protection, CSP/HSTS, env hardening, mock out of prod bundle, Sentry EU, CLAUDE.md + `.claude/` agents and workflows | M0 | **In review** | [#6](https://github.com/kOkO34344/my-demolay-bulgaria/pull/6) (stacked on #5) |
+| M0 | Finish feed editor branch: fix 3 failing tests, content e2e spec, commit, PR | — | **Merged** 2026-11-30 | [#5](https://github.com/kOkO34344/my-demolay-bulgaria/pull/5) |
+| M1 | Foundation: monorepo, CI, branch protection, CSP/HSTS, env hardening, mock out of prod bundle, Sentry EU, CLAUDE.md + `.claude/` agents and workflows | M0 | **Merged** 2026-11-30 | [#6](https://github.com/kOkO34344/my-demolay-bulgaria/pull/6) |
 | M2a | Screens: profile (password change), notifications page and preferences, resources and rituals, My Chapter and directory, members roster | M1 | **Spec in progress** | |
 | M2b | Screens: event editor, attendance sheet, seven obligatory days, officer workspace, helpdesk (domain, mock, screens), global search | M1 | Not started | |
 | M2c | Admin console: roles and special assignments, audit log, chapters, translations, DI-export CSV import (replacing "sync") | M1 | Not started | |
@@ -83,12 +83,12 @@ Working rules (agreed 2026-11-30):
 - [x] M1.4 `monitoring`: Sentry (EU only) loaded only with a DSN, PII scrubbing of events, breadcrumbs and spans, React root error hooks
 - [x] Review and fix (workflow `wf_5919c521-252`, plus one orchestrator fix); PROGRESS.md updated; M1 PR opened
 - [x] Protect `main`: ruleset 28409370 (PR, 1 approval + code owner, owner may bypass only through a PR, no force push or deletion)
-- [ ] After M1 merges: add the required checks `quality`, `e2e`, `bundle` to ruleset 28409370
+- [ ] Add the required checks `quality`, `e2e`, `bundle` to ruleset 28409370. **Blocked:** GitHub returns 403 ("Upgrade to GitHub Pro or make this repository public"). While the repo is private on Free, the ruleset is not enforced at all.
 
 ## Done milestones
 
-- **M0** (PR #5, in review): post editor, approval queue, photos and public sign-off. 784/784 unit, 12/12 e2e.
-- **M1** (PR #6, in review): foundation. 810/810 unit, 12/12 e2e under the production CSP, `check:bundle` clean.
+- **M0** (PR #5, merged): post editor, approval queue, photos and public sign-off. 784/784 unit, 12/12 e2e.
+- **M1** (PR #6, merged): foundation. 810/810 unit, 12/12 e2e under the production CSP, `check:bundle` clean.
 
 ## Known issues to fix (from the 2026-11-30 audit)
 
@@ -123,6 +123,9 @@ Working rules (agreed 2026-11-30):
 - [x] Docker Desktop running locally (started 2026-11-30: 10 CPUs, 8 GB VM). Verified a database-only Supabase stack: CLI 3.4.0, `supabase/config.jsonc`, Postgres 17.12 with `auth`, `storage` and pgTAP, about 70 MB each. Two stacks ran side by side on shifted ports.
 - Running cost estimate: €55–75 a month, against the €100 cap.
 
+**Branch protection (owner decision needed):**
+- [ ] GitHub Pro for `kOkO34344` (about $4 a month) or a public repo. Until then `main` has no enforced protection, and everyone works by PR only, by agreement.
+
 **Collaborators (decided 2026-11-30):**
 - The repo stays on `kOkO34344`'s account.
 - The owner (`kOkO34344`) is the product owner who approves merges.
@@ -143,6 +146,23 @@ Working rules (agreed 2026-11-30):
 ---
 
 ## Session log
+
+### 2026-11-30: M0 and M1 merged
+
+**Merges:**
+- #5 merged (`73ea4ba`).
+- Deleting #5's branch closed #6. Recovered by restoring the branch at the same commit, reopening #6, retargeting it to `main`, and deleting the branch again. No work was lost.
+- #6 merged (`f01de0b`) after a green CI run: quality, e2e and bundle.
+
+**Lesson:** move stacked PRs to `main` *before* deleting their base branch.
+
+**Branch protection:** the repo became private on GitHub Free, so the ruleset API returns 403 and the rules are not enforced. The owner needs to decide on Pro or a public repo.
+
+**Collaborators:** `AleksandarYosifov` invited (Write).
+
+**Branches:** the M2a and M3 branches were fast-forwarded to `main`, and `main` was merged into the tracker branch.
+
+**Paused:** the planning workflow stopped at the usage limit. Resume it from the cache with `resumeFromRunId: wf_fe614e51-52b`.
 
 ### 2026-11-30: M2a and M3 started; M1 CI fix
 

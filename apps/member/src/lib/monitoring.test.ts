@@ -98,3 +98,27 @@ describe('initMonitoring', () => {
     expect(isMonitoringActive()).toBe(false);
   });
 });
+
+describe('scrubEvent (nested data)', () => {
+  it('scrubs breadcrumbs, extra, contexts, tags and transaction', () => {
+    const out = scrubEvent({
+      type: undefined,
+      transaction: '/invite/tok123?x=1',
+      breadcrumbs: [
+        { category: 'console', message: 'drop me' },
+        { category: 'ui', message: 'mail a@b.co' },
+      ],
+      extra: { note: 'call +359 88 123 4567', nested: { url: 'https://app.test/x?t=1' } },
+      contexts: { app: { who: 'a@b.co' } },
+      tags: { page: 'ivan@example.bg' },
+    });
+    expect(out.transaction).toBe('/invite/[token]');
+    expect(out.breadcrumbs).toEqual([{ category: 'ui', message: 'mail [email]' }]);
+    expect(out.extra).toEqual({
+      note: 'call [phone]',
+      nested: { url: 'https://app.test/x' },
+    });
+    expect(out.contexts).toEqual({ app: { who: '[email]' } });
+    expect(out.tags).toEqual({ page: '[email]' });
+  });
+});

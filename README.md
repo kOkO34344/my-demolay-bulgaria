@@ -85,14 +85,16 @@ Root scripts run in every workspace that defines them (today only `apps/member`)
 | Script | Purpose |
 |---|---|
 | `npm run dev` | Vite dev server |
-| `npm run build` | Typecheck and production build to `dist/` |
+| `npm run build` | Typecheck and production build to `apps/member/dist/` |
 | `npm run preview` | Serve the production build locally |
 | `npm run typecheck` | Run the TypeScript compiler |
 | `npm run lint` / `lint:fix` | ESLint (no warnings allowed) / auto-fix |
 | `npm run format` / `format:check` | Prettier write / check |
 | `npm test` | Unit and component tests (Vitest) |
 | `npm run test:watch` / `test:coverage` | Vitest in watch mode / with coverage |
-| `npm run test:e2e` / `test:e2e:ui` | Playwright smoke tests (`npm run e2e:install` first) / with the UI runner |
+| `npm run test:e2e` / `test:e2e:ui` | Playwright smoke tests / with the UI runner |
+| `npm run e2e:install` | Install Chromium for Playwright, with its system libraries (`--with-deps`; needs sudo on Linux) |
+| `npm run check:bundle` | Build with demo mode off and fail if demo or mock code is in the output |
 
 ## Demo accounts
 

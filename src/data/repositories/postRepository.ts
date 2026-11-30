@@ -13,12 +13,17 @@ import type {
  */
 export interface PostRepository {
   /**
-   * GET /api/v1/posts/feed?feed=all|national|chapter&search=&unread_only=&pinned_only=&limit=
+   * GET /api/v1/posts/feed?feed=all|national|europe|chapter&search=&unread_only=&pinned_only=&limit=
    * Published announcements visible to the subject; pinned first, then newest.
    */
   list(query?: AnnouncementFeedQuery): Promise<AnnouncementView[]>;
 
-  /** GET /api/v1/posts?status=&scope=&chapter_id=&search=&mine= — management list (any status in scope). */
+  /**
+   * GET /api/v1/posts?status=&scope=&chapter_id=&search=&authored_by_me=&awaiting_my_review= —
+   * management list (any status in scope). `authored_by_me` keeps the viewer's own posts;
+   * `awaiting_my_review` keeps what waits for this viewer: submissions they may publish and
+   * published posts they may sign off for the public site.
+   */
   listManaged(query?: ManagedAnnouncementQuery): Promise<AnnouncementView[]>;
 
   /** GET /api/v1/posts/{post_id} — @throws NotFoundError when not visible. */
@@ -50,6 +55,12 @@ export interface PostRepository {
 
   /** POST /api/v1/posts/{post_id}/restore — archived → draft */
   restore(postId: ID): Promise<AnnouncementView>;
+
+  /**
+   * POST /api/v1/posts/{post_id}/approve-public — an adult approver signs a published post off for
+   * the public news page (needed when the author is under 18). @throws ForbiddenError
+   */
+  approvePublic(postId: ID): Promise<AnnouncementView>;
 
   /** PUT /api/v1/posts/{post_id}/read — marks as read for the subject (idempotent). */
   markRead(postId: ID): Promise<void>;

@@ -41,7 +41,8 @@ export const ROUTE_ACCESS: Record<RouteId, RouteAccessRule> = {
   officerWorkspace: {
     anyOf: ['post.create', 'event.create', 'attendance.manage', 'resource.upload'],
   },
-  content: { anyOf: ['post.approve', 'post.publish'] },
+  /** Everyone who writes posts finds their drafts here; approvers also get the review queue. */
+  content: { anyOf: ['post.create', 'post.approve', 'post.publish'] },
   contentCreate: { allOf: ['post.create'] },
   contentEdit: { anyOf: ['post.update', 'post.approve', 'post.publish'] },
   members: { allOf: ['member.access.manage'] },

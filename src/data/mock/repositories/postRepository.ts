@@ -2,6 +2,7 @@ import { chapterRoleChapterIds } from '@/auth/subject';
 import {
   announcementTarget,
   can,
+  canApprovePublicMirror,
   canArchiveAnnouncement,
   canCreateAnnouncement,
   canEditAnnouncement,
@@ -17,15 +18,21 @@ import { ForbiddenError, NotFoundError, ValidationError } from '@/data/errors';
 import type { PostRepository } from '@/data/repositories';
 import { appendAudit, db, mockCall, requireSubject } from '@/data/store';
 import {
+  ACTIONS_REQUIRING_TRANSLATIONS,
   applyAnnouncementTransition,
   canTransitionFrom,
   compareFeedOrder,
   isInAudience,
+  isOrganisationWideAudience,
   matchesFeed,
   normalizeAudience,
   owningChapterId,
   audienceAddressesChapter,
+  publicMirrorState,
+  publicSignOffBy,
+  resolvePublicMirror,
   type AnnouncementTransitionAction,
+  type PublicSignOff,
 } from '@/domain/rules/announcements';
 import {
   computeTranslationStatus,
@@ -51,6 +58,7 @@ import { createId } from '@/lib/ids';
 import { paths } from '@/lib/routes';
 
 import { displayNameOf, matchesSearch, msg, validateInput } from '../helpers';
+import { isAdultUser } from '../services/ages';
 import { isLocalTo } from '../services/audience';
 import { notifyUsers } from '../services/notify';
 import { activeUserSubjects } from '../services/subjects';
@@ -89,6 +97,18 @@ function isManaged(subject: Subject, post: Announcement): boolean {
   return post.status !== 'published' && canViewAnnouncement(subject, post);
 }
 
+/**
+ * Waiting for this viewer: someone else's submission they may publish or return, or a published
+ * post they may sign off for the public site.
+ */
+function awaitsReviewBy(subject: Subject, post: Announcement): boolean {
+  const now = clock.now();
+  if (post.status === 'submitted') {
+    return post.authorId !== subject.userId && canReturnAnnouncementToDraft(subject, post, now);
+  }
+  return canApprovePublicMirror(subject, post, isAdultUser(subject.userId, now), now);
+}
+
 function auditPost(
   subject: Subject,
   action: AuditAction,
@@ -119,6 +139,19 @@ function sanitizeRelated(relatedIds: readonly ID[], selfId: ID | null): ID[] {
   return [...new Set(relatedIds)].filter((id) => id !== selfId && !!db.get('announcements', id));
 }
 
+/** The stored post as a command input (to re-validate it before submit / publish). */
+function toInput(post: Announcement): AnnouncementInput {
+  return {
+    translations: post.translations,
+    audience: post.audience,
+    pinned: post.pinned,
+    attachments: post.attachments,
+    relatedIds: post.relatedIds,
+    photos: post.photos,
+    publicMirror: post.publicMirror.requested,
+  };
+}
+
 function buildTranslations(input: AnnouncementInput): Announcement['translations'] {
   const result: Announcement['translations'] = {};
   for (const locale of ['en', 'bg'] as const) {
@@ -130,6 +163,52 @@ function buildTranslations(input: AnnouncementInput): Announcement['translations
   return result;
 }
 
+/** The facts the public-site sign-off needs about this actor and this post (ages stay server-side). */
+function signOffFor(subject: Subject, post: Announcement, now: Date): PublicSignOff {
+  return {
+    actorId: subject.userId,
+    authorIsAdult: isAdultUser(post.authorId, now),
+    actorIsAdult: isAdultUser(subject.userId, now),
+    actorMayApprove: can(subject, 'post.approve', announcementTarget(post), now),
+  };
+}
+
+/** What the public news page would show changed: the text, the audience, or the request itself. */
+function publicContentChanged(before: Announcement, after: Announcement): boolean {
+  return (
+    JSON.stringify([before.translations, before.audience, before.publicMirror.requested]) !==
+    JSON.stringify([after.translations, after.audience, after.publicMirror.requested])
+  );
+}
+
+/** Adults who may sign a post off for the public site (for "waiting for an adult" notices). */
+function publicApproversFor(post: Announcement): ID[] {
+  const now = clock.now();
+  return reviewersFor(post).filter((userId) => isAdultUser(userId, now));
+}
+
+/**
+ * Tell the adult approvers that a published post waits for their public-site sign-off. Drafts and
+ * submissions are signed off when they are published, so they need no notice.
+ */
+function notifyPublicSignOffNeeded(subject: Subject, post: Announcement): void {
+  if (post.status !== 'published' || publicMirrorState(post) !== 'awaiting_adult') return;
+  notifyUsers(
+    publicApproversFor(post).filter((id) => id !== subject.userId),
+    {
+      category: 'approvals',
+      title: msg('messages.notifications.postPublicSignOff.title', {
+        title: titleWithFallback(post.translations),
+      }),
+      body: msg('messages.notifications.postPublicSignOff.body', {
+        author: displayNameOf(post.authorId),
+      }),
+      link: { to: paths.contentEdit(post.id), entityType: 'announcement', entityId: post.id },
+      actorId: subject.userId,
+    },
+  );
+}
+
 /**
  * Recipients of a published announcement: everyone in the audience for national content; for
  * chapter / multi-chapter content, the audience members who belong to the addressed chapters.
@@ -139,7 +218,8 @@ function audienceRecipients(post: Announcement): ID[] {
   return activeUserSubjects()
     .filter((u) => isInAudience(u.subject, post, now))
     .filter(
-      (u) => post.audience.scope === 'national' || isLocalTo(u.subject, post.audience.chapterIds),
+      (u) =>
+        isOrganisationWideAudience(post.audience) || isLocalTo(u.subject, post.audience.chapterIds),
     )
     .map((u) => u.userId);
 }
@@ -150,7 +230,7 @@ function reviewersFor(post: Announcement): ID[] {
   const approvers = activeUserSubjects().filter(
     (u) => can(u.subject, 'post.approve', target) && can(u.subject, 'post.publish', target),
   );
-  if (post.audience.scope !== 'national') {
+  if (!isOrganisationWideAudience(post.audience)) {
     const local = approvers.filter((u) => chapterRoleChapterIds(u.subject).length > 0);
     if (local.length > 0) return local.map((u) => u.userId);
   }
@@ -167,10 +247,17 @@ function transition(
   const post = visiblePost(subject, postId);
   if (!canTransitionFrom(post.status, action)) throw new ForbiddenError('invalid_transition');
   if (!allowed(subject, post)) throw new ForbiddenError('permission_denied');
+  if (ACTIONS_REQUIRING_TRANSLATIONS.includes(action)) {
+    // Submitted and published content is complete: both languages and every photo described.
+    validateInput(announcementReadySchema, toInput(post));
+  }
+  const now = clock.now();
   const result = applyAnnouncementTransition(post, action, {
     actorId: subject.userId,
-    now: clock.now(),
+    now,
     note,
+    publicApproverId:
+      action === 'publish' ? publicSignOffBy(signOffFor(subject, post, now)) : undefined,
   });
   if (!result.ok) {
     if (result.reason === 'translations_incomplete') {
@@ -217,6 +304,7 @@ export function createMockPostRepository(): PostRepository {
               audienceAddressesChapter(p.audience, query.chapterId),
           )
           .filter((p) => !query.authoredByMe || p.authorId === subject.userId)
+          .filter((p) => !query.awaitingMyReview || awaitsReviewBy(subject, p))
           .filter((p) => matchesSearch(query.search, ...searchFields(p)))
           .map((p) => toAnnouncementView(p, subject))
           .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
@@ -245,7 +333,9 @@ export function createMockPostRepository(): PostRepository {
                 p.status === 'published' &&
                 p.id !== post.id &&
                 !result.some((r) => r.id === p.id) &&
-                (post.chapterId ? p.chapterId === post.chapterId : p.audience.scope === 'national'),
+                (post.chapterId
+                  ? p.chapterId === post.chapterId
+                  : p.audience.scope === post.audience.scope),
             )
             .filter((p) => canViewAnnouncement(subject, p))
             .sort(compareFeedOrder);
@@ -294,6 +384,8 @@ export function createMockPostRepository(): PostRepository {
           reviewNote: null,
           attachments: data.attachments,
           relatedIds: sanitizeRelated(data.relatedIds, null),
+          photos: data.photos,
+          publicMirror: { requested: data.publicMirror, approvedBy: null, approvedAt: null },
         };
         db.transaction(() => {
           db.upsert('announcements', post);
@@ -324,7 +416,8 @@ export function createMockPostRepository(): PostRepository {
           throw new ForbiddenError('permission_denied', 'post.publish');
         }
         const translations = buildTranslations(data);
-        const updated: Announcement = {
+        const now = clock.now();
+        const draft: Announcement = {
           ...post,
           audience,
           chapterId,
@@ -339,11 +432,28 @@ export function createMockPostRepository(): PostRepository {
           ),
           attachments: data.attachments,
           relatedIds: sanitizeRelated(data.relatedIds, post.id),
-          updatedAt: clock.nowIso(),
+          photos: data.photos,
+          publicMirror: { ...post.publicMirror, requested: data.publicMirror },
+          updatedAt: now.toISOString(),
         };
+        // A change to what the public page shows needs a fresh sign-off (an adult's, for a minor).
+        const updated: Announcement = publicContentChanged(post, draft)
+          ? {
+              ...draft,
+              publicMirror: resolvePublicMirror(
+                data.publicMirror,
+                post.status,
+                signOffFor(subject, draft, now),
+                now,
+              ),
+            }
+          : draft;
         db.transaction(() => {
           db.upsert('announcements', updated);
           auditPost(subject, 'post.updated', updated, 'postUpdated');
+          if (publicMirrorState(post) !== 'awaiting_adult') {
+            notifyPublicSignOffNeeded(subject, updated);
+          }
         });
         return toAnnouncementView(updated, subject);
       }),
@@ -418,6 +528,7 @@ export function createMockPostRepository(): PostRepository {
               actorId: subject.userId,
             });
           }
+          notifyPublicSignOffNeeded(subject, post);
           return result;
         });
         return toAnnouncementView(after, subject);
@@ -474,6 +585,47 @@ export function createMockPostRepository(): PostRepository {
           return result;
         });
         return toAnnouncementView(after, subject);
+      }),
+
+    approvePublic: (postId) =>
+      mockCall((): AnnouncementView => {
+        const subject = requireSubject();
+        const post = visiblePost(subject, postId);
+        const now = clock.now();
+        if (!canApprovePublicMirror(subject, post, isAdultUser(subject.userId, now), now)) {
+          throw new ForbiddenError('permission_denied', 'post.approve');
+        }
+        const approved: Announcement = {
+          ...post,
+          publicMirror: {
+            requested: true,
+            approvedBy: subject.userId,
+            approvedAt: now.toISOString(),
+          },
+          updatedAt: now.toISOString(),
+        };
+        db.transaction(() => {
+          db.upsert('announcements', approved);
+          auditPost(subject, 'post.public_approved', approved, 'postPublicApproved');
+          if (approved.authorId !== subject.userId) {
+            notifyUsers([approved.authorId], {
+              category: 'approvals',
+              title: msg('messages.notifications.postPublicApproved.title', {
+                title: titleWithFallback(approved.translations),
+              }),
+              body: msg('messages.notifications.postPublicApproved.body', {
+                approver: displayNameOf(subject.userId),
+              }),
+              link: {
+                to: paths.newsDetail(approved.id),
+                entityType: 'announcement',
+                entityId: approved.id,
+              },
+              actorId: subject.userId,
+            });
+          }
+        });
+        return toAnnouncementView(approved, subject);
       }),
 
     markRead: (postId) =>

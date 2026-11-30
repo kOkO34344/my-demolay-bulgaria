@@ -400,6 +400,8 @@ function post(status: AnnouncementStatus, overrides: Partial<Announcement> = {})
     reviewNote: null,
     attachments: [],
     relatedIds: [],
+    photos: [],
+    publicMirror: { requested: false, approvedBy: null, approvedAt: null },
     ...overrides,
   };
 }
@@ -654,7 +656,10 @@ describe('navigation visibility per persona', () => {
   it.each<[DemoPersonaId, string[]]>([
     ['active_member', [...BASE, 'profile']],
     ['parent', ['home', 'news', 'events', 'resources', 'notifications', 'profile']],
-    ['chapter_secretary', [...BASE, 'officerWorkspace', 'members', 'invitations', 'profile']],
+    [
+      'chapter_secretary',
+      [...BASE, 'officerWorkspace', 'content', 'members', 'invitations', 'profile'],
+    ],
     [
       'chapter_chairman',
       [...BASE, 'officerWorkspace', 'content', 'members', 'invitations', 'profile'],
@@ -701,7 +706,9 @@ describe('navigation visibility per persona', () => {
     expect(canAccessRoute(S.active_member, 'admin', NOW)).toBe(false);
     expect(canAccessRoute(S.active_member, 'contentCreate', NOW)).toBe(false);
     expect(canAccessRoute(S.chapter_secretary, 'contentCreate', NOW)).toBe(true);
-    expect(canAccessRoute(S.chapter_secretary, 'content', NOW)).toBe(false);
+    // Submit-only officers find their own drafts on the Content page.
+    expect(canAccessRoute(S.chapter_secretary, 'content', NOW)).toBe(true);
+    expect(canAccessRoute(S.chapter_treasurer, 'content', NOW)).toBe(false);
     expect(canAccessRoute(S.parent, 'chapter', NOW)).toBe(false);
     expect(canAccessRoute(S.national_coordinator, 'members', NOW)).toBe(false);
     expect(canAccessRoute(S.national_coordinator, 'verification', NOW)).toBe(true);

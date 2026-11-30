@@ -1,5 +1,13 @@
-import { canViewEventNotes, canViewMemberPrivateFields } from '@/auth/policy';
+import {
+  announcementTarget,
+  can,
+  canApprovePublicMirror,
+  canEditAnnouncement,
+  canViewEventNotes,
+  canViewMemberPrivateFields,
+} from '@/auth/policy';
 import { assignmentsFor, db, type MemberRecord } from '@/data/store';
+import { isOnPublicSite, publicMirrorState } from '@/domain/rules/announcements';
 import { computeParticipantTotals } from '@/domain/rules/events';
 import { toDirectoryEntry } from '@/domain/rules/directory';
 import type {
@@ -22,17 +30,58 @@ import { clock } from '@/lib/clock';
 
 import { chapterName, personRef } from '../helpers';
 
+import { isAdultUser } from './ages';
 import { isLeaderFor } from './subjects';
 
 /** DTO projections shared by the mock repositories (the "response models" of the API). */
 
-export function toAnnouncementView(post: Announcement, subject: Subject): AnnouncementView {
+/** The author, an editor of the post, or an approver for its audience. */
+function managesAnnouncement(subject: Subject, post: Announcement, now: Date): boolean {
+  return (
+    post.authorId === subject.userId ||
+    canEditAnnouncement(subject, post, now) ||
+    can(subject, 'post.approve', announcementTarget(post), now)
+  );
+}
+
+/**
+ * The public-site state as this viewer may see it. A published post only waits for an adult when
+ * its author is under 18, so readers who do not manage the post just learn whether it is on the
+ * public site: the sign-off and its approver would tell them the author's age.
+ */
+function publicMirrorFor(
+  post: Announcement,
+  subject: Subject,
+  now: Date,
+): Pick<AnnouncementView, 'publicMirror' | 'publicState' | 'publicApprover'> {
+  if (managesAnnouncement(subject, post, now)) {
+    return {
+      publicMirror: post.publicMirror,
+      publicState: publicMirrorState(post),
+      publicApprover: post.publicMirror.approvedBy ? personRef(post.publicMirror.approvedBy) : null,
+    };
+  }
+  const onPublicSite = isOnPublicSite(post);
+  return {
+    publicMirror: { requested: onPublicSite, approvedBy: null, approvedAt: null },
+    publicState: onPublicSite ? 'approved' : 'off',
+    publicApprover: null,
+  };
+}
+
+export function toAnnouncementView(
+  post: Announcement,
+  subject: Subject,
+  now: Date = clock.now(),
+): AnnouncementView {
   return {
     ...post,
     author: personRef(post.authorId),
     reviewer: post.reviewerId ? personRef(post.reviewerId) : null,
     chapterName: chapterName(post.chapterId),
     isRead: !!db.get('announcementReads', `${post.id}:${subject.userId}`),
+    ...publicMirrorFor(post, subject, now),
+    canApprovePublic: canApprovePublicMirror(subject, post, isAdultUser(subject.userId, now), now),
   };
 }
 

@@ -728,6 +728,7 @@
   "audience": {
     "scope": {
       "national": "National",
+      "europe": "Europe",
       "chapter": "Chapter",
       "multi_chapter": "Several chapters"
     },
@@ -872,7 +873,8 @@
       "published": "Published announcement",
       "returned": "Returned announcement to draft",
       "archived": "Archived announcement",
-      "restored": "Restored announcement"
+      "restored": "Restored announcement",
+      "public_approved": "Approved announcement for the public site"
     },
     "event": {
       "created": "Created event",

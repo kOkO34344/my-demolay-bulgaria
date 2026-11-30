@@ -6,8 +6,8 @@
       "eventDetail": "Подробности за събитието",
       "eventEdit": "Редактиране на събитие",
       "eventAttendance": "Присъствие",
-      "contentCreate": "Ново съобщение",
-      "contentEdit": "Редактиране на съобщение"
+      "contentCreate": "Нова публикация",
+      "contentEdit": "Редактиране на публикация"
     },
     "nav": {
       "profileAndSettings": "Профил и настройки",

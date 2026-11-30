@@ -11,7 +11,11 @@ import {
   isInAudience,
   matchesFeed,
   normalizeAudience,
+  isOnPublicSite,
   owningChapterId,
+  publicMirrorState,
+  publicSignOffBy,
+  resolvePublicMirror,
   selectAudience,
 } from './announcements';
 
@@ -54,6 +58,8 @@ function post(overrides: Partial<Announcement> = {}): Announcement {
     reviewNote: null,
     attachments: [],
     relatedIds: [],
+    photos: [],
+    publicMirror: { requested: false, approvedBy: null, approvedAt: null },
   };
   return { ...base, ...overrides };
 }
@@ -231,5 +237,109 @@ describe('workflow state machine', () => {
       ok: false,
       reason: 'translations_incomplete',
     });
+  });
+});
+
+describe('Europe audience', () => {
+  it('normalises like national content and has its own feed filter', () => {
+    const europe = normalizeAudience(audience('europe', ['ch-1', 'ch-2']));
+    expect(europe).toEqual(audience('europe'));
+    expect(owningChapterId(europe)).toBeNull();
+    expect(audienceAddressesChapter(europe, 'ch-1')).toBe(false);
+    expect(matchesFeed({ audience: europe }, 'europe', ['ch-1'])).toBe(true);
+    expect(matchesFeed({ audience: europe }, 'national', ['ch-1'])).toBe(false);
+    expect(matchesFeed({ audience: europe }, 'chapter', ['ch-1'])).toBe(false);
+    expect(matchesFeed({ audience: audience('national') }, 'europe', ['ch-1'])).toBe(false);
+  });
+
+  it('reaches every member and parent, like national content', () => {
+    const post = { audience: audience('europe'), chapterId: null, authorId: 'u-x' };
+    expect(isInAudience(S.active_member, post, NOW)).toBe(true);
+    expect(isInAudience(S.parent, post, NOW)).toBe(true);
+  });
+});
+
+describe('public news page sign-off', () => {
+  const signOff = (authorIsAdult: boolean, actorIsAdult: boolean, actorMayApprove: boolean) => ({
+    actorId: 'u-actor',
+    authorIsAdult,
+    actorIsAdult,
+    actorMayApprove,
+  });
+
+  it('an adult author needs no extra approval; a minor needs an adult approver', () => {
+    expect(publicSignOffBy(signOff(true, true, false))).toBe('u-actor');
+    expect(publicSignOffBy(signOff(true, true, true))).toBe('u-actor');
+    expect(publicSignOffBy(signOff(false, true, true))).toBe('u-actor');
+    expect(publicSignOffBy(signOff(false, true, false))).toBeNull();
+    expect(publicSignOffBy(signOff(false, false, true))).toBeNull();
+  });
+
+  it('an actor under 18 never signs off, not even an adult author’s post', () => {
+    expect(publicSignOffBy(signOff(true, false, false))).toBeNull();
+    expect(publicSignOffBy(signOff(true, false, true))).toBeNull();
+    expect(resolvePublicMirror(true, 'published', signOff(true, false, true), NOW)).toEqual({
+      requested: true,
+      approvedBy: null,
+      approvedAt: null,
+    });
+  });
+
+  it('only published posts carry a sign-off', () => {
+    expect(resolvePublicMirror(false, 'published', signOff(true, true, true), NOW)).toEqual({
+      requested: false,
+      approvedBy: null,
+      approvedAt: null,
+    });
+    expect(resolvePublicMirror(true, 'draft', signOff(true, true, true), NOW)).toEqual({
+      requested: true,
+      approvedBy: null,
+      approvedAt: null,
+    });
+    expect(resolvePublicMirror(true, 'published', signOff(true, true, true), NOW)).toEqual({
+      requested: true,
+      approvedBy: 'u-actor',
+      approvedAt: NOW.toISOString(),
+    });
+  });
+
+  it('states: off, waiting for an adult, approved; on the public site only when published', () => {
+    const requested = { requested: true, approvedBy: null, approvedAt: null };
+    const approved = { requested: true, approvedBy: 'u-a', approvedAt: NOW.toISOString() };
+    expect(publicMirrorState(post())).toBe('off');
+    expect(publicMirrorState(post({ publicMirror: requested }))).toBe('awaiting_adult');
+    expect(publicMirrorState(post({ publicMirror: approved }))).toBe('approved');
+    expect(isOnPublicSite(post({ status: 'published', publicMirror: approved }))).toBe(true);
+    expect(isOnPublicSite(post({ status: 'archived', publicMirror: approved }))).toBe(false);
+  });
+
+  it('publishing records the given approver; leaving "published" drops the sign-off', () => {
+    const requested = { requested: true, approvedBy: null, approvedAt: null };
+    const published = applyAnnouncementTransition(
+      post({ status: 'submitted', publicMirror: requested }),
+      'publish',
+      { actorId: 'u-advisor', now: NOW, publicApproverId: 'u-advisor' },
+    );
+    expect(published.ok && published.post.publicMirror.approvedBy).toBe('u-advisor');
+    const waiting = applyAnnouncementTransition(
+      post({ status: 'draft', publicMirror: requested }),
+      'publish',
+      { actorId: 'u-s01', now: NOW, publicApproverId: null },
+    );
+    expect(waiting.ok && waiting.post.publicMirror.approvedBy).toBeNull();
+    const notRequested = applyAnnouncementTransition(post({ status: 'draft' }), 'publish', {
+      actorId: 'u-advisor',
+      now: NOW,
+      publicApproverId: 'u-advisor',
+    });
+    expect(notRequested.ok && notRequested.post.publicMirror.approvedBy).toBeNull();
+
+    const approved = { requested: true, approvedBy: 'u-a', approvedAt: NOW.toISOString() };
+    const restored = applyAnnouncementTransition(
+      post({ status: 'archived', publicMirror: approved }),
+      'restore',
+      { actorId: 'u-advisor', now: NOW },
+    );
+    expect(restored.ok && restored.post.publicMirror).toEqual(requested);
   });
 });

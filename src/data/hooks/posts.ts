@@ -96,6 +96,9 @@ export const useArchivePost = () =>
   usePostCommand((postId: ID) => repositories.posts.archive(postId));
 export const useRestorePost = () =>
   usePostCommand((postId: ID) => repositories.posts.restore(postId));
+/** An adult approver signs a published post off for the public news page. */
+export const useApprovePublicPost = () =>
+  usePostCommand((postId: ID) => repositories.posts.approvePublic(postId));
 
 /** Marks a post read (optimistic: flips isRead on the cached detail and feeds). */
 export function useMarkPostRead() {

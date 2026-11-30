@@ -6,6 +6,7 @@ import type {
   Audience,
   ID,
   Locale,
+  PostPhoto,
   TranslationState,
 } from '@/domain';
 import type { ReadReceipt } from '@/data/store/schema';
@@ -38,6 +39,9 @@ interface PostSeed {
   updatedAt?: [number, string];
   attachments?: AttachmentMeta[];
   relatedIds?: ID[];
+  photos?: PostPhoto[];
+  /** Asked for the public news page; `approvedBy` signs it off (published posts only). */
+  publicMirror?: { approvedBy: ID | null; approvedAt?: [number, string] };
 }
 
 const national = (visibility: Audience['visibility'] = 'all_members'): Audience => ({
@@ -50,6 +54,50 @@ const chapter = (id: ID, visibility: Audience['visibility'] = 'all_members'): Au
   chapterIds: [id],
   visibility,
 });
+
+/** Seeded photos are landmarks from public/images (no people: photos of members need consent). */
+const PHOTOS = {
+  tsarevets: {
+    id: 'photo-tsarevets-walls',
+    src: '/images/veliko-tarnovo-tsarevets-walls.jpg',
+    width: 1200,
+    height: 1600,
+    alt: {
+      en: 'The stone walls of the Tsarevets fortress climbing the hill above Veliko Tarnovo',
+      bg: 'Каменните стени на крепостта Царевец по хълма над Велико Търново',
+    },
+  },
+  nevskyDome: {
+    id: 'photo-nevsky-dome',
+    src: '/images/sofia-alexander-nevsky-dome.jpg',
+    width: 1920,
+    height: 1281,
+    alt: {
+      en: 'The golden domes of the Alexander Nevsky Cathedral in Sofia under a blue sky',
+      bg: 'Златните куполи на катедралата „Св. Александър Невски“ в София под синьо небе',
+    },
+  },
+  nevskyBelltower: {
+    id: 'photo-nevsky-belltower',
+    src: '/images/sofia-alexander-nevsky-belltower.jpg',
+    width: 1280,
+    height: 1910,
+    alt: {
+      en: 'The bell tower of the Alexander Nevsky Cathedral seen from below',
+      bg: 'Камбанарията на катедралата „Св. Александър Невски“, погледната отдолу',
+    },
+  },
+  vitosha: {
+    id: 'photo-vitosha',
+    src: '/images/vitosha-from-sofia.jpg',
+    width: 1920,
+    height: 1082,
+    alt: {
+      en: 'Vitosha mountain rising behind the rooftops of Sofia',
+      bg: 'Планината Витоша зад покривите на София',
+    },
+  },
+} satisfies Record<string, PostPhoto>;
 
 const POSTS: PostSeed[] = [
   // ---------------------------------------------------------------- national, published
@@ -405,6 +453,78 @@ This is also a good opportunity to get to know members from another chapter — 
 Това е и добра възможност да се запознаете с членове от друга обител – националният екип се надява да има още много подобни съвместни инициативи.`,
     },
   },
+  // ---------------------------------------------------------------- Europe, published
+  {
+    id: 'ann-eu-leadership-weekend',
+    status: 'published',
+    audience: { scope: 'europe', chapterIds: [], visibility: 'all_members' },
+    authorId: 'u-national-officer',
+    createdAt: [-6, '10:00'],
+    publishedAt: [-5, '12:00'],
+    photos: [PHOTOS.nevskyDome, PHOTOS.nevskyBelltower],
+    en: {
+      title: 'DeMolay Europe: leadership weekend in Sofia next spring',
+      summary:
+        'Chapters from across Region 10 will meet in Sofia for a weekend of leadership workshops. Bulgaria hosts for the first time.',
+      body: `DeMolay Europe has chosen Sofia for next spring's regional leadership weekend. Members and advisors from chapters across Region 10 will spend two days in workshops on public speaking, project planning and service.
+
+It is the first time Bulgaria hosts a regional gathering. Our members will guide the visitors around the city centre on Saturday afternoon, including the Alexander Nevsky Cathedral.
+
+The national office will share the programme and how to register as soon as DeMolay Europe publishes it. Members under 18 will need their parents' consent, as for every overnight event.
+
+If you would like to help with the welcome team, tell your Chapter Chairman.`,
+    },
+    bg: {
+      title: 'DeMolay Europe: уикенд за лидерство в София следващата пролет',
+      summary:
+        'Обители от целия Регион 10 ще се срещнат в София за уикенд с работилници за лидерство. България е домакин за първи път.',
+      body: `DeMolay Europe избра София за регионалния уикенд за лидерство следващата пролет. Членове и съветници от обители в целия Регион 10 ще прекарат два дни в работилници за публично говорене, планиране на проекти и служене.
+
+За първи път България е домакин на регионална среща. В събота следобед нашите членове ще разведат гостите из центъра на града, включително до катедралата „Св. Александър Невски“.
+
+Националният офис ще сподели програмата и начина за записване веднага щом DeMolay Europe я публикува. Членовете под 18 години ще се нуждаят от съгласие на родителите си, както при всяко мероприятие с нощувка.
+
+Ако искате да помогнете в екипа по посрещането, кажете на председателя на вашата обител.`,
+    },
+  },
+  // ------------------------------------------- ch-1 Sofia, published, waiting for an adult sign-off
+  {
+    // Written by a member under 18 and published by the Master Councillor, who may publish but not
+    // approve: the post is live for members and waits for an adult before it may go public.
+    id: 'ann-ch1-vitosha-hike',
+    status: 'published',
+    audience: chapter('ch-1'),
+    authorId: 'u-s02',
+    reviewerId: 'u-s01',
+    createdAt: [-2, '17:00'],
+    publishedAt: [-1, '18:30'],
+    photos: [PHOTOS.vitosha],
+    publicMirror: { approvedBy: null },
+    en: {
+      title: 'Autumn hike on Vitosha',
+      summary:
+        'An easy day hike from Aleko to Cherni Vrah for members, parents and friends. Advisors lead the group.',
+      body: `Our autumn hike takes us from Aleko hut to Cherni Vrah, the highest point of Vitosha. The route is easy to moderate and takes about four hours there and back with breaks.
+
+Two advisors lead the group, and we keep together the whole way. Bring warm layers, a rain jacket, water and a packed lunch. Proper hiking shoes are a must.
+
+Members under 18 need their parents' consent for the trip. Parents and friends are welcome to join us.
+
+Reply in the Events section so we can plan transport to Aleko.`,
+    },
+    bg: {
+      title: 'Есенен преход на Витоша',
+      summary:
+        'Лек еднодневен преход от Алеко до Черни връх за членове, родители и приятели. Съветници водят групата.',
+      body: `Есенният ни преход ще ни отведе от хижа „Алеко“ до Черни връх, най-високата точка на Витоша. Маршрутът е лек до умерен и отнема около четири часа в двете посоки с почивките.
+
+Двама съветници водят групата и вървим заедно през цялото време. Носете топли дрехи, яке за дъжд, вода и храна за обяд. Подходящите туристически обувки са задължителни.
+
+Членовете под 18 години се нуждаят от съгласие на родителите си за прехода. Родители и приятели са добре дошли да се присъединят.
+
+Отговорете в раздел „Събития“, за да организираме транспорта до Алеко.`,
+    },
+  },
   // ---------------------------------------------------------------- ch-1 Sofia, published
   {
     id: 'ann-ch1-installation',
@@ -456,6 +576,7 @@ Reply in the Events section so we know how many guests to expect — places in t
     audience: chapter('ch-1'),
     authorId: 'u-officer',
     reviewerId: 'u-advisor',
+    publicMirror: { approvedBy: 'u-advisor', approvedAt: [-12, '18:00'] },
     createdAt: [-14, '17:00'],
     submittedAt: [-13, '19:30'],
     publishedAt: [-12, '18:00'],
@@ -660,6 +781,7 @@ Thank you to everyone who came. We plan to make the clean-up a regular part of o
     audience: chapter('ch-5'),
     authorId: 'u-t01',
     reviewerId: 'u-t02',
+    photos: [PHOTOS.tsarevets],
     createdAt: [-11, '18:00'],
     submittedAt: [-10, '19:00'],
     publishedAt: [-9, '18:30'],
@@ -830,6 +952,7 @@ If you would like to make cards or small gifts in advance, bring them to the mee
     status: 'submitted',
     audience: chapter('ch-1'),
     authorId: 'u-s01',
+    publicMirror: { approvedBy: null },
     createdAt: [-3, '16:00'],
     submittedAt: [-2, '17:40'],
     translationStatus: { bg: 'needs_review' },
@@ -977,6 +1100,14 @@ export function seedAnnouncements(ctx: SeedContext): Announcement[] {
       reviewNote: s.reviewNote ?? null,
       attachments: s.attachments ?? [],
       relatedIds: s.relatedIds ?? [],
+      photos: s.photos ?? [],
+      publicMirror: s.publicMirror
+        ? {
+            requested: true,
+            approvedBy: s.publicMirror.approvedBy,
+            approvedAt: time(ctx, s.publicMirror.approvedAt),
+          }
+        : { requested: false, approvedBy: null, approvedAt: null },
     };
   });
 }

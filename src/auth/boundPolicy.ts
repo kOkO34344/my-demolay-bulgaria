@@ -1,6 +1,7 @@
 import type {
   Announcement,
   Audience,
+  AudienceScope,
   Event,
   ID,
   Permission,
@@ -103,7 +104,7 @@ export function bindPolicy(subject: Subject | null) {
     canManageMappings: () => policy.canManageMappings(subject),
     allowedScopesFor: (permission?: Permission, allChapterIds?: ID[]) =>
       policy.allowedScopesFor(subject, permission, allChapterIds),
-    isLeadershipFor: (scope: 'national' | 'chapter' | 'multi_chapter', chapterIds: ID[]) =>
+    isLeadershipFor: (scope: AudienceScope, chapterIds: ID[]) =>
       policy.isLeadershipFor(subject, scope, chapterIds),
   };
 }

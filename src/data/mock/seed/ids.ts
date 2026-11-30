@@ -57,6 +57,15 @@ export const SEED_IDS = {
     /** Multi-chapter (Plovdiv + Burgas) announcement. */
     multiChapter: 'ann-multi-service-weekend',
     archived: 'ann-nat-archived-camp',
+    /** Post from DeMolay Europe (audience 'europe') with two photos. */
+    europe: 'ann-eu-leadership-weekend',
+    /**
+     * ch-1 post by a member under 18, published by the Master Councillor (may publish, not approve):
+     * waits for an adult (the advisor demo user) to sign it off for the public site.
+     */
+    publicAwaitingAdult: 'ann-ch1-vitosha-hike',
+    /** ch-1 post on the public site (approved by the advisor demo user). */
+    publicApproved: 'ann-ch1-food-drive',
   },
   resources: {
     chapterSpecific: 'res-ch1-welcome-pack',

@@ -72,6 +72,22 @@ export const DEMO_PERSONA_DEFINITIONS: Record<DemoPersonaId, DemoPersona> = {
   },
 };
 
+/** Persona of each demo account (by user id). Kept apart from the credentials so production bundles never carry them. */
+const DEMO_USER_PERSONAS: Readonly<Record<string, DemoPersonaId>> = {
+  'u-member': 'active_member',
+  'u-parent': 'parent',
+  'u-officer': 'chapter_secretary',
+  'u-advisor': 'chapter_chairman',
+  'u-treasurer': 'chapter_treasurer',
+  'u-national-officer': 'national_coordinator',
+  'u-admin': 'sysadmin',
+};
+
+/** The demo persona a demo account represents (null for any other account). */
+export function personaOfUser(userId: ID): DemoPersonaId | null {
+  return DEMO_USER_PERSONAS[userId] ?? null;
+}
+
 export function isDemoPersona(value: unknown): value is DemoPersonaId {
   return typeof value === 'string' && (DEMO_PERSONAS as readonly string[]).includes(value);
 }

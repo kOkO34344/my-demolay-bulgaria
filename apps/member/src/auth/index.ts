@@ -65,6 +65,7 @@ export {
   isDemoPersona,
   personaDescriptionKey,
   personaLabelKey,
+  personaOfUser,
   personaRoles,
   type DemoPersona,
   type DemoPersonaId,
@@ -74,7 +75,6 @@ export {
   DEMO_CREDENTIALS,
   getDemoCredentials,
   demoCredentialForPersona,
-  personaOfUser,
   type DemoCredential,
 } from './demoCredentials';
 export * from './schemas';

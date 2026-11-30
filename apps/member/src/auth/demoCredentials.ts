@@ -61,8 +61,3 @@ export function demoCredentialForPersona(persona: DemoPersonaId): DemoCredential
   if (!credential) throw new Error(`No demo credential for persona ${persona}`);
   return credential;
 }
-
-/** The demo persona a demo account represents (null for any other account). */
-export function personaOfUser(userId: ID): DemoPersonaId | null {
-  return DEMO_CREDENTIALS.find((c) => c.userId === userId)?.persona ?? null;
-}

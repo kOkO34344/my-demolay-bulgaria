@@ -4,7 +4,7 @@ import {
   passwordResetRequestSchema,
   zodFieldErrors,
 } from '@/auth/schemas';
-import { personaOfUser } from '@/auth/demoCredentials';
+import { personaOfUser } from '@/auth/demoPersonas';
 import { demoOverrideFor } from '@/auth/demoPersonas';
 import { isDemoModeEnabled, primaryRole } from '@/auth/subject';
 import {

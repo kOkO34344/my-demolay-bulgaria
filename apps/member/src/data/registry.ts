@@ -1,7 +1,6 @@
 import { createApiClient } from '@/data/api/apiClient';
 import { createApiRepositories } from '@/data/api/repositories';
 import { toAppError } from '@/data/errors';
-import { createMockRepositories } from '@/data/mock';
 import type { Repositories } from '@/data/repositories';
 import { env, type DataSource } from '@/lib/env';
 
@@ -43,12 +42,19 @@ export function withTypedErrors(repositories: Repositories): Repositories {
   return result as Repositories;
 }
 
-export function createRepositories(source: DataSource = env.dataSource): Repositories {
-  const raw =
-    source === 'api'
-      ? createApiRepositories(createApiClient({ baseUrl: env.apiBaseUrl }))
-      : createMockRepositories();
-  return withTypedErrors(raw);
+export async function createRepositories(
+  source: DataSource = env.dataSource,
+): Promise<Repositories> {
+  if (source === 'api') {
+    return withTypedErrors(createApiRepositories(createApiClient({ baseUrl: env.apiBaseUrl })));
+  }
+  // Mock code is only reachable through this import. Builds with VITE_DATA_SOURCE=api replace the
+  // literal below, so the bundler drops the branch together with the mock repositories and seed.
+  if (import.meta.env.VITE_DATA_SOURCE === 'api') {
+    throw new Error('Mock repositories are not part of this build');
+  }
+  const { createMockRepositories } = await import('@/data/mock');
+  return withTypedErrors(createMockRepositories());
 }
 
-export const repositories: Repositories = createRepositories();
+export const repositories: Repositories = await createRepositories();

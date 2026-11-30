@@ -27,7 +27,7 @@ describe('API client (FastAPI migration path)', () => {
   it('fails clearly when no backend is configured', async () => {
     const api = createApiClient({ baseUrl: null });
     await expect(api.get('/posts')).rejects.toBeInstanceOf(ApiUnavailableError);
-    const repos = createRepositories('api');
+    const repos = await createRepositories('api');
     await expect(repos.posts.list()).rejects.toMatchObject({
       code: 'api_unavailable',
       endpoint: 'GET /posts/feed',

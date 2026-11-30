@@ -1,6 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { resetDemoData } from '@/data/store/db';
 import { env } from '@/lib/env';
 
 /**
@@ -11,8 +10,11 @@ export function useResetDemoData() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: async () => {
-      await Promise.resolve();
-      if (env.dataSource === 'mock') resetDemoData({ keepSession: true });
+      // The literal check lets the bundler drop the store (and its seed) from non-mock builds.
+      if (import.meta.env.VITE_DATA_SOURCE !== 'api' && env.dataSource === 'mock') {
+        const { resetDemoData } = await import('@/data/store/db');
+        resetDemoData({ keepSession: true });
+      }
     },
     onSuccess: () => client.resetQueries(),
   });

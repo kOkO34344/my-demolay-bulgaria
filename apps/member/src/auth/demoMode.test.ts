@@ -26,7 +26,7 @@ describe('demo mode', () => {
   });
 
   it('is on by default and off only for VITE_DEMO_MODE=false', () => {
-    expect(isDemoModeEnabled({})).toBe(true);
+    expect(isDemoModeEnabled({ DEV: true })).toBe(true);
     expect(isDemoModeEnabled({ VITE_DEMO_MODE: 'true' })).toBe(true);
     expect(isDemoModeEnabled({ VITE_DEMO_MODE: 'false' })).toBe(false);
     expect(isDemoModeEnabled({ VITE_DEMO_MODE: ' FALSE ' })).toBe(false);

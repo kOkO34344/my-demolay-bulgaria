@@ -25,7 +25,7 @@ function renderLogin(options: { lang?: 'en' | 'bg'; demoMode?: boolean; route?: 
 }
 
 describe('LoginPage', () => {
-  it('looks production-like by default: no demo accounts visible', () => {
+  it('looks production-like by default: no demo accounts visible', async () => {
     renderLogin();
     expect(screen.getByRole('heading', { level: 1, name: 'Sign in' })).toBeInTheDocument();
     expect(screen.getByLabelText('Username')).toBeInTheDocument();
@@ -35,7 +35,7 @@ describe('LoginPage', () => {
       'href',
       '/forgot-password',
     );
-    const disclosure = screen.getByRole('button', { name: 'Demo access' });
+    const disclosure = await screen.findByRole('button', { name: 'Demo access' });
     expect(disclosure).toHaveAttribute('aria-expanded', 'false');
     expect(screen.queryByRole('button', { name: /member\.demo/ })).not.toBeInTheDocument();
   });
@@ -97,7 +97,7 @@ describe('LoginPage', () => {
 
   it('reveals seven demo accounts; choosing one fills the form (no auto-submit) and focuses Sign in', async () => {
     const { user } = renderLogin();
-    const disclosure = screen.getByRole('button', { name: 'Demo access' });
+    const disclosure = await screen.findByRole('button', { name: 'Demo access' });
     await user.click(disclosure);
     expect(disclosure).toHaveAttribute('aria-expanded', 'true');
     const list = screen.getByRole('list', { name: 'Demo accounts' });
@@ -112,7 +112,7 @@ describe('LoginPage', () => {
 
   it('signs in and continues to the requested page', async () => {
     const { user } = renderLogin({ route: '/login?redirect=%2Fevents' });
-    await user.click(screen.getByRole('button', { name: 'Demo access' }));
+    await user.click(await screen.findByRole('button', { name: 'Demo access' }));
     await user.click(screen.getByRole('button', { name: /^Active member/ }));
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
     expect(await screen.findByText('Events screen')).toBeInTheDocument();
@@ -120,7 +120,7 @@ describe('LoginPage', () => {
 
   it('ignores unsafe redirect targets', async () => {
     const { user } = renderLogin({ route: '/login?redirect=%2F%2Fevil.example' });
-    await user.click(screen.getByRole('button', { name: 'Demo access' }));
+    await user.click(await screen.findByRole('button', { name: 'Demo access' }));
     await user.click(screen.getByRole('button', { name: /^Active member/ }));
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
     expect(await screen.findByText('Home screen')).toBeInTheDocument();
@@ -134,7 +134,7 @@ describe('LoginPage', () => {
   it('has no detectable accessibility violations (closed and open)', async () => {
     const { container, user } = renderLogin();
     expect(summarizeViolations(await axeViolations(container))).toEqual([]);
-    await user.click(screen.getByRole('button', { name: 'Demo access' }));
+    await user.click(await screen.findByRole('button', { name: 'Demo access' }));
     expect(summarizeViolations(await axeViolations(container))).toEqual([]);
   });
 });

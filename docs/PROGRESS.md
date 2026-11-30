@@ -24,7 +24,7 @@ Working rules (agreed 2026-11-30):
 | Last updated | 2026-11-30 |
 | Current milestone | **M0**: finish the feed editor branch |
 | Branch | `feature/feed-editor-approval` |
-| In flight | M0 PR open for review |
+| In flight | M0 in review (PR #5); M1 starting on `milestone/M1-foundation` (stacked on M0) |
 | Next | M1 Foundation on `milestone/M1-foundation` |
 
 ## Architecture (decided 2026-11-30)
@@ -49,7 +49,7 @@ Working rules (agreed 2026-11-30):
 
 | # | Milestone | Depends on | Status | PR |
 |---|---|---|---|---|
-| M0 | Finish feed editor branch: fix 3 failing tests, content e2e spec, commit, PR | — | **In review** | (PR link below) |
+| M0 | Finish feed editor branch: fix 3 failing tests, content e2e spec, commit, PR | — | **In review** | [#5](https://github.com/kOkO34344/my-demolay-bulgaria/pull/5) |
 | M1 | Foundation: monorepo, CI, branch protection, CSP/HSTS, env hardening, mock out of prod bundle, Sentry EU, CLAUDE.md + `.claude/` agents and workflows | M0 | Not started | |
 | M2a | Screens: profile (password change), notifications page and preferences, resources and rituals, My Chapter and directory, members roster | M1 | Not started | |
 | M2b | Screens: event editor, attendance sheet, seven obligatory days, officer workspace, helpdesk (domain, mock, screens), global search | M1 | Not started | |

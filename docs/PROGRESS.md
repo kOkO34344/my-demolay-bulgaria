@@ -22,10 +22,10 @@ Working rules (agreed 2026-11-30):
 | | |
 |---|---|
 | Last updated | 2026-11-30 |
-| Current milestone | **M0**: finish the feed editor branch |
-| Branch | `feature/feed-editor-approval` |
-| In flight | M0 in review (PR #5); M1 starting on `milestone/M1-foundation` (stacked on M0) |
-| Next | M1 Foundation on `milestone/M1-foundation` |
+| Current milestone | **M1**: Foundation (spec: [milestones/M1.md](milestones/M1.md)) |
+| Branch | `milestone/M1-foundation` (stacked on M0, `feature/feed-editor-approval`) |
+| In flight | M0 in review (PR #5). M1 built, reviewed and green; M1 PR opening (stacked on #5) |
+| Next | Owner merges #5, then M1. Then spec M2a and M3 and run them in parallel. Required CI checks are added to the `main` ruleset after M1 merges |
 
 ## Architecture (decided 2026-11-30)
 
@@ -50,7 +50,7 @@ Working rules (agreed 2026-11-30):
 | # | Milestone | Depends on | Status | PR |
 |---|---|---|---|---|
 | M0 | Finish feed editor branch: fix 3 failing tests, content e2e spec, commit, PR | — | **In review** | [#5](https://github.com/kOkO34344/my-demolay-bulgaria/pull/5) |
-| M1 | Foundation: monorepo, CI, branch protection, CSP/HSTS, env hardening, mock out of prod bundle, Sentry EU, CLAUDE.md + `.claude/` agents and workflows | M0 | Not started | |
+| M1 | Foundation: monorepo, CI, branch protection, CSP/HSTS, env hardening, mock out of prod bundle, Sentry EU, CLAUDE.md + `.claude/` agents and workflows | M0 | **In review** | [#6](https://github.com/kOkO34344/my-demolay-bulgaria/pull/6) (stacked on #5) |
 | M2a | Screens: profile (password change), notifications page and preferences, resources and rituals, My Chapter and directory, members roster | M1 | Not started | |
 | M2b | Screens: event editor, attendance sheet, seven obligatory days, officer workspace, helpdesk (domain, mock, screens), global search | M1 | Not started | |
 | M2c | Admin console: roles and special assignments, audit log, chapters, translations, DI-export CSV import (replacing "sync") | M1 | Not started | |
@@ -62,21 +62,37 @@ Working rules (agreed 2026-11-30):
 | M11–M13 | Phase 3: library + video, messaging with moderation, alumni and donors, transparency | Phase 2 | Not started | |
 | M14 | Phase 4: export from the rented app, verify, switch off | Phase 3 | Not started | |
 
-## Current milestone checklist: M0
+## Current milestone checklist: M1 (full spec in [milestones/M1.md](milestones/M1.md))
 
-- [x] Fix the 3 failing tests in `src/features/content/pages/ContentPages.test.tsx`. Two used the old photo label; the third was an `it.fails` bug test for a minor's edit keeping the public sign-off, and the bug is now fixed, so it is a normal test.
-- [x] Add a Playwright e2e spec for content (`e2e/content.spec.ts`): write → submit → publish → member reads it
-- [x] Typecheck, lint, Prettier, unit (784/784) and e2e (12/12) all green
-- [x] Commit on `feature/feed-editor-approval` and open the PR
+- [x] M1.0 Workspace move: the app is in `apps/member`, the root `package.json` has npm workspaces, versions are unchanged, 784/784 unit and 12/12 e2e pass
+- [x] M1.6 Agent setup:
+  - `CLAUDE.md`
+  - `.claude/settings.json` (subagent model Sonnet 5.5, worktrees from HEAD)
+  - `.claude/agents/*` (Sonnet)
+  - `.claude/workflows/build-milestone.js`
+  - `E2E_PORT` for parallel e2e runs
+- [x] M1.7 DECISIONS.md entry: production architecture
+- [x] M1.1 `ci`: GitHub Actions (quality, e2e, bundle), Dependabot, CODEOWNERS (`* @kOkO34344`), PR template, `.nvmrc` (24)
+- [x] M1.2 `headers`: CSP with an inline-script hash, HSTS (no preload), COOP/CORP; the same headers on `vite preview`, so e2e runs under the production CSP
+- [x] M1.3 `bundle`: demo mode defaults to `DEV` (off in production builds), build-time env validation, mock/seed/credentials out of `api` builds, `npm run check:bundle`
+- [x] M1.4 `monitoring`: Sentry (EU only) loaded only with a DSN, PII scrubbing of events, breadcrumbs and spans, React root error hooks
+- [x] Review and fix (workflow `wf_5919c521-252`, plus one orchestrator fix); PROGRESS.md updated; M1 PR opened
+- [x] Protect `main`: ruleset 28409370 (PR, 1 approval + code owner, owner may bypass only through a PR, no force push or deletion)
+- [ ] After M1 merges: add the required checks `quality`, `e2e`, `bundle` to ruleset 28409370
+
+## Done milestones
+
+- **M0** (PR #5, in review): post editor, approval queue, photos and public sign-off. 784/784 unit, 12/12 e2e.
+- **M1** (PR #6, in review): foundation. 810/810 unit, 12/12 e2e under the production CSP, `check:bundle` clean.
 
 ## Known issues to fix (from the 2026-11-30 audit)
 
 **Production blockers (M1):**
-- [ ] No CI. `main` is not branch-protected.
-- [ ] No CSP or HSTS in `vercel.json`.
-- [ ] No error reporting (no Sentry, no `onUncaughtError`).
-- [ ] `VITE_DEMO_MODE` defaults on (`src/lib/env.ts`).
-- [ ] Seed data and plaintext demo passwords ship in every bundle, through static imports in `src/data/registry.ts`, `src/data/store/db.ts`, `src/auth/AuthProvider.tsx` and `src/data/hooks/demo.ts`.
+- [x] No CI; `main` is not protected. **Fixed:** CI in M1, and ruleset 28409370 on `main`.
+- [x] No CSP or HSTS in `vercel.json`. **Fixed in M1.**
+- [x] No error reporting. **Fixed in M1:** Sentry EU (opt-in by DSN) and React root error hooks.
+- [x] `VITE_DEMO_MODE` defaults on. **Fixed in M1:** it now defaults to `DEV`.
+- [x] Seed data and plaintext demo passwords ship in every bundle. **Fixed in M1** for non-mock builds; CI's `bundle` job checks it.
 - [ ] The API layer (`src/data/api/*`) targets FastAPI REST rather than Supabase. It will be replaced in M4.
 
 **Logic bugs to fix in the real backend (M3/M4), not port:**
@@ -102,6 +118,11 @@ Working rules (agreed 2026-11-30):
 - [ ] Docker Desktop running locally (needed for `npx supabase` from M3)
 - Running cost estimate: €55–75 a month, against the €100 cap.
 
+**Collaborators (decided 2026-11-30):**
+- The repo stays on `kOkO34344`'s account.
+- The owner (`kOkO34344`) is the product owner who approves merges.
+- [ ] The other collaborators' GitHub usernames, from the owner. Invite them with Write access after the owner confirms.
+
 **Owed by the product owner / Executive Director:**
 - [ ] Subdomain layout: demolay.bg + my.demolay.bg (recommended)
 - [ ] OK to replace the "sync" engine with a CSV import of the DeMolay International export
@@ -111,11 +132,36 @@ Working rules (agreed 2026-11-30):
 - [ ] Crimson Pro Cyrillic fallback confirmation, and the jurisdictional logo
 - [ ] Where the enquiry form sends its data
 - [ ] Annual dues amounts and the Foundation Stripe account (Phase 2)
-- [ ] Whether the GitHub repository stays public
+- [x] Whether the GitHub repository stays public. **Decided 2026-11-30:** the owner makes it private. Note: rulesets on private repos owned by a personal account are enforced only with GitHub Pro.
 
 ---
 
 ## Session log
+
+### 2026-11-30: M1 Foundation built and reviewed
+
+**Done:**
+- Workspace move to `apps/member`.
+- Agent setup: CLAUDE.md, `.claude/`, and the `build-milestone` workflow.
+- **Workflow `wf_5919c521-252`.** 18 agents, all Sonnet 5.5; about 13 minutes.
+  - Four parallel builders (CI, headers, bundle, monitoring), each green in its own worktree. Integration merged all four with no conflicts.
+  - Review lenses: correctness had 0 findings; security had 1, refuted 2/2; ci-devex had 2; tests had 1.
+  - Fix round 1 applied the 3 confirmed findings: `e2e:install --with-deps`, the README script table, and Sentry init tests.
+- **Orchestrator review** found that tracing spans bypassed `beforeSend`. Added `scrubSpan` as `beforeSendSpan`, with a test.
+- Cleaned up the worktrees and merged item branches.
+- **`main` protected** by ruleset 28409370. The owner decided to keep the repo on their account, to be the approver, and to make it private.
+
+**Verification (orchestrator, final tree):**
+- Typecheck, lint and format pass.
+- Vitest: 55 files, 810/810.
+- Playwright: 12/12 (desktop + mobile, under the CSP).
+- `check:bundle` is clean, and its sanity mode detects the demo strings in mock builds.
+
+**Notes:**
+- `@sentry/react` is v11, which uses `dataCollection` instead of `sendDefaultPii`, and streams spans.
+- Under heavy parallel load, `ContentPages.test.tsx` timed out twice in builders. It passes alone and in full runs. Watch it in CI.
+
+**Next:** the owner merges #5, then the M1 PR. Then add the required checks to the ruleset, write the M2a and M3 specs, and run both workflows.
 
 ### 2026-11-30: M0 (feed editor branch finished)
 

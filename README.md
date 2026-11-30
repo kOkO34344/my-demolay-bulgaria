@@ -54,11 +54,11 @@ The production stack (Next.js, Supabase in Frankfurt, Vercel, Stripe, Resend) ap
 
 ## Getting started
 
-Requires Node 22.12 or later.
+Requires Node 22.12 or later. The repository is an npm workspace: run commands from the root.
 
 ```sh
 npm install
-cp .env.example .env.local   # optional
+cp apps/member/.env.example apps/member/.env.local   # optional
 npm run dev
 ```
 
@@ -66,28 +66,35 @@ Vite prints the local URL (usually http://localhost:5173).
 
 ### Environment variables
 
-Only `VITE_*` variables reach the browser, so never put secrets in them. See `.env.example`.
+Only `VITE_*` variables reach the browser, so never put secrets in them. See `apps/member/.env.example`.
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `VITE_DEMO_MODE` | `true` | Shows the demo login cards and the role switcher. Set to `false` for a production-like preview. |
-| `VITE_DATA_SOURCE` | `mock` | `mock` uses the in-memory repositories; `api` uses the placeholder API client. |
-| `VITE_API_BASE_URL` | empty | Base URL of a future backend (unused while the data source is `mock`). |
+| `VITE_DEMO_MODE` | `true` in `npm run dev` and tests, `false` in production builds | Shows the demo login cards and the role switcher. An explicit `true` or `false` wins. Production builds without it leave the demo credentials out of the bundle. |
+| `VITE_DATA_SOURCE` | `mock` | `mock` uses the in-memory repositories; `api` uses the placeholder API client and leaves all mock code and seed data out of the bundle. |
+| `VITE_API_BASE_URL` | empty | Base URL of the backend. Required (a valid http(s) URL) when `VITE_DATA_SOURCE=api`; `vite build` fails otherwise. |
 | `VITE_MOCK_LATENCY_MS` | `250-450` | Simulated network latency for mock data, as a number or a range. `0` makes it instant. |
+| `VITE_SENTRY_DSN` | empty | Optional Sentry DSN on an EU ingest host (`*.ingest.de.sentry.io`). Unset means no error reporting and no Sentry code loaded. Also `VITE_SENTRY_ENVIRONMENT` and `VITE_SENTRY_TRACES_SAMPLE_RATE`. |
+
+`vite build` fails on a malformed value of any of these. `npm run check:bundle -w @demolay-bg/member` builds with `VITE_DATA_SOURCE=api VITE_DEMO_MODE=false` and fails if demo credentials, seed data or mock code are in the output.
 
 ### Scripts
+
+Root scripts run in every workspace that defines them (today only `apps/member`).
 
 | Script | Purpose |
 |---|---|
 | `npm run dev` | Vite dev server |
-| `npm run build` | Typecheck and production build to `dist/` |
+| `npm run build` | Typecheck and production build to `apps/member/dist/` |
 | `npm run preview` | Serve the production build locally |
 | `npm run typecheck` | Run the TypeScript compiler |
 | `npm run lint` / `lint:fix` | ESLint (no warnings allowed) / auto-fix |
 | `npm run format` / `format:check` | Prettier write / check |
 | `npm test` | Unit and component tests (Vitest) |
 | `npm run test:watch` / `test:coverage` | Vitest in watch mode / with coverage |
-| `npm run test:e2e` / `test:e2e:ui` | Playwright smoke tests (`npm run e2e:install` first) / with the UI runner |
+| `npm run test:e2e` / `test:e2e:ui` | Playwright smoke tests / with the UI runner |
+| `npm run e2e:install` | Install Chromium for Playwright, with its system libraries (`--with-deps`; needs sudo on Linux) |
+| `npm run check:bundle` | Build with demo mode off and fail if demo or mock code is in the output |
 
 ## Demo accounts
 
@@ -112,37 +119,30 @@ For posts, sign in as `officer.demo`, open Content and write a post: it saves as
 ## Project structure
 
 ```
-├── docs/                   Project brief and local decisions
-├── e2e/                    Playwright end-to-end tests
-├── public/                 Static assets: brand logos, images, favicon, offline page
-├── src/
-│   ├── app/                Providers, query client, route table and router
-│   ├── auth/               Auth provider, roles, permissions, policy and route guards
-│   ├── components/
-│   │   ├── common/         Shared app components (tables, dialogs, form fields, states)
-│   │   ├── layout/         App shell: header, sidebar, mobile nav, protected routes
-│   │   └── ui/             shadcn/ui primitives
-│   ├── data/
-│   │   ├── api/            Placeholder API client and repositories
-│   │   ├── hooks/          TanStack Query hooks
-│   │   ├── mock/           Mock repositories, seed data, services and sync engine
-│   │   ├── repositories/   Repository interfaces
-│   │   └── store/          In-memory database persisted to sessionStorage
-│   ├── domain/             Types, Zod schemas and business rules
-│   ├── features/           Feature pages: home, news, events, chapter, resources,
-│   │                       notifications, profile, officer, content, members,
-│   │                       admin, access, sync, auth, shell
-│   ├── i18n/               Bulgarian and English translations and helpers
-│   ├── lib/                Routes, env, theme, storage and utilities
-│   ├── styles/             Global styles
-│   └── test/               Test setup
-├── .env.example            Documented environment variables
-├── vite.config.ts          Vite + PWA configuration
-├── vitest.config.ts        Unit test configuration
-├── playwright.config.ts    End-to-end test configuration
-└── vercel.json             Vercel build, rewrites and security headers
+├── apps/
+│   └── member/             The member area (Vite SPA), deployed to my.demolay.bg
+│       ├── e2e/            Playwright end-to-end tests
+│       ├── public/         Static assets: brand logos, images, favicon, offline page
+│       ├── src/
+│       │   ├── app/        Providers, query client, route table and router
+│       │   ├── auth/       Auth provider, roles, permissions, policy and route guards
+│       │   ├── components/ common/ (shared), layout/ (app shell), ui/ (shadcn/ui primitives)
+│       │   ├── data/       api/, hooks/ (TanStack Query), mock/ (mock backend), repositories/
+│       │   │               (interfaces), store/ (in-memory database in sessionStorage)
+│       │   ├── domain/     Types, Zod schemas and business rules
+│       │   ├── features/   Feature pages (home, news, events, content, members, admin, ...)
+│       │   ├── i18n/       Bulgarian and English translations and helpers
+│       │   ├── lib/        Routes, env, theme, storage and utilities
+│       │   ├── styles/     Global styles
+│       │   └── test/       Test setup
+│       ├── vite.config.ts, vitest.config.ts, playwright.config.ts, eslint.config.js
+│       └── vercel.json     Vercel build, rewrites and security headers
+├── docs/                   Brief, roadmap, decisions and PROGRESS.md (the production tracker)
+└── package.json            npm workspaces root; Prettier config is shared from here
 ```
+
+Planned: `apps/web` (Next.js public website, M5), `packages/*` (shared domain and brand code) and `supabase/` (database, RLS and edge functions, M3). See [docs/PROGRESS.md](docs/PROGRESS.md).
 
 ## Deployment
 
-The project is set up for [Vercel](https://vercel.com): `vercel.json` runs `npm ci` and `npm run build`, serves `dist/`, rewrites client-side routes to `index.html`, and sets cache and security headers. The site is marked `noindex, nofollow` while it is a prototype.
+The member app is set up for [Vercel](https://vercel.com) with the project's Root Directory set to `apps/member`: its `vercel.json` runs `npm ci` and `npm run build`, serves `dist/`, rewrites client-side routes to `index.html`, and sets cache and security headers. The site is marked `noindex, nofollow` while it is a prototype.

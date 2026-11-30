@@ -118,3 +118,24 @@ BRIEF.md › Phase 1: "Feed with approval flow. Posts with photos, scoped nation
 - Changing what the public page would show (the text, the audience, the request) needs a fresh sign-off. Leaving "published" (returning, withdrawing or restoring) drops the sign-off. Leadership-only posts cannot go public.
 - Photos stay in the member area and never go on the public site (BRIEF.md › Constraints 6). Up to six per post. Each needs a description in English and Bulgarian before the post is submitted or published, for screen readers. The editor reminds authors to add only photos of members with photo consent.
 - With no file storage yet, photos are shrunk in the browser to JPEGs of at most 1600 px and kept in the session database. The real backend uploads the original and serves resized copies. A session holding many photos can outgrow the browser's session storage, so a reload may then lose the newest changes.
+
+## 2026-11-30: Production architecture
+
+The project has the green light for production. As decided by the build team, and open to correction by the product owner:
+
+- **Monorepo (npm workspaces).** One repository holds the member area (`apps/member`), the public website (`apps/web`), shared code (`packages/*`) and the database (`supabase/`). This keeps the brief's "one codebase, two faces".
+- **The member area stays a Vite + React single-page app; it is not rewritten in Next.js.**
+  - The brief names Next.js for the stack. The member area is never indexed, so it gains nothing from server rendering.
+  - Rewriting it would delay every Phase 1 feature by weeks.
+  - Its data layer is already built to swap the mock backend for the real one behind the same repository interfaces.
+- **The public website is built with Next.js**, as the brief says, for search indexing, bilingual routes and the server-side enquiry form.
+- **Backend: Supabase in Frankfurt.**
+  - Auth: email and phone, both verified.
+  - Postgres with row level security on every table. This is the security boundary, so the screens only reflect it (brief constraint 3).
+  - Storage for photos and documents.
+  - Edge functions for email (Resend), SMS codes and ritual watermarking.
+  - The permission matrix is generated into the database from the same source as the app's policy, so the two cannot drift.
+- **Proposed addresses:** `demolay.bg` for the public site and `my.demolay.bg` for the member area. Two Vercel projects deploy from the one repository.
+- **Demo data stays out of production.** Builds for the real backend contain no demo accounts or seed data, and CI checks this. Demo mode is on only for local development and tests.
+- **Error reporting uses Sentry's EU region** with personal data removed before sending.
+- **Estimated running cost:** €55–75 a month at 100 users, under the €100 cap. Supabase Pro, Vercel Pro and the SMS volume make up most of it.

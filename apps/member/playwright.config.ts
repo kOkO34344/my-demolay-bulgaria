@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const PORT = 4173;
+/** E2E_PORT lets parallel runs (e.g. agents in separate worktrees) each preview on their own port. */
+const PORT = Number(process.env.E2E_PORT ?? 4173);
 const BASE_URL = `http://localhost:${PORT}`;
 /**
  * Optional browser channel, e.g. PLAYWRIGHT_CHANNEL=chrome to use the locally installed Google Chrome
@@ -12,7 +13,8 @@ const CHANNEL = process.env.PLAYWRIGHT_CHANNEL;
 /**
  * End-to-end tests (Chromium only).
  *  - `npm run e2e:install` once to fetch the Chromium build this Playwright version expects.
- *  - `npm run test:e2e` builds + previews the production bundle on :4173 (or reuses a running one locally).
+ *  - `npm run test:e2e` builds + previews the production bundle on :4173, or on $E2E_PORT (reuses a running
+ *    server on that port locally; `--strictPort` fails instead of drifting to another port).
  */
 export default defineConfig({
   testDir: './e2e',
@@ -54,7 +56,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'npm run build && npm run preview',
+    command: `npm run build && npm run preview -- --port ${PORT} --strictPort`,
     url: BASE_URL,
     reuseExistingServer: !process.env.CI,
     timeout: 240_000,

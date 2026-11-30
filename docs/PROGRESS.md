@@ -22,10 +22,10 @@ Working rules (agreed 2026-11-30):
 | | |
 |---|---|
 | Last updated | 2026-11-30 |
-| Current milestone | **M0**: finish the feed editor branch |
-| Branch | `feature/feed-editor-approval` |
-| In flight | M0 in review (PR #5); M1 starting on `milestone/M1-foundation` (stacked on M0) |
-| Next | M1 Foundation on `milestone/M1-foundation` |
+| Current milestone | **M1**: Foundation (spec: [milestones/M1.md](milestones/M1.md)) |
+| Branch | `milestone/M1-foundation` (stacked on M0, `feature/feed-editor-approval`) |
+| In flight | M0 in review (PR #5). M1: workspace move and agent setup done; `build-milestone` workflow running work items M1.1–M1.4 |
+| Next | Review the workflow result, open the M1 PR, then M2a / M3 in parallel |
 
 ## Architecture (decided 2026-11-30)
 
@@ -50,7 +50,7 @@ Working rules (agreed 2026-11-30):
 | # | Milestone | Depends on | Status | PR |
 |---|---|---|---|---|
 | M0 | Finish feed editor branch: fix 3 failing tests, content e2e spec, commit, PR | — | **In review** | [#5](https://github.com/kOkO34344/my-demolay-bulgaria/pull/5) |
-| M1 | Foundation: monorepo, CI, branch protection, CSP/HSTS, env hardening, mock out of prod bundle, Sentry EU, CLAUDE.md + `.claude/` agents and workflows | M0 | Not started | |
+| M1 | Foundation: monorepo, CI, branch protection, CSP/HSTS, env hardening, mock out of prod bundle, Sentry EU, CLAUDE.md + `.claude/` agents and workflows | M0 | **In progress** | |
 | M2a | Screens: profile (password change), notifications page and preferences, resources and rituals, My Chapter and directory, members roster | M1 | Not started | |
 | M2b | Screens: event editor, attendance sheet, seven obligatory days, officer workspace, helpdesk (domain, mock, screens), global search | M1 | Not started | |
 | M2c | Admin console: roles and special assignments, audit log, chapters, translations, DI-export CSV import (replacing "sync") | M1 | Not started | |
@@ -62,12 +62,26 @@ Working rules (agreed 2026-11-30):
 | M11–M13 | Phase 3: library + video, messaging with moderation, alumni and donors, transparency | Phase 2 | Not started | |
 | M14 | Phase 4: export from the rented app, verify, switch off | Phase 3 | Not started | |
 
-## Current milestone checklist: M0
+## Current milestone checklist: M1 (full spec in [milestones/M1.md](milestones/M1.md))
 
-- [x] Fix the 3 failing tests in `src/features/content/pages/ContentPages.test.tsx`. Two used the old photo label; the third was an `it.fails` bug test for a minor's edit keeping the public sign-off, and the bug is now fixed, so it is a normal test.
-- [x] Add a Playwright e2e spec for content (`e2e/content.spec.ts`): write → submit → publish → member reads it
-- [x] Typecheck, lint, Prettier, unit (784/784) and e2e (12/12) all green
-- [x] Commit on `feature/feed-editor-approval` and open the PR
+- [x] M1.0 Workspace move: the app is in `apps/member`, the root `package.json` has npm workspaces, versions are unchanged, 784/784 unit and 12/12 e2e pass
+- [x] M1.6 Agent setup:
+  - `CLAUDE.md`
+  - `.claude/settings.json` (subagent model Sonnet 5.5, worktrees from HEAD)
+  - `.claude/agents/*` (Sonnet)
+  - `.claude/workflows/build-milestone.js`
+  - `E2E_PORT` for parallel e2e runs
+- [x] M1.7 DECISIONS.md entry: production architecture
+- [ ] M1.1 `ci`: GitHub Actions (quality, e2e, bundle), Dependabot, CODEOWNERS, PR template, `.nvmrc`
+- [ ] M1.2 `headers`: CSP with an inline-script hash, HSTS, COOP/CORP; the same headers on `vite preview`, so e2e enforces them
+- [ ] M1.3 `bundle`: demo mode off in production builds, build-time env validation, mock and seed out of `api` builds, `check:bundle`
+- [ ] M1.4 `monitoring`: Sentry (EU) loaded only with a DSN, PII scrubbing, React root error hooks
+- [ ] Review and fix (workflow), PROGRESS.md updated, M1 PR opened
+- [ ] After M0 and M1 merge: protect `main` (PR + checks `quality`, `e2e`, `bundle`; 0 approvals until the product owner has a GitHub account)
+
+## Done milestones
+
+- **M0** (PR #5, in review): post editor, approval queue, photos and public sign-off. 784/784 unit, 12/12 e2e.
 
 ## Known issues to fix (from the 2026-11-30 audit)
 

@@ -27,3 +27,7 @@ npm-debug.log*
 .idea
 .vscode/*
 !.vscode/extensions.json
+
+# Claude Code (shared settings, agents and workflows are committed)
+.claude/settings.local.json
+.claude/worktrees/

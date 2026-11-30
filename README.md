@@ -74,6 +74,7 @@ Only `VITE_*` variables reach the browser, so never put secrets in them. See `ap
 | `VITE_DATA_SOURCE` | `mock` | `mock` uses the in-memory repositories; `api` uses the placeholder API client. |
 | `VITE_API_BASE_URL` | empty | Base URL of a future backend (unused while the data source is `mock`). |
 | `VITE_MOCK_LATENCY_MS` | `250-450` | Simulated network latency for mock data, as a number or a range. `0` makes it instant. |
+| `VITE_SENTRY_DSN` | empty | Optional Sentry DSN on an EU ingest host (`*.ingest.de.sentry.io`). Unset means no error reporting and no Sentry code loaded. Also `VITE_SENTRY_ENVIRONMENT` and `VITE_SENTRY_TRACES_SAMPLE_RATE`. |
 
 ### Scripts
 

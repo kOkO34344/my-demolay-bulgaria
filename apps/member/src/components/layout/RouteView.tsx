@@ -8,6 +8,7 @@ import { RequirePermission } from '@/auth';
 import { ErrorState, OfflineState } from '@/components/common/ErrorState';
 import { PageSkeleton } from '@/components/common/LoadingSkeletons';
 import { PermissionDenied } from '@/components/common/PermissionDenied';
+import { reportError } from '@/lib/monitoring';
 
 /** Lazy chunk failed to download (offline, or a new deployment replaced the hashed file). */
 function isChunkLoadError(error: unknown): boolean {
@@ -63,7 +64,11 @@ export function RouteView({
 }) {
   const location = useLocation();
   const content = (
-    <ErrorBoundary FallbackComponent={RouteErrorFallback} resetKeys={[location.pathname]}>
+    <ErrorBoundary
+      FallbackComponent={RouteErrorFallback}
+      onError={(error) => reportError(error)}
+      resetKeys={[location.pathname]}
+    >
       <Suspense fallback={fallback ?? <PageSkeleton variant={route.skeleton} />}>
         {children}
       </Suspense>

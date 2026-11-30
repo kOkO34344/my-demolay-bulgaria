@@ -126,7 +126,8 @@ Working rules (agreed 2026-11-30):
 **Collaborators (decided 2026-11-30):**
 - The repo stays on `kOkO34344`'s account.
 - The owner (`kOkO34344`) is the product owner who approves merges.
-- [ ] The other collaborators' GitHub usernames, from the owner. Invite them with Write access after the owner confirms.
+- [x] `AleksandarYosifov` invited with Write access (2026-11-30, invitation 347455474; expires after 7 days if not accepted).
+- [ ] Any further collaborators' usernames, from the owner.
 
 **Owed by the product owner / Executive Director:**
 - [ ] Subdomain layout: demolay.bg + my.demolay.bg (recommended)

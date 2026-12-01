@@ -44,7 +44,7 @@ function currentTime(): number {
 }
 
 type LoginFailure =
-  | { kind: 'message'; key: string; params?: Record<string, string | number> }
+  | { kind: 'message'; key: string; params: Record<string, string | number> }
   | { kind: 'lockout'; until: number };
 
 /**

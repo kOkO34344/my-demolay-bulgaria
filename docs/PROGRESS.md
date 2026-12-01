@@ -10,6 +10,11 @@ It is updated:
 
 Newest entries go at the top of the session log.
 
+Where this file lives:
+- The current copy is on branch **`docs/progress-tracker`** (its own PR), so milestones running in parallel never conflict on it.
+- Milestone branches do not edit it.
+- The owner merges the tracker PR whenever convenient. Until then, `main` may show an older copy.
+
 Working rules (agreed 2026-11-30):
 - **One PR per milestone.** Nobody pushes to `main`, and the product owner approves every merge.
 - **Every subagent and workflow agent runs on Sonnet 5.5** (`model: 'sonnet'`).
@@ -22,10 +27,10 @@ Working rules (agreed 2026-11-30):
 | | |
 |---|---|
 | Last updated | 2026-11-30 |
-| Current milestone | **M1**: Foundation (spec: [milestones/M1.md](milestones/M1.md)) |
-| Branch | `milestone/M1-foundation` (stacked on M0, `feature/feed-editor-approval`) |
-| In flight | M0 in review (PR #5). M1 built, reviewed and green; M1 PR opening (stacked on #5) |
-| Next | Owner merges #5, then M1. Then spec M2a and M3 and run them in parallel. Required CI checks are added to the `main` ruleset after M1 merges |
+| Current milestones | **M2a** member screens and **M3** Supabase core, in parallel |
+| Branches | `milestone/M2a-member-screens` and `milestone/M3-supabase-core` (both from M1). Each has an integration worktree, `.claude/worktrees/milestone-M2a` and `.claude/worktrees/milestone-M3` |
+| In flight | **M0 (#5) and M1 (#6) merged into `main`** (`f01de0b`). Planning workflow `wf_fe614e51-52b` paused at the usage limit; resuming from its cache, then finalize the M2a and M3 specs |
+| Next | Finalize M2a.md and M3.md, run `build-milestone` for both. **Owner decision:** GitHub Pro (about $4 a month) or a public repo, because `main` is unprotected while the repo is private on Free |
 
 ## Architecture (decided 2026-11-30)
 
@@ -49,12 +54,12 @@ Working rules (agreed 2026-11-30):
 
 | # | Milestone | Depends on | Status | PR |
 |---|---|---|---|---|
-| M0 | Finish feed editor branch: fix 3 failing tests, content e2e spec, commit, PR | — | **In review** | [#5](https://github.com/kOkO34344/my-demolay-bulgaria/pull/5) |
-| M1 | Foundation: monorepo, CI, branch protection, CSP/HSTS, env hardening, mock out of prod bundle, Sentry EU, CLAUDE.md + `.claude/` agents and workflows | M0 | **In review** | [#6](https://github.com/kOkO34344/my-demolay-bulgaria/pull/6) (stacked on #5) |
-| M2a | Screens: profile (password change), notifications page and preferences, resources and rituals, My Chapter and directory, members roster | M1 | Not started | |
+| M0 | Finish feed editor branch: fix 3 failing tests, content e2e spec, commit, PR | — | **Merged** 2026-11-30 | [#5](https://github.com/kOkO34344/my-demolay-bulgaria/pull/5) |
+| M1 | Foundation: monorepo, CI, branch protection, CSP/HSTS, env hardening, mock out of prod bundle, Sentry EU, CLAUDE.md + `.claude/` agents and workflows | M0 | **Merged** 2026-11-30 | [#6](https://github.com/kOkO34344/my-demolay-bulgaria/pull/6) |
+| M2a | Screens: profile (password change), notifications page and preferences, resources and rituals, My Chapter and directory, members roster | M1 | **Spec in progress** | |
 | M2b | Screens: event editor, attendance sheet, seven obligatory days, officer workspace, helpdesk (domain, mock, screens), global search | M1 | Not started | |
 | M2c | Admin console: roles and special assignments, audit log, chapters, translations, DI-export CSV import (replacing "sync") | M1 | Not started | |
-| M3 | Supabase core: schema, generated grants, `can()`, RLS, RPCs, audit, storage, auth hooks, fixes for logic bugs 1–9, pgTAP and parity tests | M1 | Not started | |
+| M3 | Supabase core: schema, generated grants, `can()`, RLS, RPCs, audit, storage, auth hooks, fixes for logic bugs 1–9, pgTAP and parity tests | M1 | **Spec in progress** | |
 | M4 | Supabase repositories + edge functions (codes, email, ritual watermark), e2e on local Supabase, staging live | M2a–c, M3 | Not started | |
 | M5 | Public site (`apps/web`): sections, news from `public_posts`, chapters, programmes, charity, enquiry form with Turnstile, SEO | M1, M3 | Not started | |
 | M6 | Launch readiness (Phase 1 gate): GDPR export and erase, retention, backups, security scan, RLS attack run, data import, cutover, testers | M4, M5 | Not started | |
@@ -78,12 +83,12 @@ Working rules (agreed 2026-11-30):
 - [x] M1.4 `monitoring`: Sentry (EU only) loaded only with a DSN, PII scrubbing of events, breadcrumbs and spans, React root error hooks
 - [x] Review and fix (workflow `wf_5919c521-252`, plus one orchestrator fix); PROGRESS.md updated; M1 PR opened
 - [x] Protect `main`: ruleset 28409370 (PR, 1 approval + code owner, owner may bypass only through a PR, no force push or deletion)
-- [ ] After M1 merges: add the required checks `quality`, `e2e`, `bundle` to ruleset 28409370
+- [ ] Add the required checks `quality`, `e2e`, `bundle` to ruleset 28409370. **Blocked:** GitHub returns 403 ("Upgrade to GitHub Pro or make this repository public"). While the repo is private on Free, the ruleset is not enforced at all.
 
 ## Done milestones
 
-- **M0** (PR #5, in review): post editor, approval queue, photos and public sign-off. 784/784 unit, 12/12 e2e.
-- **M1** (PR #6, in review): foundation. 810/810 unit, 12/12 e2e under the production CSP, `check:bundle` clean.
+- **M0** (PR #5, merged): post editor, approval queue, photos and public sign-off. 784/784 unit, 12/12 e2e.
+- **M1** (PR #6, merged): foundation. 810/810 unit, 12/12 e2e under the production CSP, `check:bundle` clean.
 
 ## Known issues to fix (from the 2026-11-30 audit)
 
@@ -115,13 +120,17 @@ Working rules (agreed 2026-11-30):
 - [ ] SMS provider, with a DPA
 - [ ] Sentry, EU region
 - [ ] Cloudflare Turnstile
-- [ ] Docker Desktop running locally (needed for `npx supabase` from M3)
+- [x] Docker Desktop running locally (started 2026-11-30: 10 CPUs, 8 GB VM). Verified a database-only Supabase stack: CLI 3.4.0, `supabase/config.jsonc`, Postgres 17.12 with `auth`, `storage` and pgTAP, about 70 MB each. Two stacks ran side by side on shifted ports.
 - Running cost estimate: €55–75 a month, against the €100 cap.
+
+**Branch protection (owner decision needed):**
+- [ ] GitHub Pro for `kOkO34344` (about $4 a month) or a public repo. Until then `main` has no enforced protection, and everyone works by PR only, by agreement.
 
 **Collaborators (decided 2026-11-30):**
 - The repo stays on `kOkO34344`'s account.
 - The owner (`kOkO34344`) is the product owner who approves merges.
-- [ ] The other collaborators' GitHub usernames, from the owner. Invite them with Write access after the owner confirms.
+- [x] `AleksandarYosifov` invited with Write access (2026-11-30, invitation 347455474; expires after 7 days if not accepted).
+- [ ] Any further collaborators' usernames, from the owner.
 
 **Owed by the product owner / Executive Director:**
 - [ ] Subdomain layout: demolay.bg + my.demolay.bg (recommended)
@@ -137,6 +146,51 @@ Working rules (agreed 2026-11-30):
 ---
 
 ## Session log
+
+### 2026-11-30: M0 and M1 merged
+
+**Merges:**
+- #5 merged (`73ea4ba`).
+- Deleting #5's branch closed #6. Recovered by restoring the branch at the same commit, reopening #6, retargeting it to `main`, and deleting the branch again. No work was lost.
+- #6 merged (`f01de0b`) after a green CI run: quality, e2e and bundle.
+
+**Lesson:** move stacked PRs to `main` *before* deleting their base branch.
+
+**Branch protection:** the repo became private on GitHub Free, so the ruleset API returns 403 and the rules are not enforced. The owner needs to decide on Pro or a public repo.
+
+**Collaborators:** `AleksandarYosifov` invited (Write).
+
+**Branches:** the M2a and M3 branches were fast-forwarded to `main`, and `main` was merged into the tracker branch.
+
+**Paused:** the planning workflow stopped at the usage limit. Resume it from the cache with `resumeFromRunId: wf_fe614e51-52b`.
+
+### 2026-11-30: M2a and M3 started; M1 CI fix
+
+**State of the PRs:**
+- The owner reported #5 and #6 as merged, but GitHub shows both still **open**. #6 was blocked because CI's `quality` job failed.
+
+**CI failure:**
+- `.nvmrc` `24` gives CI a newer Node 24 than local (24.4.0).
+- Its ICU formats date ranges as "15 – 17 October 2026", where local gives "15–17".
+- The test now ignores the spacing around the dash (`edecb55` on the M1 branch).
+- `e2e` and `bundle` passed on GitHub on the first run.
+
+**Setup for parallel milestones:**
+- Created branches `docs/progress-tracker`, `milestone/M2a-member-screens` and `milestone/M3-supabase-core`, plus an integration worktree per milestone.
+- `build-milestone.js` now supports a workdir per milestone, a port base, stages, extra checks per item, and reviewer agent types.
+
+**Supabase probe:**
+- A database-only stack has everything M3's tests need: Postgres 17.12, `auth.users`, `auth.uid()`, `storage.objects` and pgTAP.
+- `db reset` and `test db` work against it.
+- Parallel stacks work with their own `project_id` and shifted ports.
+- The CLI also offers an experimental "one stack per worktree" mode. Not adopted, because it is experimental.
+
+**Running:** planning workflow `wf_fe614e51-52b` (25 agents, Sonnet):
+- 5 screen readers and 7 domain readers
+- 3 foundation designs, 3 judges and a synthesis
+- 2 spec drafts, each critiqued by 2 critics
+
+**Next:** finalize the specs, then launch both build workflows.
 
 ### 2026-11-30: M1 Foundation built and reviewed
 

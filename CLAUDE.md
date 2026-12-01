@@ -13,6 +13,7 @@ My DeMolay Bulgaria: a bilingual (Bulgarian/English) member area and public webs
 
    Record test results and the next step.
 3. The plan is milestones M0–M14. Each one has a spec in `docs/milestones/M#.md` and ships as **one PR**.
+4. The live tracker is on branch `docs/progress-tracker` (its own PR), so milestones running in parallel never conflict on it. Milestone branches and workflow agents never edit `docs/PROGRESS.md`.
 
 ## Rules that are not negotiable
 

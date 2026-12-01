@@ -26,11 +26,11 @@ Working rules (agreed 2026-11-30):
 
 | | |
 |---|---|
-| Last updated | 2026-11-30 |
+| Last updated | 2026-12-01 |
 | Current milestones | **M2a** member screens and **M3** Supabase core, in parallel |
-| Branches | `milestone/M2a-member-screens` and `milestone/M3-supabase-core` (both from M1). Each has an integration worktree, `.claude/worktrees/milestone-M2a` and `.claude/worktrees/milestone-M3` |
-| In flight | **M0 (#5) and M1 (#6) merged into `main`** (`f01de0b`). Planning workflow `wf_fe614e51-52b` paused at the usage limit; resuming from its cache, then finalize the M2a and M3 specs |
-| Next | Finalize M2a.md and M3.md, run `build-milestone` for both. **Owner decision:** GitHub Pro (about $4 a month) or a public repo, because `main` is unprotected while the repo is private on Free |
+| Branches | `milestone/M2a-member-screens` and `milestone/M3-supabase-core` (both at `f01de0b`, 17 commits behind `main`). Each has an integration worktree, `.claude/worktrees/milestone-M2a` and `.claude/worktrees/milestone-M3` |
+| In flight | Planning follow-up workflow `wf_55d627f5-491` (21 Sonnet agents): identity maps, M3 foundation judge panel, M2a and M3 drafts, critiques. It reuses the 11 maps saved from `wf_fe614e51-52b` |
+| Next | Apply the critiques and finalize M2a.md and M3.md, fast-forward both milestone branches to `main`, run `build-milestone` for both. Fix or close Dependabot #10, #11 and #14. **Owner decision:** GitHub Pro (about $4 a month) or a public repo, because `main` is unprotected while the repo is private on Free |
 
 ## Architecture (decided 2026-11-30)
 
@@ -56,10 +56,10 @@ Working rules (agreed 2026-11-30):
 |---|---|---|---|---|
 | M0 | Finish feed editor branch: fix 3 failing tests, content e2e spec, commit, PR | — | **Merged** 2026-11-30 | [#5](https://github.com/kOkO34344/my-demolay-bulgaria/pull/5) |
 | M1 | Foundation: monorepo, CI, branch protection, CSP/HSTS, env hardening, mock out of prod bundle, Sentry EU, CLAUDE.md + `.claude/` agents and workflows | M0 | **Merged** 2026-11-30 | [#6](https://github.com/kOkO34344/my-demolay-bulgaria/pull/6) |
-| M2a | Screens: profile (password change), notifications page and preferences, resources and rituals, My Chapter and directory, members roster | M1 | **Spec in progress** | |
+| M2a | Screens: profile (password change), notifications page and preferences, resources and rituals, My Chapter and directory, members roster | M1 | **Spec being drafted** (`wf_55d627f5-491`) | |
 | M2b | Screens: event editor, attendance sheet, seven obligatory days, officer workspace, helpdesk (domain, mock, screens), global search | M1 | Not started | |
 | M2c | Admin console: roles and special assignments, audit log, chapters, translations, DI-export CSV import (replacing "sync") | M1 | Not started | |
-| M3 | Supabase core: schema, generated grants, `can()`, RLS, RPCs, audit, storage, auth hooks, fixes for logic bugs 1–9, pgTAP and parity tests | M1 | **Spec in progress** | |
+| M3 | Supabase core: schema, generated grants, `can()`, RLS, RPCs, audit, storage, auth hooks, fixes for logic bugs 1–9, pgTAP and parity tests | M1 | **Spec being drafted** (`wf_55d627f5-491`) | |
 | M4 | Supabase repositories + edge functions (codes, email, ritual watermark), e2e on local Supabase, staging live | M2a–c, M3 | Not started | |
 | M5 | Public site (`apps/web`): sections, news from `public_posts`, chapters, programmes, charity, enquiry form with Turnstile, SEO | M1, M3 | Not started | |
 | M6 | Launch readiness (Phase 1 gate): GDPR export and erase, retention, backups, security scan, RLS attack run, data import, cutover, testers | M4, M5 | Not started | |
@@ -123,6 +123,10 @@ Working rules (agreed 2026-11-30):
 - [x] Docker Desktop running locally (started 2026-11-30: 10 CPUs, 8 GB VM). Verified a database-only Supabase stack: CLI 3.4.0, `supabase/config.jsonc`, Postgres 17.12 with `auth`, `storage` and pgTAP, about 70 MB each. Two stacks ran side by side on shifted ports.
 - Running cost estimate: €55–75 a month, against the €100 cap.
 
+**Dependabot PRs that fail CI (not merged):**
+- [ ] #14 i18next 26 → 27 and #11 react-i18next 17 → 18: the new `t()` typings reject our `t(key, params)` call shape in about 17 files (`tsc` TS2345). These need a small code change, probably in one shared helper; do them together.
+- [ ] #10 minor-and-patch group (26 updates): typecheck loses the jest-dom matchers (`toBeInTheDocument` and others, TS2339). This probably needs the `@testing-library/jest-dom` types import or `vitest` setup adjusted.
+
 **Branch protection (owner decision needed):**
 - [ ] GitHub Pro for `kOkO34344` (about $4 a month) or a public repo. Until then `main` has no enforced protection, and everyone works by PR only, by agreement.
 
@@ -146,6 +150,35 @@ Working rules (agreed 2026-11-30):
 ---
 
 ## Session log
+
+### 2026-12-01: Dependabot and tracker merges; planning restarted
+
+**Merges (all green on their own CI, merged as merge commits):**
+- #8 `actions/setup-node` 4 → 7, #9 `actions/upload-artifact` 4 → 7.
+- #15 the tracker PR. `delete_branch_on_merge` is off, so `docs/progress-tracker` stays; its next PR is a new one.
+- #12 `@hookform/resolvers` 5 → 7, #13 `@types/node` 24 → 26. Note: `.nvmrc` still says Node 24. The types run ahead of the runtime, which only matters for config and scripts.
+- CI on `main` after the last merge (`6f3abc6`): quality, e2e and bundle all pass (run 46723439649).
+
+**Not merged:** #10, #11 and #14 fail `quality` and `e2e` with real type errors (see Blockers).
+
+**Planning run `wf_fe614e51-52b`:** it ended as "completed" but only half done.
+- 11 of 12 readers finished: all 5 M2a screens, and 6 of 7 M3 domains.
+- The M3 `identity` reader timed out (one response over 10 minutes).
+- The M2a draft died when the Mac slept.
+- All 3 designs, 3 judges, the synthesis and the M3 draft hit the usage limit after 2 waits.
+- Workflow resume only works inside the session that started the run, so it couldn't be resumed here.
+
+**Recovery:**
+- The 11 maps were extracted from the run's journal to `.claude/plans/m2a-m3/*.json` (excluded locally through `.git/info/exclude`, never committed).
+- Follow-up workflow `wf_55d627f5-491` (21 agents, all Sonnet) redoes only the missing work:
+  - identity in two smaller readers (core tables; permission model)
+  - the foundation panel: 3 designs, 3 judges, a synthesis
+  - the M2a drafter
+  - the M3 core drafter plus 6 domain-item drafters (smaller answers, so no timeouts)
+  - 2 critics per draft
+- `caffeinate` keeps the Mac awake during the run.
+
+**Next:** apply the critiques and finalize both specs, then launch `build-milestone`.
 
 ### 2026-11-30: M0 and M1 merged
 

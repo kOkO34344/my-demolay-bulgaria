@@ -29,8 +29,8 @@ Working rules (agreed 2026-11-30):
 | Last updated | 2026-12-02 |
 | Current milestones | **M2a** member screens and **M3** Supabase core, in parallel |
 | Branches | `milestone/M2a-member-screens` and `milestone/M3-supabase-core` (both at `f01de0b`, behind `main`; fast-forward before building). Each has an integration worktree, `.claude/worktrees/milestone-M2a` and `.claude/worktrees/milestone-M3` |
-| In flight | **M3 build** `wf_1bcaedf3-b1b`: stage 1 foundation (M3.0), then the six domains, then M3.7 integration; ports from 4490. **M2a.0** pre-step (facts and shared edits, one Sonnet agent) in the M2a worktree; the M2a build starts after it. Tracker PR #19 open |
-| Next | Review and commit M2a.0, start the M2a build (ports from 4290). Then the M2a and M3 reviews, fix loops and PRs. **Owner decision:** GitHub Pro (about $4 a month) or a public repo, because `main` is unprotected while the repo is private on Free |
+| In flight | **Paused by the owner (2026-12-02, evening).** The M3 build `wf_1bcaedf3-b1b` was left running in this Claude session: stage 1 foundation (M3.0), then the six domains, then M3.7 integration; ports from 4490. If the session was closed, the run stopped: check the `m3/*` branches and the run's journal before restarting. Tracker PR #19 open |
+| Next | (1) Check the M3 build result, or whether it ran to the end. (2) Start the M2a build (args in the M2a spec, "Work items"; default ports from 4290). (3) Reviews, fix loops and the two PRs. **Owner decision:** GitHub Pro (about $4 a month) or a public repo, because `main` is unprotected while the repo is private on Free |
 
 ## Architecture (decided 2026-11-30)
 
@@ -56,7 +56,7 @@ Working rules (agreed 2026-11-30):
 |---|---|---|---|---|
 | M0 | Finish feed editor branch: fix 3 failing tests, content e2e spec, commit, PR | — | **Merged** 2026-11-30 | [#5](https://github.com/kOkO34344/my-demolay-bulgaria/pull/5) |
 | M1 | Foundation: monorepo, CI, branch protection, CSP/HSTS, env hardening, mock out of prod bundle, Sentry EU, CLAUDE.md + `.claude/` agents and workflows | M0 | **Merged** 2026-11-30 | [#6](https://github.com/kOkO34344/my-demolay-bulgaria/pull/6) |
-| M2a | Screens: profile (password change), notifications page and preferences, resources and rituals, My Chapter and directory, members roster | M1 | **Spec committed** ([milestones/M2a.md](milestones/M2a.md), `4f35f7e`); M2a.0 pre-step running, build next | |
+| M2a | Screens: profile (password change), notifications page and preferences, resources and rituals, My Chapter and directory, members roster | M1 | **Spec and M2a.0 committed** ([milestones/M2a.md](milestones/M2a.md), head `1559fbf`, pushed); build not started | |
 | M2b | Screens: event editor, attendance sheet, seven obligatory days, officer workspace, helpdesk (domain, mock, screens), global search | M1 | Not started | |
 | M2c | Admin console: roles and special assignments, audit log, chapters, translations, DI-export CSV import (replacing "sync") | M1 | Not started | |
 | M3 | Supabase core: schema, generated grants, `can()`, RLS, RPCs, audit, storage, auth hooks, fixes for logic bugs 1–9, pgTAP and parity tests | M1 | **Building** (`wf_1bcaedf3-b1b`); spec committed ([milestones/M3.md](milestones/M3.md), `8ef2ab5`) | |
@@ -184,7 +184,19 @@ Working rules (agreed 2026-11-30):
 - The eight items match the spec's plan table. Each `extra` starts with `export DM_SLOT=<n>` and each item's `checks` is the database block for its slot and band.
 - Lenses: the five defaults, plus `rls-security` (agent type `rls-auditor`) and `sql-quality`; at most 6 findings per lens.
 
-**M2a.0 started:** one Sonnet agent confirms the facts the spec left open, writes the per-persona notification counts into the spec, and makes the shared edits, as two commits on the milestone branch. The M2a build starts after I review them.
+**M2a.0 done:** one Sonnet agent, reviewed by me. Three commits on `milestone/M2a-member-screens`, pushed:
+- `4c88878`: spec facts.
+  - All five facts hold: `parent.demo` has a members record; `nat_coord` lacks `member.access.manage`; `account.verify` is national only; 33 persons plus 7 demo accounts make 40, with 19 in `ch-1`. The `username` and `canContact` consumers are listed.
+  - The M2a.2 per-persona descriptions were corrected to match the seeded notifications.
+  - A per-persona count table was added, with message rows hidden. Visible counts: member 13, officer 12, advisor 12, national officer 12, admin 12; parent and treasurer 0.
+- `26d4f33`: the shared edits.
+  - `account_expelled` and `messaging_disabled`, with the matching `common.errors.*` keys.
+  - `auditActions.resource.downloaded` and `resource.downloaded` in `AUDIT_ACTIONS`.
+  - The account-status notification bodies no longer contain `{{reason}}`.
+  - `UnsavedChangesGuard` moved to `components/common`, with its keys now `common.unsavedChanges.*`, plus 5 new tests.
+  - Checks: typecheck, lint and format pass, 815/815 unit, 12/12 e2e.
+- `1559fbf`: my wording fix. The activation notice now says "now" instead of "again", because first-time activations get it too.
+- The M2a build was **not started**: the owner paused the session.
 
 ### 2026-12-02: #10 merged, #17 ready; paused
 

@@ -39,10 +39,10 @@ function NavigationBlocker({ when }: { when: boolean }) {
       onOpenChange={(open) => {
         if (!open && !leaving.current && blocker.state === 'blocked') blocker.reset();
       }}
-      title={t('content.editor.unsaved.title')}
-      description={t('content.editor.unsaved.description')}
-      confirmLabel={t('content.editor.unsaved.leave')}
-      cancelLabel={t('content.editor.unsaved.stay')}
+      title={t('common.unsavedChanges.title')}
+      description={t('common.unsavedChanges.description')}
+      confirmLabel={t('common.unsavedChanges.leave')}
+      cancelLabel={t('common.unsavedChanges.stay')}
       variant="destructive"
       onConfirm={() => {
         if (blocker.state !== 'blocked') return;

@@ -99,15 +99,15 @@
       },
       "accountActivated": {
         "title": "Your account is active",
-        "body": "Reason: {{reason}}"
+        "body": "You can sign in and use your account again."
       },
       "accountSuspended": {
         "title": "Your account has been suspended",
-        "body": "Reason: {{reason}}"
+        "body": "Contact your chapter if you have questions."
       },
       "accountPending": {
         "title": "Your account is waiting for activation",
-        "body": "Reason: {{reason}}"
+        "body": "We will let you know once it has been checked."
       },
       "memberStatusChanged": {
         "title": "Account status changed: {{name}}",
@@ -181,7 +181,7 @@
       },
       "accountExpelled": {
         "title": "Your membership has ended",
-        "body": "Reason: {{reason}}"
+        "body": "Contact your chapter if you have questions."
       },
       "roleRemoved": {
         "title": "A role has ended",

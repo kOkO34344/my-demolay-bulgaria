@@ -146,7 +146,15 @@
       "invalidResetCode": "That code is incorrect or has expired. Request a new one.",
       "cannotChangeOwnAccount": "You can't change the status of your own account.",
       "roleEscalation": "You can't grant access beyond your own.",
-      "invalidTransition": "This item can't move to that status."
+      "invalidTransition": "This item can't move to that status.",
+      "accountExpelled": "This account cannot sign in. Contact your chapter.",
+      "messagingDisabled": "Messaging is not available yet."
+    },
+    "unsavedChanges": {
+      "title": "Leave without saving?",
+      "description": "Your changes will be lost if you leave this page.",
+      "leave": "Leave",
+      "stay": "Keep editing"
     },
     "a11y": {
       "skipToContent": "Skip to main content",
@@ -892,7 +900,8 @@
       "created": "Added resource",
       "updated": "Edited resource",
       "archived": "Archived resource",
-      "restored": "Restored resource"
+      "restored": "Restored resource",
+      "downloaded": "Downloaded resource"
     },
     "member": {
       "status_changed": "Changed account status",

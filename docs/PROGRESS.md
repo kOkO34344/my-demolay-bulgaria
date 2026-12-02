@@ -29,8 +29,8 @@ Working rules (agreed 2026-11-30):
 | Last updated | 2026-12-02 |
 | Current milestones | **M2a** member screens and **M3** Supabase core, in parallel |
 | Branches | `milestone/M2a-member-screens` and `milestone/M3-supabase-core` (both at `f01de0b`, behind `main`; fast-forward before building). Each has an integration worktree, `.claude/worktrees/milestone-M2a` and `.claude/worktrees/milestone-M3` |
-| In flight | **Paused by the owner (2026-12-02).** Spec revision workflow `wf_df543253-8ef`: 3 of 11 agents done (M2a revised and verified, M3 resolved). The 7 M3 section editors and the M3 verifier were running or waiting on the usage limit. #17 is green and ready to merge |
-| Next | (1) Owner merges #17; check that Dependabot closes #11 and #14. (2) Collect the revision results (see the 2026-12-02 log entry), review both specs, commit them to the milestone branches, run `build-milestone` for both. **Owner decision:** GitHub Pro (about $4 a month) or a public repo, because `main` is unprotected while the repo is private on Free |
+| In flight | **Paused by the owner (2026-12-02).** Spec revision `wf_df543253-8ef` finished with 9 of 10 agents. M2a is revised and verified. M3 is resolved and 6 domain sections are edited, but the M3 core editor died when the Mac slept, so M3 is not assembled or verified. #17 is green and ready to merge |
+| Next | (1) Owner merges #17; check that Dependabot closes #11 and #14. (2) Re-run the M3 core editor and the M3 verifier (see the 2026-12-02 log entry), apply both verifiers' findings, review both specs, commit them to the milestone branches, run `build-milestone` for both. **Owner decision:** GitHub Pro (about $4 a month) or a public repo, because `main` is unprotected while the repo is private on Free |
 
 ## Architecture (decided 2026-11-30)
 
@@ -158,16 +158,17 @@ Working rules (agreed 2026-11-30):
 
 **#17:** `main` merged in (`f1b592b`). The conflicts in `apps/member/package.json` and `package-lock.json` were resolved by taking `main`'s files and re-applying the two i18n bumps with npm. Checks: typecheck, lint, format, `check:bundle`, 810/810 unit, 12/12 e2e; CI run 46730976810 green. Waiting for the owner's merge.
 
-**Spec revision `wf_df543253-8ef` (paused with the session):**
-- **Done** (results in the journal `~/.claude/projects/-Users-kaloyanivanov-AI-DMApp/f0fcfbf2-a84b-4fff-a478-d624cec293f1/subagents/workflows/wf_df543253-8ef/journal.jsonl`):
-  - `revise:M2a`: the full revised M2a.md and a verdict per issue.
-  - `verify:M2a`: missing or wrong changes and inconsistencies still to fix.
-  - `resolve:M3`: a verdict per issue, cross-cutting decisions, the stage plan, DECISIONS.md entries, owner questions.
-- **Not done:** the 7 `edit:M3:*` section editors and `verify:M3`.
-- **To continue:**
-  - If the run finished, extract all results from its journal into `.claude/plans/m2a-m3/out/`.
-  - If it did not, extract the 3 finished results, then run only the M3 editors and the verifier, fed by the saved `resolve:M3` output. Workflow resume works only inside the session that started the run.
-  - Join the sections with `split().join()`, never `String.replace()`.
+**Spec revision `wf_df543253-8ef`:** finished with 9 of 10 agents, about 5.7 hours including usage-limit waits. All results are extracted to `.claude/plans/m2a-m3/rev/` (local only; the source is the run's `journal.jsonl` in session `f0fcfbf2-…`).
+- **M2a:**
+  - `revise_M2a.md` is the revised spec (77 KB): 17 issues accepted, 4 owner decisions (safer option taken, marked open to correction).
+  - `verify_M2a.json` lists what is still to fix: 2 missing changes, 3 inconsistencies.
+- **M3:**
+  - `resolve_M3.json`: 35 issues accepted, 6 owner decisions, 1 rejected (the corruption artifact), plus the cross-cutting decisions, the stage plan, DECISIONS.md entries and owner questions.
+  - `edit_M3_{content,events,resources,comms-audit,accounts,admin}.md` are the edited domain sections. Their `.meta.json` files list 13 resolutions not applied, with the reasons.
+- **Failed:** `edit:M3:core`, because the Mac slept: the 4-hour `caffeinate` ran out before the run ended.
+  - Without the core there is no assembled M3 and no `verify:M3`.
+- **To continue:** run one M3 core editor on `.claude/plans/m2a-m3/out/draft_M3_core.md` with the core resolutions from `resolve_M3.json`. Then assemble with `split().join()` (never `String.replace()`) and run the M3 verifier. Workflow resume only works inside the session that started the run.
+- Lesson: run `caffeinate -i -w <pid>` tied to the run, not a fixed timer.
 
 **Next:** the owner merges #17. Then finish the M3 revision, apply the verifier findings to both specs, review them, commit them to the milestone branches and launch `build-milestone`.
 

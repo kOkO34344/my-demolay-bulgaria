@@ -139,3 +139,22 @@ The project has the green light for production. As decided by the build team, an
 - **Demo data stays out of production.** Builds for the real backend contain no demo accounts or seed data, and CI checks this. Demo mode is on only for local development and tests.
 - **Error reporting uses Sentry's EU region** with personal data removed before sending.
 - **Estimated running cost:** €55–75 a month at 100 users, under the €100 cap. Supabase Pro, Vercel Pro and the SMS volume make up most of it.
+
+## 2026-12-02: M2a Member screens
+
+Recorded before the M2a build; each entry is open to correction by the product owner. The reasoning is in [milestones/M2a.md](milestones/M2a.md) ("Decisions this milestone records" and "Mock fixes").
+
+1. A changed phone number takes effect only after a one-time code is confirmed; the old verified number stays until then (bug 6).
+2. The `allowMessages` switch is hidden for everyone until Phase 3; the stored value is kept (bug 9).
+3. Message-type notifications are hidden from the list, bell and badges (bug 9).
+4. Notifications in the `account` category cannot be switched off in-app.
+5. Category `rituals` can only be uploaded by national-scope uploaders. This is a **new rule, not a row in the permission matrix** (`docs/ROLES-AND-PERMISSIONS.md` has only "Upload national document" and the read rows); a ritual row is added to the matrix only through the product owner. Ritual downloads are audited and carry a per-reader watermark label in the ticket (real watermarking is M4).
+6. Chapter staff cannot move a member out of `expelled`; only national scope can. `suspended` and `expelled` end role and special assignments.
+7. Consent withdrawal is not built in M2a; the profile only displays consents and explains how to withdraw.
+8. The roster, drawer and search never expose `username` or email to anyone without `member.profile.read` (bug 2). The brief's "national officers see all chapters" applies to roles that hold `member.access.manage` (not `nat_coord`, who uses `/verification`).
+9. Messaging is disabled in the repository, not only in the screens: `sendMessage` is forbidden for everyone and `listMyMessages` is empty until Phase 3; M3 creates no messages table or RPC before then. `canContact` no longer exists in the directory projection.
+10. `members.list` and `members.get` (other members) require `member.access.manage`; treasurer, councillors and `nat_coord` keep `chapter.directory.read` for the directory only. M2c may reintroduce a narrower, separately specified read for the roles screen (`role.read`).
+11. The reason for a status change is recorded in the audit log only (visible to chapter staff and auditors) and is **not** copied into the member's notification; it is 5 to 300 characters, and the dialog warns against health, family or other personal details and against naming other minors. This is the safer option for minors' data.
+12. Profile photos appear in the directory and roster only for members who have a `photo` consent record, and the avatar upload is disabled without one (the brief records photo consent at signup).
+13. Plain members see only active member count, leader count and upcoming events for their chapter; total count, pending approvals and last activity are for holders of `chapter.directory.read`.
+14. An expelled account sees a neutral "This account cannot sign in. Contact your chapter." message, which does not say why.

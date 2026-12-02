@@ -201,10 +201,13 @@ export function toAppError(error: unknown): AppError {
   return isAppError(error) ? error : new UnknownError(error);
 }
 
-/** i18n key + params for displaying any error (use with `t(key, params)`). */
-export function errorMessageKey(error: unknown): { key: string; params?: MessageParams } {
+/**
+ * i18n key + params for displaying any error (use with `t(key, params)`). `params` is always an
+ * object: i18next's `t()` does not accept `undefined` as its options argument.
+ */
+export function errorMessageKey(error: unknown): { key: string; params: MessageParams } {
   const appError = toAppError(error);
-  return { key: appError.messageKey, params: appError.params };
+  return { key: appError.messageKey, params: appError.params ?? {} };
 }
 
 /** Client errors (4xx) are not retried by TanStack Query. */

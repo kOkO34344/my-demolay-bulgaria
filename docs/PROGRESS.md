@@ -29,8 +29,8 @@ Working rules (agreed 2026-11-30):
 | Last updated | 2026-12-02 |
 | Current milestones | **M2a** member screens and **M3** Supabase core, in parallel |
 | Branches | `milestone/M2a-member-screens` and `milestone/M3-supabase-core` (both at `f01de0b`, behind `main`; fast-forward before building). Each has an integration worktree, `.claude/worktrees/milestone-M2a` and `.claude/worktrees/milestone-M3` |
-| In flight | **Paused by the owner (2026-12-02).** Spec revision `wf_df543253-8ef` finished with 9 of 10 agents. M2a is revised and verified. M3 is resolved and 6 domain sections are edited, but the M3 core editor died when the Mac slept, so M3 is not assembled or verified. #17 is green and ready to merge |
-| Next | (1) Owner merges #17; check that Dependabot closes #11 and #14. (2) Re-run the M3 core editor and the M3 verifier (see the 2026-12-02 log entry), apply both verifiers' findings, review both specs, commit them to the milestone branches, run `build-milestone` for both. **Owner decision:** GitHub Pro (about $4 a month) or a public repo, because `main` is unprotected while the repo is private on Free |
+| In flight | **Paused by the owner (2026-12-02, evening).** The M3 build `wf_1bcaedf3-b1b` was left running in this Claude session: stage 1 foundation (M3.0), then the six domains, then M3.7 integration; ports from 4490. If the session was closed, the run stopped: check the `m3/*` branches and the run's journal before restarting. Tracker PR #19 open |
+| Next | (1) Check the M3 build result, or whether it ran to the end. (2) Start the M2a build (args in the M2a spec, "Work items"; default ports from 4290). (3) Reviews, fix loops and the two PRs. **Owner decision:** GitHub Pro (about $4 a month) or a public repo, because `main` is unprotected while the repo is private on Free |
 
 ## Architecture (decided 2026-11-30)
 
@@ -56,10 +56,10 @@ Working rules (agreed 2026-11-30):
 |---|---|---|---|---|
 | M0 | Finish feed editor branch: fix 3 failing tests, content e2e spec, commit, PR | — | **Merged** 2026-11-30 | [#5](https://github.com/kOkO34344/my-demolay-bulgaria/pull/5) |
 | M1 | Foundation: monorepo, CI, branch protection, CSP/HSTS, env hardening, mock out of prod bundle, Sentry EU, CLAUDE.md + `.claude/` agents and workflows | M0 | **Merged** 2026-11-30 | [#6](https://github.com/kOkO34344/my-demolay-bulgaria/pull/6) |
-| M2a | Screens: profile (password change), notifications page and preferences, resources and rituals, My Chapter and directory, members roster | M1 | **Spec drafted and critiqued; revision paused** (`wf_df543253-8ef`) | |
+| M2a | Screens: profile (password change), notifications page and preferences, resources and rituals, My Chapter and directory, members roster | M1 | **Spec and M2a.0 committed** ([milestones/M2a.md](milestones/M2a.md), head `1559fbf`, pushed); build not started | |
 | M2b | Screens: event editor, attendance sheet, seven obligatory days, officer workspace, helpdesk (domain, mock, screens), global search | M1 | Not started | |
 | M2c | Admin console: roles and special assignments, audit log, chapters, translations, DI-export CSV import (replacing "sync") | M1 | Not started | |
-| M3 | Supabase core: schema, generated grants, `can()`, RLS, RPCs, audit, storage, auth hooks, fixes for logic bugs 1–9, pgTAP and parity tests | M1 | **Spec drafted and critiqued; revision paused** (`wf_df543253-8ef`) | |
+| M3 | Supabase core: schema, generated grants, `can()`, RLS, RPCs, audit, storage, auth hooks, fixes for logic bugs 1–9, pgTAP and parity tests | M1 | **Building** (`wf_1bcaedf3-b1b`); spec committed ([milestones/M3.md](milestones/M3.md), `8ef2ab5`) | |
 | M4 | Supabase repositories + edge functions (codes, email, ritual watermark), e2e on local Supabase, staging live | M2a–c, M3 | Not started | |
 | M5 | Public site (`apps/web`): sections, news from `public_posts`, chapters, programmes, charity, enquiry form with Turnstile, SEO | M1, M3 | Not started | |
 | M6 | Launch readiness (Phase 1 gate): GDPR export and erase, retention, backups, security scan, RLS attack run, data import, cutover, testers | M4, M5 | Not started | |
@@ -125,7 +125,7 @@ Working rules (agreed 2026-11-30):
 
 **Dependabot PRs (fixed 2026-12-01):**
 - [x] #10 minor-and-patch group, **merged by the owner** (`467c160`): fix commit `2fc1ff7` on the Dependabot branch. Its lockfile had vitest under `apps/member/node_modules`, out of reach of jest-dom's type augmentation (313 TS2339). It is now re-resolved from `main`'s lockfile. The 31 shadcn ui files use `import type * as React` (typescript-eslint 8.74).
-- [ ] #17 replaces #11 and #14: i18next 27 and react-i18next 18 together (18 requires 27). `errorMessageKey()` always returns a params object, because `t()` no longer takes `undefined`. After #10 merged, `main` was merged into it (`f1b592b`): `main`'s lockfile plus the two bumps re-applied with npm. All checks pass locally (810/810 unit, 12/12 e2e) and on CI (run 46730976810). **Ready for the owner's merge.** Dependabot should close #11 and #14 after it merges; close them by hand if it does not.
+- [x] #17 replaces #11 and #14: i18next 27 and react-i18next 18 together (18 requires 27). `errorMessageKey()` always returns a params object, because `t()` no longer takes `undefined`. **Merged by the owner** (`aabc109`). Dependabot closed #11 and #14 by itself.
 - Note: the root `overrides` entry for `eslint-plugin-jsx-a11y` → eslint 10 has no effect, because npm does not apply overrides to peer dependencies. A fresh resolve nests eslint 10 under `apps/member` and puts eslint 9 at the root for jsx-a11y (peer `<= 9`). Lint passes. Revisit when jsx-a11y supports eslint 10.
 
 **Branch protection (owner decision needed):**
@@ -151,6 +151,52 @@ Working rules (agreed 2026-11-30):
 ---
 
 ## Session log
+
+### 2026-12-02 (afternoon): #17 and #18 merged; finishing the specs
+
+**Merges by the owner:** #17 (`aabc109`) and tracker PR #18 (`362d7e7`). Dependabot closed #11 and #14 by itself. No Dependabot PRs are open. The merged dependency worktrees and their local branches are removed. `milestone/M2a-member-screens`, `milestone/M3-supabase-core` and this tracker branch are fast-forwarded to `main` (local; the milestone branches are pushed with their specs).
+
+**Spec finishing run `wf_12011c3c-bac`** (all agents Sonnet; `caffeinate -is -w <claude pid>` keeps the Mac awake for the run):
+- The sections now live as files in `.claude/plans/m2a-m3/rev/sections/` (`core.md` with the `<!-- M3 STAGE 2 ITEMS -->` marker, the six domains, and the new `integration.md`). Agents edit them in place with targeted edits instead of rewriting whole sections.
+- **M3.7 integration (stage 3)** is new. The resolver created it because `build-milestone.js` has no integrator role, so cross-domain objects need an item of their own: `chapter_summaries` (moved out of the foundation) and the whole translation-review feature (moved out of admin). It has DB slot 7 and migration band 90.
+- Order: core editor and M3.7 writer → a resolutions check and a consistency check → a fixer for each section with findings → one combined re-check → a last fix round. M2a, in parallel: fix the 5 findings → re-check → fix.
+- The binding inputs are in `rev/m3_shared.md` (cross-cutting decisions and stage plan), `rev/m3_core_resolutions.json`, `rev/m3_integration_resolutions.json` and `rev/m3_decisions_questions.md`.
+- Of the 13 changes the domain editors left out, most belong to the core section; the resolutions check judges each one.
+
+**Result of `wf_12011c3c-bac`** (19 agents, about 31 minutes):
+- M2a: the 5 findings were fixed. The re-check found 2 more major and 2 minor problems, and all 4 were fixed:
+  - notification links now map paths to routes with `matchPath` (specific patterns first), not by first segment;
+  - the status actions follow the transition table (suspended rows offer Reactivate and Expel);
+  - the full workflow args, with e2e kept out of `checks`;
+  - `UnsavedChangesGuard` is used by M2a.2 and M2a.3 only.
+- M3: the core editor applied all 38 core resolutions and the M3.7 writer created the integration section.
+  - The two checks found 33 problems (7 blockers, 12 major, 14 minor), and the eight section fixers fixed them; the skips were parts that belonged to other sections.
+  - The re-check found 2 minor wording problems. Three round-2 fixers lost the network (`ENOTFOUND`), so I fixed those by hand.
+- My own review before committing:
+  - M3 said it starts "after M2a/M2b/M2c have merged", but the roadmap says M3 depends on M1 only, so it now runs in parallel with M2a.
+  - Decisions heading dated 2026-12-02; owner questions 53 and 54 put in order.
+  - `portBase: 4500` for M3, because both workflows default to 4300 and run at the same time.
+- **Committed:** `docs/milestones/M3.md` (3212 lines, eight items in three stages) and the M3 DECISIONS.md entry (29 decisions plus the item decisions) on `milestone/M3-supabase-core` (`8ef2ab5`). `docs/milestones/M2a.md` and the M2a DECISIONS.md entry (14 decisions) on `milestone/M2a-member-screens` (`4f35f7e`). Both branches are pushed.
+- Both branches append to DECISIONS.md, so whichever PR merges second needs a one-line merge resolution.
+- Baseline in the M2a worktree after `npm ci`: typecheck, lint and format pass, 810/810 unit, 12/12 e2e. Docker: 10 CPUs, 8 GB.
+
+**M3 build `wf_1bcaedf3-b1b` started:**
+- The eight items match the spec's plan table. Each `extra` starts with `export DM_SLOT=<n>` and each item's `checks` is the database block for its slot and band.
+- Lenses: the five defaults, plus `rls-security` (agent type `rls-auditor`) and `sql-quality`; at most 6 findings per lens.
+
+**M2a.0 done:** one Sonnet agent, reviewed by me. Three commits on `milestone/M2a-member-screens`, pushed:
+- `4c88878`: spec facts.
+  - All five facts hold: `parent.demo` has a members record; `nat_coord` lacks `member.access.manage`; `account.verify` is national only; 33 persons plus 7 demo accounts make 40, with 19 in `ch-1`. The `username` and `canContact` consumers are listed.
+  - The M2a.2 per-persona descriptions were corrected to match the seeded notifications.
+  - A per-persona count table was added, with message rows hidden. Visible counts: member 13, officer 12, advisor 12, national officer 12, admin 12; parent and treasurer 0.
+- `26d4f33`: the shared edits.
+  - `account_expelled` and `messaging_disabled`, with the matching `common.errors.*` keys.
+  - `auditActions.resource.downloaded` and `resource.downloaded` in `AUDIT_ACTIONS`.
+  - The account-status notification bodies no longer contain `{{reason}}`.
+  - `UnsavedChangesGuard` moved to `components/common`, with its keys now `common.unsavedChanges.*`, plus 5 new tests.
+  - Checks: typecheck, lint and format pass, 815/815 unit, 12/12 e2e.
+- `1559fbf`: my wording fix. The activation notice now says "now" instead of "again", because first-time activations get it too.
+- The M2a build was **not started**: the owner paused the session.
 
 ### 2026-12-02: #10 merged, #17 ready; paused
 

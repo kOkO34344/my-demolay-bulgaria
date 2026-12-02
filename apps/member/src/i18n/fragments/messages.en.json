@@ -99,7 +99,7 @@
       },
       "accountActivated": {
         "title": "Your account is active",
-        "body": "You can sign in and use your account again."
+        "body": "You can now sign in and use your account."
       },
       "accountSuspended": {
         "title": "Your account has been suspended",

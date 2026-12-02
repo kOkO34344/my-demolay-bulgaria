@@ -29,8 +29,8 @@ Working rules (agreed 2026-11-30):
 | Last updated | 2026-12-02 |
 | Current milestones | **M2a** member screens and **M3** Supabase core, in parallel |
 | Branches | `milestone/M2a-member-screens` and `milestone/M3-supabase-core` (both at `f01de0b`, behind `main`; fast-forward before building). Each has an integration worktree, `.claude/worktrees/milestone-M2a` and `.claude/worktrees/milestone-M3` |
-| In flight | Spec finishing run `wf_12011c3c-bac` (Sonnet). M3: core editor plus a new M3.7 integration section, then a two-angle check and per-section fixes. M2a: the 5 checker findings, then one more check. No open PRs |
-| Next | Review both specs, commit them with their DECISIONS.md entries to the milestone branches, run `build-milestone` for M2a and M3. **Owner decision:** GitHub Pro (about $4 a month) or a public repo, because `main` is unprotected while the repo is private on Free |
+| In flight | **M3 build** `wf_1bcaedf3-b1b`: stage 1 foundation (M3.0), then the six domains, then M3.7 integration; ports from 4490. **M2a.0** pre-step (facts and shared edits, one Sonnet agent) in the M2a worktree; the M2a build starts after it. Tracker PR #19 open |
+| Next | Review and commit M2a.0, start the M2a build (ports from 4290). Then the M2a and M3 reviews, fix loops and PRs. **Owner decision:** GitHub Pro (about $4 a month) or a public repo, because `main` is unprotected while the repo is private on Free |
 
 ## Architecture (decided 2026-11-30)
 
@@ -56,10 +56,10 @@ Working rules (agreed 2026-11-30):
 |---|---|---|---|---|
 | M0 | Finish feed editor branch: fix 3 failing tests, content e2e spec, commit, PR | — | **Merged** 2026-11-30 | [#5](https://github.com/kOkO34344/my-demolay-bulgaria/pull/5) |
 | M1 | Foundation: monorepo, CI, branch protection, CSP/HSTS, env hardening, mock out of prod bundle, Sentry EU, CLAUDE.md + `.claude/` agents and workflows | M0 | **Merged** 2026-11-30 | [#6](https://github.com/kOkO34344/my-demolay-bulgaria/pull/6) |
-| M2a | Screens: profile (password change), notifications page and preferences, resources and rituals, My Chapter and directory, members roster | M1 | **Spec drafted and critiqued; revision paused** (`wf_df543253-8ef`) | |
+| M2a | Screens: profile (password change), notifications page and preferences, resources and rituals, My Chapter and directory, members roster | M1 | **Spec committed** ([milestones/M2a.md](milestones/M2a.md), `4f35f7e`); M2a.0 pre-step running, build next | |
 | M2b | Screens: event editor, attendance sheet, seven obligatory days, officer workspace, helpdesk (domain, mock, screens), global search | M1 | Not started | |
 | M2c | Admin console: roles and special assignments, audit log, chapters, translations, DI-export CSV import (replacing "sync") | M1 | Not started | |
-| M3 | Supabase core: schema, generated grants, `can()`, RLS, RPCs, audit, storage, auth hooks, fixes for logic bugs 1–9, pgTAP and parity tests | M1 | **Spec drafted and critiqued; revision paused** (`wf_df543253-8ef`) | |
+| M3 | Supabase core: schema, generated grants, `can()`, RLS, RPCs, audit, storage, auth hooks, fixes for logic bugs 1–9, pgTAP and parity tests | M1 | **Building** (`wf_1bcaedf3-b1b`); spec committed ([milestones/M3.md](milestones/M3.md), `8ef2ab5`) | |
 | M4 | Supabase repositories + edge functions (codes, email, ritual watermark), e2e on local Supabase, staging live | M2a–c, M3 | Not started | |
 | M5 | Public site (`apps/web`): sections, news from `public_posts`, chapters, programmes, charity, enquiry form with Turnstile, SEO | M1, M3 | Not started | |
 | M6 | Launch readiness (Phase 1 gate): GDPR export and erase, retention, backups, security scan, RLS attack run, data import, cutover, testers | M4, M5 | Not started | |
@@ -162,6 +162,29 @@ Working rules (agreed 2026-11-30):
 - Order: core editor and M3.7 writer → a resolutions check and a consistency check → a fixer for each section with findings → one combined re-check → a last fix round. M2a, in parallel: fix the 5 findings → re-check → fix.
 - The binding inputs are in `rev/m3_shared.md` (cross-cutting decisions and stage plan), `rev/m3_core_resolutions.json`, `rev/m3_integration_resolutions.json` and `rev/m3_decisions_questions.md`.
 - Of the 13 changes the domain editors left out, most belong to the core section; the resolutions check judges each one.
+
+**Result of `wf_12011c3c-bac`** (19 agents, about 31 minutes):
+- M2a: the 5 findings were fixed. The re-check found 2 more major and 2 minor problems, and all 4 were fixed:
+  - notification links now map paths to routes with `matchPath` (specific patterns first), not by first segment;
+  - the status actions follow the transition table (suspended rows offer Reactivate and Expel);
+  - the full workflow args, with e2e kept out of `checks`;
+  - `UnsavedChangesGuard` is used by M2a.2 and M2a.3 only.
+- M3: the core editor applied all 38 core resolutions and the M3.7 writer created the integration section.
+  - The two checks found 33 problems (7 blockers, 12 major, 14 minor), and the eight section fixers fixed them; the skips were parts that belonged to other sections.
+  - The re-check found 2 minor wording problems. Three round-2 fixers lost the network (`ENOTFOUND`), so I fixed those by hand.
+- My own review before committing:
+  - M3 said it starts "after M2a/M2b/M2c have merged", but the roadmap says M3 depends on M1 only, so it now runs in parallel with M2a.
+  - Decisions heading dated 2026-12-02; owner questions 53 and 54 put in order.
+  - `portBase: 4500` for M3, because both workflows default to 4300 and run at the same time.
+- **Committed:** `docs/milestones/M3.md` (3212 lines, eight items in three stages) and the M3 DECISIONS.md entry (29 decisions plus the item decisions) on `milestone/M3-supabase-core` (`8ef2ab5`). `docs/milestones/M2a.md` and the M2a DECISIONS.md entry (14 decisions) on `milestone/M2a-member-screens` (`4f35f7e`). Both branches are pushed.
+- Both branches append to DECISIONS.md, so whichever PR merges second needs a one-line merge resolution.
+- Baseline in the M2a worktree after `npm ci`: typecheck, lint and format pass, 810/810 unit, 12/12 e2e. Docker: 10 CPUs, 8 GB.
+
+**M3 build `wf_1bcaedf3-b1b` started:**
+- The eight items match the spec's plan table. Each `extra` starts with `export DM_SLOT=<n>` and each item's `checks` is the database block for its slot and band.
+- Lenses: the five defaults, plus `rls-security` (agent type `rls-auditor`) and `sql-quality`; at most 6 findings per lens.
+
+**M2a.0 started:** one Sonnet agent confirms the facts the spec left open, writes the per-persona notification counts into the spec, and makes the shared edits, as two commits on the milestone branch. The M2a build starts after I review them.
 
 ### 2026-12-02: #10 merged, #17 ready; paused
 

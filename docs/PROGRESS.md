@@ -26,11 +26,11 @@ Working rules (agreed 2026-11-30):
 
 | | |
 |---|---|
-| Last updated | 2026-12-01 |
+| Last updated | 2026-12-02 |
 | Current milestones | **M2a** member screens and **M3** Supabase core, in parallel |
-| Branches | `milestone/M2a-member-screens` and `milestone/M3-supabase-core` (both at `f01de0b`, 17 commits behind `main`). Each has an integration worktree, `.claude/worktrees/milestone-M2a` and `.claude/worktrees/milestone-M3` |
-| In flight | Spec revision workflow `wf_df543253-8ef` (11 Sonnet agents): checks each critic issue against the code, applies the accepted ones to M2a and M3, then verifies |
-| Next | Review the revised specs, commit them to the milestone branches (fast-forwarded to `main`), run `build-milestone` for both. Owner merges #10, then #17 (its lockfile gets refreshed after #10). **Owner decision:** GitHub Pro (about $4 a month) or a public repo, because `main` is unprotected while the repo is private on Free |
+| Branches | `milestone/M2a-member-screens` and `milestone/M3-supabase-core` (both at `f01de0b`, behind `main`; fast-forward before building). Each has an integration worktree, `.claude/worktrees/milestone-M2a` and `.claude/worktrees/milestone-M3` |
+| In flight | **Paused by the owner (2026-12-02).** Spec revision `wf_df543253-8ef` finished with 9 of 10 agents. M2a is revised and verified. M3 is resolved and 6 domain sections are edited, but the M3 core editor died when the Mac slept, so M3 is not assembled or verified. #17 is green and ready to merge |
+| Next | (1) Owner merges #17; check that Dependabot closes #11 and #14. (2) Re-run the M3 core editor and the M3 verifier (see the 2026-12-02 log entry), apply both verifiers' findings, review both specs, commit them to the milestone branches, run `build-milestone` for both. **Owner decision:** GitHub Pro (about $4 a month) or a public repo, because `main` is unprotected while the repo is private on Free |
 
 ## Architecture (decided 2026-11-30)
 
@@ -56,10 +56,10 @@ Working rules (agreed 2026-11-30):
 |---|---|---|---|---|
 | M0 | Finish feed editor branch: fix 3 failing tests, content e2e spec, commit, PR | — | **Merged** 2026-11-30 | [#5](https://github.com/kOkO34344/my-demolay-bulgaria/pull/5) |
 | M1 | Foundation: monorepo, CI, branch protection, CSP/HSTS, env hardening, mock out of prod bundle, Sentry EU, CLAUDE.md + `.claude/` agents and workflows | M0 | **Merged** 2026-11-30 | [#6](https://github.com/kOkO34344/my-demolay-bulgaria/pull/6) |
-| M2a | Screens: profile (password change), notifications page and preferences, resources and rituals, My Chapter and directory, members roster | M1 | **Spec drafted and critiqued; revision running** (`wf_df543253-8ef`) | |
+| M2a | Screens: profile (password change), notifications page and preferences, resources and rituals, My Chapter and directory, members roster | M1 | **Spec drafted and critiqued; revision paused** (`wf_df543253-8ef`) | |
 | M2b | Screens: event editor, attendance sheet, seven obligatory days, officer workspace, helpdesk (domain, mock, screens), global search | M1 | Not started | |
 | M2c | Admin console: roles and special assignments, audit log, chapters, translations, DI-export CSV import (replacing "sync") | M1 | Not started | |
-| M3 | Supabase core: schema, generated grants, `can()`, RLS, RPCs, audit, storage, auth hooks, fixes for logic bugs 1–9, pgTAP and parity tests | M1 | **Spec drafted and critiqued; revision running** (`wf_df543253-8ef`) | |
+| M3 | Supabase core: schema, generated grants, `can()`, RLS, RPCs, audit, storage, auth hooks, fixes for logic bugs 1–9, pgTAP and parity tests | M1 | **Spec drafted and critiqued; revision paused** (`wf_df543253-8ef`) | |
 | M4 | Supabase repositories + edge functions (codes, email, ritual watermark), e2e on local Supabase, staging live | M2a–c, M3 | Not started | |
 | M5 | Public site (`apps/web`): sections, news from `public_posts`, chapters, programmes, charity, enquiry form with Turnstile, SEO | M1, M3 | Not started | |
 | M6 | Launch readiness (Phase 1 gate): GDPR export and erase, retention, backups, security scan, RLS attack run, data import, cutover, testers | M4, M5 | Not started | |
@@ -123,9 +123,9 @@ Working rules (agreed 2026-11-30):
 - [x] Docker Desktop running locally (started 2026-11-30: 10 CPUs, 8 GB VM). Verified a database-only Supabase stack: CLI 3.4.0, `supabase/config.jsonc`, Postgres 17.12 with `auth`, `storage` and pgTAP, about 70 MB each. Two stacks ran side by side on shifted ports.
 - Running cost estimate: €55–75 a month, against the €100 cap.
 
-**Dependabot PRs (fixed 2026-12-01, CI green, waiting for the owner's merge):**
-- [ ] #10 minor-and-patch group: fix commit `2fc1ff7` on the Dependabot branch. Its lockfile had vitest under `apps/member/node_modules`, out of reach of jest-dom's type augmentation (313 TS2339). It is now re-resolved from `main`'s lockfile. The 31 shadcn ui files use `import type * as React` (typescript-eslint 8.74).
-- [ ] #17 replaces #11 and #14: i18next 27 and react-i18next 18 together (18 requires 27). `errorMessageKey()` always returns a params object, because `t()` no longer takes `undefined`. Merge after #10 and refresh its lockfile first. Dependabot closes #11 and #14 when it merges.
+**Dependabot PRs (fixed 2026-12-01):**
+- [x] #10 minor-and-patch group, **merged by the owner** (`467c160`): fix commit `2fc1ff7` on the Dependabot branch. Its lockfile had vitest under `apps/member/node_modules`, out of reach of jest-dom's type augmentation (313 TS2339). It is now re-resolved from `main`'s lockfile. The 31 shadcn ui files use `import type * as React` (typescript-eslint 8.74).
+- [ ] #17 replaces #11 and #14: i18next 27 and react-i18next 18 together (18 requires 27). `errorMessageKey()` always returns a params object, because `t()` no longer takes `undefined`. After #10 merged, `main` was merged into it (`f1b592b`): `main`'s lockfile plus the two bumps re-applied with npm. All checks pass locally (810/810 unit, 12/12 e2e) and on CI (run 46730976810). **Ready for the owner's merge.** Dependabot should close #11 and #14 after it merges; close them by hand if it does not.
 - Note: the root `overrides` entry for `eslint-plugin-jsx-a11y` → eslint 10 has no effect, because npm does not apply overrides to peer dependencies. A fresh resolve nests eslint 10 under `apps/member` and puts eslint 9 at the root for jsx-a11y (peer `<= 9`). Lint passes. Revisit when jsx-a11y supports eslint 10.
 
 **Branch protection (owner decision needed):**
@@ -151,6 +151,26 @@ Working rules (agreed 2026-11-30):
 ---
 
 ## Session log
+
+### 2026-12-02: #10 merged, #17 ready; paused
+
+**Merges by the owner:** #10 (`467c160`) and tracker PR #16 (`46557ad`). The next tracker update needs a new PR.
+
+**#17:** `main` merged in (`f1b592b`). The conflicts in `apps/member/package.json` and `package-lock.json` were resolved by taking `main`'s files and re-applying the two i18n bumps with npm. Checks: typecheck, lint, format, `check:bundle`, 810/810 unit, 12/12 e2e; CI run 46730976810 green. Waiting for the owner's merge.
+
+**Spec revision `wf_df543253-8ef`:** finished with 9 of 10 agents, about 5.7 hours including usage-limit waits. All results are extracted to `.claude/plans/m2a-m3/rev/` (local only; the source is the run's `journal.jsonl` in session `f0fcfbf2-…`).
+- **M2a:**
+  - `revise_M2a.md` is the revised spec (77 KB): 17 issues accepted, 4 owner decisions (safer option taken, marked open to correction).
+  - `verify_M2a.json` lists what is still to fix: 2 missing changes, 3 inconsistencies.
+- **M3:**
+  - `resolve_M3.json`: 35 issues accepted, 6 owner decisions, 1 rejected (the corruption artifact), plus the cross-cutting decisions, the stage plan, DECISIONS.md entries and owner questions.
+  - `edit_M3_{content,events,resources,comms-audit,accounts,admin}.md` are the edited domain sections. Their `.meta.json` files list 13 resolutions not applied, with the reasons.
+- **Failed:** `edit:M3:core`, because the Mac slept: the 4-hour `caffeinate` ran out before the run ended.
+  - Without the core there is no assembled M3 and no `verify:M3`.
+- **To continue:** run one M3 core editor on `.claude/plans/m2a-m3/out/draft_M3_core.md` with the core resolutions from `resolve_M3.json`. Then assemble with `split().join()` (never `String.replace()`) and run the M3 verifier. Workflow resume only works inside the session that started the run.
+- Lesson: run `caffeinate -i -w <pid>` tied to the run, not a fixed timer.
+
+**Next:** the owner merges #17. Then finish the M3 revision, apply the verifier findings to both specs, review them, commit them to the milestone branches and launch `build-milestone`.
 
 ### 2026-12-01: Dependabot and tracker merges; planning restarted
 

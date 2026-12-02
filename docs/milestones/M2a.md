@@ -101,7 +101,7 @@ Workflow `items` argument: `[{id:'M2a.2',slug:'notifications',stage:1},{id:'M2a.
 
 **Behaviour:**
 - **List:** newest first. Each row shows an unread marker that does not rely on colour (a dot plus `sr-only` "Unread" text, and semibold weight), the localized title and body, and a relative `DateTime`. Clicking or pressing Enter marks the row read (optimistic; the bell badge and the More-page badge update) and then navigates to `link.to`. Rows without a link only mark read.
-- **Links:** `link.to` renders through React Router `<Link>` only when `isSafeAppPath(link.to)` is true (starts with a single `/`, not `//`, no scheme) **and** the route's access rule passes for the signed-in subject (`canAccessRoute(subject, routeIdForPath(link.to))`). Otherwise the row is plain text (no link, no permission-denied landing). Example: `national.officer.demo` with a `/members?member=u-s11` notification sees text, not a link.
+- **Links:** `link.to` renders through React Router `<Link>` only when `isSafeAppPath(link.to)` is true (starts with a single `/`, not `//`, no scheme) **and** the route's access rule passes for the signed-in subject (`canAccessRoute(subject, routeIdForPath(link.to))`). Otherwise the row is plain text (no link, no permission-denied landing). Example: a `/members?member=u-s11` notification shown to `national.officer.demo` (not seeded for that persona, so the test inserts one) is text, not a link.
 - **Filters:** a `SegmentedFilter` All/Unread and a category select (the 7 categories), both in the URL with `replace: true`. A filter with no matches shows the filtered empty state with "Clear filters". A user with no notifications at all shows the "You're all caught up" state.
 - **Show more:** the repository only has `limit`. The page requests `limit` in steps of 20 ("Show more") and does not change the interface.
 - **Mark all as read:** disabled when the unread count is 0, shows a toast on success, and uses `errorMessageKey(error)` for failures. It marks everything, not the filtered subset, and the label says so.
@@ -110,10 +110,21 @@ Workflow `items` argument: `[{id:'M2a.2',slug:'notifications',stage:1},{id:'M2a.
 
 **Per persona:**
 - `member.demo`: sees the seeded notifications newest first, with the unread ones marked. Filters Unread + Events, opens the `ev-ch1-installation` notification (lands on `/events/ev-ch1-installation`, badge drops by one), "Mark all as read" brings the badge to 0. Preferences: switches email off for Announcements, sets digest to Daily, saves, reloads, values persist. The "new sign-in" notification links to `/profile#security`.
-- `officer.demo`: sees `approvals` notifications (a post waiting for review, linking to `/content/<id>/edit`) and `attendanceMissing`. Every link is shown as a link only if the officer may open its route.
-- `advisor.demo`: approvals about pending `u-s11` (link `/members?member=u-s11`; route allowed, the real screen arrives with M2a.5) and the chapter notifications.
-- `national.officer.demo`, `admin.demo`: system and sync notifications. Links to `/admin/sync`, `/admin/permissions`, `/admin/mappings` resolve to registered routes (placeholders until M2c); each is a link only if the persona may open it, otherwise text.
+- `officer.demo`: sees `approvals` notifications (a post returned for changes, `ann-ch1-returned-bowling`, linking to `/content/ann-ch1-returned-bowling/edit`, and a post published) and `attendanceMissing`. Every link is shown as a link only if the officer may open its route.
+- `advisor.demo`: two post review requests (`/content/<id>/edit`), approvals about pending `u-s11` (link `/members?member=u-s11`; route allowed, the real screen arrives with M2a.5) and the chapter notifications.
+- `admin.demo`: system and sync notifications. Links to `/admin/sync`, `/admin/permissions`, `/admin/mappings` (and `/admin/translations`, `/admin/chapters`) resolve to registered routes (placeholders until M2c); each is a link only if the persona may open it, otherwise text. `national.officer.demo` has no admin links: a post review request (`/content/<id>/edit`), event, resource and account notifications.
 - `parent.demo`, `treasurer.demo`: no seeded notifications, so they get the empty state and a working preferences tab. (A seed row for the parent is optional and only allowed if `seed.test.ts` is updated deliberately; the default is to leave the seed unchanged.)
+- **Verified seeded counts (M2a.0; message-type notifications hidden). Tests pin these numbers.** Visible = rows the page and list return; unread = the bell and More-page badge. For comparison, the unfixed repository counts the hidden message row too (member 14/6, officer 13/6, advisor 13/6, national officer 13/5, admin 13/6 as total/unread).
+
+  | Persona | Visible rows | Visible unread | Hidden message rows (of which unread) |
+  |---|---|---|---|
+  | `member.demo` (`u-member`) | 13 | 5 (2 of them in `events`) | 1 (1) |
+  | `officer.demo` (`u-officer`) | 12 | 5 | 1 (1) |
+  | `advisor.demo` (`u-advisor`) | 12 | 6 | 1 (0) |
+  | `national.officer.demo` (`u-national-officer`) | 12 | 4 | 1 (1) |
+  | `admin.demo` (`u-admin`) | 12 | 5 | 1 (1) |
+  | `parent.demo`, `treasurer.demo` | 0 | 0 | 0 |
+
 - A seeded "quiet" profile (all email off, digest off) loads non-default values into the form.
 
 **Acceptance criteria:**
@@ -127,7 +138,7 @@ Workflow `items` argument: `[{id:'M2a.2',slug:'notifications',stage:1},{id:'M2a.
 8. Everything is bilingual, with i18n key parity. No edits to `routes.ts`, `routeAccess.ts`, `lib/routes.ts`, `en.json`, `bg.json`, `NotificationBell.tsx`, `MorePage.tsx` or any other feature's files.
 
 **Unit tests (Vitest + Testing Library + axe):**
-- `NotificationsPage.test.tsx`: `member.demo` list newest first with the exact unread count from the verified seed (see the orchestrator check); `?unread=1`; `?category=events`; combined filter with no results offers "Clear filters"; clicking a row calls `markRead`, drops the unread state, decrements the count and links to `/events/ev-ch1-installation`; "Mark all as read" then disabled; `parent` and `treasurer` get the empty state and a working preferences panel; `national.officer.demo` gets text, not a link, for a `/members?member=u-s11` notification; Bulgarian render; axe in English and Bulgarian.
+- `NotificationsPage.test.tsx`: `member.demo` list newest first with the exact unread count from the verified seed (see the orchestrator check); `?unread=1`; `?category=events`; combined filter with no results offers "Clear filters"; clicking a row calls `markRead`, drops the unread state, decrements the count and links to `/events/ev-ch1-installation`; "Mark all as read" then disabled; `parent` and `treasurer` get the empty state and a working preferences panel; `national.officer.demo` gets text, not a link, for an inserted `/members?member=u-s11` notification (none is seeded for that persona); Bulgarian render; axe in English and Bulgarian.
 - `PreferencesPanel` test: toggles in-app and email, changes digest, Save spies `repositories.notifications.updatePreferences` and receives the full object, persisted values re-render, Reset restores, `account` in-app locked, the "quiet" persona loads email-off values.
 - `notificationsView.test.ts`: `isSafeAppPath('/news/a-1')` is true; `'//evil'`, `'javascript:alert(1)'`, `'https://x.test'`, `''` are false; `parseCategory` rejects unknown values; `routeIdForPath` maps every seeded `link.to` to a registered route.
 - `notificationRepository.test.ts` (extend): list and `unreadCount` omit message-type notifications; a user whose newest items are all messages still gets `limit` visible rows (the filter runs before the `limit` slice); `markAllRead` leaves hidden rows unchanged; `updatePreferences` with `account.inApp = false` throws `ValidationError`; marking a foreign id still throws `NotFoundError`; `getPreferences` works for `u-parent`.

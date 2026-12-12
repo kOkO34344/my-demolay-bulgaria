@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { ForbiddenError, NotFoundError, ValidationError } from '@/data/errors';
 import { db } from '@/data/store';
-import type { BroadcastInput, NotificationPreferences } from '@/domain';
+import type { BroadcastInput, Notification, NotificationPreferences } from '@/domain';
 
 import { auditEntries, notificationsOf, signInAs } from '../testing';
 
@@ -108,5 +108,68 @@ describe('notification repository', () => {
     expect(result.recipientCount).toBe(
       db.count('users', (u) => u.status === 'active') - 1, // everyone except the sender
     );
+  });
+  describe('message-type notifications are hidden (bug 9)', () => {
+    const isMessage = (n: Notification) => n.link?.entityType === 'message';
+
+    it('are omitted from the list and the unread count, with the verified seeded numbers', async () => {
+      signInAs('active_member');
+      expect(notificationsOf('u-member').some(isMessage)).toBe(true);
+      const list = await notifications.list();
+      expect(list.some(isMessage)).toBe(false);
+      expect(list).toHaveLength(13);
+      expect(await notifications.unreadCount()).toBe(5);
+    });
+
+    it('still fill a page when the newest rows are all messages (filter runs before limit)', async () => {
+      signInAs('active_member');
+      for (let i = 0; i < 4; i++) {
+        db.upsert('notifications', {
+          id: `n-msg-${i}`,
+          userId: 'u-member',
+          category: 'chapter',
+          title: { kind: 'text', text: { en: 'Message', bg: 'Съобщение' } },
+          body: { kind: 'text', text: { en: 'Hi', bg: 'Здравей' } },
+          link: { to: '/chapter', entityType: 'message', entityId: `m-${i}` },
+          actorId: null,
+          createdAt: `2099-01-0${i + 1}T00:00:00.000Z`,
+          readAt: null,
+        });
+      }
+      const page = await notifications.list({ limit: 3 });
+      expect(page).toHaveLength(3);
+      expect(page.some(isMessage)).toBe(false);
+    });
+
+    it('markAllRead leaves hidden rows unchanged; marking one hidden row is not found', async () => {
+      signInAs('active_member');
+      const hidden = notificationsOf('u-member').filter((n) => isMessage(n) && !n.readAt);
+      expect(hidden.length).toBeGreaterThan(0);
+      await notifications.markAllRead();
+      expect(await notifications.unreadCount()).toBe(0);
+      for (const n of hidden) expect(db.get('notifications', n.id)?.readAt).toBeNull();
+      await expect(notifications.markRead(hidden[0]?.id ?? '')).rejects.toBeInstanceOf(
+        NotFoundError,
+      );
+    });
+  });
+
+  it('refuses to switch off the in-app channel of the account category', async () => {
+    signInAs('active_member');
+    const prefs = await notifications.getPreferences();
+    await expect(
+      notifications.updatePreferences({
+        ...prefs,
+        categories: { ...prefs.categories, account: { inApp: false, email: true } },
+      }),
+    ).rejects.toBeInstanceOf(ValidationError);
+    expect(await notifications.getPreferences()).toEqual(prefs);
+  });
+
+  it('serves preferences to a parent account', async () => {
+    signInAs('parent');
+    const prefs = await notifications.getPreferences();
+    expect(prefs.categories.account.inApp).toBe(true);
+    expect(await notifications.list()).toEqual([]);
   });
 });

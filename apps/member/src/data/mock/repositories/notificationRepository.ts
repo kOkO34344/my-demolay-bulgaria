@@ -17,10 +17,18 @@ import { notifyUsers } from '../services/notify';
 
 function ownNotification(userId: ID, notificationId: ID): Notification {
   const notification = db.get('notifications', notificationId);
-  if (!notification || notification.userId !== userId) {
+  if (!notification || notification.userId !== userId || !isVisible(notification)) {
     throw new NotFoundError('notification', notificationId);
   }
   return notification;
+}
+
+/**
+ * Bug 9: notifications about 1:1 messages stay in the seed but are never listed, counted or
+ * marked: the messaging contract is disabled until it has audit and adult-minor rules.
+ */
+function isVisible(notification: Notification): boolean {
+  return notification.link?.entityType !== 'message';
 }
 
 export function createMockNotificationRepository(): NotificationRepository {
@@ -29,7 +37,7 @@ export function createMockNotificationRepository(): NotificationRepository {
       mockCall((): Notification[] => {
         const subject = requireSubject();
         return db
-          .find('notifications', (n) => n.userId === subject.userId)
+          .find('notifications', (n) => n.userId === subject.userId && isVisible(n))
           .filter((n) => query.filter !== 'unread' || !n.readAt)
           .filter(
             (n) => !query.category || query.category === 'all' || n.category === query.category,
@@ -41,7 +49,10 @@ export function createMockNotificationRepository(): NotificationRepository {
     unreadCount: () =>
       mockCall(() => {
         const subject = requireSubject();
-        return db.count('notifications', (n) => n.userId === subject.userId && !n.readAt);
+        return db.count(
+          'notifications',
+          (n) => n.userId === subject.userId && !n.readAt && isVisible(n),
+        );
       }),
 
     markRead: (notificationId) =>
@@ -60,7 +71,7 @@ export function createMockNotificationRepository(): NotificationRepository {
         db.transaction(() => {
           for (const n of db.find(
             'notifications',
-            (x) => x.userId === subject.userId && !x.readAt,
+            (x) => x.userId === subject.userId && !x.readAt && isVisible(x),
           )) {
             db.update('notifications', n.id, { readAt: now });
           }
@@ -77,6 +88,12 @@ export function createMockNotificationRepository(): NotificationRepository {
       mockCall((): NotificationPreferences => {
         const subject = requireSubject();
         const data = validateInput(notificationPreferencesSchema, preferences);
+        // Security notices must not be silenced.
+        if (!data.categories.account.inApp) {
+          throw new ValidationError({
+            'categories.account.inApp': 'notifications.validation.accountInAppLocked',
+          });
+        }
         return db.update('members', subject.userId, { notificationPreferences: data }, 'member')
           .notificationPreferences;
       }),

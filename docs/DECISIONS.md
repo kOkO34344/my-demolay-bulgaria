@@ -158,3 +158,15 @@ Recorded before the M2a build; each entry is open to correction by the product o
 12. Profile photos appear in the directory and roster only for members who have a `photo` consent record, and the avatar upload is disabled without one (the brief records photo consent at signup).
 13. Plain members see only active member count, leader count and upcoming events for their chapter; total count, pending approvals and last activity are for holders of `chapter.directory.read`.
 14. An expelled account sees a neutral "This account cannot sign in. Contact your chapter." message, which does not say why.
+
+## 2026-12-12: M2a build
+
+Decisions taken while building M2a that the spec left open; each entry is open to correction by the product owner. They are in the mock and its tests, and the Supabase implementation (M3/M4) should match them.
+
+1. **Phone change codes** last 30 minutes and allow 5 attempts, like the signup codes; the last wrong attempt discards the request. The audit entry records that the phone was changed, never the number or the code.
+2. **Parents are not listed in the chapter directory**, and a parent cannot switch the listing on. The directory is for the chapter's members; a parent appears only to staff, through the roster.
+3. **A status change to the same status** (for example active to active) is rejected as an invalid change instead of being silently ignored.
+4. **Suspending or expelling a member ends their special permissions.** The reason stays in the audit entry only; it is not copied to the permission record or the member's notification.
+5. **Untranslated text** (resources, chapter details) is shown in the other language with a visible "Not translated yet" note, instead of an empty field.
+6. **Only national uploaders see the Rituals category** in the resource form; it matches the rule that only they may create or move a resource into Rituals.
+7. **Notifications about messages stay hidden everywhere:** marking one as read by its id behaves as if it does not exist.

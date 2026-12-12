@@ -29,8 +29,8 @@ Working rules (agreed 2026-11-30):
 | Last updated | 2026-12-12 |
 | Current milestones | **M2a** member screens, then **M3** Supabase core (in sequence, decided 2026-12-12, to stay within the usage limit) |
 | Branches | `milestone/M2a-member-screens` and `milestone/M3-supabase-core` (M2a at `1559fbf`, M3 at `8ef2ab5`; both get `main` merged in before their build). Each has an integration worktree, `.claude/worktrees/milestone-M2a` and `.claude/worktrees/milestone-M3` |
-| In flight | Owner merges: Dependabot #20, #21, #23 (and #22 if the owner accepts two TypeScript versions, see Dependabot below), the workflow fix #24 and this tracker's PR. The failed M3 run `wf_1bcaedf3-b1b` is cleaned up |
-| Next | (1) Merge `main` into both milestone branches, `npm ci`, baseline checks. (2) M2a build (two stages, default ports from 4290). (3) M3 build after M2a's run ends (recorded args, `maxFindingsPerLens: 3`). (4) Reviews, fix loops and the two PRs. **Owner decision:** GitHub Pro (about $4 a month) or a public repo, because `main` is unprotected while the repo is private on Free |
+| In flight | Owner merges: jsdom #23 (rebased by Dependabot), the workflow fix #24 and this tracker's PR #25. Then the M2a build |
+| Next | (1) Merge `main` into both milestone branches, `npm ci`, `npm run e2e:install` (Playwright 1.65.2), baseline checks. (2) M2a build (two stages, default ports from 4290). (3) M3 build after M2a's run ends (recorded args, `maxFindingsPerLens: 3`). (4) Reviews, fix loops and the two PRs |
 
 ## Architecture (decided 2026-11-30)
 
@@ -83,7 +83,7 @@ Working rules (agreed 2026-11-30):
 - [x] M1.4 `monitoring`: Sentry (EU only) loaded only with a DSN, PII scrubbing of events, breadcrumbs and spans, React root error hooks
 - [x] Review and fix (workflow `wf_5919c521-252`, plus one orchestrator fix); PROGRESS.md updated; M1 PR opened
 - [x] Protect `main`: ruleset 28409370 (PR, 1 approval + code owner, owner may bypass only through a PR, no force push or deletion)
-- [ ] Add the required checks `quality`, `e2e`, `bundle` to ruleset 28409370. **Blocked:** GitHub returns 403 ("Upgrade to GitHub Pro or make this repository public"). While the repo is private on Free, the ruleset is not enforced at all.
+- [x] Add the required checks `quality`, `e2e`, `bundle` to ruleset 28409370. **Done 2026-12-12** after the repo became public (GitHub Actions app 15368; branches need not be up to date with `main`).
 
 ## Done milestones
 
@@ -124,18 +124,18 @@ Working rules (agreed 2026-11-30):
 - Running cost estimate: €55–75 a month, against the €100 cap.
 
 **Dependabot PRs (opened 2026-12-07, all green on CI; reviewed 2026-12-12):**
-- [ ] #20 minor-and-patch group (10 updates, including Playwright 1.65.2: run `npm run e2e:install` locally after it merges). Safe.
-- [ ] #21 `@testing-library/jest-dom` 8. Safe.
-- [ ] #23 `jsdom` 31. Safe.
-- [ ] #22 TypeScript 7. Works, but `typescript-eslint` 8.74 accepts `typescript <6.1.0`, so npm nests 7.0.2 under `apps/member` (used by `tsc -b`) and keeps 6.0.3 at the root (used by lint's type-aware rules). Recommendation: hold until typescript-eslint supports 7.
+- [x] #20 minor-and-patch group, **merged by the owner** (`ed38c14`). Includes Playwright 1.65.2: run `npm run e2e:install` locally.
+- [x] #21 `@testing-library/jest-dom` 8, **merged by the owner** (`53bc3d0`).
+- [ ] #23 `jsdom` 31. Its lockfile conflicted after the three merges; Dependabot rebased it onto `main` (`09beafb`). The diff is only jsdom and its own dependency tree. Safe.
+- [x] #22 TypeScript 7, **merged by the owner** (`89e9313`). Note: `typescript-eslint` 8.74 accepts `typescript <6.1.0`, so npm nests 7.0.2 under `apps/member` (used by `tsc -b`) and keeps 6.0.3 at the root (used by lint's type-aware rules). Revisit when typescript-eslint supports 7; the M3 `supabase` workspace should take TypeScript from the root the same way.
 
 **Dependabot PRs (fixed 2026-12-01):**
 - [x] #10 minor-and-patch group, **merged by the owner** (`467c160`): fix commit `2fc1ff7` on the Dependabot branch. Its lockfile had vitest under `apps/member/node_modules`, out of reach of jest-dom's type augmentation (313 TS2339). It is now re-resolved from `main`'s lockfile. The 31 shadcn ui files use `import type * as React` (typescript-eslint 8.74).
 - [x] #17 replaces #11 and #14: i18next 27 and react-i18next 18 together (18 requires 27). `errorMessageKey()` always returns a params object, because `t()` no longer takes `undefined`. **Merged by the owner** (`aabc109`). Dependabot closed #11 and #14 by itself.
 - Note: the root `overrides` entry for `eslint-plugin-jsx-a11y` → eslint 10 has no effect, because npm does not apply overrides to peer dependencies. A fresh resolve nests eslint 10 under `apps/member` and puts eslint 9 at the root for jsx-a11y (peer `<= 9`). Lint passes. Revisit when jsx-a11y supports eslint 10.
 
-**Branch protection (owner decision needed):**
-- [ ] GitHub Pro for `kOkO34344` (about $4 a month) or a public repo. Until then `main` has no enforced protection, and everyone works by PR only, by agreement.
+**Branch protection (decided 2026-12-12):**
+- [x] The owner made the repository **public** (2026-12-12), so ruleset 28409370 is now enforced on `main`, with the required checks `quality`, `e2e` and `bundle`. Before the switch, the whole history (81 commits) was scanned: no credentials, keys or tokens; all emails are example domains or test Sentry hosts; phone numbers are placeholders. The only real address is the owner's commit email, which was public before 2026-11-30 too. CI uses `pull_request` (not `pull_request_target`), has an explicit permissions block, and the repo has no Actions secrets.
 
 **Collaborators (decided 2026-11-30):**
 - The repo stays on `kOkO34344`'s account.
@@ -153,7 +153,7 @@ Working rules (agreed 2026-11-30):
 - [ ] Crimson Pro Cyrillic fallback confirmation, and the jurisdictional logo
 - [ ] Where the enquiry form sends its data
 - [ ] Annual dues amounts and the Foundation Stripe account (Phase 2)
-- [x] Whether the GitHub repository stays public. **Decided 2026-11-30:** the owner makes it private. Note: rulesets on private repos owned by a personal account are enforced only with GitHub Pro.
+- [x] Whether the GitHub repository stays public. **Decided 2026-11-30:** private. **Changed 2026-12-12:** public again, so the ruleset is enforced without GitHub Pro.
 
 ---
 
@@ -177,7 +177,11 @@ Working rules (agreed 2026-11-30):
 
 **Lesson:** a run needs headroom in the weekly limit, not only in the 5-hour window. Each build runs alone, with `maxFindingsPerLens: 3` (the worst case is about 50 agents for M2a and 60 for M3).
 
-**Next:** the owner merges the PRs; then merge `main` into both milestone branches and launch the M2a build.
+**Owner merges (2026-12-12):** #20 (`ed38c14`), #21 (`53bc3d0`) and #22 (`89e9313`, TypeScript 7 despite the two-versions note). Afterwards GitHub showed #23 with a lockfile conflict (Dependabot rebased it) and #24 and #25 as out of date (no textual conflict; `main` merged into both).
+
+**Repository public (owner's request):** after a history scan for secrets and personal data (clean, see Blockers). Ruleset 28409370 is now enforced, and the M1 to-do is done: required checks `quality`, `e2e`, `bundle`.
+
+**Next:** the owner merges #23, #24 and #25; then merge `main` into both milestone branches and launch the M2a build.
 
 ### 2026-12-02 (afternoon): #17 and #18 merged; finishing the specs
 

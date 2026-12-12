@@ -1,0 +1,54 @@
+{
+  "notifications": {
+    "description": "Updates from your chapter, events, approvals and your account.",
+    "unread": "Unread",
+    "tabs": {
+      "label": "Notification sections",
+      "list": "Notifications",
+      "preferences": "Preferences"
+    },
+    "filters": {
+      "showLabel": "Show",
+      "all": "All",
+      "unread": "Unread",
+      "categoryLabel": "Category",
+      "allCategories": "All categories",
+      "resultCount_one": "{{count}} notification",
+      "resultCount_other": "{{count}} notifications",
+      "moreLoaded": "More notifications loaded. Showing {{count}}."
+    },
+    "list": {
+      "label": "Your notifications",
+      "markAllHint": "This marks all of your notifications as read, not only the ones filtered here.",
+      "allRead": "All notifications are marked as read.",
+      "emptyTitle": "You're all caught up",
+      "emptyDescription": "New announcements, event updates and approvals will appear here.",
+      "noResultsTitle": "No notifications match",
+      "noResultsDescription": "Try another category or show all notifications.",
+      "errorTitle": "We could not load your notifications"
+    },
+    "item": {
+      "markAsReadFor": "Mark as read: {{title}}"
+    },
+    "preferences": {
+      "heading": "Notification preferences",
+      "description": "Choose how you hear about each kind of update. These settings are personal.",
+      "simulatedNotice": "No real emails are sent in this prototype. Email choices are saved but nothing leaves the app.",
+      "categoryGroup": "{{category}} notifications",
+      "inApp": "In the app",
+      "email": "By email",
+      "inAppFor": "In the app: {{category}}",
+      "emailFor": "By email: {{category}}",
+      "accountLocked": "Security notices about your account cannot be switched off in the app.",
+      "digestLabel": "Email digest",
+      "digestHelp": "A summary of what you missed, instead of one email each time.",
+      "save": "Save preferences",
+      "saved": "Notification preferences saved.",
+      "errorTitle": "We could not load your preferences",
+      "unsaved": "You have unsaved changes."
+    },
+    "validation": {
+      "accountInAppLocked": "Security notices about your account cannot be switched off."
+    }
+  }
+}

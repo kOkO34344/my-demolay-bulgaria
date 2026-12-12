@@ -29,7 +29,7 @@ Working rules (agreed 2026-11-30):
 | Last updated | 2026-12-12 |
 | Current milestones | **M2a** member screens, then **M3** Supabase core (in sequence, decided 2026-12-12, to stay within the usage limit) |
 | Branches | `milestone/M2a-member-screens` and `milestone/M3-supabase-core` (M2a at `1559fbf`, M3 at `8ef2ab5`; both get `main` merged in before their build). Each has an integration worktree, `.claude/worktrees/milestone-M2a` and `.claude/worktrees/milestone-M3` |
-| In flight | **M2a build `wf_5aba202d-e68`** (started 2026-12-12, this session; script from #24's branch). Owner merges: jsdom #23, the workflow fix #24 and this tracker's PR #25 |
+| In flight | **M2a build `wf_5aba202d-e68`** (started 2026-12-12, this session; script from #24's branch). Owner merges (all green; BLOCKED only by the approval rule, which the owner bypasses as admin): jsdom #23, workflow fix #24, this tracker's PR #25, flaky-test fix #26 |
 | Next | (1) M2a: orchestrator checklist after the run (`e2e/m2a-links.spec.ts`, `check:bundle`, viewport and keyboard pass, README row, bugs table), then the M2a PR. (2) M3: merge `main` into its branch, `npm ci`, baseline, then the build (recorded args, `maxFindingsPerLens: 3`) once M2a's run ends. (3) Reviews, fix loops and the M3 PR |
 
 ## Architecture (decided 2026-11-30)
@@ -188,7 +188,11 @@ Working rules (agreed 2026-11-30):
 - Six lenses: correctness (with tests), privacy, permissions, i18n-brand (`i18n-brand-reviewer`), a11y-mobile (`a11y-mobile-reviewer`), mock-contract. At most 3 findings per lens, two refuters each.
 - `caffeinate -is -w <claude pid>` keeps the Mac awake for the session.
 
-**Next:** M2a orchestrator checklist after the run; M3 after M2a's run ends.
+**Flaky test fixed, PR #26:** #24's first `quality` run failed on the `ContentPages.test.tsx` timeout noted in M1 ("saves a draft, then submits it…", typing about 230 characters key by key, over 5 s on CI). A rerun passed. The fix pastes the long texts (one test still types a character); the two tests now take 0.3 s and 0.2 s. Local checks: typecheck, lint, format, 810/810 unit, 12/12 e2e. The milestone branches pick it up when `main` is next merged in.
+
+**M3 branch:** `main` merged in (`6dc3f23`, pushed). Its baseline waits until the M2a run ends, so the extra load does not slow the builders' tests.
+
+**Next:** M2a orchestrator checklist after the run; M3 baseline and build after M2a's run ends.
 
 ### 2026-12-02 (afternoon): #17 and #18 merged; finishing the specs
 

@@ -1,14 +1,13 @@
 import {
   can,
-  canAny,
+  canChangeMemberStatus,
   canEditMemberProfile,
   canManageMember,
   canVerifyAccount,
   canViewDirectory,
-  canViewRoster,
 } from '@/auth/policy';
 import { maxRoleRank } from '@/auth/roles';
-import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@/data/errors';
+import { ForbiddenError, NotFoundError } from '@/data/errors';
 import type { MemberRepository } from '@/data/repositories';
 import {
   appendAudit,
@@ -19,28 +18,22 @@ import {
   type MemberRecord,
 } from '@/data/store';
 import { compareDirectoryEntries, isListedInDirectory } from '@/domain/rules/directory';
-import {
-  memberStatusChangeSchema,
-  ownProfileUpdateSchema,
-  sendMessageSchema,
-} from '@/domain/schemas';
+import { isKnownTransition } from '@/domain/rules/memberStatus';
+import { memberStatusChangeSchema, ownProfileUpdateSchema } from '@/domain/schemas';
 import type {
   AccountStatus,
   CurrentMember,
   DirectoryEntry,
   ID,
-  InAppMessage,
-  InAppMessageView,
   MemberDetail,
   MemberSummary,
   Paginated,
   Subject,
 } from '@/domain';
 import { clock } from '@/lib/clock';
-import { createId } from '@/lib/ids';
 import { paths } from '@/lib/routes';
 
-import { displayNameOf, matchesSearch, msg, paginate, personRef, validateInput } from '../helpers';
+import { matchesSearch, msg, paginate, validateInput } from '../helpers';
 import { accountStatusLabel } from '../services/labels';
 import { notifyUsers } from '../services/notify';
 import {
@@ -57,13 +50,15 @@ import {
  * when the policy allows (`canViewMemberPrivateFields`).
  */
 
+/**
+ * Staff reads (decision 10): `member.access.manage` in the row's chapter scope, or the member's own
+ * record. `chapter.directory.read` and `role.read` do not open the roster; the directory is
+ * separate (`directory()`), and the M3 RLS on members must mirror this rule.
+ */
 function canSeeMember(subject: Subject, record: MemberRecord): boolean {
-  if (record.userId === subject.userId) return true;
-  const target = { chapterId: record.chapterId };
   return (
-    canViewRoster(subject, record.chapterId) ||
-    can(subject, 'member.access.manage', target) ||
-    can(subject, 'role.read', target)
+    record.userId === subject.userId ||
+    can(subject, 'member.access.manage', { chapterId: record.chapterId })
   );
 }
 
@@ -71,15 +66,6 @@ function visibleMember(subject: Subject, userId: ID): MemberRecord {
   const record = db.get('members', userId);
   if (!record || !canSeeMember(subject, record)) throw new NotFoundError('member', userId);
   return record;
-}
-
-function toMessageView(message: InAppMessage, viewerId: ID): InAppMessageView {
-  return {
-    ...message,
-    from: personRef(message.fromUserId),
-    to: personRef(message.toUserId),
-    direction: message.toUserId === viewerId ? 'inbound' : 'outbound',
-  };
 }
 
 const STATUS_NOTIFICATION: Record<AccountStatus, string> = {
@@ -159,21 +145,16 @@ export function createMockMemberRepository(): MemberRepository {
     list: (query) =>
       mockCall((): Paginated<MemberSummary> => {
         const subject = requireSubject();
-        if (!canAny(subject, ['chapter.directory.read', 'member.access.manage'])) {
-          throw new ForbiddenError('permission_denied', 'chapter.directory.read');
+        if (!can(subject, 'member.access.manage')) {
+          throw new ForbiddenError('permission_denied', 'member.access.manage');
         }
         const items = db
           .list('members')
-          .filter(
-            (m) =>
-              canViewRoster(subject, m.chapterId) ||
-              can(subject, 'member.access.manage', { chapterId: m.chapterId }),
-          )
+          .filter((m) => can(subject, 'member.access.manage', { chapterId: m.chapterId }))
           .filter((m) => !query.chapterId || m.chapterId === query.chapterId)
           .map(toMemberSummary)
-          .filter((s) =>
-            matchesSearch(query.search, s.displayName, s.username, s.importedPosition?.title),
-          )
+          // Name and imported position only: never username or email.
+          .filter((s) => matchesSearch(query.search, s.displayName, s.importedPosition?.title))
           .filter(
             (s) =>
               !query.role || query.role === 'all' || s.roles.some((r) => r.role === query.role),
@@ -219,8 +200,11 @@ export function createMockMemberRepository(): MemberRepository {
         const record = visibleMember(subject, data.userId);
         if (record.userId === subject.userId) throw new ForbiddenError('self_action');
         const user = db.require('users', record.userId, 'user');
+        if (!isKnownTransition(user.status, data.status)) {
+          throw new ForbiddenError('invalid_transition');
+        }
         // Activating a pending account is the administrator verification step.
-        if (user.status === 'pending' && data.status === 'active') {
+        if (user.status === 'pending') {
           if (!canVerifyAccount(subject, record)) {
             throw new ForbiddenError('permission_denied', 'account.verify');
           }
@@ -229,20 +213,47 @@ export function createMockMemberRepository(): MemberRepository {
         }
         const targetAssignments = assignmentsFor(record.userId);
         const systemManager = can(subject, 'member.access.manage', { level: 'national' });
-        if (!systemManager && maxRoleRank(targetAssignments) >= maxRoleRank(subject.roles)) {
+        if (
+          user.status !== 'pending' &&
+          !systemManager &&
+          maxRoleRank(targetAssignments) >= maxRoleRank(subject.roles)
+        ) {
           throw new ForbiddenError('role_escalation');
         }
-        if (user.status === data.status) return toMemberDetail(record, subject);
+        // The shared predicate has the last word (for example expelled -> active is national only).
+        if (
+          !canChangeMemberStatus(
+            subject,
+            { userId: record.userId, chapterId: record.chapterId, status: user.status },
+            targetAssignments,
+            data.status,
+          )
+        ) {
+          throw new ForbiddenError('permission_denied', 'member.access.manage');
+        }
         const at = clock.nowIso();
+        const revokes = REVOKING_STATUSES.includes(data.status);
+        const specialToEnd = revokes
+          ? db.find('specialAssignments', (sa) => sa.userId === record.userId && !sa.revokedAt)
+          : [];
         db.transaction(() => {
           db.update('users', record.userId, { status: data.status }, 'user');
           // Leaving "pending" settles any open signup request (verification queue).
           if (user.status === 'pending') db.remove('signupRequests', record.userId);
-          if (REVOKING_STATUSES.includes(data.status)) {
+          if (revokes) {
             for (const assignment of targetAssignments) {
               db.upsert('roleAssignments', { ...assignment, endedAt: at });
             }
+            for (const special of specialToEnd) {
+              db.upsert('specialAssignments', {
+                ...special,
+                revokedAt: at,
+                revokedBy: subject.userId,
+                revokeReason: null,
+              });
+            }
           }
+          // The reason lives in the audit summary only; the member's notification is generic.
           appendAudit(subject, {
             action: 'member.status_changed',
             entityType: 'member',
@@ -256,17 +267,14 @@ export function createMockMemberRepository(): MemberRepository {
             metadata: {
               from: user.status,
               to: data.status,
-              rolesEnded: REVOKING_STATUSES.includes(data.status)
-                ? targetAssignments.map((a) => a.role).join(',')
-                : '',
+              rolesEnded: revokes ? targetAssignments.map((a) => a.role).join(',') : '',
+              specialAssignmentsEnded: revokes ? specialToEnd.length : 0,
             },
           });
           notifyUsers([record.userId], {
             category: 'account',
             title: msg(`messages.notifications.${STATUS_NOTIFICATION[data.status]}.title`),
-            body: msg(`messages.notifications.${STATUS_NOTIFICATION[data.status]}.body`, {
-              reason: data.reason,
-            }),
+            body: msg(`messages.notifications.${STATUS_NOTIFICATION[data.status]}.body`),
             link: { to: paths.profile(), entityType: 'member', entityId: record.userId },
             actorId: subject.userId,
           });
@@ -274,53 +282,18 @@ export function createMockMemberRepository(): MemberRepository {
         return toMemberDetail(db.require('members', record.userId, 'member'), subject);
       }),
 
-    sendMessage: (input) =>
-      mockCall((): InAppMessageView => {
-        const subject = requireSubject();
-        const data = validateInput(sendMessageSchema, input);
-        if (data.toUserId === subject.userId) {
-          throw new ValidationError({ toUserId: 'messages.errors.messageSelf' });
-        }
-        const recipient = db.get('members', data.toUserId);
-        const reachable =
-          recipient &&
-          (canViewDirectory(subject, recipient.chapterId) || canSeeMember(subject, recipient));
-        if (!recipient || !reachable) throw new NotFoundError('member', data.toUserId);
-        const recipientUser = db.get('users', recipient.userId);
-        if (recipientUser?.status !== 'active' || !recipient.privacy.allowMessages) {
-          throw new ConflictError('messages.errors.recipientUnavailable');
-        }
-        const message: InAppMessage = {
-          id: createId('msg'),
-          fromUserId: subject.userId,
-          toUserId: recipient.userId,
-          subject: data.subject,
-          body: data.body,
-          createdAt: clock.nowIso(),
-          readAt: null,
-        };
-        db.transaction(() => {
-          db.upsert('messages', message);
-          notifyUsers([recipient.userId], {
-            category: 'chapter',
-            title: msg('messages.notifications.messageReceived.title', {
-              name: displayNameOf(subject.userId),
-            }),
-            body: msg('messages.notifications.messageReceived.body', { subject: data.subject }),
-            link: { to: paths.chapter(), entityType: 'message', entityId: message.id },
-            actorId: subject.userId,
-          });
-        });
-        return toMessageView(message, subject.userId);
+    // In-app messaging is disabled (bug 9): no message may be created or read through the contract
+    // until Phase 3 brings audit and adult-minor rules. Stored seed messages are never exposed.
+    sendMessage: () =>
+      mockCall((): never => {
+        requireSubject();
+        throw new ForbiddenError('messaging_disabled');
       }),
 
     listMyMessages: () =>
-      mockCall((): InAppMessageView[] => {
-        const subject = requireSubject();
-        return db
-          .find('messages', (m) => m.fromUserId === subject.userId || m.toUserId === subject.userId)
-          .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-          .map((m) => toMessageView(m, subject.userId));
+      mockCall(() => {
+        requireSubject();
+        return [];
       }),
 
     markMessageRead: (messageId) =>

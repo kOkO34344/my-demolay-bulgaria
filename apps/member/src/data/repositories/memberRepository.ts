@@ -25,14 +25,17 @@ export interface MemberRepository {
 
   /**
    * GET /api/v1/members?search=&chapter_id=&role=&status=&page=&page_size=
-   * Staff roster (chapter.directory.read or member.access.manage in scope). Results are filtered to
-   * the subject's scope. No contact data.
+   * Staff roster: requires `member.access.manage`; rows are limited to the chapters in that scope.
+   * No contact data and no username. `chapter.directory.read` and `role.read` do not open it.
+   * @throws ForbiddenError without `member.access.manage` anywhere.
    */
   list(query: MemberListQuery): Promise<Paginated<MemberSummary>>;
 
   /**
-   * GET /api/v1/members/{user_id} — staff view. `private` is null unless canViewMemberPrivateFields.
-   * @throws NotFoundError when out of scope.
+   * GET /api/v1/members/{user_id} — staff view (requires `member.access.manage` in the member's
+   * chapter, or the caller's own record). `private` is null unless canViewMemberPrivateFields, and
+   * `account.username` is null with it.
+   * @throws NotFoundError when out of scope or unreadable (never reveals that the person exists).
    */
   get(userId: ID): Promise<MemberDetail>;
 
@@ -40,18 +43,20 @@ export interface MemberRepository {
   directory(chapterId: ID): Promise<DirectoryEntry[]>;
 
   /**
-   * POST /api/v1/members/{user_id}/status — activate / suspend (member.access.manage in scope).
-   * @throws ForbiddenError('self_action') for your own account.
+   * POST /api/v1/members/{user_id}/status — change the account status (shared transition rule and
+   * `canChangeMemberStatus`; the reason, 5 to 300 characters, goes into the audit entry only).
+   * @throws ForbiddenError('self_action') for your own account, ('invalid_transition') for a move
+   *   outside the table, ('role_escalation') when the target outranks the caller.
    */
   setStatus(input: MemberStatusChangeInput): Promise<MemberDetail>;
 
   /**
-   * POST /api/v1/messages — privacy-preserving contact; neither party sees the other's email/phone.
-   * @throws ForbiddenError when the recipient does not accept messages.
+   * Disabled until Phase 3 (audit and adult-minor rules): always
+   * @throws ForbiddenError('messaging_disabled').
    */
   sendMessage(input: SendMessageInput): Promise<InAppMessageView>;
 
-  /** GET /api/v1/messages — inbound and outbound messages of the signed-in member, newest first. */
+  /** Disabled: always resolves to an empty list. */
   listMyMessages(): Promise<InAppMessageView[]>;
 
   /** POST /api/v1/messages/{message_id}/read */

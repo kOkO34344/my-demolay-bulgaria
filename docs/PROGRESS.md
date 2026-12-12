@@ -27,10 +27,10 @@ Working rules (agreed 2026-11-30):
 | | |
 |---|---|
 | Last updated | 2026-12-12 |
-| Current milestones | **M2a** member screens, then **M3** Supabase core (in sequence, decided 2026-12-12, to stay within the usage limit) |
-| Branches | `milestone/M2a-member-screens` and `milestone/M3-supabase-core` (M2a at `1559fbf`, M3 at `8ef2ab5`; both get `main` merged in before their build). Each has an integration worktree, `.claude/worktrees/milestone-M2a` and `.claude/worktrees/milestone-M3` |
-| In flight | **M2a build `wf_5aba202d-e68`** (started 2026-12-12, this session; script from #24's branch). Owner merges (all green; BLOCKED only by the approval rule, which the owner bypasses as admin): jsdom #23, workflow fix #24, this tracker's PR #25, flaky-test fix #26 |
-| Next | (1) M2a: orchestrator checklist after the run (`e2e/m2a-links.spec.ts`, `check:bundle`, viewport and keyboard pass, README row, bugs table), then the M2a PR. (2) M3: merge `main` into its branch, `npm ci`, baseline, then the build (recorded args, `maxFindingsPerLens: 3`) once M2a's run ends. (3) Reviews, fix loops and the M3 PR |
+| Current milestones | **M2a** member screens (PR #29, waiting for the owner) and **M3** Supabase core (building) |
+| Branches | `milestone/M2a-member-screens` (PR #29) and `milestone/M3-supabase-core` (PR #28, opened by the owner; it becomes the M3 PR once built). Integration worktrees `.claude/worktrees/milestone-M2a` and `.claude/worktrees/milestone-M3` |
+| In flight | **M3 build `wf_39a6e7b7-5c5`** (started 2026-12-12, this session; stage 1 foundation on slot 0). **M2a PR #29** waits for the owner's review and merge |
+| Next | (1) M3: after the run, the orchestrator checklist in its spec (slot-7 double reset and tests, `check:bundle`, the migration-edit check, the orchestrator review), then fill in #28's description. (2) After #29 merges: merge `main` into the M3 branch (DECISIONS.md append conflict expected). (3) M2b and M2c specs |
 
 ## Architecture (decided 2026-11-30)
 
@@ -56,10 +56,10 @@ Working rules (agreed 2026-11-30):
 |---|---|---|---|---|
 | M0 | Finish feed editor branch: fix 3 failing tests, content e2e spec, commit, PR | — | **Merged** 2026-11-30 | [#5](https://github.com/kOkO34344/my-demolay-bulgaria/pull/5) |
 | M1 | Foundation: monorepo, CI, branch protection, CSP/HSTS, env hardening, mock out of prod bundle, Sentry EU, CLAUDE.md + `.claude/` agents and workflows | M0 | **Merged** 2026-11-30 | [#6](https://github.com/kOkO34344/my-demolay-bulgaria/pull/6) |
-| M2a | Screens: profile (password change), notifications page and preferences, resources and rituals, My Chapter and directory, members roster | M1 | **Spec and M2a.0 committed** ([milestones/M2a.md](milestones/M2a.md), head `1559fbf`, pushed); **building** (`wf_5aba202d-e68`) | |
+| M2a | Screens: profile (password change), notifications page and preferences, resources and rituals, My Chapter and directory, members roster | **PR open** 2026-12-12: build `wf_5aba202d-e68` green, orchestrator checklist done | [#29](https://github.com/kOkO34344/my-demolay-bulgaria/pull/29) (spec part merged in [#27](https://github.com/kOkO34344/my-demolay-bulgaria/pull/27)) |
 | M2b | Screens: event editor, attendance sheet, seven obligatory days, officer workspace, helpdesk (domain, mock, screens), global search | M1 | Not started | |
 | M2c | Admin console: roles and special assignments, audit log, chapters, translations, DI-export CSV import (replacing "sync") | M1 | Not started | |
-| M3 | Supabase core: schema, generated grants, `can()`, RLS, RPCs, audit, storage, auth hooks, fixes for logic bugs 1–9, pgTAP and parity tests | M1 | **Not built:** run `wf_1bcaedf3-b1b` hit the usage limit (2026-12-02); rerun after M2a. Spec committed ([milestones/M3.md](milestones/M3.md), `8ef2ab5`) | |
+| M3 | Supabase core: schema, generated grants, `can()`, RLS, RPCs, audit, storage, auth hooks, fixes for logic bugs 1–9, pgTAP and parity tests | **Building** (`wf_39a6e7b7-5c5`, started 2026-12-12); spec committed ([milestones/M3.md](milestones/M3.md)) | [#28](https://github.com/kOkO34344/my-demolay-bulgaria/pull/28) |
 | M4 | Supabase repositories + edge functions (codes, email, ritual watermark), e2e on local Supabase, staging live | M2a–c, M3 | Not started | |
 | M5 | Public site (`apps/web`): sections, news from `public_posts`, chapters, programmes, charity, enquiry form with Turnstile, SEO | M1, M3 | Not started | |
 | M6 | Launch readiness (Phase 1 gate): GDPR export and erase, retention, backups, security scan, RLS attack run, data import, cutover, testers | M4, M5 | Not started | |
@@ -102,14 +102,14 @@ Working rules (agreed 2026-11-30):
 
 **Logic bugs to fix in the real backend (M3/M4), not port:**
 1. [ ] Pre-approved invitations trust the DeM IDs the invitee types in, so a parent could link to any minor. Take the IDs from the invitation row, and enforce unique DeM IDs.
-2. [ ] Rosters leak email addresses, because `username` is the email.
-3. [ ] Expelled accounts can sign in.
+2. [x] Rosters leak email addresses, because `username` is the email. **Fixed in the mock** (M2a, #29); the real fix is M3's.
+3. [x] Expelled accounts can sign in. **Fixed in the mock** (M2a, #29); the real fix is M3's.
 4. [ ] RSVP capacity check is read-then-write, so events can be overbooked. Needs an atomic RPC.
 5. [ ] `boundPolicy.checkAssignRole` passes `currentRole` instead of `currentRoles[]`.
-6. [ ] A changed phone number in `updateOwnProfile` isn't re-verified by SMS.
+6. [x] A changed phone number in `updateOwnProfile` isn't re-verified by SMS. **Fixed in the mock** (M2a, #29); the real fix is M3's.
 7. [ ] Onboarding insights have no minimum group size, so small chapters can reveal individual minors.
 8. [ ] Public `invitations.preview(token)` exposes email, names and DeM IDs.
-9. [ ] 1:1 adult–minor messages exist with no audit. Hide them until Phase 3.
+9. [x] 1:1 adult–minor messages exist with no audit. Hide them until Phase 3. **Fixed in the mock** (M2a, #29); the real fix is M3's.
 
 ## Blockers and owed items
 
@@ -158,6 +158,31 @@ Working rules (agreed 2026-11-30):
 ---
 
 ## Session log
+
+### 2026-12-12 (evening): M2a built and its PR opened; M3 building
+
+**Owner actions:** merged #23, #24, #25 and #26. Opened #27 and #28 from the two milestone branches and merged #27, which took the M2a branch as pushed then (`d2c549d`: spec, M2a.0 shared edits, the first M2a DECISIONS.md entry, all green). The screens therefore come in a second M2a PR, #29. #28 (M3 spec) conflicted on DECISIONS.md (both milestones append): resolved on the M3 branch by keeping both entries, M2a first (`6c898ec`). #28 is now only waiting for approval.
+
+**Email privacy:** the owner turned on GitHub's private email and the push block (GH007), so pushes with commits authored by the personal address are refused. The repository's git config now uses the GitHub no-reply address. The 11 unpushed M2a build commits were re-authored with `git filter-branch` on `d2c549d..HEAD` (merges kept, trees identical); the unpushed M3 merge commit was amended.
+
+**M2a build `wf_5aba202d-e68`:** 26 agents, about 36 minutes, green.
+- Stage 1 (M2a.2, M2a.3, M2a.5) and stage 2 (M2a.1, M2a.4) were all green in their worktrees; both integrations merged with no conflicts.
+- Review: 6 findings, all upheld (Rituals offered to chapter uploaders, twice; parents in the directory; no "Not translated yet" note; a file error not linked to its input; contract docs). Fix round 1 applied all of them.
+- Final: 993/993 unit, 56/56 e2e.
+
+**M2a orchestrator checklist:**
+- `main` merged in (`7af1856`).
+- `e2e/m2a-links.spec.ts`: for each of the 7 personas, one notification link of each kind lands on a real screen. It passed 80 runs out of 80. A first version raced the member drawer: a role query for the page's h1 fails once the modal drawer hides the page, so it uses a DOM query.
+- Viewport sweep (scratch script): 420 page loads, 7 personas × 6 screens × 320/360/390/1280 px × light/dark, plus Bulgarian at 360 and 1280. No horizontal scroll, no console errors, no missing h1, `lang="bg"` correct. The small-target flags were the visually hidden skip link and file input (exempt), the switches (`touch-hitbox` gives 44 px on touch screens), and the desktop table sort buttons (20 px high, within the spacing exception; phones get cards and a sort select). Screenshots checked by eye in both languages and themes.
+- Keyboard pass: found two older gaps in the shared overlays. Focus went to `<body>` on close, because Radix restores focus only to its own Trigger. On phones the vaul sheets never took focus, because vaul's `autoFocus` defaults to false, so Tab walked the page underneath. Fixed with `useReturnFocus` and `autoFocus` in `ResponsiveDialog`, `SideDrawer` and `ConfirmDialog`. Unit tests fail without the fix; `e2e/dialog-focus.spec.ts` covers desktop and mobile (12/12 over 3 repeats).
+- Bugs 2, 3, 6 and 9 checked against the code (ticked above). README rows updated. Seven build decisions appended to DECISIONS.md.
+- Final checks: typecheck, lint, format pass; 998/998 unit; 76/76 e2e; `check:bundle` clean.
+- **PR #29** opened.
+
+**M3:** `main` merged into the branch and the DECISIONS.md conflict resolved. Baseline: typecheck, lint, format pass; 815/815 unit; 12/12 e2e. **Build `wf_39a6e7b7-5c5` started**: the recorded args with `maxFindingsPerLens: 3` and `diffBase: origin/main`, and the script from `main` (which has #24's stage stop). The CLI comes from the workspace devDependency (`npx supabase`, 3.4.0); there is no global `supabase`.
+
+**Cleanup:** the five M2a item worktrees and branches, the merged feature branches and their worktrees.
+
 
 ### 2026-12-12: restart after the failed M3 run
 

@@ -9,7 +9,7 @@ import {
 import { assignmentsFor, db, type MemberRecord } from '@/data/store';
 import { isOnPublicSite, publicMirrorState } from '@/domain/rules/announcements';
 import { computeParticipantTotals } from '@/domain/rules/events';
-import { toDirectoryEntry } from '@/domain/rules/directory';
+import { isListedInDirectory, toDirectoryEntry } from '@/domain/rules/directory';
 import type {
   Announcement,
   AnnouncementView,
@@ -216,4 +216,26 @@ export function directoryEntryFor(
     { ...record, avatarUrl: sharedAvatarUrl(record) },
     { viewerUserId: viewerId, isLeader: isLeaderFor(record.userId, chapterId, now) },
   );
+}
+
+/**
+ * Members who may appear in a chapter's directory and leader list: home-chapter members plus
+ * members holding a `chapter` or `multi_chapter` assignment for it, each once, opted in and active.
+ */
+export function listedCandidates(chapterId: ID): MemberRecord[] {
+  const seen = new Set<ID>();
+  return db.list('members').filter((m) => {
+    if (seen.has(m.userId)) return false;
+    const status = db.get('users', m.userId)?.status ?? 'pending';
+    if (!isListedInDirectory(m, status)) return false;
+    const inChapter =
+      m.chapterId === chapterId ||
+      assignmentsFor(m.userId).some(
+        ({ scope }) =>
+          (scope.level === 'chapter' || scope.level === 'multi_chapter') &&
+          (scope.chapterIds ?? []).includes(chapterId),
+      );
+    if (inChapter) seen.add(m.userId);
+    return inChapter;
+  });
 }

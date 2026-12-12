@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { summarizeChapter, type ChapterSummaryInput } from './chapters';
+import { reduceChapterSummary, summarizeChapter, type ChapterSummaryInput } from './chapters';
 import { matchesResourceLanguage, matchesResourceScope, canDownloadResource } from './resources';
 import { subjectsByPersona } from '@/test/subjects';
 
@@ -127,5 +127,31 @@ describe('resource rules', () => {
     ).toBe(true);
     expect(canDownloadResource(S.sysadmin, { ...active, status: 'archived' }, NOW)).toBe(false);
     expect(canDownloadResource(null, active, NOW)).toBe(false);
+  });
+});
+
+describe('reduceChapterSummary', () => {
+  it('keeps the shared counts and drops the operational fields', () => {
+    const reduced = reduceChapterSummary({
+      chapterId: 'ch-1',
+      name: { en: 'A', bg: 'А' },
+      status: 'active',
+      memberCount: 9,
+      activeMemberCount: 7,
+      leaderCount: 2,
+      upcomingEventCount: 1,
+      publishedAnnouncementCount30d: 4,
+      pendingApprovalCount: 3,
+      lastActivityAt: '2026-01-01T00:00:00.000Z',
+    });
+    expect(reduced).toMatchObject({
+      memberCount: 7,
+      activeMemberCount: 7,
+      leaderCount: 2,
+      upcomingEventCount: 1,
+      publishedAnnouncementCount30d: null,
+      pendingApprovalCount: null,
+      lastActivityAt: null,
+    });
   });
 });

@@ -17,7 +17,7 @@ import {
   requireSubject,
   type MemberRecord,
 } from '@/data/store';
-import { compareDirectoryEntries, isListedInDirectory } from '@/domain/rules/directory';
+import { compareDirectoryEntries } from '@/domain/rules/directory';
 import { isKnownTransition } from '@/domain/rules/memberStatus';
 import {
   memberStatusChangeSchema,
@@ -44,6 +44,7 @@ import { accountStatusLabel } from '../services/labels';
 import { notifyUsers } from '../services/notify';
 import {
   directoryEntryFor,
+  listedCandidates,
   toCurrentMember,
   toMemberDetail,
   toMemberSummary,
@@ -282,9 +283,7 @@ export function createMockMemberRepository(): MemberRepository {
           throw new ForbiddenError('permission_denied', 'chapter.read');
         }
         const now = clock.now();
-        return db
-          .find('members', (m) => m.chapterId === chapterId)
-          .filter((m) => isListedInDirectory(m, db.get('users', m.userId)?.status ?? 'pending'))
+        return listedCandidates(chapterId)
           .map((m) => directoryEntryFor(m, subject.userId, chapterId, now))
           .sort(compareDirectoryEntries);
       }),

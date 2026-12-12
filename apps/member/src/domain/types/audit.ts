@@ -30,6 +30,7 @@ export const AUDIT_ACTIONS = [
   'resource.updated',
   'resource.archived',
   'resource.restored',
+  'resource.downloaded',
   'member.status_changed',
   'member.profile_updated',
   'account.signup_submitted',

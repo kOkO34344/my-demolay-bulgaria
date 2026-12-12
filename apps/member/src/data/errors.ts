@@ -61,7 +61,9 @@ export type ForbiddenReason =
   | 'demo_mode_disabled'
   | 'role_escalation'
   | 'self_action'
-  | 'invalid_transition';
+  | 'invalid_transition'
+  | 'account_expelled'
+  | 'messaging_disabled';
 
 const FORBIDDEN_KEYS: Record<ForbiddenReason, string> = {
   permission_denied: 'common.errors.forbidden',
@@ -71,6 +73,8 @@ const FORBIDDEN_KEYS: Record<ForbiddenReason, string> = {
   role_escalation: 'common.errors.roleEscalation',
   self_action: 'common.errors.cannotChangeOwnAccount',
   invalid_transition: 'common.errors.invalidTransition',
+  account_expelled: 'common.errors.accountExpelled',
+  messaging_disabled: 'common.errors.messagingDisabled',
 };
 
 /** 403 — authenticated but not allowed (permission, scope, account state, workflow state). */

@@ -162,12 +162,6 @@
         "title": "Approve for the public site?",
         "description": "The title, summary and text will appear on the public news page. Photos stay in the member area."
       },
-      "unsaved": {
-        "title": "Leave without saving?",
-        "description": "Your changes to this post will be lost.",
-        "leave": "Leave",
-        "stay": "Keep editing"
-      },
       "preview": {
         "title": "Preview",
         "description": "How members will see the post.",

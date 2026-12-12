@@ -29,6 +29,7 @@ export {
   type ConfirmDetails,
   type ConfirmReasonField,
 } from './ConfirmDialog';
+export { UnsavedChangesGuard } from './UnsavedChangesGuard';
 export { ResponsiveDialog, type ResponsiveDialogProps } from './ResponsiveDialog';
 export { SideDrawer, type SideDrawerProps } from './SideDrawer';
 export {

@@ -67,6 +67,18 @@ function cardFor(title: string): HTMLElement {
   return screen.getByRole('link', { name: title }).closest('article') as HTMLElement;
 }
 
+type User = ReturnType<typeof renderEditor>['user'];
+
+/**
+ * Puts a whole text into a field with one input event. Typing long texts key by key re-renders
+ * the editor for every character and pushed the editor tests past Vitest's 5 s timeout on busy
+ * CI runners. One test still types key by key, so the keystroke path stays covered.
+ */
+async function fill(user: User, field: HTMLElement, text: string): Promise<void> {
+  await user.click(field);
+  await user.paste(text);
+}
+
 /** The title, summary and body fields of the language tab on screen. */
 function contentFields() {
   return {
@@ -187,7 +199,7 @@ describe('AnnouncementEditorPage', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'New post' })).toBeInTheDocument();
     await user.type(await screen.findByRole('textbox', { name: /^Title/ }), 'x');
     await user.clear(contentFields().title);
-    await user.type(contentFields().title, 'Chapter picnic in the park');
+    await fill(user, contentFields().title, 'Chapter picnic in the park');
     await user.click(within(actions()).getByRole('button', { name: 'Save draft' }));
 
     expect(await screen.findByText('Draft saved.')).toBeInTheDocument();
@@ -200,8 +212,8 @@ describe('AnnouncementEditorPage', () => {
     expect(saved?.translations.bg).toBeUndefined();
 
     // English complete, Bulgarian missing: the errors point at the Bulgarian tab.
-    await user.type(contentFields().summary, 'A picnic for members and families.');
-    await user.type(contentFields().body, 'Bring a blanket and something to share.');
+    await fill(user, contentFields().summary, 'A picnic for members and families.');
+    await fill(user, contentFields().body, 'Bring a blanket and something to share.');
     await user.click(within(actions()).getByRole('button', { name: 'Submit for review' }));
     const bulgarian = screen.getByRole('tab', { name: /^Bulgarian/ });
     await waitFor(() => expect(bulgarian).toHaveAttribute('aria-selected', 'true'));
@@ -212,9 +224,9 @@ describe('AnnouncementEditorPage', () => {
     );
     expect(db.get('announcements', saved?.id ?? '')?.status).toBe('draft');
 
-    await user.type(contentFields().title, 'Пикник на обителта в парка');
-    await user.type(contentFields().summary, 'Пикник за членовете и семействата им.');
-    await user.type(contentFields().body, 'Донесете одеяло и нещо за споделяне.');
+    await fill(user, contentFields().title, 'Пикник на обителта в парка');
+    await fill(user, contentFields().summary, 'Пикник за членовете и семействата им.');
+    await fill(user, contentFields().body, 'Донесете одеяло и нещо за споделяне.');
     await user.click(within(actions()).getByRole('button', { name: 'Submit for review' }));
 
     expect(await screen.findByText('Post submitted for review.')).toBeInTheDocument();
@@ -367,13 +379,13 @@ describe('AnnouncementEditorPage', () => {
 
   it('submits a new post straight from the create page', async () => {
     const { user } = renderEditor('/content/new');
-    await user.type(await screen.findByRole('textbox', { name: /^Title/ }), 'Board games evening');
-    await user.type(contentFields().summary, 'Bring your favourite game.');
-    await user.type(contentFields().body, 'We meet in the hall after the meeting.');
+    await fill(user, await screen.findByRole('textbox', { name: /^Title/ }), 'Board games evening');
+    await fill(user, contentFields().summary, 'Bring your favourite game.');
+    await fill(user, contentFields().body, 'We meet in the hall after the meeting.');
     await user.click(screen.getByRole('tab', { name: /^Bulgarian/ }));
-    await user.type(contentFields().title, 'Вечер на настолните игри');
-    await user.type(contentFields().summary, 'Донесете любимата си игра.');
-    await user.type(contentFields().body, 'Срещаме се в залата след срещата.');
+    await fill(user, contentFields().title, 'Вечер на настолните игри');
+    await fill(user, contentFields().summary, 'Донесете любимата си игра.');
+    await fill(user, contentFields().body, 'Срещаме се в залата след срещата.');
     await user.click(within(actions()).getByRole('button', { name: 'Submit for review' }));
 
     expect(await screen.findByText('Post submitted for review.')).toBeInTheDocument();

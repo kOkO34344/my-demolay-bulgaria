@@ -241,6 +241,20 @@ describe('ResourcesPage managing', () => {
     expect(options.map((o) => o.textContent)).toEqual(['Sveta Sofia Chapter']);
   });
 
+  it('offers Rituals only to national uploaders', async () => {
+    const secretary = renderResources('chapter_secretary');
+    await secretary.user.click(await screen.findByRole('button', { name: 'New resource' }));
+    await secretary.user.click(await screen.findByRole('combobox', { name: /^Category/ }));
+    const own = within(await screen.findByRole('listbox')).getAllByRole('option');
+    expect(own.map((o) => o.textContent)).not.toContain('Rituals');
+    secretary.unmount();
+    const admin = renderResources('sysadmin');
+    await admin.user.click(await screen.findByRole('button', { name: 'New resource' }));
+    await admin.user.click(await screen.findByRole('combobox', { name: /^Category/ }));
+    const all = within(await screen.findByRole('listbox')).getAllByRole('option');
+    expect(all.map((o) => o.textContent)).toContain('Rituals');
+  });
+
   it('offers the coordinator National only', async () => {
     const { user } = renderResources('national_coordinator');
     await user.click(await screen.findByRole('button', { name: 'New resource' }));

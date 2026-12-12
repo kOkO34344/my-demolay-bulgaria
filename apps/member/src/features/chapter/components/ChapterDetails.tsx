@@ -5,7 +5,10 @@ import { KeyValueList } from '@/components/common/KeyValueList';
 import { SectionCard } from '@/components/common/Section';
 import { DateTime } from '@/components/common/DateDisplay';
 import type { ChapterDetail, LocalizedText } from '@/domain';
+import { TranslationFallbackNote } from '@/components/common/PlainTextBody';
 import { isEmptyTranslation, useLocalized } from '@/i18n/public';
+
+const other = (lang: 'en' | 'bg'): 'en' | 'bg' => (lang === 'en' ? 'bg' : 'en');
 
 /** Text in the active language, or the other one with a `lang` attribute (language of parts). */
 function Localized({ value }: { value: LocalizedText | null | undefined }) {
@@ -21,12 +24,26 @@ export interface ChapterDetailsProps {
 
 export function ChapterDetails({ chapter }: ChapterDetailsProps) {
   const { t } = useTranslation();
+  const { lang } = useLocalized();
+  const fields = [
+    chapter.description,
+    chapter.city,
+    chapter.meeting.schedule,
+    chapter.meeting.venue,
+    chapter.meeting.address,
+    chapter.meeting.notes,
+  ];
+  // One note per section when any shown field is only available in the other language.
+  const fallbackShown = fields.some(
+    (value) => value && isEmptyTranslation(value[lang]) && !isEmptyTranslation(value[other(lang)]),
+  );
   return (
     <SectionCard title={t('chapter.details.title')}>
       <div className="flex flex-col gap-4">
         {chapter.isFictional ? (
           <InfoNotice tone="demo">{t('chapter.details.fictional')}</InfoNotice>
         ) : null}
+        {fallbackShown ? <TranslationFallbackNote shownLang={other(lang)} /> : null}
         <p className="max-w-prose text-sm">
           <Localized value={chapter.description} />
         </p>

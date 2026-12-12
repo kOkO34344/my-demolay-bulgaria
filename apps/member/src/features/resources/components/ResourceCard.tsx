@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next';
 
 import { usePolicy } from '@/auth';
 import { Badge } from '@/components/ui/badge';
+import { TranslationFallbackNote } from '@/components/common/PlainTextBody';
 import { Button } from '@/components/ui/button';
 import { fieldWithFallback } from '@/domain/rules/translations';
 import type { Locale, ResourceView } from '@/domain';
@@ -55,6 +56,10 @@ export function ResourceCard({
   const title = useFieldText(resource, 'title');
   const description = useFieldText(resource, 'description');
 
+  const { lang } = useLocalized();
+  const fallbackLang =
+    (title.value && title.lang !== lang ? title.lang : null) ??
+    (description.value && description.lang !== lang ? description.lang : null);
   const archived = resource.status === 'archived';
   const canEdit = policy.canManageResource(resource, 'update');
   const canArchive = policy.canManageResource(resource, 'archive');
@@ -80,10 +85,11 @@ export function ResourceCard({
 
       <div className="flex items-start gap-3">
         <FileTextIcon aria-hidden="true" className="mt-1 size-5 shrink-0 text-muted-foreground" />
-        <div className="flex min-w-0 flex-col gap-1">
+        <div className="flex min-w-0 flex-col items-start gap-1">
           <h3 lang={title.lang} className="text-lg leading-snug break-words">
             {title.value}
           </h3>
+          {fallbackLang ? <TranslationFallbackNote shownLang={fallbackLang} /> : null}
           {description.value ? (
             <p lang={description.lang} className="text-sm text-muted-foreground">
               {description.value}

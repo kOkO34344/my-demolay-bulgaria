@@ -60,6 +60,28 @@ describe('member repository: directory candidates', () => {
     expect(entries.find((e) => e.id === 'u-t03')?.avatarUrl ?? null).toBeNull();
   });
 
+  it('never lists a parent, even with the stored flag on', async () => {
+    signInAs('parent');
+    const parentId = (await members.getMe()).userId;
+    db.update(
+      'members',
+      parentId,
+      (m) => ({ ...m, privacy: { ...m.privacy, showInDirectory: true } }),
+      'member',
+    );
+    signInAs('active_member');
+    const ids = (await members.directory('ch-1')).map((e) => e.id);
+    expect(ids).not.toContain(parentId);
+    expect((await chapters.get('ch-1')).leaders.map((l) => l.id)).not.toContain(parentId);
+  });
+
+  it('rejects a parent switching the directory on', async () => {
+    signInAs('parent');
+    await expect(
+      members.updateOwnProfile({ privacy: { showInDirectory: true } }),
+    ).rejects.toBeInstanceOf(ForbiddenError);
+  });
+
   it('a parent cannot read the directory', async () => {
     signInAs('parent');
     await expect(members.directory('ch-1')).rejects.toBeInstanceOf(ForbiddenError);

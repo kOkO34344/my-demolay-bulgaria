@@ -127,6 +127,9 @@ export function createMockMemberRepository(): MemberRepository {
             }
             if (data.privacy) {
               if (data.privacy.showInDirectory !== undefined) {
+                if (data.privacy.showInDirectory && current.memberType === 'parent') {
+                  throw new ForbiddenError('permission_denied', 'member.profile.update');
+                }
                 next.privacy.showInDirectory = data.privacy.showInDirectory;
               }
               if (data.privacy.allowMessages !== undefined) {

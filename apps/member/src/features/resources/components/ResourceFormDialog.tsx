@@ -153,6 +153,12 @@ function ResourceFormBody({
     form.setValue('fileType', picked.fileType, { shouldDirty: true });
   };
 
+  // Rituals may only be set by national uploaders (the repository enforces the same rule).
+  const canSetRituals = canUploadResource(subject, null);
+  const categories = RESOURCE_CATEGORIES.filter(
+    (value) => value !== 'rituals' || canSetRituals || resource?.category === 'rituals',
+  );
+
   const fileMessage =
     fileError ??
     (errors.fileName || errors.fileSize || errors.fileType
@@ -223,7 +229,7 @@ function ResourceFormBody({
               name="category"
               label={t('resources.form.category')}
               required
-              options={RESOURCE_CATEGORIES.map((value) => ({
+              options={categories.map((value) => ({
                 value,
                 label: t(labelKeys.resourceCategory(value)),
               }))}
@@ -274,7 +280,9 @@ function ResourceFormBody({
             <Input
               id="resource-file"
               type="file"
-              aria-describedby="resource-file-hint"
+              aria-describedby={
+                fileMessage ? 'resource-file-hint resource-file-error' : 'resource-file-hint'
+              }
               aria-invalid={fileMessage ? true : undefined}
               onChange={(event) => onPickFile(event.target.files?.[0])}
             />
@@ -285,7 +293,11 @@ function ResourceFormBody({
               {t('resources.form.fileHint')}
             </p>
             {fileMessage ? (
-              <p role="alert" className="text-sm font-medium text-destructive">
+              <p
+                id="resource-file-error"
+                role="alert"
+                className="text-sm font-medium text-destructive"
+              >
                 {fileMessage}
               </p>
             ) : null}

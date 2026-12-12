@@ -47,9 +47,11 @@ export function toDirectoryEntry(
 
 /** Listed only when the member opted in and the account is active. */
 export function isListedInDirectory(
-  member: Pick<MemberProfile, 'privacy'>,
+  member: Pick<MemberProfile, 'privacy' | 'memberType'>,
   accountStatus: AccountStatus,
 ): boolean {
+  // Parents are never listed, whatever the stored flag says.
+  if (member.memberType === 'parent') return false;
   return member.privacy.showInDirectory && accountStatus === 'active';
 }
 

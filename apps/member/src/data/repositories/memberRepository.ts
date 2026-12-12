@@ -77,6 +77,6 @@ export interface MemberRepository {
   /** Disabled: always resolves to an empty list. */
   listMyMessages(): Promise<InAppMessageView[]>;
 
-  /** POST /api/v1/messages/{message_id}/read */
+  /** POST /api/v1/messages/{message_id}/read. Messaging is disabled, so no message exists to mark. */
   markMessageRead(messageId: ID): Promise<void>;
 }

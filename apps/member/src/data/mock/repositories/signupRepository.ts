@@ -147,7 +147,7 @@ function createAccount(
     joinedAt: toSofiaDateKey(now),
     bio: null,
     notificationPreferences: defaultNotificationPreferences(),
-    privacy: { showInDirectory: true, allowMessages: true },
+    privacy: { showInDirectory: input.memberType !== 'parent', allowMessages: true },
     private: {
       email: input.email,
       phone: input.phone,

@@ -94,8 +94,12 @@ describe('directory projection', () => {
     expect(isListedInDirectory(RECORD, 'active')).toBe(true);
     expect(isListedInDirectory(RECORD, 'suspended')).toBe(false);
     expect(isListedInDirectory(RECORD, 'pending')).toBe(false);
+    expect(isListedInDirectory({ ...RECORD, memberType: 'parent' }, 'active')).toBe(false);
     expect(
-      isListedInDirectory({ privacy: { showInDirectory: false, allowMessages: true } }, 'active'),
+      isListedInDirectory(
+        { memberType: 'active', privacy: { showInDirectory: false, allowMessages: true } },
+        'active',
+      ),
     ).toBe(false);
   });
 

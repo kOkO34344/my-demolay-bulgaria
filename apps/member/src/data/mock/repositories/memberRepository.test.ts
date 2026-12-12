@@ -283,17 +283,20 @@ describe('member repository — own profile and messages', () => {
       privacy: { allowMessages: false },
       chapterId: 'ch-4',
       importedPosition: null,
-    } as OwnProfileUpdate;
+    } as OwnProfileUpdate & { phone: string };
+    const phoneBefore = (await members.getMe()).private.phone;
     const me = await members.updateOwnProfile(input);
     expect(me).toMatchObject({
       bio: 'Robotics and football.',
       chapterId: 'ch-1',
       privacy: { showInDirectory: true, allowMessages: false },
-      private: { phone: '+359 000 000 999' },
     });
+    // The phone is ignored here: it changes only through requestPhoneChange / confirmPhoneChange.
+    expect(me.private.phone).toBe(phoneBefore);
+    expect(me.private.phone).not.toBe('+359 000 000 999');
     expect(me.importedPosition?.code).toBe('CH_STANDARD_BEARER');
     expect(auditEntries('member.profile_updated', 'u-member')).toHaveLength(1);
-    await expect(members.updateOwnProfile({ phone: 'call me maybe' })).rejects.toBeInstanceOf(
+    await expect(members.updateOwnProfile({ bio: 'x'.repeat(2000) })).rejects.toBeInstanceOf(
       ValidationError,
     );
   });

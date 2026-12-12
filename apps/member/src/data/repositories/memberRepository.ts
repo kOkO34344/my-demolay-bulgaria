@@ -8,6 +8,9 @@ import type {
   MemberStatusChangeInput,
   MemberSummary,
   OwnProfileUpdate,
+  PhoneChangeConfirmInput,
+  PhoneChangeRequestInput,
+  PhoneChangeTicket,
   Paginated,
   SendMessageInput,
 } from '@/domain';
@@ -18,10 +21,25 @@ export interface MemberRepository {
   getMe(): Promise<CurrentMember>;
 
   /**
-   * PATCH /api/v1/members/me — ONLY bio, avatar, phone and privacy settings. Chapter, imported
-   * position, role and scope are never editable by the member.
+   * PATCH /api/v1/members/me — ONLY bio, avatar and privacy settings. Chapter, imported position,
+   * role, scope and the phone number are never changed here (unknown keys are ignored).
    */
   updateOwnProfile(input: OwnProfileUpdate): Promise<CurrentMember>;
+
+  /**
+   * POST /api/v1/members/me/phone-change — stores the new number as pending with a one-time code
+   * (valid 30 minutes, 5 attempts). The stored number is unchanged until it is confirmed. A new
+   * request replaces an open one. Audited without the number.
+   * @throws ValidationError for an invalid number.
+   */
+  requestPhoneChange(input: PhoneChangeRequestInput): Promise<PhoneChangeTicket>;
+
+  /**
+   * POST /api/v1/members/me/phone-change/confirm — replaces the number and sets `phoneVerifiedAt`.
+   * Audited without the number.
+   * @throws ValidationError on a wrong, expired or exhausted code, or when nothing is pending.
+   */
+  confirmPhoneChange(input: PhoneChangeConfirmInput): Promise<CurrentMember>;
 
   /**
    * GET /api/v1/members?search=&chapter_id=&role=&status=&page=&page_size=

@@ -1,0 +1,192 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import { CircleCheckIcon, ClockIcon } from 'lucide-react';
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
+
+import {
+  applyServerErrors,
+  DateTime,
+  FormErrorAlert,
+  InfoNotice,
+  SectionCard,
+  TextField,
+} from '@/components/common';
+import { Button } from '@/components/ui/button';
+import { Form } from '@/components/ui/form';
+import { Spinner } from '@/components/ui/spinner';
+import { errorMessageKey } from '@/data/errors';
+import { useConfirmPhoneChange, useRequestPhoneChange } from '@/data/hooks';
+import type { CurrentMember } from '@/domain';
+import { phoneChangeConfirmSchema, phoneChangeRequestSchema } from '@/domain/schemas';
+
+interface PhoneValues {
+  phone: string;
+}
+interface CodeValues {
+  code: string;
+}
+
+/**
+ * The phone number is mandatory and changes only after the new number is confirmed with a code
+ * (bug 6). While a change is pending the old number stays shown as verified. In the prototype no
+ * SMS is sent: the code the request returns is shown on screen, for this visit only.
+ */
+export function PhoneVerification({
+  member,
+  canEdit,
+}: {
+  member: CurrentMember;
+  canEdit: boolean;
+}) {
+  const { t } = useTranslation();
+  const request = useRequestPhoneChange();
+  const confirm = useConfirmPhoneChange();
+  const [demoCode, setDemoCode] = useState<string | null>(null);
+  const pending = member.pendingPhone;
+
+  const phoneForm = useForm<PhoneValues>({
+    resolver: zodResolver(phoneChangeRequestSchema),
+    defaultValues: { phone: '' },
+  });
+  const codeForm = useForm<CodeValues>({
+    resolver: zodResolver(phoneChangeConfirmSchema),
+    defaultValues: { code: '' },
+  });
+
+  const onRequest = phoneForm.handleSubmit(async (values) => {
+    try {
+      const ticket = await request.mutateAsync(values);
+      setDemoCode(ticket.simulatedCode);
+      phoneForm.reset({ phone: '' });
+      codeForm.reset({ code: '' });
+      toast.success(t('profile.phone.requested'));
+    } catch (caught) {
+      if (applyServerErrors(phoneForm, caught)) return;
+      const { key, params } = errorMessageKey(caught);
+      phoneForm.setError('root', { type: 'server', message: t(key, params) });
+    }
+  });
+
+  const onConfirm = codeForm.handleSubmit(async (values) => {
+    try {
+      await confirm.mutateAsync(values);
+      setDemoCode(null);
+      codeForm.reset({ code: '' });
+      toast.success(t('profile.phone.confirmed'));
+    } catch (caught) {
+      if (applyServerErrors(codeForm, caught)) return;
+      const { key, params } = errorMessageKey(caught);
+      codeForm.setError('root', { type: 'server', message: t(key, params) });
+    }
+  });
+
+  return (
+    <SectionCard
+      id="phone"
+      title={t('profile.phone.title')}
+      description={t('profile.phone.description')}
+      className="scroll-mt-24"
+    >
+      <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-1 text-sm">
+          <span className="text-muted-foreground">{t('profile.phone.current')}</span>
+          <span className="flex flex-wrap items-center gap-2 font-medium">
+            <span>{member.private.phone ?? t('profile.phone.none')}</span>
+            {member.private.phone && member.private.phoneVerifiedAt ? (
+              <span className="inline-flex items-center gap-1 text-success-soft-foreground">
+                <CircleCheckIcon aria-hidden="true" className="size-4" />
+                {t('profile.phone.verified')}
+              </span>
+            ) : null}
+          </span>
+          {member.private.phoneVerifiedAt ? (
+            <span className="text-muted-foreground">
+              {t('profile.phone.verifiedOn')}{' '}
+              <DateTime value={member.private.phoneVerifiedAt} format="dateLong" />
+            </span>
+          ) : null}
+        </div>
+
+        {pending ? (
+          <InfoNotice
+            tone="warning"
+            title={t('profile.phone.pendingTitle')}
+            icon={ClockIcon}
+            role="status"
+          >
+            <p>{t('profile.phone.pendingNumber', { phone: pending.phone })}</p>
+            <p>{t('profile.phone.pendingHint')}</p>
+            <p>
+              {t('profile.phone.attemptsLeft', { count: pending.attemptsLeft })}{' '}
+              {t('profile.phone.expires')} <DateTime value={pending.expiresAt} format="time" />
+            </p>
+          </InfoNotice>
+        ) : null}
+
+        {pending && demoCode ? (
+          <InfoNotice tone="demo" role="status">
+            <p className="font-semibold">{t('profile.phone.demoCode', { code: demoCode })}</p>
+            <p>{t('profile.phone.demoNote')}</p>
+          </InfoNotice>
+        ) : null}
+
+        {pending && canEdit ? (
+          <Form {...codeForm}>
+            <form
+              noValidate
+              onSubmit={(event) => void onConfirm(event)}
+              className="flex flex-col gap-3"
+            >
+              <FormErrorAlert message={codeForm.formState.errors.root?.message} />
+              <TextField
+                control={codeForm.control}
+                name="code"
+                label={t('profile.phone.codeLabel')}
+                description={t('profile.phone.codeDescription')}
+                required
+                inputProps={{
+                  autoComplete: 'one-time-code',
+                  inputMode: 'numeric',
+                  maxLength: 6,
+                }}
+              />
+              <div>
+                <Button type="submit" disabled={confirm.isPending}>
+                  {confirm.isPending ? <Spinner aria-hidden="true" /> : null}
+                  {confirm.isPending ? t('profile.phone.confirming') : t('profile.phone.confirm')}
+                </Button>
+              </div>
+            </form>
+          </Form>
+        ) : null}
+
+        {canEdit ? (
+          <Form {...phoneForm}>
+            <form
+              noValidate
+              onSubmit={(event) => void onRequest(event)}
+              className="flex flex-col gap-3"
+            >
+              <FormErrorAlert message={phoneForm.formState.errors.root?.message} />
+              <TextField
+                control={phoneForm.control}
+                name="phone"
+                label={t('profile.phone.newLabel')}
+                required
+                inputProps={{ type: 'tel', autoComplete: 'tel', inputMode: 'tel' }}
+              />
+              <div>
+                <Button type="submit" variant="outline" disabled={request.isPending}>
+                  {request.isPending ? <Spinner aria-hidden="true" /> : null}
+                  {request.isPending ? t('profile.phone.requesting') : t('profile.phone.request')}
+                </Button>
+              </div>
+            </form>
+          </Form>
+        ) : null}
+      </div>
+    </SectionCard>
+  );
+}

@@ -19,6 +19,7 @@ import type {
   EventView,
   ID,
   MemberDetail,
+  MemberPrivateFields,
   MemberProfile,
   MemberSummary,
   ParticipantTotals,
@@ -135,8 +136,28 @@ export function toCurrentMember(record: MemberRecord): CurrentMember {
   return {
     ...toMemberProfile(record),
     account: db.require('users', record.userId, 'user'),
-    private: { ...record.private },
+    private: privateFieldsOf(record),
+    pendingPhone: pendingPhoneView(record),
+    linkedMembers: record.linkedMemberIds.map((id) => {
+      const { displayName } = personRef(id);
+      return { id, displayName };
+    }),
   };
+}
+
+/** Restricted fields as the contract returns them (a record without a change counts as verified). */
+function privateFieldsOf(record: MemberRecord): MemberPrivateFields {
+  return {
+    ...record.private,
+    phoneVerifiedAt: record.phoneVerifiedAt ?? `${record.joinedAt}T00:00:00.000Z`,
+  };
+}
+
+/** The open phone change without its code; an expired request is not shown. */
+function pendingPhoneView(record: MemberRecord): CurrentMember['pendingPhone'] {
+  const pending = record.pendingPhone;
+  if (!pending || pending.expiresAt <= clock.nowIso()) return null;
+  return { phone: pending.phone, expiresAt: pending.expiresAt, attemptsLeft: pending.attemptsLeft };
 }
 
 /** A photo is shown to others only when the member gave photo consent (decision 12). */
@@ -168,7 +189,7 @@ export function toMemberDetail(
   now: Date = clock.now(),
 ): MemberDetail {
   const privateFields = canViewMemberPrivateFields(subject, record, now)
-    ? { ...record.private }
+    ? privateFieldsOf(record)
     : null;
   const { username, ...account } = db.require('users', record.userId, 'user');
   return {

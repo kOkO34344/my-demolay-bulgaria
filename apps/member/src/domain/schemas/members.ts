@@ -3,7 +3,6 @@ import { z } from 'zod';
 import { vmsg } from '@/i18n/validation';
 
 import {
-  ACCOUNT_STATUSES,
   ENTITY_TYPES,
   NOTIFICATION_CATEGORIES,
   DIGEST_FREQUENCIES,
@@ -45,10 +44,13 @@ export const ownProfileUpdateSchema = z.object({
     .optional(),
 });
 
+/** Status changes accept a shorter reason than other audited actions (5 to 300 characters). */
+export const STATUS_REASON_MAX_LENGTH = 300;
+
 export const memberStatusChangeSchema = z.object({
   userId: idSchema,
-  status: z.enum(ACCOUNT_STATUSES, { error: 'validation.selectOption' }),
-  reason: requiredText(LIMITS.reason, MIN_REASON_LENGTH),
+  status: z.enum(['active', 'suspended', 'expelled'], { error: 'validation.selectOption' }),
+  reason: requiredText(STATUS_REASON_MAX_LENGTH, MIN_REASON_LENGTH),
 });
 
 /** Verification decision: rejecting needs a reason (it is audited); approving does not. */

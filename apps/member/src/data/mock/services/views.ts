@@ -139,14 +139,18 @@ export function toCurrentMember(record: MemberRecord): CurrentMember {
   };
 }
 
-/** Staff roster row — never contains contact data. */
+/** A photo is shown to others only when the member gave photo consent (decision 12). */
+export function sharedAvatarUrl(record: MemberRecord): string | null {
+  return record.private.consents.some((c) => c.kind === 'photo') ? record.avatarUrl : null;
+}
+
+/** Staff roster row: no contact data and no username (the login name is an email address). */
 export function toMemberSummary(record: MemberRecord): MemberSummary {
   const user = db.require('users', record.userId, 'user');
   return {
     userId: record.userId,
-    username: user.username,
     displayName: record.displayName,
-    avatarUrl: record.avatarUrl,
+    avatarUrl: sharedAvatarUrl(record),
     chapterId: record.chapterId,
     status: user.status,
     memberType: record.memberType,
@@ -163,14 +167,20 @@ export function toMemberDetail(
   subject: Subject,
   now: Date = clock.now(),
 ): MemberDetail {
+  const privateFields = canViewMemberPrivateFields(subject, record, now)
+    ? { ...record.private }
+    : null;
+  const { username, ...account } = db.require('users', record.userId, 'user');
   return {
     ...toMemberProfile(record),
-    account: db.require('users', record.userId, 'user'),
+    avatarUrl: record.userId === subject.userId ? record.avatarUrl : sharedAvatarUrl(record),
+    account: { ...account, username: privateFields ? username : null },
     roleAssignments: assignmentsFor(record.userId),
     specialAssignments: db
       .find('specialAssignments', (sa) => sa.userId === record.userId)
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
-    private: canViewMemberPrivateFields(subject, record, now) ? { ...record.private } : null,
+    linkedMembers: record.linkedMemberIds.map((id) => ({ ...personRef(id), avatarUrl: null })),
+    private: privateFields,
   };
 }
 
@@ -181,8 +191,8 @@ export function directoryEntryFor(
   chapterId: ID,
   now: Date = clock.now(),
 ): DirectoryEntry {
-  return toDirectoryEntry(record, {
-    viewerUserId: viewerId,
-    isLeader: isLeaderFor(record.userId, chapterId, now),
-  });
+  return toDirectoryEntry(
+    { ...record, avatarUrl: sharedAvatarUrl(record) },
+    { viewerUserId: viewerId, isLeader: isLeaderFor(record.userId, chapterId, now) },
+  );
 }

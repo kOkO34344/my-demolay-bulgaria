@@ -11,6 +11,7 @@ import {
 import { db } from '@/data/store';
 import { setClock } from '@/lib/clock';
 
+import { createMockMemberRepository } from './memberRepository';
 import { createMockAuthRepository, LOCKOUT_SECONDS, MAX_FAILED_ATTEMPTS } from './authRepository';
 
 const auth = createMockAuthRepository();
@@ -171,4 +172,34 @@ describe('mock auth repository', () => {
       }),
     ).rejects.toBeInstanceOf(ValidationError);
   });
+
+  it('refuses expelled accounts without creating a session or an audit entry (bug 3)', async () => {
+    db.update('users', 'u-s10', { status: 'expelled' }, 'user');
+    const loginsBefore = db.count('auditLog', (e) => e.action === 'auth.login');
+    await expect(
+      auth.login({ username: 'simeon.atanasov', password: 'Demo!Suspended2026', remember: false }),
+    ).rejects.toMatchObject({ reason: 'account_expelled' });
+    expect(await auth.getSession()).toBeNull();
+    expect(db.count('auditLog', (e) => e.action === 'auth.login')).toBe(loginsBefore);
+    db.update('users', 'u-s10', { status: 'suspended' }, 'user');
+    await expect(
+      auth.login({ username: 'simeon.atanasov', password: 'Demo!Suspended2026', remember: false }),
+    ).rejects.toMatchObject({ reason: 'account_suspended' });
+    db.update('users', 'u-s10', { status: 'pending' }, 'user');
+    await expect(
+      auth.login({ username: 'simeon.atanasov', password: 'Demo!Suspended2026', remember: false }),
+    ).rejects.toMatchObject({ reason: 'account_pending' });
+  });
+
+  it.each(['expelled', 'suspended'] as const)(
+    'an open session stops working when the account becomes %s',
+    async (status) => {
+      await auth.login({ username: 'member.demo', password: 'Demo!Member2026', remember: false });
+      const members = createMockMemberRepository();
+      expect((await members.getMe()).userId).toBe('u-member');
+      db.update('users', 'u-member', { status }, 'user');
+      expect(await auth.getSession()).toBeNull();
+      await expect(members.getMe()).rejects.toBeInstanceOf(UnauthorizedError);
+    },
+  );
 });

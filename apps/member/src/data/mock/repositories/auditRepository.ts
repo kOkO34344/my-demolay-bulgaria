@@ -1,5 +1,6 @@
 import {
   canEditAnnouncement,
+  canManageMember,
   canManageEvent,
   canManageResource,
   canReadAuditFor,
@@ -48,6 +49,10 @@ function managesEntity(subject: Subject, entityType: EntityType, entityId: ID): 
     case 'resource': {
       const resource = db.get('resources', entityId);
       return !!resource && canManageResource(subject, resource, 'update');
+    }
+    case 'member': {
+      const record = db.get('members', entityId);
+      return !!record && canManageMember(subject, record);
     }
     default:
       return false;

@@ -168,6 +168,7 @@ export function createMockAuthRepository(): AuthRepository {
       const user = db.require('users', userId, 'user');
       if (user.status === 'suspended') throw new ForbiddenError('account_suspended');
       if (user.status === 'pending') throw new ForbiddenError('account_pending');
+      if (user.status === 'expelled') throw new ForbiddenError('account_expelled');
 
       const now = clock.nowIso();
       db.transaction(() => {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type {
+  AccountStatus,
   Announcement,
   AnnouncementStatus,
   DemoPersonaId,
@@ -19,6 +20,7 @@ import {
   allowedScopesFor,
   can,
   canCreateSpecialAssignment,
+  canChangeMemberStatus,
   canManageMember,
   canPayFor,
   canPublishEvent,
@@ -718,5 +720,153 @@ describe('navigation visibility per persona', () => {
     expect(canAccessRoute(null, 'home', NOW)).toBe(false);
     expect(visibleAdminTabs(S.sysadmin, NOW)).toHaveLength(10);
     expect(visibleAdminTabs(S.national_coordinator, NOW)).toHaveLength(0);
+  });
+});
+
+describe('canChangeMemberStatus (shared by the roster buttons and the repository)', () => {
+  const member = (status: AccountStatus, userId = 'u-x', chapterId = 'ch-1') => ({
+    userId,
+    chapterId,
+    status,
+  });
+  const none: Array<{ role: Role }> = [];
+
+  it('the secretary may act on ordinary members but not on peers or higher ranks', () => {
+    expect(
+      canChangeMemberStatus(S.chapter_secretary, member('suspended'), none, 'active', NOW),
+    ).toBe(true);
+    expect(
+      canChangeMemberStatus(S.chapter_secretary, member('active'), none, 'expelled', NOW),
+    ).toBe(true);
+    expect(
+      canChangeMemberStatus(
+        S.chapter_secretary,
+        member('active', 'u-treasurer'),
+        [{ role: 'ch_treas' }],
+        'suspended',
+        NOW,
+      ),
+    ).toBe(false);
+    expect(
+      canChangeMemberStatus(
+        S.chapter_secretary,
+        member('active', 'u-advisor'),
+        [{ role: 'ch_chairman' }],
+        'suspended',
+        NOW,
+      ),
+    ).toBe(false);
+  });
+
+  it('the chairman outranks the secretary; a suspended row offers reactivate and expel', () => {
+    const secretary = [{ role: 'ch_sec' as Role }];
+    expect(
+      canChangeMemberStatus(
+        S.chapter_chairman,
+        member('active', 'u-officer'),
+        secretary,
+        'suspended',
+        NOW,
+      ),
+    ).toBe(true);
+    expect(
+      canChangeMemberStatus(S.chapter_chairman, member('suspended'), none, 'active', NOW),
+    ).toBe(true);
+    expect(
+      canChangeMemberStatus(S.chapter_chairman, member('suspended'), none, 'expelled', NOW),
+    ).toBe(true);
+  });
+
+  it('expelled accounts are reactivated by national scope only; chapter staff see no action', () => {
+    expect(canChangeMemberStatus(S.chapter_chairman, member('expelled'), none, 'active', NOW)).toBe(
+      false,
+    );
+    expect(canChangeMemberStatus(S.sysadmin, member('expelled'), none, 'active', NOW)).toBe(true);
+    expect(
+      canChangeMemberStatus(roleSubject('nat_rep'), member('expelled'), none, 'active', NOW),
+    ).toBe(true);
+  });
+
+  it('pending accounts need account.verify, and never move to suspended or expelled', () => {
+    expect(canChangeMemberStatus(S.chapter_chairman, member('pending'), none, 'active', NOW)).toBe(
+      false,
+    );
+    expect(canChangeMemberStatus(S.chapter_secretary, member('pending'), none, 'active', NOW)).toBe(
+      false,
+    );
+    expect(canChangeMemberStatus(S.sysadmin, member('pending'), none, 'active', NOW)).toBe(true);
+    expect(
+      canChangeMemberStatus(roleSubject('nat_rep'), member('pending'), none, 'active', NOW),
+    ).toBe(true);
+    expect(canChangeMemberStatus(S.sysadmin, member('pending'), none, 'suspended', NOW)).toBe(
+      false,
+    );
+    expect(canChangeMemberStatus(S.sysadmin, member('active'), none, 'pending', NOW)).toBe(false);
+  });
+
+  it('never allows acting on yourself, in another chapter, or without member.access.manage', () => {
+    expect(
+      canChangeMemberStatus(
+        S.chapter_chairman,
+        member('active', 'u-advisor'),
+        none,
+        'suspended',
+        NOW,
+      ),
+    ).toBe(false);
+    expect(
+      canChangeMemberStatus(
+        S.chapter_chairman,
+        member('active', 'u-y', 'ch-4'),
+        none,
+        'suspended',
+        NOW,
+      ),
+    ).toBe(false);
+    expect(
+      canChangeMemberStatus(S.chapter_treasurer, member('active'), none, 'suspended', NOW),
+    ).toBe(false);
+    expect(
+      canChangeMemberStatus(S.national_coordinator, member('active'), none, 'suspended', NOW),
+    ).toBe(false);
+    expect(canChangeMemberStatus(null, member('active'), none, 'suspended', NOW)).toBe(false);
+  });
+
+  it('uses every role of a multi-role subject for the rank rule', () => {
+    const multi = buildSubject(
+      'advisor',
+      [
+        { role: 'ch_sec', scope: chapterScope('ch-1') },
+        { role: 'ch_chairman', scope: chapterScope('ch-1') },
+      ],
+      { userId: 'u-multi' },
+    );
+    expect(
+      canChangeMemberStatus(
+        multi,
+        member('active', 'u-officer'),
+        [{ role: 'ch_sec' }],
+        'suspended',
+        NOW,
+      ),
+    ).toBe(true);
+    expect(
+      canChangeMemberStatus(
+        multi,
+        member('active', 'u-treasurer'),
+        [{ role: 'ch_treas' }],
+        'suspended',
+        NOW,
+      ),
+    ).toBe(true);
+    expect(
+      canChangeMemberStatus(
+        multi,
+        member('active', 'u-peer'),
+        [{ role: 'ch_chairman' }],
+        'suspended',
+        NOW,
+      ),
+    ).toBe(false);
   });
 });

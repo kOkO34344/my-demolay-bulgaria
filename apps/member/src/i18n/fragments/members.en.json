@@ -1,0 +1,123 @@
+{
+  "members": {
+    "description": "Everyone in the chapters you manage: their account status, roles and history. Contact details are shown only to those allowed to see them.",
+    "invite": "Invite someone",
+    "search": {
+      "label": "Search members by name or position",
+      "placeholder": "Search by name or position"
+    },
+    "filters": {
+      "label": "Filter members",
+      "status": "Status",
+      "memberType": "Member type",
+      "role": "Role",
+      "chapter": "Chapter",
+      "allStatuses": "All statuses",
+      "allTypes": "All types",
+      "allRoles": "All roles",
+      "allChapters": "All chapters"
+    },
+    "count_one": "{{count}} member",
+    "count_other": "{{count}} members",
+    "countOnPage": "{{count}} members, page {{page}} of {{pages}}",
+    "table": {
+      "caption": "Members",
+      "name": "Name",
+      "status": "Status",
+      "role": "Role",
+      "chapter": "Chapter",
+      "lastSignIn": "Last sign-in",
+      "joined": "Joined",
+      "more_one": "and {{count}} more role",
+      "more_other": "and {{count}} more roles"
+    },
+    "empty": {
+      "title": "No members yet",
+      "description": "People appear here once they have joined one of your chapters."
+    },
+    "filteredEmpty": {
+      "title": "No members match",
+      "description": "Nothing matches these filters. Try a different search or clear the filters."
+    },
+    "drawer": {
+      "description": "Account status, roles and history.",
+      "profile": "Profile",
+      "account": "Account",
+      "roles": "Roles",
+      "noRoles": "No active roles. Access follows the member type.",
+      "special": "Special permissions",
+      "noSpecial": "No special permissions.",
+      "linked": "Linked members",
+      "position": "Imported position",
+      "memberType": "Member type",
+      "chapter": "Chapter",
+      "status": "Status",
+      "lastSignIn": "Last sign-in",
+      "joined": "Joined",
+      "bio": "About",
+      "contact": "Contact details",
+      "hiddenTitle": "Contact details are hidden",
+      "hiddenDescription": "Your role does not include access to this person's email, phone, date of birth or address.",
+      "consents": "Consents",
+      "consentGiven": "Accepted, version {{version}}, {{date}}",
+      "consentKinds": {
+        "privacy": "Privacy notice",
+        "terms": "Terms of use",
+        "photo": "Photo consent"
+      },
+      "history": "Status history",
+      "noHistory": "No status changes recorded.",
+      "historyBy": "by {{name}}",
+      "historyLoadError": "The history could not be loaded.",
+      "until": "until",
+      "openFailed": "This member could not be opened.",
+      "close": "Close member details"
+    },
+    "verification": {
+      "waitingTitle": "Waiting for national verification",
+      "waitingDescription": "New accounts are activated by national administrators after they check the member list. There is nothing to do here.",
+      "pendingTitle": "This account is waiting for verification",
+      "pendingDescription": "Check the signup against the DeMolay International member list, then activate it.",
+      "open": "Open verification"
+    },
+    "actions": {
+      "title": "Account status",
+      "suspend": "Suspend",
+      "expel": "Expel",
+      "reactivate": "Reactivate",
+      "activate": "Activate",
+      "none": "You cannot change this account's status.",
+      "label": "{{action}} {{name}}"
+    },
+    "status": {
+      "suspend": {
+        "title": "Suspend {{name}}?",
+        "description": "Every role and special permission ends immediately and the member can no longer use the app.",
+        "done": "{{name}} was suspended."
+      },
+      "expel": {
+        "title": "Expel {{name}}?",
+        "description": "Every role and special permission ends and the account can no longer sign in. Only national administrators can undo this.",
+        "done": "{{name}} was expelled."
+      },
+      "reactivate": {
+        "title": "Reactivate {{name}}?",
+        "description": "The member can sign in again. Earlier roles are not restored.",
+        "done": "{{name}} was reactivated."
+      },
+      "activate": {
+        "title": "Activate {{name}}?",
+        "description": "The account opens and the member is told it is active.",
+        "done": "{{name}} was activated."
+      },
+      "reasonLabel": "Reason",
+      "reasonHint": "Recorded in the audit log and visible to chapter staff and auditors. It is not sent to the member.",
+      "reasonWarning": "Do not include health, family or other personal details, and do not name other minors.",
+      "reasonTooShort": "Give a reason of 5 to 300 characters."
+    },
+    "errors": {
+      "notFoundTitle": "Member not found",
+      "notFoundDescription": "This member does not exist or is outside the chapters you manage."
+    }
+  }
+}

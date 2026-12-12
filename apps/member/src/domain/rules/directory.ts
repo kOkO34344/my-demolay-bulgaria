@@ -15,7 +15,6 @@ export const DIRECTORY_ENTRY_FIELDS = [
   'position',
   'positionIsDemoData',
   'isLeader',
-  'canContact',
 ] as const satisfies ReadonlyArray<keyof DirectoryEntry>;
 
 export type DirectorySource = Pick<
@@ -43,7 +42,6 @@ export function toDirectoryEntry(
     position: position ? { en: position.title.en, bg: position.title.bg } : null,
     positionIsDemoData: position?.isDemoData ?? false,
     isLeader: context.isLeader,
-    canContact: member.privacy.allowMessages && member.userId !== context.viewerUserId,
   };
 }
 

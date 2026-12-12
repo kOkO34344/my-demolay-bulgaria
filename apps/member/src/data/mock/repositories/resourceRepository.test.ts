@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { ForbiddenError, NotFoundError, type ValidationError } from '@/data/errors';
 import { db } from '@/data/store';
@@ -120,5 +120,60 @@ describe('resource repository', () => {
     await expect(resources.simulateDownload(R.archived)).rejects.toMatchObject({
       reason: 'invalid_transition',
     });
+  });
+
+  it('the download counter is incremented by an updater that re-reads the row in a transaction', async () => {
+    signInAs('active_member');
+    const spy = vi.spyOn(db, 'update');
+    const transaction = vi.spyOn(db, 'transaction');
+    await resources.simulateDownload(R.chapterSpecific);
+    const call = spy.mock.calls.find((c) => c[0] === 'resources' && c[1] === R.chapterSpecific);
+    expect(typeof call?.[2]).toBe('function');
+    expect(transaction).toHaveBeenCalled();
+    spy.mockRestore();
+    transaction.mockRestore();
+    // Smoke test: N downloads add N.
+    const before = db.require('resources', R.chapterSpecific).downloadCount;
+    await Promise.all([1, 2, 3].map(() => resources.simulateDownload(R.chapterSpecific)));
+    expect(db.require('resources', R.chapterSpecific).downloadCount).toBe(before + 3);
+  });
+
+  it('a ritual download is audited and carries the reader the file is watermarked for', async () => {
+    signInAs('active_member');
+    const ticket = await resources.simulateDownload('res-ritual-initiatory');
+    expect(ticket.watermarkedFor).toMatchObject({ en: 'Martin Georgiev' });
+    expect(auditEntries('resource.downloaded', 'res-ritual-initiatory')).toHaveLength(1);
+    const plain = await resources.simulateDownload(R.chapterSpecific);
+    expect(plain.watermarkedFor).toBeNull();
+    expect(auditEntries('resource.downloaded', R.chapterSpecific)).toHaveLength(0);
+  });
+
+  it('an archived resource cannot be updated (restore it first)', async () => {
+    signInAs('sysadmin');
+    await expect(resources.update(R.archived, input({ chapterId: null }))).rejects.toMatchObject({
+      reason: 'invalid_transition',
+    });
+  });
+
+  it('only national uploaders create or re-categorise a resource into rituals', async () => {
+    signInAs('chapter_secretary');
+    await expect(resources.create(input({ category: 'rituals' }))).rejects.toBeInstanceOf(
+      ForbiddenError,
+    );
+    await expect(
+      resources.update(R.chapterSpecific, input({ category: 'rituals' })),
+    ).rejects.toBeInstanceOf(ForbiddenError);
+    signInAs('sysadmin');
+    const view = await resources.create(input({ category: 'rituals', chapterId: null }));
+    expect(view.category).toBe('rituals');
+  });
+
+  it('a leadership resource is not found (not forbidden) for a member', async () => {
+    signInAs('active_member');
+    await expect(resources.get(R.leadershipOnly)).rejects.toBeInstanceOf(NotFoundError);
+    await expect(resources.simulateDownload(R.leadershipOnly)).rejects.toBeInstanceOf(
+      NotFoundError,
+    );
+    await expect(resources.update(R.leadershipOnly, input())).rejects.toBeInstanceOf(NotFoundError);
   });
 });

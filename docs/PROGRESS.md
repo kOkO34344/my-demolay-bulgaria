@@ -29,7 +29,7 @@ Working rules (agreed 2026-11-30):
 | Last updated | 2026-12-12 |
 | Current milestones | **M2a** member screens (PR #29, waiting for the owner) and **M3** Supabase core (building) |
 | Branches | `milestone/M2a-member-screens` (PR #29) and `milestone/M3-supabase-core` (PR #28, opened by the owner; it becomes the M3 PR once built). Integration worktrees `.claude/worktrees/milestone-M2a` and `.claude/worktrees/milestone-M3` |
-| In flight | **M3 build `wf_39a6e7b7-5c5`** (started 2026-12-12, this session; stage 1 foundation on slot 0). **M2a PR #29** waits for the owner's review and merge |
+| In flight | **Paused by the owner (2026-12-12, late evening).** The M3 build `wf_39a6e7b7-5c5` was left running in that Claude session (stage 1, foundation, on slot 0). If the session was closed, the run stopped: see "Resuming" in the session log. Waiting for the owner: **M2a PR #29**, tracker PR #30, and #28 (better merged only once M3 is built, so it is the whole milestone and not only the spec) |
 | Next | (1) M3: after the run, the orchestrator checklist in its spec (slot-7 double reset and tests, `check:bundle`, the migration-edit check, the orchestrator review), then fill in #28's description. (2) After #29 merges: merge `main` into the M3 branch (DECISIONS.md append conflict expected). (3) M2b and M2c specs |
 
 ## Architecture (decided 2026-11-30)
@@ -182,6 +182,14 @@ Working rules (agreed 2026-11-30):
 **M3:** `main` merged into the branch and the DECISIONS.md conflict resolved. Baseline: typecheck, lint, format pass; 815/815 unit; 12/12 e2e. **Build `wf_39a6e7b7-5c5` started**: the recorded args with `maxFindingsPerLens: 3` and `diffBase: origin/main`, and the script from `main` (which has #24's stage stop). The CLI comes from the workspace devDependency (`npx supabase`, 3.4.0); there is no global `supabase`.
 
 **Cleanup:** the five M2a item worktrees and branches, the merged feature branches and their worktrees.
+
+**Paused (owner's request)** with the M3 run in stage 1. When paused, the foundation builder had uncommitted work in `.claude/worktrees/wf_39a6e7b7-5c5-1` (branch `m3/foundation`) and its database on slot 0 (`supabase_db_dmapp`). CI on #29 was still running.
+
+**Resuming:**
+1. If the session is still open: wait for the run's result, then follow the M3 orchestrator checklist (in the spec).
+2. If the session was closed, the run stopped and resume from cache is not possible. Archive the foundation worktree's diff as on 2026-12-12 (morning), remove the worktree, delete `m3/foundation`, and remove the `supabase_db_dmapp` container, volume and network. Then relaunch `build-milestone` with the args saved in `.claude/plans/m2a-m3/m3-build-args.json` (local only).
+3. Check CI on #29 and #30; the owner merges them. After #29 merges, merge `main` into the M3 branch (DECISIONS.md: keep both appends, M2a first).
+4. The sweep and keyboard scripts used for M2a are kept in `.claude/plans/m2a-m3/*.mjs` (local only) for reuse in M2b and M2c.
 
 
 ### 2026-12-12: restart after the failed M3 run

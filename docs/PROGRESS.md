@@ -26,11 +26,11 @@ Working rules (agreed 2026-11-30):
 
 | | |
 |---|---|
-| Last updated | 2026-12-02 |
-| Current milestones | **M2a** member screens and **M3** Supabase core, in parallel |
-| Branches | `milestone/M2a-member-screens` and `milestone/M3-supabase-core` (both at `f01de0b`, behind `main`; fast-forward before building). Each has an integration worktree, `.claude/worktrees/milestone-M2a` and `.claude/worktrees/milestone-M3` |
-| In flight | **Paused by the owner (2026-12-02, evening).** The M3 build `wf_1bcaedf3-b1b` was left running in this Claude session: stage 1 foundation (M3.0), then the six domains, then M3.7 integration; ports from 4490. If the session was closed, the run stopped: check the `m3/*` branches and the run's journal before restarting. Tracker PR #19 open |
-| Next | (1) Check the M3 build result, or whether it ran to the end. (2) Start the M2a build (args in the M2a spec, "Work items"; default ports from 4290). (3) Reviews, fix loops and the two PRs. **Owner decision:** GitHub Pro (about $4 a month) or a public repo, because `main` is unprotected while the repo is private on Free |
+| Last updated | 2026-12-12 |
+| Current milestones | **M2a** member screens, then **M3** Supabase core (in sequence, decided 2026-12-12, to stay within the usage limit) |
+| Branches | `milestone/M2a-member-screens` and `milestone/M3-supabase-core` (M2a at `1559fbf`, M3 at `8ef2ab5`; both get `main` merged in before their build). Each has an integration worktree, `.claude/worktrees/milestone-M2a` and `.claude/worktrees/milestone-M3` |
+| In flight | **M2a build `wf_5aba202d-e68`** (started 2026-12-12, this session; script from #24's branch). Owner merges (all green; BLOCKED only by the approval rule, which the owner bypasses as admin): jsdom #23, workflow fix #24, this tracker's PR #25, flaky-test fix #26 |
+| Next | (1) M2a: orchestrator checklist after the run (`e2e/m2a-links.spec.ts`, `check:bundle`, viewport and keyboard pass, README row, bugs table), then the M2a PR. (2) M3: merge `main` into its branch, `npm ci`, baseline, then the build (recorded args, `maxFindingsPerLens: 3`) once M2a's run ends. (3) Reviews, fix loops and the M3 PR |
 
 ## Architecture (decided 2026-11-30)
 
@@ -56,10 +56,10 @@ Working rules (agreed 2026-11-30):
 |---|---|---|---|---|
 | M0 | Finish feed editor branch: fix 3 failing tests, content e2e spec, commit, PR | — | **Merged** 2026-11-30 | [#5](https://github.com/kOkO34344/my-demolay-bulgaria/pull/5) |
 | M1 | Foundation: monorepo, CI, branch protection, CSP/HSTS, env hardening, mock out of prod bundle, Sentry EU, CLAUDE.md + `.claude/` agents and workflows | M0 | **Merged** 2026-11-30 | [#6](https://github.com/kOkO34344/my-demolay-bulgaria/pull/6) |
-| M2a | Screens: profile (password change), notifications page and preferences, resources and rituals, My Chapter and directory, members roster | M1 | **Spec and M2a.0 committed** ([milestones/M2a.md](milestones/M2a.md), head `1559fbf`, pushed); build not started | |
+| M2a | Screens: profile (password change), notifications page and preferences, resources and rituals, My Chapter and directory, members roster | M1 | **Spec and M2a.0 committed** ([milestones/M2a.md](milestones/M2a.md), head `1559fbf`, pushed); **building** (`wf_5aba202d-e68`) | |
 | M2b | Screens: event editor, attendance sheet, seven obligatory days, officer workspace, helpdesk (domain, mock, screens), global search | M1 | Not started | |
 | M2c | Admin console: roles and special assignments, audit log, chapters, translations, DI-export CSV import (replacing "sync") | M1 | Not started | |
-| M3 | Supabase core: schema, generated grants, `can()`, RLS, RPCs, audit, storage, auth hooks, fixes for logic bugs 1–9, pgTAP and parity tests | M1 | **Building** (`wf_1bcaedf3-b1b`); spec committed ([milestones/M3.md](milestones/M3.md), `8ef2ab5`) | |
+| M3 | Supabase core: schema, generated grants, `can()`, RLS, RPCs, audit, storage, auth hooks, fixes for logic bugs 1–9, pgTAP and parity tests | M1 | **Not built:** run `wf_1bcaedf3-b1b` hit the usage limit (2026-12-02); rerun after M2a. Spec committed ([milestones/M3.md](milestones/M3.md), `8ef2ab5`) | |
 | M4 | Supabase repositories + edge functions (codes, email, ritual watermark), e2e on local Supabase, staging live | M2a–c, M3 | Not started | |
 | M5 | Public site (`apps/web`): sections, news from `public_posts`, chapters, programmes, charity, enquiry form with Turnstile, SEO | M1, M3 | Not started | |
 | M6 | Launch readiness (Phase 1 gate): GDPR export and erase, retention, backups, security scan, RLS attack run, data import, cutover, testers | M4, M5 | Not started | |
@@ -83,7 +83,7 @@ Working rules (agreed 2026-11-30):
 - [x] M1.4 `monitoring`: Sentry (EU only) loaded only with a DSN, PII scrubbing of events, breadcrumbs and spans, React root error hooks
 - [x] Review and fix (workflow `wf_5919c521-252`, plus one orchestrator fix); PROGRESS.md updated; M1 PR opened
 - [x] Protect `main`: ruleset 28409370 (PR, 1 approval + code owner, owner may bypass only through a PR, no force push or deletion)
-- [ ] Add the required checks `quality`, `e2e`, `bundle` to ruleset 28409370. **Blocked:** GitHub returns 403 ("Upgrade to GitHub Pro or make this repository public"). While the repo is private on Free, the ruleset is not enforced at all.
+- [x] Add the required checks `quality`, `e2e`, `bundle` to ruleset 28409370. **Done 2026-12-12** after the repo became public (GitHub Actions app 15368; branches need not be up to date with `main`).
 
 ## Done milestones
 
@@ -123,18 +123,25 @@ Working rules (agreed 2026-11-30):
 - [x] Docker Desktop running locally (started 2026-11-30: 10 CPUs, 8 GB VM). Verified a database-only Supabase stack: CLI 3.4.0, `supabase/config.jsonc`, Postgres 17.12 with `auth`, `storage` and pgTAP, about 70 MB each. Two stacks ran side by side on shifted ports.
 - Running cost estimate: €55–75 a month, against the €100 cap.
 
+**Dependabot PRs (opened 2026-12-07, all green on CI; reviewed 2026-12-12):**
+- [x] #20 minor-and-patch group, **merged by the owner** (`ed38c14`). Includes Playwright 1.65.2: run `npm run e2e:install` locally.
+- [x] #21 `@testing-library/jest-dom` 8, **merged by the owner** (`53bc3d0`).
+- [ ] #23 `jsdom` 31. Its lockfile conflicted after the three merges; Dependabot rebased it onto `main` (`09beafb`). The diff is only jsdom and its own dependency tree. Safe.
+- [x] #22 TypeScript 7, **merged by the owner** (`89e9313`). Note: `typescript-eslint` 8.74 accepts `typescript <6.1.0`, so npm nests 7.0.2 under `apps/member` (used by `tsc -b`) and keeps 6.0.3 at the root (used by lint's type-aware rules). Revisit when typescript-eslint supports 7; the M3 `supabase` workspace should take TypeScript from the root the same way.
+
 **Dependabot PRs (fixed 2026-12-01):**
 - [x] #10 minor-and-patch group, **merged by the owner** (`467c160`): fix commit `2fc1ff7` on the Dependabot branch. Its lockfile had vitest under `apps/member/node_modules`, out of reach of jest-dom's type augmentation (313 TS2339). It is now re-resolved from `main`'s lockfile. The 31 shadcn ui files use `import type * as React` (typescript-eslint 8.74).
 - [x] #17 replaces #11 and #14: i18next 27 and react-i18next 18 together (18 requires 27). `errorMessageKey()` always returns a params object, because `t()` no longer takes `undefined`. **Merged by the owner** (`aabc109`). Dependabot closed #11 and #14 by itself.
 - Note: the root `overrides` entry for `eslint-plugin-jsx-a11y` → eslint 10 has no effect, because npm does not apply overrides to peer dependencies. A fresh resolve nests eslint 10 under `apps/member` and puts eslint 9 at the root for jsx-a11y (peer `<= 9`). Lint passes. Revisit when jsx-a11y supports eslint 10.
 
-**Branch protection (owner decision needed):**
-- [ ] GitHub Pro for `kOkO34344` (about $4 a month) or a public repo. Until then `main` has no enforced protection, and everyone works by PR only, by agreement.
+**Branch protection (decided 2026-12-12):**
+- [x] The owner made the repository **public** (2026-12-12), so ruleset 28409370 is now enforced on `main`, with the required checks `quality`, `e2e` and `bundle`. Before the switch, the whole history (81 commits) was scanned: no credentials, keys or tokens; all emails are example domains or test Sentry hosts; phone numbers are placeholders. The only real address is the owner's commit email, which was public before 2026-11-30 too. CI uses `pull_request` (not `pull_request_target`), has an explicit permissions block, and the repo has no Actions secrets.
 
 **Collaborators (decided 2026-11-30):**
 - The repo stays on `kOkO34344`'s account.
 - The owner (`kOkO34344`) is the product owner who approves merges.
 - [x] `AleksandarYosifov` invited with Write access (2026-11-30, invitation 347455474; expires after 7 days if not accepted).
+- [x] `joro2404` and `gio-atp` invited with Write access (2026-12-12, invitations 351274507 and 351274508; expire after 7 days if not accepted).
 - [ ] Any further collaborators' usernames, from the owner.
 
 **Owed by the product owner / Executive Director:**
@@ -146,11 +153,46 @@ Working rules (agreed 2026-11-30):
 - [ ] Crimson Pro Cyrillic fallback confirmation, and the jurisdictional logo
 - [ ] Where the enquiry form sends its data
 - [ ] Annual dues amounts and the Foundation Stripe account (Phase 2)
-- [x] Whether the GitHub repository stays public. **Decided 2026-11-30:** the owner makes it private. Note: rulesets on private repos owned by a personal account are enforced only with GitHub Pro.
+- [x] Whether the GitHub repository stays public. **Decided 2026-11-30:** private. **Changed 2026-12-12:** public again, so the ruleset is enforced without GitHub Pro.
 
 ---
 
 ## Session log
+
+### 2026-12-12: restart after the failed M3 run
+
+**What happened to `wf_1bcaedf3-b1b`:** it hit the weekly usage limit about 22 minutes in (2026-12-02), during the foundation item. The script then started all of stage 2 and stage 3 anyway; each agent failed at once on the same limit. Nothing was integrated, and `milestone/M3-supabase-core` is unchanged at `8ef2ab5`.
+
+**Cleanup:**
+- The foundation builder's uncommitted partial work (one baseline migration, `matrix.ts`, `specialAssignments.ts`, `limits.ts`, edits to `policy.ts` and its test) is archived locally in `.claude/plans/m2a-m3/m3-foundation-partial/` for reference. The rerun starts fresh.
+- Removed: worktree `wf_1bcaedf3-b1b-1`, branches `m3/foundation` and `worktree-wf_1bcaedf3-b1b-1` (no unique commits), and the run's stale Supabase container, volume and network (`*_dmapp`).
+
+**Workflow fix, PR #24:** `build-milestone.js` now ends the run after a stage that leaves items unbuilt (it first integrates what was built), and lists `missing` and `notStarted` for the rerun.
+
+**Owner decisions (2026-12-12):**
+- Build M2a first, then M3, in sequence, to stay within the usage limit.
+- Merge the Dependabot PRs before the builds, because M3.0 rewrites `package.json` and the lockfile.
+
+**Collaborators:** `joro2404` and `gio-atp` invited with Write access.
+
+**Lesson:** a run needs headroom in the weekly limit, not only in the 5-hour window. Each build runs alone, with `maxFindingsPerLens: 3` (the worst case is about 50 agents for M2a and 60 for M3).
+
+**Owner merges (2026-12-12):** #20 (`ed38c14`), #21 (`53bc3d0`) and #22 (`89e9313`, TypeScript 7 despite the two-versions note). Afterwards GitHub showed #23 with a lockfile conflict (Dependabot rebased it) and #24 and #25 as out of date (no textual conflict; `main` merged into both).
+
+**Repository public (owner's request):** after a history scan for secrets and personal data (clean, see Blockers). Ruleset 28409370 is now enforced, and the M1 to-do is done: required checks `quality`, `e2e`, `bundle`.
+
+**M2a branch updated:** `main` merged in (`d2c549d`, pushed). Baseline after `npm ci` and `npm run e2e:install`: typecheck, lint and format pass, 815/815 unit, 12/12 e2e.
+
+**M2a build `wf_5aba202d-e68` started** (script from `feature/build-milestone-stage-stop`, so the stage stop applies):
+- Items as in the spec: stage 1 M2a.2, M2a.3, M2a.5; stage 2 M2a.1, M2a.4. Default ports from 4290; `diffBase` `origin/main`.
+- Six lenses: correctness (with tests), privacy, permissions, i18n-brand (`i18n-brand-reviewer`), a11y-mobile (`a11y-mobile-reviewer`), mock-contract. At most 3 findings per lens, two refuters each.
+- `caffeinate -is -w <claude pid>` keeps the Mac awake for the session.
+
+**Flaky test fixed, PR #26:** #24's first `quality` run failed on the `ContentPages.test.tsx` timeout noted in M1 ("saves a draft, then submits it…", typing about 230 characters key by key, over 5 s on CI). A rerun passed. The fix pastes the long texts (one test still types a character); the two tests now take 0.3 s and 0.2 s. Local checks: typecheck, lint, format, 810/810 unit, 12/12 e2e. The milestone branches pick it up when `main` is next merged in.
+
+**M3 branch:** `main` merged in (`6dc3f23`, pushed). Its baseline waits until the M2a run ends, so the extra load does not slow the builders' tests.
+
+**Next:** M2a orchestrator checklist after the run; M3 baseline and build after M2a's run ends.
 
 ### 2026-12-02 (afternoon): #17 and #18 merged; finishing the specs
 

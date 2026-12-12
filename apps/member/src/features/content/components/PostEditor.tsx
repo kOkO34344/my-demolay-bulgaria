@@ -28,6 +28,7 @@ import {
 } from '@/components/common/FormFields';
 import { InfoNotice } from '@/components/common/InfoNotice';
 import { Section } from '@/components/common/Section';
+import { UnsavedChangesGuard } from '@/components/common/UnsavedChangesGuard';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { Spinner } from '@/components/ui/spinner';
@@ -65,7 +66,6 @@ import { AudienceFields, type ChapterChoice } from './AudienceFields';
 import { PhotoPicker } from './PhotoPicker';
 import { PostPreviewDialog } from './PostPreviewDialog';
 import { PublicMirrorStatus } from './PublicMirrorStatus';
-import { UnsavedChangesGuard } from './UnsavedChangesGuard';
 
 const LOCALES: Locale[] = ['en', 'bg'];
 

@@ -7,7 +7,7 @@ import {
   canViewDirectory,
 } from '@/auth/policy';
 import { maxRoleRank } from '@/auth/roles';
-import { ForbiddenError, NotFoundError } from '@/data/errors';
+import { ForbiddenError, NotFoundError, ValidationError } from '@/data/errors';
 import type { MemberRepository } from '@/data/repositories';
 import {
   appendAudit,
@@ -19,7 +19,12 @@ import {
 } from '@/data/store';
 import { compareDirectoryEntries, isListedInDirectory } from '@/domain/rules/directory';
 import { isKnownTransition } from '@/domain/rules/memberStatus';
-import { memberStatusChangeSchema, ownProfileUpdateSchema } from '@/domain/schemas';
+import {
+  memberStatusChangeSchema,
+  ownProfileUpdateSchema,
+  phoneChangeConfirmSchema,
+  phoneChangeRequestSchema,
+} from '@/domain/schemas';
 import type {
   AccountStatus,
   CurrentMember,
@@ -28,12 +33,13 @@ import type {
   MemberDetail,
   MemberSummary,
   Paginated,
+  PhoneChangeTicket,
   Subject,
 } from '@/domain';
 import { clock } from '@/lib/clock';
 import { paths } from '@/lib/routes';
 
-import { matchesSearch, msg, paginate, validateInput } from '../helpers';
+import { matchesSearch, msg, oneTimeCode, paginate, validateInput } from '../helpers';
 import { accountStatusLabel } from '../services/labels';
 import { notifyUsers } from '../services/notify';
 import {
@@ -68,6 +74,10 @@ function visibleMember(subject: Subject, userId: ID): MemberRecord {
   return record;
 }
 
+/** A phone-change code is valid for 30 minutes and may be tried 5 times (as the signup codes). */
+export const PHONE_CODE_TTL_MINUTES = 30;
+export const PHONE_CODE_ATTEMPTS = 5;
+
 const STATUS_NOTIFICATION: Record<AccountStatus, string> = {
   active: 'accountActivated',
   suspended: 'accountSuspended',
@@ -93,7 +103,7 @@ export function createMockMemberRepository(): MemberRepository {
         if (!canEditMemberProfile(subject, record)) {
           throw new ForbiddenError('permission_denied', 'member.profile.update');
         }
-        // The schema only knows bio, avatar, phone and privacy: chapter, imported position,
+        // The schema only knows bio, avatar and privacy (the phone has its own verified flow): chapter, imported position,
         // role and scope can never be changed here, whatever the client sends.
         const data = validateInput(ownProfileUpdateSchema, input);
         const changed: string[] = [];
@@ -113,10 +123,6 @@ export function createMockMemberRepository(): MemberRepository {
             if (data.avatarUrl !== undefined) {
               next.avatarUrl = data.avatarUrl;
               changed.push('avatar');
-            }
-            if (data.phone !== undefined) {
-              next.private.phone = data.phone;
-              changed.push('phone');
             }
             if (data.privacy) {
               if (data.privacy.showInDirectory !== undefined) {
@@ -138,6 +144,96 @@ export function createMockMemberRepository(): MemberRepository {
           chapterId: updated.chapterId,
           summary: msg('messages.audit.profileUpdated'),
           metadata: { fields: changed.join(',') },
+        });
+        return toCurrentMember(updated);
+      }),
+
+    requestPhoneChange: (input) =>
+      mockCall((): PhoneChangeTicket => {
+        const subject = requireSubject();
+        const record = db.require('members', subject.userId, 'member');
+        if (!canEditMemberProfile(subject, record)) {
+          throw new ForbiddenError('permission_denied', 'member.profile.update');
+        }
+        const data = validateInput(phoneChangeRequestSchema, input);
+        const code = oneTimeCode();
+        const expiresAt = new Date(
+          clock.now().getTime() + PHONE_CODE_TTL_MINUTES * 60_000,
+        ).toISOString();
+        // The stored number stays as it is until the code is confirmed (bug 6).
+        db.update(
+          'members',
+          subject.userId,
+          {
+            pendingPhone: { phone: data.phone, code, expiresAt, attemptsLeft: PHONE_CODE_ATTEMPTS },
+          },
+          'member',
+        );
+        appendAudit(subject, {
+          action: 'member.profile_updated',
+          entityType: 'member',
+          entityId: subject.userId,
+          chapterId: record.chapterId,
+          summary: msg('messages.audit.profileUpdated'),
+          // Field names only, never the number.
+          metadata: { fields: 'phone_change_requested' },
+        });
+        return {
+          phone: data.phone,
+          expiresAt,
+          attemptsLeft: PHONE_CODE_ATTEMPTS,
+          simulatedCode: code,
+        };
+      }),
+
+    confirmPhoneChange: (input) =>
+      mockCall((): CurrentMember => {
+        const subject = requireSubject();
+        const record = db.require('members', subject.userId, 'member');
+        if (!canEditMemberProfile(subject, record)) {
+          throw new ForbiddenError('permission_denied', 'member.profile.update');
+        }
+        const data = validateInput(phoneChangeConfirmSchema, input);
+        const pending = record.pendingPhone;
+        if (!pending) throw new ValidationError({ code: 'profile.phone.errors.nothingPending' });
+        if (pending.expiresAt <= clock.nowIso()) {
+          db.update('members', subject.userId, { pendingPhone: undefined }, 'member');
+          throw new ValidationError({ code: 'profile.phone.errors.expired' });
+        }
+        if (pending.code !== data.code) {
+          const attemptsLeft = pending.attemptsLeft - 1;
+          // The last wrong attempt discards the request: a new code has to be requested.
+          db.update(
+            'members',
+            subject.userId,
+            { pendingPhone: attemptsLeft > 0 ? { ...pending, attemptsLeft } : undefined },
+            'member',
+          );
+          throw new ValidationError({
+            code:
+              attemptsLeft > 0
+                ? 'profile.phone.errors.wrongCode'
+                : 'profile.phone.errors.tooManyAttempts',
+          });
+        }
+        const updated = db.update(
+          'members',
+          subject.userId,
+          (current) => ({
+            ...current,
+            private: { ...current.private, phone: pending.phone },
+            phoneVerifiedAt: clock.nowIso(),
+            pendingPhone: undefined,
+          }),
+          'member',
+        );
+        appendAudit(subject, {
+          action: 'member.profile_updated',
+          entityType: 'member',
+          entityId: subject.userId,
+          chapterId: updated.chapterId,
+          summary: msg('messages.audit.profileUpdated'),
+          metadata: { fields: 'phone_verified' },
         });
         return toCurrentMember(updated);
       }),

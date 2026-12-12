@@ -47,6 +47,11 @@ export interface PrivacySettings {
 export interface MemberPrivateFields {
   email: string;
   phone: string | null;
+  /**
+   * When the current phone number was confirmed with a one-time code. Records that never went
+   * through a change count as verified at `joinedAt`.
+   */
+  phoneVerifiedAt: ISODateTime | null;
   /** Mandatory for active members (minimum age 14; senior transition at 21). */
   birthDate: ISODate | null;
   address: string | null;
@@ -77,18 +82,50 @@ export interface MemberProfile {
   privacy: PrivacySettings;
 }
 
+/**
+ * A phone number waiting for its one-time code. The code itself is never part of the profile; it is
+ * returned once by `requestPhoneChange` (demo mode only).
+ */
+export interface PendingPhoneChange {
+  phone: string;
+  expiresAt: ISODateTime;
+  attemptsLeft: number;
+}
+
 /** The signed-in member's own profile, including their own restricted fields. */
 export interface CurrentMember extends MemberProfile {
   account: User;
   private: MemberPrivateFields;
+  /** A requested phone change that is not confirmed yet (the stored number stays unchanged). */
+  pendingPhone: PendingPhoneChange | null;
+  /** Parents: the linked members by name only (no contact data, no photo). Empty for others. */
+  linkedMembers: Array<Pick<PersonRef, 'id' | 'displayName'>>;
 }
 
-/** Fields a member may change on their own profile (everything else is read-only for them). */
+/**
+ * Fields a member may change on their own profile (everything else is read-only for them). The
+ * phone number is changed only through `requestPhoneChange` and `confirmPhoneChange`.
+ */
 export interface OwnProfileUpdate {
   bio?: string | null;
   avatarUrl?: string | null;
-  phone?: string | null;
   privacy?: Partial<PrivacySettings>;
+}
+
+export interface PhoneChangeRequestInput {
+  phone: string;
+}
+
+export interface PhoneChangeConfirmInput {
+  code: string;
+}
+
+/** Result of `requestPhoneChange`. `simulatedCode` is shown on screen in demo mode only (no SMS). */
+export interface PhoneChangeTicket {
+  phone: string;
+  expiresAt: ISODateTime;
+  attemptsLeft: number;
+  simulatedCode: string;
 }
 
 /**

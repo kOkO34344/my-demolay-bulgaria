@@ -155,11 +155,22 @@ Rules:
   const ready = results.filter((b) => b && b.commit)
   built.push(...ready)
   for (const b of ready) log(`${b.id} ${b.slug}: ${b.checksPassed ? 'green' : 'NOT green'} (${b.checkResults.replace(/\n/g, '; ')})`)
-  for (const item of stageItems.filter((item) => !ready.some((b) => b.id === item.id))) {
+  const stageMissing = stageItems.filter((item) => !ready.some((b) => b.id === item.id))
+  for (const item of stageMissing) {
     missing.push(item.id)
     log(`${item.id} ${item.slug}: no result, left out of integration`)
   }
-  if (ready.length === 0) continue
+  // Later stages build on this one, and review needs the whole milestone: a stage with unbuilt
+  // items ends the run (after integrating what was built), instead of building on a partial base.
+  const notStarted = A.items.filter((item) => (item.stage || 1) > stageNo).map((item) => item.id)
+  const incomplete = () => ({
+    milestone: M, built, missing, notStarted, integrations, green: false,
+    error: `stage ${stageNo} is incomplete (${stageMissing.map((item) => item.id).join(', ')} not built); rerun with the missing and not-started items`,
+  })
+  if (ready.length === 0) {
+    log(`Stopping: stage ${stageNo} built nothing${notStarted.length ? `; not started: ${notStarted.join(', ')}` : ''}`)
+    return incomplete()
+  }
 
   phase('Integrate')
   const extraChecks = [...new Set(stageItems.map((item) => item.checks).filter(Boolean))]
@@ -180,6 +191,10 @@ Report exact check counts and the final HEAD sha. Do not push.`,
   if (!integration) return { milestone: M, built, missing, integrations, green: false, error: `integration agent returned nothing${label}` }
   integrations.push({ stage: stageNo, ...integration })
   log(`Integrated${label} ${integration.merged.length}/${ready.length}; checks ${integration.checksPassed ? 'green' : 'RED'}, e2e ${integration.e2ePassed ? 'green' : 'RED'}`)
+  if (stageMissing.length) {
+    log(`Stopping: stage ${stageNo} is incomplete${notStarted.length ? `; not started: ${notStarted.join(', ')}` : ''}`)
+    return incomplete()
+  }
 }
 
 const lastIntegration = integrations[integrations.length - 1]

@@ -1,16 +1,16 @@
-import { can, canUpdateChapter } from '@/auth/policy';
+import { can, canUpdateChapter, canViewRoster } from '@/auth/policy';
 import { ConflictError, ForbiddenError, NotFoundError } from '@/data/errors';
 import type { ChapterRepository } from '@/data/repositories';
-import { appendAudit, assignmentsFor, db, mockCall, requireSubject } from '@/data/store';
-import { summarizeChapter } from '@/domain/rules/chapters';
-import { compareDirectoryEntries, isListedInDirectory } from '@/domain/rules/directory';
+import { appendAudit, db, mockCall, requireSubject } from '@/data/store';
+import { reduceChapterSummary, summarizeChapter } from '@/domain/rules/chapters';
+import { compareDirectoryEntries } from '@/domain/rules/directory';
 import { chapterInputSchema } from '@/domain/schemas';
 import type { Chapter, ChapterDetail, ChapterInput, ChapterSummary, ID, Subject } from '@/domain';
 import { clock } from '@/lib/clock';
 
 import { msg, validateInput } from '../helpers';
 import { isLeaderFor } from '../services/subjects';
-import { directoryEntryFor } from '../services/views';
+import { directoryEntryFor, listedCandidates } from '../services/views';
 
 /**
  * Chapters (Обители). Names are public to signed-in members; details need chapter.read in scope;
@@ -49,15 +49,7 @@ function nextChapterId(): ID {
 function chapterDetail(chapter: Chapter, subject: Subject): ChapterDetail {
   const now = clock.now();
   const activeIds = new Set(db.find('users', (u) => u.status === 'active').map((u) => u.id));
-  const candidates = db.list('members').filter((m) => {
-    if (!activeIds.has(m.userId) || !isListedInDirectory(m, 'active')) return false;
-    if (m.chapterId === chapter.id) return true;
-    return assignmentsFor(m.userId).some(
-      ({ scope }) =>
-        (scope.level === 'chapter' || scope.level === 'multi_chapter') &&
-        (scope.chapterIds ?? []).includes(chapter.id),
-    );
-  });
+  const candidates = listedCandidates(chapter.id);
   const leaders = candidates
     .filter((m) => isLeaderFor(m.userId, chapter.id, now))
     .map((m) => directoryEntryFor(m, subject.userId, chapter.id, now))
@@ -65,7 +57,12 @@ function chapterDetail(chapter: Chapter, subject: Subject): ChapterDetail {
   return {
     ...chapter,
     leaders,
-    memberCount: db.count('members', (m) => m.chapterId === chapter.id && activeIds.has(m.userId)),
+    memberCount: db.count(
+      'members',
+      (m) =>
+        m.chapterId === chapter.id &&
+        (canViewRoster(subject, chapter.id) || activeIds.has(m.userId)),
+    ),
   };
 }
 
@@ -105,7 +102,10 @@ export function createMockChapterRepository(): ChapterRepository {
           .list('chapters')
           .filter((c) => can(subject, 'chapter.read', { chapterId: c.id }))
           .sort((a, b) => a.id.localeCompare(b.id, 'en', { numeric: true }))
-          .map((chapter) => summarizeChapter({ chapter, members, events, announcements, now }));
+          .map((chapter) => {
+            const summary = summarizeChapter({ chapter, members, events, announcements, now });
+            return canViewRoster(subject, chapter.id) ? summary : reduceChapterSummary(summary);
+          });
       }),
 
     create: (input) =>

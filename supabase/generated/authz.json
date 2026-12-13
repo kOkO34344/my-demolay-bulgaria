@@ -1,0 +1,2789 @@
+{
+  "grantsSha256": "ab897eb65c39778dcc563e4d72013277d2f7e18b197e2a93dfbad46ac9697cec",
+  "limits": {
+    "BROADCAST_PER_HOUR": 5,
+    "EVENT_NOTE_MAX": 2000,
+    "INSIGHTS_MIN_GROUP": 5,
+    "LIMIT_NOTE": 1000,
+    "LIMIT_TITLE": 160,
+    "MIN_AGE": 14,
+    "MIN_REASON_LENGTH": 5,
+    "SPECIAL_MAX_DAYS": 180
+  },
+  "memberTypeGrants": [
+    {
+      "linked": false,
+      "memberType": "active",
+      "permission": "chapter.read",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "memberType": "active",
+      "permission": "event.read",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "memberType": "active",
+      "permission": "event.rsvp",
+      "scopeLevel": "self"
+    },
+    {
+      "linked": false,
+      "memberType": "active",
+      "permission": "feed.read",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "memberType": "active",
+      "permission": "helpdesk.create",
+      "scopeLevel": "self"
+    },
+    {
+      "linked": false,
+      "memberType": "active",
+      "permission": "member.profile.read",
+      "scopeLevel": "self"
+    },
+    {
+      "linked": false,
+      "memberType": "active",
+      "permission": "member.profile.update",
+      "scopeLevel": "self"
+    },
+    {
+      "linked": false,
+      "memberType": "active",
+      "permission": "notification.read",
+      "scopeLevel": "self"
+    },
+    {
+      "linked": false,
+      "memberType": "active",
+      "permission": "payment.pay",
+      "scopeLevel": "self"
+    },
+    {
+      "linked": false,
+      "memberType": "active",
+      "permission": "resource.read",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "memberType": "active",
+      "permission": "ritual.read",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "memberType": "advisor",
+      "permission": "chapter.read",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "memberType": "advisor",
+      "permission": "event.read",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "memberType": "advisor",
+      "permission": "event.rsvp",
+      "scopeLevel": "self"
+    },
+    {
+      "linked": false,
+      "memberType": "advisor",
+      "permission": "feed.read",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "memberType": "advisor",
+      "permission": "helpdesk.create",
+      "scopeLevel": "self"
+    },
+    {
+      "linked": false,
+      "memberType": "advisor",
+      "permission": "member.profile.read",
+      "scopeLevel": "self"
+    },
+    {
+      "linked": false,
+      "memberType": "advisor",
+      "permission": "member.profile.update",
+      "scopeLevel": "self"
+    },
+    {
+      "linked": false,
+      "memberType": "advisor",
+      "permission": "notification.read",
+      "scopeLevel": "self"
+    },
+    {
+      "linked": false,
+      "memberType": "advisor",
+      "permission": "payment.pay",
+      "scopeLevel": "self"
+    },
+    {
+      "linked": false,
+      "memberType": "advisor",
+      "permission": "resource.read",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "memberType": "advisor",
+      "permission": "ritual.read",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "memberType": "parent",
+      "permission": "event.read",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "memberType": "parent",
+      "permission": "feed.read",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "memberType": "parent",
+      "permission": "helpdesk.create",
+      "scopeLevel": "self"
+    },
+    {
+      "linked": false,
+      "memberType": "parent",
+      "permission": "member.profile.read",
+      "scopeLevel": "self"
+    },
+    {
+      "linked": false,
+      "memberType": "parent",
+      "permission": "member.profile.update",
+      "scopeLevel": "self"
+    },
+    {
+      "linked": false,
+      "memberType": "parent",
+      "permission": "notification.read",
+      "scopeLevel": "self"
+    },
+    {
+      "linked": true,
+      "memberType": "parent",
+      "permission": "payment.pay",
+      "scopeLevel": "self"
+    },
+    {
+      "linked": false,
+      "memberType": "parent",
+      "permission": "resource.read",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "memberType": "parent",
+      "permission": "ritual.read",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "memberType": "senior",
+      "permission": "chapter.read",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "memberType": "senior",
+      "permission": "event.read",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "memberType": "senior",
+      "permission": "event.rsvp",
+      "scopeLevel": "self"
+    },
+    {
+      "linked": false,
+      "memberType": "senior",
+      "permission": "feed.read",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "memberType": "senior",
+      "permission": "helpdesk.create",
+      "scopeLevel": "self"
+    },
+    {
+      "linked": false,
+      "memberType": "senior",
+      "permission": "member.profile.read",
+      "scopeLevel": "self"
+    },
+    {
+      "linked": false,
+      "memberType": "senior",
+      "permission": "member.profile.update",
+      "scopeLevel": "self"
+    },
+    {
+      "linked": false,
+      "memberType": "senior",
+      "permission": "notification.read",
+      "scopeLevel": "self"
+    },
+    {
+      "linked": false,
+      "memberType": "senior",
+      "permission": "payment.pay",
+      "scopeLevel": "self"
+    },
+    {
+      "linked": false,
+      "memberType": "senior",
+      "permission": "resource.read",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "memberType": "senior",
+      "permission": "ritual.read",
+      "scopeLevel": "chapter"
+    }
+  ],
+  "permissions": [
+    {
+      "code": "account.verify",
+      "grp": "members",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "national",
+        "system"
+      ]
+    },
+    {
+      "code": "attendance.manage",
+      "grp": "attendance",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "chapter",
+        "multi_chapter",
+        "national",
+        "system"
+      ]
+    },
+    {
+      "code": "attendance.read",
+      "grp": "attendance",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "chapter",
+        "multi_chapter",
+        "national",
+        "system"
+      ]
+    },
+    {
+      "code": "audit.read.chapter",
+      "grp": "audit",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "chapter",
+        "multi_chapter",
+        "national",
+        "system"
+      ]
+    },
+    {
+      "code": "audit.read.national",
+      "grp": "audit",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "national",
+        "system"
+      ]
+    },
+    {
+      "code": "chapter.directory.read",
+      "grp": "chapters",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "chapter",
+        "multi_chapter",
+        "national",
+        "system"
+      ]
+    },
+    {
+      "code": "chapter.read",
+      "grp": "chapters",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "chapter",
+        "multi_chapter",
+        "national",
+        "system"
+      ]
+    },
+    {
+      "code": "chapter.update",
+      "grp": "chapters",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "chapter",
+        "multi_chapter",
+        "national",
+        "system"
+      ]
+    },
+    {
+      "code": "email.send.mass",
+      "grp": "notifications",
+      "plannedPhase": 2,
+      "scopeLevels": [
+        "national",
+        "system"
+      ]
+    },
+    {
+      "code": "event.approve",
+      "grp": "events",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "chapter",
+        "multi_chapter",
+        "national",
+        "system"
+      ]
+    },
+    {
+      "code": "event.cancel",
+      "grp": "events",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "chapter",
+        "multi_chapter",
+        "national",
+        "system"
+      ]
+    },
+    {
+      "code": "event.create",
+      "grp": "events",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "chapter",
+        "multi_chapter",
+        "national",
+        "system"
+      ]
+    },
+    {
+      "code": "event.participants.read",
+      "grp": "events",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "chapter",
+        "multi_chapter",
+        "national",
+        "system"
+      ]
+    },
+    {
+      "code": "event.read",
+      "grp": "events",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "chapter",
+        "multi_chapter",
+        "national",
+        "system"
+      ]
+    },
+    {
+      "code": "event.rsvp",
+      "grp": "events",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "self"
+      ]
+    },
+    {
+      "code": "event.update",
+      "grp": "events",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "chapter",
+        "multi_chapter",
+        "national",
+        "system"
+      ]
+    },
+    {
+      "code": "feed.read",
+      "grp": "feed",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "chapter",
+        "multi_chapter",
+        "national",
+        "system"
+      ]
+    },
+    {
+      "code": "helpdesk.answer",
+      "grp": "helpdesk",
+      "plannedPhase": 1,
+      "scopeLevels": [
+        "system"
+      ]
+    },
+    {
+      "code": "helpdesk.create",
+      "grp": "helpdesk",
+      "plannedPhase": 1,
+      "scopeLevels": [
+        "self"
+      ]
+    },
+    {
+      "code": "integration.manage",
+      "grp": "integration",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "system"
+      ]
+    },
+    {
+      "code": "integration.read",
+      "grp": "integration",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "system"
+      ]
+    },
+    {
+      "code": "member.access.manage",
+      "grp": "members",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "chapter",
+        "multi_chapter",
+        "national",
+        "system"
+      ]
+    },
+    {
+      "code": "member.profile.read",
+      "grp": "members",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "self",
+        "chapter",
+        "multi_chapter",
+        "national",
+        "system"
+      ]
+    },
+    {
+      "code": "member.profile.update",
+      "grp": "members",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "self",
+        "chapter",
+        "multi_chapter",
+        "national",
+        "system"
+      ]
+    },
+    {
+      "code": "notification.read",
+      "grp": "notifications",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "self"
+      ]
+    },
+    {
+      "code": "notification.send.chapter",
+      "grp": "notifications",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "chapter",
+        "multi_chapter",
+        "national",
+        "system"
+      ]
+    },
+    {
+      "code": "notification.send.national",
+      "grp": "notifications",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "national",
+        "system"
+      ]
+    },
+    {
+      "code": "payment.pay",
+      "grp": "payments",
+      "plannedPhase": 2,
+      "scopeLevels": [
+        "self"
+      ]
+    },
+    {
+      "code": "payment.read.all",
+      "grp": "payments",
+      "plannedPhase": 2,
+      "scopeLevels": [
+        "national",
+        "system"
+      ]
+    },
+    {
+      "code": "payment.read.chapter",
+      "grp": "payments",
+      "plannedPhase": 2,
+      "scopeLevels": [
+        "chapter",
+        "multi_chapter",
+        "national",
+        "system"
+      ]
+    },
+    {
+      "code": "payment.record",
+      "grp": "payments",
+      "plannedPhase": 2,
+      "scopeLevels": [
+        "chapter",
+        "multi_chapter",
+        "national",
+        "system"
+      ]
+    },
+    {
+      "code": "post.approve",
+      "grp": "posts",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "chapter",
+        "multi_chapter",
+        "national",
+        "system"
+      ]
+    },
+    {
+      "code": "post.archive",
+      "grp": "posts",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "chapter",
+        "multi_chapter",
+        "national",
+        "system"
+      ]
+    },
+    {
+      "code": "post.create",
+      "grp": "posts",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "chapter",
+        "multi_chapter",
+        "national",
+        "system"
+      ]
+    },
+    {
+      "code": "post.publish",
+      "grp": "posts",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "chapter",
+        "multi_chapter",
+        "national",
+        "system"
+      ]
+    },
+    {
+      "code": "post.submit",
+      "grp": "posts",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "chapter",
+        "multi_chapter",
+        "national",
+        "system"
+      ]
+    },
+    {
+      "code": "post.update",
+      "grp": "posts",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "chapter",
+        "multi_chapter",
+        "national",
+        "system"
+      ]
+    },
+    {
+      "code": "resource.archive",
+      "grp": "resources",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "chapter",
+        "multi_chapter",
+        "national",
+        "system"
+      ]
+    },
+    {
+      "code": "resource.read",
+      "grp": "resources",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "chapter",
+        "multi_chapter",
+        "national",
+        "system"
+      ]
+    },
+    {
+      "code": "resource.update",
+      "grp": "resources",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "chapter",
+        "multi_chapter",
+        "national",
+        "system"
+      ]
+    },
+    {
+      "code": "resource.upload",
+      "grp": "resources",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "chapter",
+        "multi_chapter",
+        "national",
+        "system"
+      ]
+    },
+    {
+      "code": "ritual.read",
+      "grp": "resources",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "chapter",
+        "multi_chapter",
+        "national",
+        "system"
+      ]
+    },
+    {
+      "code": "role.assign",
+      "grp": "roles",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "chapter",
+        "multi_chapter",
+        "national",
+        "system"
+      ]
+    },
+    {
+      "code": "role.mapping.manage",
+      "grp": "roles",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "system"
+      ]
+    },
+    {
+      "code": "role.read",
+      "grp": "roles",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "chapter",
+        "multi_chapter",
+        "national",
+        "system"
+      ]
+    },
+    {
+      "code": "system.manage",
+      "grp": "system",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "system"
+      ]
+    },
+    {
+      "code": "translation.create",
+      "grp": "translations",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "chapter",
+        "multi_chapter",
+        "national",
+        "system"
+      ]
+    },
+    {
+      "code": "translation.publish",
+      "grp": "translations",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "national",
+        "system"
+      ]
+    },
+    {
+      "code": "translation.review",
+      "grp": "translations",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "chapter",
+        "multi_chapter",
+        "national",
+        "system"
+      ]
+    }
+  ],
+  "roleGrants": [
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "attendance.manage",
+      "role": "ch_chairman",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "attendance.read",
+      "role": "ch_chairman",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "chapter.directory.read",
+      "role": "ch_chairman",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "chapter.update",
+      "role": "ch_chairman",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "event.approve",
+      "role": "ch_chairman",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "event.cancel",
+      "role": "ch_chairman",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "event.create",
+      "role": "ch_chairman",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "event.participants.read",
+      "role": "ch_chairman",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "event.update",
+      "role": "ch_chairman",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "member.access.manage",
+      "role": "ch_chairman",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "member.profile.read",
+      "role": "ch_chairman",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "notification.send.chapter",
+      "role": "ch_chairman",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "payment.read.chapter",
+      "role": "ch_chairman",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "post.approve",
+      "role": "ch_chairman",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "post.archive",
+      "role": "ch_chairman",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "post.create",
+      "role": "ch_chairman",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "post.publish",
+      "role": "ch_chairman",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "post.submit",
+      "role": "ch_chairman",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "post.update",
+      "role": "ch_chairman",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "resource.archive",
+      "role": "ch_chairman",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "resource.update",
+      "role": "ch_chairman",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "resource.upload",
+      "role": "ch_chairman",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "role.read",
+      "role": "ch_chairman",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "translation.create",
+      "role": "ch_chairman",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "translation.review",
+      "role": "ch_chairman",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "chapter.directory.read",
+      "role": "ch_jc",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "post.create",
+      "role": "ch_jc",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "post.submit",
+      "role": "ch_jc",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "post.update",
+      "role": "ch_jc",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "translation.create",
+      "role": "ch_jc",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "attendance.manage",
+      "role": "ch_mc",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "attendance.read",
+      "role": "ch_mc",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "chapter.directory.read",
+      "role": "ch_mc",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "event.create",
+      "role": "ch_mc",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "event.participants.read",
+      "role": "ch_mc",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "event.update",
+      "role": "ch_mc",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "notification.send.chapter",
+      "role": "ch_mc",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "post.archive",
+      "role": "ch_mc",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "post.create",
+      "role": "ch_mc",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "post.publish",
+      "role": "ch_mc",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "post.submit",
+      "role": "ch_mc",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "post.update",
+      "role": "ch_mc",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "translation.create",
+      "role": "ch_mc",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "chapter.directory.read",
+      "role": "ch_sc",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "post.create",
+      "role": "ch_sc",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "post.submit",
+      "role": "ch_sc",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "post.update",
+      "role": "ch_sc",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "translation.create",
+      "role": "ch_sc",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "attendance.manage",
+      "role": "ch_sec",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "attendance.read",
+      "role": "ch_sec",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "chapter.directory.read",
+      "role": "ch_sec",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "event.participants.read",
+      "role": "ch_sec",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "member.access.manage",
+      "role": "ch_sec",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "member.profile.read",
+      "role": "ch_sec",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "post.create",
+      "role": "ch_sec",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "post.submit",
+      "role": "ch_sec",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "post.update",
+      "role": "ch_sec",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "resource.archive",
+      "role": "ch_sec",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "resource.update",
+      "role": "ch_sec",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "resource.upload",
+      "role": "ch_sec",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "translation.create",
+      "role": "ch_sec",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "chapter.directory.read",
+      "role": "ch_treas",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "payment.read.chapter",
+      "role": "ch_treas",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "payment.record",
+      "role": "ch_treas",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "account.verify",
+      "role": "exec_director",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "attendance.manage",
+      "role": "exec_director",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "attendance.read",
+      "role": "exec_director",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "chapter.directory.read",
+      "role": "exec_director",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "chapter.read",
+      "role": "exec_director",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "chapter.update",
+      "role": "exec_director",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "email.send.mass",
+      "role": "exec_director",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "event.approve",
+      "role": "exec_director",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "event.cancel",
+      "role": "exec_director",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "event.create",
+      "role": "exec_director",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "event.participants.read",
+      "role": "exec_director",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "event.read",
+      "role": "exec_director",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "event.update",
+      "role": "exec_director",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "feed.read",
+      "role": "exec_director",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "member.access.manage",
+      "role": "exec_director",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "member.profile.read",
+      "role": "exec_director",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "notification.send.chapter",
+      "role": "exec_director",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "notification.send.national",
+      "role": "exec_director",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "payment.read.all",
+      "role": "exec_director",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "payment.read.chapter",
+      "role": "exec_director",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "post.approve",
+      "role": "exec_director",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "post.archive",
+      "role": "exec_director",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "post.create",
+      "role": "exec_director",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "post.publish",
+      "role": "exec_director",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "post.submit",
+      "role": "exec_director",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "post.update",
+      "role": "exec_director",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "resource.archive",
+      "role": "exec_director",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "resource.read",
+      "role": "exec_director",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "resource.update",
+      "role": "exec_director",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "resource.upload",
+      "role": "exec_director",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "ritual.read",
+      "role": "exec_director",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "role.read",
+      "role": "exec_director",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "translation.create",
+      "role": "exec_director",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "translation.publish",
+      "role": "exec_director",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "translation.review",
+      "role": "exec_director",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "account.verify",
+      "role": "nat_coord",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "attendance.manage",
+      "role": "nat_coord",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "attendance.read",
+      "role": "nat_coord",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "chapter.directory.read",
+      "role": "nat_coord",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "chapter.read",
+      "role": "nat_coord",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "email.send.mass",
+      "role": "nat_coord",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "event.approve",
+      "role": "nat_coord",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "event.cancel",
+      "role": "nat_coord",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "event.create",
+      "role": "nat_coord",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "event.participants.read",
+      "role": "nat_coord",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "event.read",
+      "role": "nat_coord",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "event.update",
+      "role": "nat_coord",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "feed.read",
+      "role": "nat_coord",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "notification.send.chapter",
+      "role": "nat_coord",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "notification.send.national",
+      "role": "nat_coord",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "post.approve",
+      "role": "nat_coord",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "post.archive",
+      "role": "nat_coord",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "post.create",
+      "role": "nat_coord",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "post.publish",
+      "role": "nat_coord",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "post.submit",
+      "role": "nat_coord",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "post.update",
+      "role": "nat_coord",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": true,
+      "permission": "resource.archive",
+      "role": "nat_coord",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "resource.read",
+      "role": "nat_coord",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": true,
+      "permission": "resource.update",
+      "role": "nat_coord",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": true,
+      "permission": "resource.upload",
+      "role": "nat_coord",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "ritual.read",
+      "role": "nat_coord",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "role.read",
+      "role": "nat_coord",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "translation.create",
+      "role": "nat_coord",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "translation.publish",
+      "role": "nat_coord",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "translation.review",
+      "role": "nat_coord",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "chapter.directory.read",
+      "role": "nat_mc",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "chapter.read",
+      "role": "nat_mc",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "event.read",
+      "role": "nat_mc",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "feed.read",
+      "role": "nat_mc",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": true,
+      "permission": "notification.send.chapter",
+      "role": "nat_mc",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": true,
+      "permission": "post.archive",
+      "role": "nat_mc",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": true,
+      "permission": "post.create",
+      "role": "nat_mc",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": true,
+      "permission": "post.publish",
+      "role": "nat_mc",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": true,
+      "permission": "post.submit",
+      "role": "nat_mc",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": true,
+      "permission": "post.update",
+      "role": "nat_mc",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "resource.read",
+      "role": "nat_mc",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "ritual.read",
+      "role": "nat_mc",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": true,
+      "permission": "translation.create",
+      "role": "nat_mc",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "account.verify",
+      "role": "nat_rep",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "attendance.manage",
+      "role": "nat_rep",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "attendance.read",
+      "role": "nat_rep",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "chapter.directory.read",
+      "role": "nat_rep",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "chapter.read",
+      "role": "nat_rep",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "chapter.update",
+      "role": "nat_rep",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "email.send.mass",
+      "role": "nat_rep",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "event.approve",
+      "role": "nat_rep",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "event.cancel",
+      "role": "nat_rep",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "event.create",
+      "role": "nat_rep",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "event.participants.read",
+      "role": "nat_rep",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "event.read",
+      "role": "nat_rep",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "event.update",
+      "role": "nat_rep",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "feed.read",
+      "role": "nat_rep",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "member.access.manage",
+      "role": "nat_rep",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "member.profile.read",
+      "role": "nat_rep",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "notification.send.chapter",
+      "role": "nat_rep",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "notification.send.national",
+      "role": "nat_rep",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "payment.read.all",
+      "role": "nat_rep",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "payment.read.chapter",
+      "role": "nat_rep",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "post.approve",
+      "role": "nat_rep",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "post.archive",
+      "role": "nat_rep",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "post.create",
+      "role": "nat_rep",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "post.publish",
+      "role": "nat_rep",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "post.submit",
+      "role": "nat_rep",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "post.update",
+      "role": "nat_rep",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "resource.archive",
+      "role": "nat_rep",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "resource.read",
+      "role": "nat_rep",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "resource.update",
+      "role": "nat_rep",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "resource.upload",
+      "role": "nat_rep",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "ritual.read",
+      "role": "nat_rep",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "role.read",
+      "role": "nat_rep",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "translation.create",
+      "role": "nat_rep",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "translation.publish",
+      "role": "nat_rep",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "translation.review",
+      "role": "nat_rep",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "account.verify",
+      "role": "nat_sec",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "attendance.manage",
+      "role": "nat_sec",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "attendance.read",
+      "role": "nat_sec",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "chapter.directory.read",
+      "role": "nat_sec",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "chapter.read",
+      "role": "nat_sec",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "chapter.update",
+      "role": "nat_sec",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "email.send.mass",
+      "role": "nat_sec",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "event.approve",
+      "role": "nat_sec",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "event.cancel",
+      "role": "nat_sec",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "event.create",
+      "role": "nat_sec",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "event.participants.read",
+      "role": "nat_sec",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "event.read",
+      "role": "nat_sec",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "event.update",
+      "role": "nat_sec",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "feed.read",
+      "role": "nat_sec",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "member.access.manage",
+      "role": "nat_sec",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "member.profile.read",
+      "role": "nat_sec",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "notification.send.chapter",
+      "role": "nat_sec",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "notification.send.national",
+      "role": "nat_sec",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "post.approve",
+      "role": "nat_sec",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "post.archive",
+      "role": "nat_sec",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "post.create",
+      "role": "nat_sec",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "post.publish",
+      "role": "nat_sec",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "post.submit",
+      "role": "nat_sec",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "post.update",
+      "role": "nat_sec",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "resource.archive",
+      "role": "nat_sec",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "resource.read",
+      "role": "nat_sec",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "resource.update",
+      "role": "nat_sec",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "resource.upload",
+      "role": "nat_sec",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "ritual.read",
+      "role": "nat_sec",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "role.read",
+      "role": "nat_sec",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "translation.create",
+      "role": "nat_sec",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "translation.publish",
+      "role": "nat_sec",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "translation.review",
+      "role": "nat_sec",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "chapter.directory.read",
+      "role": "nat_treas",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "chapter.read",
+      "role": "nat_treas",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "event.read",
+      "role": "nat_treas",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "feed.read",
+      "role": "nat_treas",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "payment.read.all",
+      "role": "nat_treas",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "payment.read.chapter",
+      "role": "nat_treas",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "payment.record",
+      "role": "nat_treas",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "resource.read",
+      "role": "nat_treas",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "ritual.read",
+      "role": "nat_treas",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "account.verify",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "attendance.manage",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "attendance.read",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "audit.read.chapter",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "audit.read.national",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "chapter.directory.read",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "chapter.read",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "chapter.update",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "email.send.mass",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "event.approve",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "event.cancel",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "event.create",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "event.participants.read",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "event.read",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "event.rsvp",
+      "role": "sysadmin",
+      "scopeLevel": "self"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "event.update",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "feed.read",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "helpdesk.answer",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "helpdesk.create",
+      "role": "sysadmin",
+      "scopeLevel": "self"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "integration.manage",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "integration.read",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "member.access.manage",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "member.profile.read",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "member.profile.update",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "notification.read",
+      "role": "sysadmin",
+      "scopeLevel": "self"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "notification.send.chapter",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "notification.send.national",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "payment.pay",
+      "role": "sysadmin",
+      "scopeLevel": "self"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "payment.read.all",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "payment.read.chapter",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "payment.record",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "post.approve",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "post.archive",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "post.create",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "post.publish",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "post.submit",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "post.update",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "resource.archive",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "resource.read",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "resource.update",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "resource.upload",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "ritual.read",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "role.assign",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "role.mapping.manage",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "role.read",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "system.manage",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "translation.create",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "translation.publish",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "translation.review",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    }
+  ],
+  "roles": [
+    {
+      "allowedScopeLevels": [
+        "national"
+      ],
+      "code": "advisor",
+      "defaultScopeLevel": "national",
+      "level": "national",
+      "rank": 1
+    },
+    {
+      "allowedScopeLevels": [
+        "chapter"
+      ],
+      "code": "ch_chairman",
+      "defaultScopeLevel": "chapter",
+      "level": "chapter",
+      "rank": 5
+    },
+    {
+      "allowedScopeLevels": [
+        "chapter"
+      ],
+      "code": "ch_jc",
+      "defaultScopeLevel": "chapter",
+      "level": "chapter",
+      "rank": 3
+    },
+    {
+      "allowedScopeLevels": [
+        "chapter"
+      ],
+      "code": "ch_mc",
+      "defaultScopeLevel": "chapter",
+      "level": "chapter",
+      "rank": 4
+    },
+    {
+      "allowedScopeLevels": [
+        "chapter"
+      ],
+      "code": "ch_sc",
+      "defaultScopeLevel": "chapter",
+      "level": "chapter",
+      "rank": 3
+    },
+    {
+      "allowedScopeLevels": [
+        "chapter"
+      ],
+      "code": "ch_sec",
+      "defaultScopeLevel": "chapter",
+      "level": "chapter",
+      "rank": 3
+    },
+    {
+      "allowedScopeLevels": [
+        "chapter"
+      ],
+      "code": "ch_treas",
+      "defaultScopeLevel": "chapter",
+      "level": "chapter",
+      "rank": 3
+    },
+    {
+      "allowedScopeLevels": [
+        "national"
+      ],
+      "code": "exec_director",
+      "defaultScopeLevel": "national",
+      "level": "national",
+      "rank": 9
+    },
+    {
+      "allowedScopeLevels": [
+        "national"
+      ],
+      "code": "nat_coord",
+      "defaultScopeLevel": "national",
+      "level": "national",
+      "rank": 7
+    },
+    {
+      "allowedScopeLevels": [
+        "national"
+      ],
+      "code": "nat_mc",
+      "defaultScopeLevel": "national",
+      "level": "national",
+      "rank": 6
+    },
+    {
+      "allowedScopeLevels": [
+        "national"
+      ],
+      "code": "nat_rep",
+      "defaultScopeLevel": "national",
+      "level": "national",
+      "rank": 9
+    },
+    {
+      "allowedScopeLevels": [
+        "national"
+      ],
+      "code": "nat_sec",
+      "defaultScopeLevel": "national",
+      "level": "national",
+      "rank": 8
+    },
+    {
+      "allowedScopeLevels": [
+        "national"
+      ],
+      "code": "nat_treas",
+      "defaultScopeLevel": "national",
+      "level": "national",
+      "rank": 6
+    },
+    {
+      "allowedScopeLevels": [
+        "system"
+      ],
+      "code": "sysadmin",
+      "defaultScopeLevel": "system",
+      "level": "national",
+      "rank": 10
+    }
+  ],
+  "specialAssignable": [
+    "attendance.manage",
+    "attendance.read",
+    "event.create",
+    "event.participants.read",
+    "event.update",
+    "post.create",
+    "post.submit",
+    "post.update",
+    "resource.upload",
+    "translation.create"
+  ]
+}

@@ -21,6 +21,7 @@ import { clock } from '@/lib/clock';
 import { MEMBER_TYPE_GRANTS } from './memberTypes';
 import { PERMISSION_CATALOGUE } from './permissions';
 import { ROLE_DEFINITIONS, maxRoleRank, roleRank } from './roles';
+import { isSpecialAssignable } from './specialAssignments';
 import {
   chapterScope,
   normalizeScope,
@@ -803,6 +804,7 @@ export function canCreateSpecialAssignment(
   now: Date = clock.now(),
 ): boolean {
   if (!subject || targetUserId === subject.userId) return false;
+  if (!isSpecialAssignable(permission)) return false;
   const normalized = normalizeScope(scope);
   if (!PERMISSION_CATALOGUE[permission].scopeLevels.includes(normalized.level)) return false;
   if (normalized.level === 'self') {

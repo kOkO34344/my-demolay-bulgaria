@@ -5,13 +5,14 @@ import type {
   AnnouncementStatus,
   DemoPersonaId,
   Event,
-  Permission,
   PolicyTarget,
-  Role,
   SpecialAssignment,
   Subject,
 } from '@/domain';
 import { PERMISSIONS, ROLES } from '@/domain';
+import { PERMISSION_CATALOGUE } from './permissions';
+import { SPECIAL_ASSIGNABLE_PERMISSIONS } from './specialAssignments';
+import { bindPolicy } from './boundPolicy';
 import { buildSubject, personaSubject, roleSubject, subjectsByPersona } from '@/test/subjects';
 
 import {
@@ -33,6 +34,7 @@ import {
   effectivePermissions,
   specialAssignmentState,
 } from './policy';
+import { COLUMNS, MATRIX, type Column, columnSubject, isNationalColumn } from './matrix';
 import { ROLE_DEFINITIONS } from './roles';
 import { canAccessRoute, visibleAdminTabs, visibleNavItems } from './routeAccess';
 import { chapterScope, resolveGrantScope, scopeCovers } from './scope';
@@ -47,86 +49,6 @@ const NATIONAL: PolicyTarget = { chapterId: null, level: 'national' };
 // ---------------------------------------------------------------------------------------------
 // docs/ROLES-AND-PERMISSIONS.md §4 — the permission matrix, cell for cell
 // ---------------------------------------------------------------------------------------------
-
-/** Matrix columns in document order; `parent` is a member type, not a role. */
-type Column = Role | 'parent';
-const COLUMNS: Column[] = [
-  'sysadmin',
-  'exec_director',
-  'nat_rep',
-  'nat_sec',
-  'nat_coord',
-  'nat_mc',
-  'nat_treas',
-  'ch_chairman',
-  'ch_mc',
-  'ch_sc', // the matrix's "ch_sc / ch_jc" column; ch_jc is checked against the same cells
-  'ch_sec',
-  'ch_treas',
-  'advisor',
-  'parent',
-];
-
-/** Y allowed, C own chapter only, S submit for approval, '' not allowed. */
-type Cell = 'Y' | 'C' | 'S' | '';
-
-interface MatrixRow {
-  capability: string;
-  permissions: Permission[];
-  /** 'chapter' rows are checked against ch-1 (own) and ch-4 (other); 'national' against national objects. */
-  target: 'chapter' | 'national' | 'self';
-  cells: Cell[];
-}
-
-// prettier-ignore
-const MATRIX: MatrixRow[] = [
-  { capability: 'Read feed, calendar, documents, rituals, library', permissions: ['feed.read', 'event.read', 'resource.read', 'ritual.read'], target: 'chapter',
-    cells: ['Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y'] },
-  { capability: 'Read member directory', permissions: ['chapter.read'], target: 'chapter',
-    cells: ['Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', ''] },
-  { capability: 'Publish national post', permissions: ['post.publish'], target: 'national',
-    cells: ['Y', 'Y', 'Y', 'Y', 'Y', 'Y', '', '', '', '', '', '', '', ''] },
-  { capability: 'Publish chapter post', permissions: ['post.publish'], target: 'chapter',
-    cells: ['Y', 'Y', 'Y', 'Y', 'Y', '', '', 'C', 'C', '', '', '', '', ''] },
-  { capability: 'Submit post for approval', permissions: ['post.submit'], target: 'chapter',
-    cells: ['Y', 'Y', 'Y', 'Y', 'Y', '', '', 'Y', 'Y', 'S', 'S', '', '', ''] },
-  { capability: 'Approve chapter post', permissions: ['post.approve'], target: 'chapter',
-    cells: ['Y', 'Y', 'Y', 'Y', 'Y', '', '', 'C', '', '', '', '', '', ''] },
-  { capability: 'Upload national document', permissions: ['resource.upload'], target: 'national',
-    cells: ['Y', 'Y', 'Y', 'Y', 'Y', '', '', '', '', '', '', '', '', ''] },
-  { capability: 'Upload chapter minutes', permissions: ['resource.upload'], target: 'chapter',
-    cells: ['Y', 'Y', 'Y', 'Y', '', '', '', 'C', '', '', 'C', '', '', ''] },
-  { capability: 'Create chapter event', permissions: ['event.create'], target: 'chapter',
-    cells: ['Y', 'Y', 'Y', 'Y', 'Y', '', '', 'C', 'C', '', '', '', '', ''] },
-  { capability: 'Approve chapter event', permissions: ['event.approve'], target: 'chapter',
-    cells: ['Y', 'Y', 'Y', 'Y', 'Y', '', '', 'C', '', '', '', '', '', ''] },
-  { capability: 'Approve new accounts', permissions: ['account.verify'], target: 'chapter',
-    cells: ['Y', 'Y', 'Y', 'Y', 'Y', '', '', '', '', '', '', '', '', ''] },
-  { capability: 'Assign roles', permissions: ['role.assign'], target: 'chapter',
-    cells: ['Y', '', '', '', '', '', '', '', '', '', '', '', '', ''] },
-  { capability: 'View all payments and dues', permissions: ['payment.read.all'], target: 'national',
-    cells: ['Y', 'Y', 'Y', '', '', '', 'Y', '', '', '', '', '', '', ''] },
-  { capability: 'View chapter dues status', permissions: ['payment.read.chapter'], target: 'chapter',
-    cells: ['Y', 'Y', 'Y', '', '', '', 'Y', 'C', '', '', '', 'C', '', ''] },
-  { capability: 'Record cash or transfer payment', permissions: ['payment.record'], target: 'chapter',
-    cells: ['Y', '', '', '', '', '', 'Y', '', '', '', '', 'C', '', ''] },
-  { capability: 'Send mass email', permissions: ['email.send.mass'], target: 'national',
-    cells: ['Y', 'Y', 'Y', 'Y', 'Y', '', '', '', '', '', '', '', '', ''] },
-  { capability: 'Manage chapter roster', permissions: ['member.access.manage'], target: 'chapter',
-    cells: ['Y', 'Y', 'Y', 'Y', '', '', '', 'C', '', '', 'C', '', '', ''] },
-  { capability: 'Read audit log', permissions: ['audit.read.national', 'audit.read.chapter'], target: 'chapter',
-    cells: ['Y', '', '', '', '', '', '', '', '', '', '', '', '', ''] },
-  { capability: 'Raise a helpdesk ticket', permissions: ['helpdesk.create'], target: 'self',
-    cells: ['Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y'] },
-  { capability: 'Answer helpdesk tickets', permissions: ['helpdesk.answer'], target: 'chapter',
-    cells: ['Y', '', '', '', '', '', '', '', '', '', '', '', '', ''] },
-];
-
-const columnSubject = (column: Column): Subject =>
-  column === 'parent' ? personaSubject('parent') : roleSubject(column);
-
-const isNationalColumn = (column: Column): boolean =>
-  column !== 'parent' && ROLE_DEFINITIONS[column].level === 'national' && column !== 'advisor';
 
 describe('permission matrix (docs/ROLES-AND-PERMISSIONS.md §4)', () => {
   for (const row of MATRIX) {
@@ -374,6 +296,77 @@ describe('role assignment & escalation prevention', () => {
     expect(
       canCreateSpecialAssignment(S.chapter_chairman, 'event.create', ch1, 'u-member', NOW),
     ).toBe(false);
+  });
+});
+
+describe('special assignments grant only allowlisted low-risk permissions (bug 10)', () => {
+  const ch1 = chapterScope('ch-1');
+
+  it('every allowlisted permission can still be granted by a system administrator', () => {
+    for (const permission of SPECIAL_ASSIGNABLE_PERMISSIONS) {
+      const scope = PERMISSION_CATALOGUE[permission].scopeLevels.includes('chapter')
+        ? ch1
+        : { level: 'national' as const };
+      expect(canCreateSpecialAssignment(S.sysadmin, permission, scope, 'u-member', NOW)).toBe(true);
+    }
+  });
+
+  it('event.create stays grantable', () => {
+    expect(canCreateSpecialAssignment(S.sysadmin, 'event.create', ch1, 'u-member', NOW)).toBe(true);
+  });
+
+  it('everything else is refused, even for a system administrator', () => {
+    const refused = PERMISSIONS.filter((p) => !SPECIAL_ASSIGNABLE_PERMISSIONS.includes(p));
+    for (const permission of [
+      'member.profile.read',
+      'role.assign',
+      'account.verify',
+      'member.access.manage',
+      'system.manage',
+      'translation.publish',
+      'post.approve',
+      'event.approve',
+      'chapter.update',
+      'resource.archive',
+      'email.send.mass',
+      'notification.send.national',
+      'notification.send.chapter',
+      ...refused.filter((p) => /^(audit|integration|payment)\./.test(p)),
+    ] as const) {
+      expect(refused).toContain(permission);
+      expect(canCreateSpecialAssignment(S.sysadmin, permission, ch1, 'u-member', NOW)).toBe(false);
+    }
+  });
+
+  it('the allowlist holds exact codes only (no wildcards)', () => {
+    for (const permission of SPECIAL_ASSIGNABLE_PERMISSIONS) {
+      expect(PERMISSIONS).toContain(permission);
+    }
+    expect(SPECIAL_ASSIGNABLE_PERMISSIONS).toHaveLength(10);
+  });
+});
+
+describe('role assignment through the bound policy forwards the target’s current roles (bug 5)', () => {
+  const ch1 = chapterScope('ch-1');
+  // A role.assign holder at national (not system) scope is subject to the rank guard.
+  const nationalAssigner = buildSubject('advisor', [
+    { role: 'sysadmin', scope: { level: 'national' } },
+  ]);
+
+  it('a caller cannot assign a role to someone who already holds a role at or above their own rank', () => {
+    const bound = bindPolicy(nationalAssigner);
+    expect(bound.checkAssignRole('ch_sc', ch1, { userId: 'u-x' })).toEqual({ allowed: true });
+    expect(
+      bound.checkAssignRole('ch_sc', ch1, { userId: 'u-x', currentRoles: ['sysadmin'] }),
+    ).toEqual({ allowed: false, reason: 'target_outranks' });
+    expect(bound.canAssignRole('ch_sc', ch1, { userId: 'u-x', currentRoles: ['sysadmin'] })).toBe(
+      false,
+    );
+  });
+
+  it('a role at or above the caller’s own rank is never assignable', () => {
+    const bound = bindPolicy(buildSubject('advisor', [{ role: 'ch_chairman', scope: ch1 }]));
+    expect(bound.canAssignRole('ch_chairman', ch1, { userId: 'u-x' })).toBe(false);
   });
 });
 

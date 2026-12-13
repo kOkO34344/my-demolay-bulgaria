@@ -1,0 +1,120 @@
+{
+  "CHAPTER_DETAIL_FIELDS": [
+    "city",
+    "createdAt",
+    "description",
+    "foundedAt",
+    "id",
+    "imageUrl",
+    "isFictional",
+    "leaders",
+    "meeting",
+    "memberCount",
+    "name",
+    "slug",
+    "status",
+    "updatedAt"
+  ],
+  "CHAPTER_FIELDS": [
+    "city",
+    "createdAt",
+    "description",
+    "foundedAt",
+    "id",
+    "imageUrl",
+    "isFictional",
+    "meeting",
+    "name",
+    "slug",
+    "status",
+    "updatedAt"
+  ],
+  "CURRENT_MEMBER_FIELDS": [
+    "account",
+    "avatarUrl",
+    "bio",
+    "chapterId",
+    "demId",
+    "displayName",
+    "firstName",
+    "importedPosition",
+    "joinedAt",
+    "lastName",
+    "linkedMemberIds",
+    "memberType",
+    "notificationPreferences",
+    "privacy",
+    "private",
+    "userId"
+  ],
+  "DIRECTORY_ENTRY_FIELDS": [
+    "avatarUrl",
+    "canContact",
+    "chapterId",
+    "displayName",
+    "id",
+    "isLeader",
+    "position",
+    "positionIsDemoData"
+  ],
+  "MEMBER_DETAIL_FIELDS": [
+    "account",
+    "avatarUrl",
+    "bio",
+    "chapterId",
+    "demId",
+    "displayName",
+    "firstName",
+    "importedPosition",
+    "joinedAt",
+    "lastName",
+    "linkedMemberIds",
+    "memberType",
+    "notificationPreferences",
+    "privacy",
+    "private",
+    "roleAssignments",
+    "specialAssignments",
+    "userId"
+  ],
+  "MEMBER_SUMMARY_FIELDS": [
+    "avatarUrl",
+    "chapterId",
+    "displayName",
+    "importedPosition",
+    "joinedAt",
+    "lastLoginAt",
+    "memberType",
+    "roles",
+    "status",
+    "userId",
+    "username"
+  ],
+  "PAGED_FIELDS": [
+    "items",
+    "page",
+    "pageSize",
+    "total"
+  ],
+  "PERSON_REF_FIELDS": [
+    "avatarUrl",
+    "displayName",
+    "id"
+  ],
+  "PRIVATE_FIELDS": [
+    "address",
+    "birthDate",
+    "consents",
+    "email",
+    "phone"
+  ],
+  "SUBJECT_FIELDS": [
+    "accountStatus",
+    "homeChapterId",
+    "linkedMemberIds",
+    "memberType",
+    "roles",
+    "specialAssignments",
+    "userId"
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "entries": [
+    {
+      "kind": "rpc",
+      "name": "get_me",
+      "persona": "u-member",
+      "sql": "select public.get_me()",
+      "contract": "foundation",
+      "schema": "currentMemberSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "get_me (secretary)",
+      "persona": "u-officer",
+      "sql": "select public.get_me()",
+      "contract": "foundation",
+      "schema": "currentMemberSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "get_member",
+      "persona": "u-officer",
+      "sql": "select public.get_member(tests.uid('u-s03'))",
+      "contract": "foundation",
+      "schema": "memberDetailSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "my_subject",
+      "persona": "u-officer",
+      "sql": "select public.my_subject()",
+      "contract": "foundation",
+      "schema": "subjectSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "my_subject (special assignment)",
+      "persona": "x-adult-member",
+      "sql": "select public.my_subject()",
+      "contract": "foundation",
+      "schema": "subjectSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "list_members",
+      "persona": "u-officer",
+      "sql": "select public.list_members()",
+      "contract": "foundation",
+      "schema": "memberListSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "directory",
+      "persona": "u-member",
+      "sql": "select public.directory('c0a00000-0000-4000-8000-000000000001')",
+      "contract": "foundation",
+      "schema": "directorySchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "chapter_list",
+      "persona": "u-member",
+      "sql": "select public.chapter_list()",
+      "contract": "foundation",
+      "schema": "chapterListSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "chapter_get",
+      "persona": "u-member",
+      "sql": "select public.chapter_get('c0a00000-0000-4000-8000-000000000001')",
+      "contract": "foundation",
+      "schema": "chapterDetailSchema"
+    },
+    {
+      "kind": "view",
+      "name": "public_chapters",
+      "expectedColumns": [
+        "id",
+        "slug",
+        "name_en",
+        "name_bg",
+        "city_en",
+        "city_bg",
+        "description_en",
+        "description_bg",
+        "founded_at",
+        "image_path"
+      ]
+    }
+  ]
+}

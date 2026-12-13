@@ -162,6 +162,19 @@ Working rules (agreed 2026-11-30):
 
 ## Session log
 
+### 2026-12-13 (end of session): paused, ready to continue
+
+**State for the next session:**
+- **Waiting for the owner:** specs PR **#34** (`docs/m2b-m2c-specs`, `docs/milestones/M2b.md`, `docs/milestones/M2c.md`, DECISIONS entries) and tracker PR **#35**. Both are docs only.
+- **Nothing is running:** no workflow, no database stacks (`scripts/db-slot.sh down-all` done), no `caffeinate`. Local worktrees removed; the main checkout is on `docs/progress-tracker`. Local planning outputs stay in `.claude/plans/m2b-m2c/` (fact sheets, drafts, `rev_M2b.md`, `rev_M2c.md`, and the pre-review copies).
+- **Ruleset 28409370** requires `quality`, `e2e`, `bundle` and `db` on `main`.
+
+**Next steps, in order:**
+1. After #34 merges: create `milestone/M2b-officer-screens` from `main` and the worktree `.claude/worktrees/milestone-M2b`; `npm ci`; baseline (typecheck, lint, format:check, test, `CI= npm run test:e2e`, `check:bundle`, `db:gen:check`).
+2. **M2b.0** (spec, "Done before the workflow"): verify the listed facts and write the seed counts into the spec; the shared prerequisite edits (routes, nav and icons, route access, central i18n keys, audit actions and the `ticket` entity type, `plannedPhase` drop plus `npm run db:gen`, the `attendanceMissing` link, `SCHEMA_VERSION` 7, `check-migrations.sh` band 70, the `signInAsCustom` test helper); record `M2B0_SHA` and put it into the M2b.6 `extra` and `checks`.
+3. Run `build-milestone` with the spec's args (three stages, `portBase` 4700, M2b.6 on DB slot 8, eight lenses, `maxFindingsPerLens` 3); `caffeinate -is -w <claude pid>` first; `scripts/db-slot.sh down-all` before, between the stages and after.
+4. The orchestrator checklist, then the M2b PR. M2c follows after M2b merges (its M2c.0 re-verifies what M2b changed; the import item needs the owner's "OK to replace sync").
+
 ### 2026-12-13: M3 merged; `db` required; M2b and M2c specs started
 
 - The owner merged **#32** (M3 build) and **#33** (tracker).

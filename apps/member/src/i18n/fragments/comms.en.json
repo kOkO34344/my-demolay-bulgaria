@@ -1,0 +1,22 @@
+{
+  "comms": {
+    "errors": {
+      "invalidAudience": "Choose who should receive the notification.",
+      "invalidCategory": "This kind of notification cannot be sent as a broadcast.",
+      "invalidDigest": "Choose off, daily or weekly.",
+      "invalidPreferences": "The notification settings are not complete or not valid.",
+      "invalidQuery": "The filter is not valid.",
+      "localizedRequired": "Write the text in both Bulgarian and English.",
+      "rateLimited": "You have sent too many notifications in the last hour. Try again later."
+    },
+    "audit": {
+      "auditExported": "Exported {{count}} audit entries"
+    },
+    "notifications": {
+      "broadcast": {
+        "title": "{{title}}",
+        "body": "{{body}}"
+      }
+    }
+  }
+}

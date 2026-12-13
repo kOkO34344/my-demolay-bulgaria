@@ -1,4 +1,22 @@
 {
+  "AUDIT_LOG_ENTRY_FIELDS": [
+    "action",
+    "actor",
+    "actorId",
+    "actorRole",
+    "at",
+    "chapterId",
+    "entityId",
+    "entityType",
+    "id",
+    "metadata",
+    "scope",
+    "summary"
+  ],
+  "BROADCAST_RESULT_FIELDS": [
+    "emailCount",
+    "recipientCount"
+  ],
   "CHAPTER_DETAIL_FIELDS": [
     "city",
     "createdAt",
@@ -89,6 +107,21 @@
     "status",
     "userId",
     "username"
+  ],
+  "NOTIFICATION_FIELDS": [
+    "actorId",
+    "body",
+    "category",
+    "createdAt",
+    "id",
+    "link",
+    "readAt",
+    "title",
+    "userId"
+  ],
+  "NOTIFICATION_PREFERENCES_FIELDS": [
+    "categories",
+    "digest"
   ],
   "PAGED_FIELDS": [
     "items",

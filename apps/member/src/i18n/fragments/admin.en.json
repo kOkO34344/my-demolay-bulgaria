@@ -1,0 +1,30 @@
+{
+  "admin": {
+    "errors": {
+      "chapterCodeTaken": "This registry chapter code is already linked to a chapter.",
+      "duplicateRow": "A row number appears more than once in the file.",
+      "exceptionClosed": "This exception has already been resolved or ignored.",
+      "importRunning": "Another registry import is still open. Apply or discard it first.",
+      "invalidApprover": "The approver must be an active member other than you and the person receiving the permission.",
+      "mappingDuplicate": "An active mapping with this position code and priority already exists.",
+      "mappingInUse": "This mapping is used by role terms and cannot be deleted. Deactivate it instead.",
+      "mappingMismatch": "The chosen mapping is not an active mapping for this position code.",
+      "planStale": "The plan is out of date. Validate the import again before applying it.",
+      "roleAlreadyHeld": "This member already holds this role.",
+      "rowCountExceeded": "The file has more rows than were declared for this import.",
+      "rowCountMismatch": "The number of staged rows does not match the declared total."
+    },
+    "audit": {
+      "importDiscarded": "Discarded the open registry import",
+      "importFailed": "The registry import failed and nothing was changed (code {{code}})",
+      "importStarted": "Started a registry import",
+      "importValidated": "Validated the registry import: {{rows}} rows, {{exceptions}} exceptions"
+    },
+    "notifications": {
+      "importSucceeded": {
+        "title": "Registry import finished",
+        "body": "New: {{imported}} · Updated: {{updated}} · Open exceptions: {{exceptions}}"
+      }
+    }
+  }
+}

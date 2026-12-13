@@ -47,6 +47,10 @@
     "status",
     "updatedAt"
   ],
+  "CHECK_ASSIGN_ROLE_FIELDS": [
+    "allowed",
+    "reason"
+  ],
   "CURRENT_MEMBER_FIELDS": [
     "account",
     "avatarUrl",
@@ -129,6 +133,27 @@
     "translations",
     "updatedAt"
   ],
+  "IMPORTED_POSITION_FIELDS": [
+    "code",
+    "level",
+    "mappingId",
+    "memberCount",
+    "title"
+  ],
+  "INTEGRATION_STATUS_FIELDS": [
+    "importedMemberCount",
+    "lastImportAt",
+    "lastImportStatus",
+    "openExceptionCount"
+  ],
+  "MAPPING_PREVIEW_FIELDS": [
+    "affectedMemberCount",
+    "exampleScope",
+    "matchedMapping",
+    "positionCode",
+    "role",
+    "scopeLevel"
+  ],
   "MEMBER_DETAIL_FIELDS": [
     "account",
     "avatarUrl",
@@ -188,12 +213,78 @@
     "displayName",
     "id"
   ],
+  "POSITION_ROLE_MAPPING_FIELDS": [
+    "active",
+    "id",
+    "notes",
+    "positionCode",
+    "positionTitle",
+    "priority",
+    "role",
+    "scopeLevel",
+    "updatedAt",
+    "updatedBy"
+  ],
   "PRIVATE_FIELDS": [
     "address",
     "birthDate",
     "consents",
     "email",
     "phone"
+  ],
+  "REGISTRY_EXCEPTION_FIELDS": [
+    "createdAt",
+    "details",
+    "externalRef",
+    "id",
+    "jobId",
+    "kind",
+    "resolution",
+    "status"
+  ],
+  "REGISTRY_JOB_FIELDS": [
+    "appliedAt",
+    "counts",
+    "filename",
+    "id",
+    "rowCount",
+    "status",
+    "uploadedAt",
+    "uploadedBy"
+  ],
+  "REGISTRY_RESULT_FIELDS": [
+    "counts",
+    "errors",
+    "jobId",
+    "positionChanges",
+    "roleChanges"
+  ],
+  "ROLE_ASSIGNMENT_FIELDS": [
+    "assignedAt",
+    "assignedBy",
+    "endedAt",
+    "id",
+    "mappingId",
+    "reason",
+    "role",
+    "scope",
+    "source",
+    "userId"
+  ],
+  "SPECIAL_ASSIGNMENT_FIELDS": [
+    "approverId",
+    "createdAt",
+    "createdBy",
+    "endsAt",
+    "id",
+    "permission",
+    "reason",
+    "revokeReason",
+    "revokedAt",
+    "revokedBy",
+    "scope",
+    "startsAt",
+    "userId"
   ],
   "SUBJECT_FIELDS": [
     "accountStatus",

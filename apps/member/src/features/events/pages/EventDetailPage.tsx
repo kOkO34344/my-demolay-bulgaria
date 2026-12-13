@@ -7,7 +7,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useParams } from 'react-router';
+import { Link, useParams } from 'react-router';
 import { toast } from 'sonner';
 
 import { usePolicy } from '@/auth';
@@ -39,6 +39,8 @@ import { downloadTextFile } from '@/lib/download';
 import { paths } from '@/lib/routes';
 import { cn } from '@/lib/utils';
 
+import { AddNoteForm } from '../components/AddNoteForm';
+import { EventActionsBar } from '../components/EventActionsBar';
 import { eventUrgency } from '../eventUrgency';
 
 const RSVP_ICONS: Record<RsvpStatus, LucideIcon> = {
@@ -179,13 +181,16 @@ function ParticipantList({ event }: { event: EventView }) {
 
 function OrganizerNotes({ event }: { event: EventView }) {
   const { t } = useTranslation();
-  if (event.notes.length === 0) return null;
+  const policy = usePolicy();
+  const canAdd = policy.canManageEvent(event);
+  if (event.notes.length === 0 && !canAdd) return null;
   return (
     <Section
       title={t('events.detail.notes')}
       description={t('events.detail.notesHint')}
       headingLevel={2}
     >
+      {canAdd ? <AddNoteForm eventId={event.id} /> : null}
       <ul className="flex flex-col gap-3">
         {event.notes.map((note) => (
           <li key={note.id} className="rounded-lg border border-dashed bg-card p-4">
@@ -262,7 +267,19 @@ export default function EventDetailPage() {
       id: 'where',
       label: t('common.labels.location'),
       value: event.location.online ? (
-        t('common.labels.online')
+        <span className="flex flex-col">
+          <span>{t('common.labels.online')}</span>
+          {event.location.url ? (
+            <a
+              href={event.location.url}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="break-all underline underline-offset-4"
+            >
+              {event.location.url}
+            </a>
+          ) : null}
+        </span>
       ) : (
         <span className="flex flex-col">
           <span>{text(event.location.name)}</span>
@@ -342,19 +359,32 @@ export default function EventDetailPage() {
             {event.myRsvp && event.status !== 'cancelled' ? (
               <StatusBadge kind="rsvp" status={event.myRsvp} />
             ) : null}
+            {event.obligatoryDay ? (
+              <Link
+                to={paths.events()}
+                className="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-bold focus-ring hover:bg-muted"
+              >
+                {t('eventEditor.obligatoryDayBadge', {
+                  name: t(labelKeys.obligatoryDay(event.obligatoryDay)),
+                })}
+              </Link>
+            ) : null}
           </>
         }
         actions={
-          event.status === 'published' && !ended ? (
-            <Button variant="outline" onClick={addToCalendar} disabled={exportCalendar.isPending}>
-              {exportCalendar.isPending ? (
-                <Spinner aria-hidden="true" />
-              ) : (
-                <CalendarPlusIcon aria-hidden="true" />
-              )}
-              {t('common.actions.addToCalendar')}
-            </Button>
-          ) : null
+          <div className="flex flex-wrap gap-2">
+            <EventActionsBar event={event} />
+            {event.status === 'published' && !ended ? (
+              <Button variant="outline" onClick={addToCalendar} disabled={exportCalendar.isPending}>
+                {exportCalendar.isPending ? (
+                  <Spinner aria-hidden="true" />
+                ) : (
+                  <CalendarPlusIcon aria-hidden="true" />
+                )}
+                {t('common.actions.addToCalendar')}
+              </Button>
+            ) : null}
+          </div>
         }
       />
       <PageStack>
@@ -366,6 +396,14 @@ export default function EventDetailPage() {
               <AlertDescription>{event.cancelledReason}</AlertDescription>
             ) : null}
           </Alert>
+        ) : null}
+
+        {event.imageUrl ? (
+          <img
+            src={event.imageUrl}
+            alt=""
+            className="aspect-[16/9] max-h-80 w-full rounded-lg bg-muted object-cover"
+          />
         ) : null}
 
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">

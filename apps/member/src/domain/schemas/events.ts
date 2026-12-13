@@ -14,7 +14,6 @@ import { vmsg } from '@/i18n/validation';
 import {
   LIMITS,
   idSchema,
-  imageUrlSchema,
   isoDateTimeSchema,
   optionalLocalizedTextSchema,
   optionalText,
@@ -79,7 +78,6 @@ const eventFields = {
     .enum(OBLIGATORY_DAY_IDS, { error: 'validation.selectOption' })
     .nullable()
     .optional(),
-  imageUrl: imageUrlSchema.nullable(),
 };
 
 interface EventShape {
@@ -133,6 +131,15 @@ export const eventCreateSchema = z
   .object({ ...eventFields, publish: z.boolean() })
   .superRefine(checkEvent)
   .transform(normalizeEventScope);
+
+/** Decorative event image: a JPEG, PNG or WebP data URL up to the photo limit. */
+export const eventImageSchema = z.object({
+  src: z
+    .string()
+    .trim()
+    .max(LIMITS.photoSrc, { error: 'validation.invalidFormat' })
+    .regex(/^data:image\/(png|jpe?g|webp);base64,/, { error: 'validation.invalidFormat' }),
+});
 
 export type EventInputValues = z.infer<typeof eventInputSchema>;
 

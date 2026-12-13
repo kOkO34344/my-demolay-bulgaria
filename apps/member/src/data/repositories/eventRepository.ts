@@ -3,12 +3,14 @@ import type {
   AttendanceInput,
   CalendarExport,
   EventCreateInput,
+  EventImageInput,
   EventInput,
   EventListQuery,
   EventNote,
   EventView,
   ID,
   Participant,
+  ObligatoryDayEvent,
   ParticipantTotals,
   ParticipantVisibility,
   RSVP,
@@ -23,17 +25,40 @@ export interface EventRepository {
   /** GET /api/v1/events/{event_id} — @throws NotFoundError when not visible */
   get(eventId: ID): Promise<EventView>;
 
-  /** POST /api/v1/events — draft, or published when `publish` and allowed. */
+  /**
+   * POST /api/v1/events — draft, or published when `publish` and allowed (RPC `create_event`).
+   * Check order: validation, `event.create` on the target (403), then with `publish` also
+   * `event.approve` on the target (403 `permission_denied`, nothing written). No image: it is set
+   * with `setImage` once the event exists.
+   */
   create(input: EventCreateInput): Promise<EventView>;
 
-  /** PUT /api/v1/events/{event_id} */
+  /**
+   * PUT /api/v1/events/{event_id} (RPC `update_event`). Check order: unreadable 404, permission
+   * 403, wrong state 409 `eventsDb.errors.invalidTransition` (cancelled), validation 422, moving
+   * an event that has notes or attendance 409 `eventsDb.errors.moveBlocked`. Notifies going and
+   * maybe repliers only on a material change. `obligatoryDay` omitted keeps the stored value.
+   */
   update(eventId: ID, input: EventInput): Promise<EventView>;
 
-  /** POST /api/v1/events/{event_id}/publish — draft → published */
+  /** POST /api/v1/events/{event_id}/publish — draft → published; 409 invalidTransition otherwise. */
   publish(eventId: ID): Promise<EventView>;
 
   /** POST /api/v1/events/{event_id}/cancel — published → cancelled (notifies RSVPs) */
   cancel(eventId: ID, reason: string): Promise<EventView>;
+
+  /**
+   * Sets or removes (`null`) the decorative image (RPC `set_event_image`). 403 without
+   * `event.update`, 409 for a cancelled event; audited as `event.updated` with `fields: image`.
+   */
+  setImage(eventId: ID, image: EventImageInput | null): Promise<EventView>;
+
+  /**
+   * Published, not cancelled, tagged events the caller can read whose start falls in calendar
+   * year `year` (Europe/Sofia), earliest first (RPC `obligatory_day_events`). A read: no audit.
+   * @throws ValidationError({ year }) outside 2000 to 2100
+   */
+  obligatoryDayEvents(year: number): Promise<ObligatoryDayEvent[]>;
 
   /** PATCH /api/v1/events/{event_id} { participant_visibility } */
   setParticipantVisibility(eventId: ID, visibility: ParticipantVisibility): Promise<EventView>;

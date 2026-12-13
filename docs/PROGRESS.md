@@ -27,10 +27,10 @@ Working rules (agreed 2026-11-30):
 | | |
 |---|---|
 | Last updated | 2026-12-13 |
-| Current milestones | **M2a** member screens (PR #29, conflict fixed, ready to merge) and **M3** Supabase core (built green; orchestrator checklist next) |
-| Branches | `milestone/M2a-member-screens` (PR #29) and `milestone/M3-supabase-core` (its first PR, #28, merged the spec and decisions only; the build goes in a new PR). Integration worktrees `.claude/worktrees/milestone-M2a` and `.claude/worktrees/milestone-M3` |
-| In flight | The owner merged #28 and #30 on 2026-12-13. #28 carried only the M3 spec and decisions: the M3 build `wf_39a6e7b7-5c5` is still local on `milestone/M3-supabase-core` (`946956c`), **not pushed**. #29 conflicted with that merge in DECISIONS.md; fixed in `8e71ec4`, all checks green. Waiting for the owner: **merge M2a PR #29** |
-| Next | (1) M3 orchestrator checklist (spec, "Orchestrator checklist" > After the workflow): slot-7 double reset and test, `check:bundle`, the migration-edit check, slots 0 and 1 side by side, the orchestrator review, and an extra look at the loosened `10_privileges` test 4. Then push and open a **new** M3 PR (milestone, checks, DECISIONS entries, spike findings and limits). (2) After #29 merges: merge `main` into the M3 branch first (DECISIONS.md append conflict expected: keep main's text, append nothing new). (3) M2b and M2c specs |
+| Current milestones | **M3** Supabase core (PR #32 open, all checks green locally and on CI). M2a is merged (#29) |
+| Branches | `milestone/M3-supabase-core` (PR #32; its first PR, #28, merged the spec and decisions only). Integration worktree `.claude/worktrees/milestone-M3`. `milestone/M2a-member-screens` is merged |
+| In flight | **M3 PR #32** is green on CI (`quality`, `e2e`, `bundle`, `db` and `db (slot copy fallback)`) and waits for the owner's review and merge. The orchestrator checklist is done (session log 2026-12-13, second entry) |
+| Next | (1) After #32 merges: one green `db` run on `main`, then add `db` to the required checks of ruleset 28409370; clean up the `wf_39a6e7b7-5c5-*` worktrees and `m3/*` branches. (2) M2b and M2c specs. (3) M4 spec, with these inputs: staging with real GoTrue; the new audit codes in `AUDIT_ACTIONS`; Supabase Auth's SMS code lifetime (30 minutes, proposed) and the mock's phone-change rules (decided 2026-12-13); `canChangeMemberStatus` without the national exception (M3 decision 14). (4) The owner's answers to M3's 54 open questions |
 
 ## Architecture (decided 2026-11-30)
 
@@ -56,10 +56,10 @@ Working rules (agreed 2026-11-30):
 |---|---|---|---|---|
 | M0 | Finish feed editor branch: fix 3 failing tests, content e2e spec, commit, PR | — | **Merged** 2026-11-30 | [#5](https://github.com/kOkO34344/my-demolay-bulgaria/pull/5) |
 | M1 | Foundation: monorepo, CI, branch protection, CSP/HSTS, env hardening, mock out of prod bundle, Sentry EU, CLAUDE.md + `.claude/` agents and workflows | M0 | **Merged** 2026-11-30 | [#6](https://github.com/kOkO34344/my-demolay-bulgaria/pull/6) |
-| M2a | Screens: profile (password change), notifications page and preferences, resources and rituals, My Chapter and directory, members roster | M1 | **PR open** 2026-12-12: build `wf_5aba202d-e68` green, orchestrator checklist done | [#29](https://github.com/kOkO34344/my-demolay-bulgaria/pull/29) (spec part merged in [#27](https://github.com/kOkO34344/my-demolay-bulgaria/pull/27)) |
+| M2a | Screens: profile (password change), notifications page and preferences, resources and rituals, My Chapter and directory, members roster | M1 | **Merged** 2026-12-13 (build `wf_5aba202d-e68`) | [#29](https://github.com/kOkO34344/my-demolay-bulgaria/pull/29) (spec part in [#27](https://github.com/kOkO34344/my-demolay-bulgaria/pull/27)) |
 | M2b | Screens: event editor, attendance sheet, seven obligatory days, officer workspace, helpdesk (domain, mock, screens), global search | M1 | Not started | |
 | M2c | Admin console: roles and special assignments, audit log, chapters, translations, DI-export CSV import (replacing "sync") | M1 | Not started | |
-| M3 | Supabase core: schema, generated grants, `can()`, RLS, RPCs, audit, storage, auth hooks, fixes for logic bugs 1–9, pgTAP and parity tests | M1 | **Built** (`wf_39a6e7b7-5c5`, green 2026-12-13); orchestrator checklist next, not pushed; spec merged ([milestones/M3.md](milestones/M3.md)) | spec merged in [#28](https://github.com/kOkO34344/my-demolay-bulgaria/pull/28); build PR to open |
+| M3 | Supabase core: schema, generated grants, `can()`, RLS, RPCs, audit, storage, auth hooks, fixes for logic bugs 1–9, pgTAP and parity tests | M1 | **PR open** 2026-12-13: build `wf_39a6e7b7-5c5` green, orchestrator checklist done | [#32](https://github.com/kOkO34344/my-demolay-bulgaria/pull/32) (spec in [#28](https://github.com/kOkO34344/my-demolay-bulgaria/pull/28)) |
 | M4 | Supabase repositories + edge functions (codes, email, ritual watermark), e2e on local Supabase, staging live | M2a–c, M3 | Not started | |
 | M5 | Public site (`apps/web`): sections, news from `public_posts`, chapters, programmes, charity, enquiry form with Turnstile, SEO | M1, M3 | Not started | |
 | M6 | Launch readiness (Phase 1 gate): GDPR export and erase, retention, backups, security scan, RLS attack run, data import, cutover, testers | M4, M5 | Not started | |
@@ -89,6 +89,7 @@ Working rules (agreed 2026-11-30):
 
 - **M0** (PR #5, merged): post editor, approval queue, photos and public sign-off. 784/784 unit, 12/12 e2e.
 - **M1** (PR #6, merged): foundation. 810/810 unit, 12/12 e2e under the production CSP, `check:bundle` clean.
+- **M2a** (PR #29, merged 2026-12-13; spec in #27): member screens. 998/998 unit, 76/76 e2e, `check:bundle` clean.
 
 ## Known issues to fix (from the 2026-11-30 audit)
 
@@ -100,7 +101,7 @@ Working rules (agreed 2026-11-30):
 - [x] Seed data and plaintext demo passwords ship in every bundle. **Fixed in M1** for non-mock builds; CI's `bundle` job checks it.
 - [ ] The API layer (`src/data/api/*`) targets FastAPI REST rather than Supabase. It will be replaced in M4.
 
-**Logic bugs to fix in the real backend (M3/M4), not port:**
+**Logic bugs to fix in the real backend (M3/M4), not port:** (M3 PR #32 carries the database side of 1–9, each with pgTAP tests; tick them when it merges.)
 1. [ ] Pre-approved invitations trust the DeM IDs the invitee types in, so a parent could link to any minor. Take the IDs from the invitation row, and enforce unique DeM IDs.
 2. [x] Rosters leak email addresses, because `username` is the email. **Fixed in the mock** (M2a, #29); the real fix is M3's.
 3. [x] Expelled accounts can sign in. **Fixed in the mock** (M2a, #29); the real fix is M3's.
@@ -159,12 +160,27 @@ Working rules (agreed 2026-11-30):
 
 ## Session log
 
+### 2026-12-13: M2a merged; M3 checklist done and PR #32 opened
+
+- The owner merged **#29** (M2a) and **#31** (tracker). `16b3145` (the phone-change decision) arrived after #31 merged; it goes in with the next tracker PR.
+- **M3 branch brought up to date:** merged `main` (`1c406d0`). DECISIONS.md conflicted at the end of the file: main's text was kept, and the 2026-12-13 phone-change entry follows the 2026-12-12 M2a build entry. `policy.ts`, `boundPolicy.ts` and `policy.test.ts` merged without a conflict, but typecheck and lint then failed: M3 had dropped the `Role` import that M2a's new status tests use. Fixed in `2be9c4b`.
+- **Orchestrator checklist (M3.md › After the workflow), on the final branch:**
+  - typecheck, lint, format:check pass; `npm test` 1013/1013 (73 files) and supabase 9/9; e2e 76/76; `check:bundle` clean; `db:gen:check` up to date; `check-migrations --base origin/main --lint` ok (71 added).
+  - Slot 7: `up`, `reset` twice, `test`: **56 files, 2723 tests, PASS**; `db:shape` 68/68; `db:concurrency` pass.
+  - Slots 0 and 1 side by side (acceptance 6): both PASS, 2723 tests each, ports 54322 and 55322, 34 s together.
+  - `check-migrations.sh` fails on a deliberately edited applied migration; the edit was reverted.
+  - All 7 review lenses returned results; all 30 agent transcripts ran on Sonnet 5.5 (the 5 `<synthetic>` entries are usage-limit stops in builders).
+  - Orchestrator review: 327 functions, all `search_path=''`; 30 `tests.lint_allow` rows, each with a domain and a reason, and the anon objects expose no personal data; 24 audit-registered tables, each with its guard, and the 17 unregistered written tables are all intentional per the spec; 48 RPCs in the audited-RPC registry, and the four import and reapply RPCs are covered by the `86_admin_*` tests; fixtures fictional only.
+  - **The loosened `10_privileges` test 4** now pins the complete set of 39 objects `authenticated` may read (`0d5f241`). It fails on a temporary extra grant and passes once that grant is revoked.
+- Follow-ups recorded in #32: the `sync.failed` audit row has no test; the M4 items listed under Next.
+- **PR #32 opened** for the M3 build. CI: `quality`, `e2e`, `bundle`, `db` (3 min 16 s) and `db (slot copy fallback)` all pass; this is the first `db` run on GitHub. Mergeable; waits for the owner.
+
 ### 2026-12-13: #28 and #30 merged; #29's conflict fixed
 
 - The owner merged **#28** (the M3 spec and its decisions entry; the M3 build was not pushed, so none of it went in) and **#30** (tracker).
 - **#29** then conflicted in `docs/DECISIONS.md`, because both sides had appended a section at the end. Merged `main` into `milestone/M2a-member-screens` (`8e71ec4`) and kept both, in date order: the M3 Supabase core entry (2026-12-02) unchanged, then the M2a build entry (2026-12-12). Nothing on `main` changed; the merge brought in only docs.
 - Checks on `8e71ec4`: typecheck, lint (0 warnings) and format:check pass; **998/998 unit (71 files)**; **76/76 e2e**. CI on `8e71ec4`: `quality`, `e2e` and `bundle` pass. The PR is mergeable and waits only for the owner's approval.
-- **For the owner:** two decisions now disagree. M2a decision 1 (phone-change codes last 30 minutes and allow 5 attempts) says the Supabase side should match the mock. M3 decision 20 drops the SQL phone-change code and uses GoTrue's own confirmed flow, which has its own expiry and attempt limits. Proposed: keep GoTrue's flow and set its OTP expiry to 30 minutes in M4. Open to correction by the product owner.
+- **Decided by the owner (2026-12-13):** phone changes use Supabase Auth's built-in confirmation. M2a decision 1 (30-minute codes, 5 attempts) and M3 decision 20 had disagreed; M3 decision 20 stands, and the M3 build already works that way (no SQL phone code; `sync_member_contact` copies only confirmed numbers). Recorded in DECISIONS.md on the M3 branch (`f68df38`, local, goes in with the M3 PR). For M4: set the SMS code lifetime to 30 minutes (proposed) and align the mock's phone-change rules with Supabase Auth's.
 - Next: the owner merges #29. Then the M3 orchestrator checklist, merging `main` into the M3 branch, and a new M3 PR.
 
 ### 2026-12-13: M3 build finished green (recorded only; the owner paused the session)

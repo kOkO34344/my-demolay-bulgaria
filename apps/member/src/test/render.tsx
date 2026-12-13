@@ -8,6 +8,7 @@ import { AppProviders } from '@/app/providers';
 import { queryKeys } from '@/data/hooks/queryKeys';
 import { startSessionForUser } from '@/data/mock/repositories/authRepository';
 import { DEMO_USER_IDS } from '@/data/mock/seed/demoAccounts';
+import { signInAsCustom, type CustomGrants } from '@/data/mock/testing';
 import type { DemoPersonaId, Locale, Session } from '@/domain';
 import { i18n } from '@/i18n';
 import type { ThemePreference } from '@/lib/theme';
@@ -36,6 +37,11 @@ export interface RenderWithProvidersOptions extends Omit<RenderOptions, 'wrapper
   persona?: DemoPersonaId | null;
   /** Demo role-switcher override: act as another persona on top of `persona`'s account. */
   actAs?: DemoPersonaId;
+  /**
+   * A subject with exactly these grants (see `signInAsCustom`; `base` defaults to 'active_member').
+   * Mutually exclusive with `actAs`; takes the place of `persona`.
+   */
+  grants?: CustomGrants;
   lang?: Locale;
   /** Forced theme preference (default 'light'); null = use stored preference / OS setting. */
   theme?: ThemePreference | null;
@@ -63,6 +69,7 @@ export function renderWithProviders(
     routes = [],
     persona = 'active_member',
     actAs,
+    grants,
     lang = 'en',
     theme = 'light',
     demoMode,
@@ -73,7 +80,13 @@ export function renderWithProviders(
 ): RenderWithProvidersResult {
   void i18n.changeLanguage(lang);
 
-  const session = persona ? startSessionForUser(DEMO_USER_IDS[persona], actAs ?? null) : null;
+  if (grants && actAs)
+    throw new Error('renderWithProviders: grants and actAs are mutually exclusive');
+  const session = grants
+    ? signInAsCustom(grants)
+    : persona
+      ? startSessionForUser(DEMO_USER_IDS[persona], actAs ?? null)
+      : null;
   queryClient.setQueryData(queryKeys.auth.session(), session);
 
   const content =

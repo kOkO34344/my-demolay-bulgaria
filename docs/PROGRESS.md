@@ -169,7 +169,9 @@ Working rules (agreed 2026-11-30):
 - The owner merged **#36** (specs with the owner's answers) and **#37** (tracker). `main` is `8c8edff`.
 - Created `milestone/M2b-officer-screens` from `main` and the worktree `.claude/worktrees/milestone-M2b`; `npm ci`; `caffeinate -is -w <claude pid>` running. Docker up (10 CPUs, 8 GB). `supabase/.remote-applied` does not exist (band-00 naming applies).
 - Removed the merged spec worktree and the local `docs/m2b-m2c-specs` and `docs/m2b-m2c-owner-answers` branches.
-- Next: the baseline, then M2b.0 as a workflow (fact readers, then sequential prerequisite edits, then full checks and an adversarial review of the M2b.0 diff against the spec), then `build-milestone`.
+- **Baseline on `8c8edff`: green.** typecheck, lint, format:check pass; unit **1013/1013** (73 files) and supabase **9/9**; e2e **76/76**; `check:bundle` clean; `db:gen:check` up to date.
+- **M2b.0 running as workflow `wf_5dff66e2-0df`** (all agents Sonnet): 5 read-only fact readers (routes, events, seed counts, search, DB) → 5 sequential edit agents, one commit each (grants with `db:gen` and a slot-8 DB run; routes, nav, i18n and audit vocabulary; obligatory-day groundwork, notification link and `SCHEMA_VERSION` 7; DB tooling; the `signInAsCustom` helper) → the facts written into the spec → full checks with the DB block on slot 8, plus an adversarial review of the M2b.0 diff with one refuter → at most 2 fix rounds.
+- Next: review the M2b.0 result, record `M2B0_SHA`, substitute it in the M2b.6 args, then `build-milestone`.
 
 ### 2026-12-13 (later): the owner's answers built into the M2b and M2c specs
 

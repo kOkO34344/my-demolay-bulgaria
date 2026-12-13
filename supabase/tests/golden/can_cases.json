@@ -18009,7 +18009,7 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1111111111111111111111",
       "permission": "helpdesk.answer",
       "subject": "role:exec_director"
     },
@@ -18891,7 +18891,7 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1111111111111111111111",
       "permission": "helpdesk.answer",
       "subject": "role:nat_coord"
     },
@@ -24183,7 +24183,7 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1111111111111111111111",
       "permission": "helpdesk.answer",
       "subject": "role:nat_coord@home3"
     },
@@ -32503,8 +32503,8 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 46,
-      "md5": "a0b6346b999b479258a7e4965d919858",
+      "count": 47,
+      "md5": "488df9be1594aa6fe294662d948e1b69",
       "subject": "role:exec_director"
     },
     {
@@ -32521,8 +32521,8 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 41,
-      "md5": "e52fe30ae12066c050d6c1410ad79afb",
+      "count": 42,
+      "md5": "e6aa9bad07e70e83bb2be15ce1fc60fe",
       "subject": "role:nat_coord"
     },
     {
@@ -32629,8 +32629,8 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 41,
-      "md5": "ba3a9c941b75bbbf1892ca6580f3ce46",
+      "count": 42,
+      "md5": "0fac6b3eebef7bd59e2ec8797c746c4d",
       "subject": "role:nat_coord@home3"
     },
     {

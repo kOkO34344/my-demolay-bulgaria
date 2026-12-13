@@ -1075,7 +1075,7 @@ insert into helper_expect values
   ('u-national-officer', 'payment.record', array[]::uuid[], false, false, false),
   ('u-national-officer', 'payment.pay', array[]::uuid[], false, false, true),
   ('u-national-officer', 'helpdesk.create', array[]::uuid[], false, false, true),
-  ('u-national-officer', 'helpdesk.answer', array[]::uuid[], false, false, false),
+  ('u-national-officer', 'helpdesk.answer', array['c0a00000-0000-4000-8000-000000000001', 'c0a00000-0000-4000-8000-000000000002', 'c0a00000-0000-4000-8000-000000000003', 'c0a00000-0000-4000-8000-000000000004', 'c0a00000-0000-4000-8000-000000000005']::uuid[], true, true, true),
   ('u-national-officer', 'role.read', array['c0a00000-0000-4000-8000-000000000001', 'c0a00000-0000-4000-8000-000000000002', 'c0a00000-0000-4000-8000-000000000003', 'c0a00000-0000-4000-8000-000000000004', 'c0a00000-0000-4000-8000-000000000005']::uuid[], true, true, true),
   ('u-national-officer', 'role.assign', array[]::uuid[], false, false, false),
   ('u-national-officer', 'role.mapping.manage', array[]::uuid[], false, false, false),
@@ -2068,10 +2068,10 @@ select is_empty($$ select e.subject, e.permission, e.scope from addressed_expect
 select is_empty($$ select e.subject, e.scope from addressed_expect e join addressed_actual a using (subject, permission, scope, ids)
   where e.leadership is distinct from a.leadership $$, 'is_leadership_for() equals TS');
 -- Reference data parity (supabase/generated/authz.json).
-select is((select value from app.authz_meta where key = 'grants_sha256'), 'ab897eb65c39778dcc563e4d72013277d2f7e18b197e2a93dfbad46ac9697cec', 'authz_meta.grants_sha256 equals the committed hash');
+select is((select value from app.authz_meta where key = 'grants_sha256'), '9f8614db0c9d6b4b8e7679b22787f62727d9e0efc3c1b846b33872c8ca8346d7', 'authz_meta.grants_sha256 equals the committed hash');
 select is((select count(*)::int from app.permissions), 49, 'app.permissions holds 49 rows');
 select is((select count(*)::int from app.roles), 14, 'app.roles holds 14 rows');
-select is((select count(*)::int from app.role_grants), 268, 'app.role_grants holds 268 rows');
+select is((select count(*)::int from app.role_grants), 270, 'app.role_grants holds 270 rows');
 select is((select count(*)::int from app.member_type_grants), 42, 'app.member_type_grants holds 42 rows');
 select is((select array_agg(permission order by permission) from app.special_assignable_permissions), array['attendance.manage', 'attendance.read', 'event.create', 'event.participants.read', 'event.update', 'post.create', 'post.submit', 'post.update', 'resource.upload', 'translation.create']::text[], 'app.special_assignable_permissions equals SPECIAL_ASSIGNABLE_PERMISSIONS');
 select is((select jsonb_object_agg(key, value) from app.limits), '{"MIN_REASON_LENGTH":5,"MIN_AGE":14,"SPECIAL_MAX_DAYS":180,"INSIGHTS_MIN_GROUP":5,"BROADCAST_PER_HOUR":5,"LIMIT_TITLE":160,"LIMIT_NOTE":1000,"EVENT_NOTE_MAX":2000}'::jsonb, 'app.limits equals DB_LIMITS');

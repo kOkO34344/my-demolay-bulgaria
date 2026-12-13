@@ -12,7 +12,9 @@ import { labelKeys } from '@/i18n/labels';
 export { ROLES, type Role };
 
 /**
- * Role grants — docs/ROLES-AND-PERMISSIONS.md §4, cell for cell. Matrix legend → grant scope:
+ * Role grants — docs/ROLES-AND-PERMISSIONS.md §4, cell for cell, with two deviations (owner answer,
+ * docs/DECISIONS.md decision 22): the Executive Director and the National Coordinator also hold
+ * helpdesk.answer at national scope. Matrix legend → grant scope:
  *   Y (national role) → 'national' (or 'system' for sysadmin); C → 'chapter'; S → post.submit only.
  * Reading (feed, calendar, documents, rituals, directory) comes from the member type
  * (src/auth/memberTypes.ts); national roles widen it to every chapter.
@@ -121,6 +123,9 @@ const NATIONAL_LEAD = compose(
   grants(ROSTER, 'national'),
 );
 
+/** Executive Director: the national lead set plus answering helpdesk tickets (docs/DECISIONS.md, decision 22). */
+const EXEC_DIRECTOR = compose(NATIONAL_LEAD, [grant('helpdesk.answer', 'national')]);
+
 const NAT_SEC = compose(
   grants(READ_EVERYWHERE, 'national'),
   grants(PUBLISH, 'national'),
@@ -143,6 +148,7 @@ const NAT_COORD = compose(
   grants(DOCUMENTS, 'national', { nationalOnly: true }),
   grants(ACCOUNTS, 'national'),
   grants(MASS_EMAIL, 'national'),
+  [grant('helpdesk.answer', 'national')],
 );
 
 /** National Master Councillor: national posts only (no chapter posts, no approvals). */
@@ -231,7 +237,7 @@ function definition(
 /** Data-driven role behaviour. The UI must never branch on role names — check permissions. */
 export const ROLE_DEFINITIONS: Record<Role, RoleDefinition> = {
   sysadmin: definition('sysadmin', 'national', 10, ['system'], SYSADMIN),
-  exec_director: definition('exec_director', 'national', 9, ['national'], NATIONAL_LEAD),
+  exec_director: definition('exec_director', 'national', 9, ['national'], EXEC_DIRECTOR),
   nat_rep: definition('nat_rep', 'national', 9, ['national'], NATIONAL_LEAD),
   nat_sec: definition('nat_sec', 'national', 8, ['national'], NAT_SEC),
   nat_coord: definition('nat_coord', 'national', 7, ['national'], NAT_COORD),

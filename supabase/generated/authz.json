@@ -1,5 +1,5 @@
 {
-  "grantsSha256": "ab897eb65c39778dcc563e4d72013277d2f7e18b197e2a93dfbad46ac9697cec",
+  "grantsSha256": "9f8614db0c9d6b4b8e7679b22787f62727d9e0efc3c1b846b33872c8ca8346d7",
   "limits": {
     "BROADCAST_PER_HOUR": 5,
     "EVENT_NOTE_MAX": 2000,
@@ -446,15 +446,16 @@
     {
       "code": "helpdesk.answer",
       "grp": "helpdesk",
-      "plannedPhase": 1,
+      "plannedPhase": null,
       "scopeLevels": [
+        "national",
         "system"
       ]
     },
     {
       "code": "helpdesk.create",
       "grp": "helpdesk",
-      "plannedPhase": 1,
+      "plannedPhase": null,
       "scopeLevels": [
         "self"
       ]
@@ -1318,6 +1319,13 @@
     {
       "linked": false,
       "nationalOnly": false,
+      "permission": "helpdesk.answer",
+      "role": "exec_director",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
       "permission": "member.access.manage",
       "role": "exec_director",
       "scopeLevel": "national"
@@ -1550,6 +1558,13 @@
       "linked": false,
       "nationalOnly": false,
       "permission": "feed.read",
+      "role": "nat_coord",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "helpdesk.answer",
       "role": "nat_coord",
       "scopeLevel": "national"
     },

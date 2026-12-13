@@ -299,3 +299,7 @@ Choices made while doing the M2b.0 prerequisite edits; open to correction by the
 2. **The phone More page gets an account section** (built by M2b.3, which owns `MorePage.tsx`). Today the More page renders only the main and workspace groups, so Help (account group) would never appear on phones. The alternative, moving Help to the main group, was not chosen because the account group is where members look for personal help and settings.
 3. **Test helper:** `signInAsCustom` leaves a kind of row (roles or special assignments) as seeded when that option is omitted, and `roles: []` gives a subject with no roles; custom roles are stored as manual assignments.
 4. **Seed tags:** the mock event seed carries the obligatory day as an optional `day` field on the seed spec. Only the three events named in the spec are tagged.
+
+## 2026-12-14: Attendance sheet: mark the rest absent
+
+Decided by the product owner (2026-12-14). Chapters take attendance on a paper list today, so the M2b attendance sheet gets a button "Mark everyone not yet marked as absent". An officer marks the people on the paper list and then fills every remaining row in one step. It applies to the whole sheet, including rows hidden by the name filter. It saves nothing until Save, and "Discard changes" undoes it. Excused absences are still set one by one.

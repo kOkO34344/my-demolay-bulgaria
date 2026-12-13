@@ -27,9 +27,9 @@ Working rules (agreed 2026-11-30):
 | | |
 |---|---|
 | Last updated | 2026-12-13 |
-| Current milestones | **M3** Supabase core (PR #32 open, all local checks green, CI running). M2a is merged (#29) |
+| Current milestones | **M3** Supabase core (PR #32 open, all checks green locally and on CI). M2a is merged (#29) |
 | Branches | `milestone/M3-supabase-core` (PR #32; its first PR, #28, merged the spec and decisions only). Integration worktree `.claude/worktrees/milestone-M3`. `milestone/M2a-member-screens` is merged |
-| In flight | **M3 PR #32** waits for CI and the owner's review and merge. The orchestrator checklist is done (session log 2026-12-13, second entry) |
+| In flight | **M3 PR #32** is green on CI (`quality`, `e2e`, `bundle`, `db` and `db (slot copy fallback)`) and waits for the owner's review and merge. The orchestrator checklist is done (session log 2026-12-13, second entry) |
 | Next | (1) After #32 merges: one green `db` run on `main`, then add `db` to the required checks of ruleset 28409370; clean up the `wf_39a6e7b7-5c5-*` worktrees and `m3/*` branches. (2) M2b and M2c specs. (3) M4 spec, with these inputs: staging with real GoTrue; the new audit codes in `AUDIT_ACTIONS`; Supabase Auth's SMS code lifetime (30 minutes, proposed) and the mock's phone-change rules (decided 2026-12-13); `canChangeMemberStatus` without the national exception (M3 decision 14). (4) The owner's answers to M3's 54 open questions |
 
 ## Architecture (decided 2026-11-30)
@@ -173,7 +173,7 @@ Working rules (agreed 2026-11-30):
   - Orchestrator review: 327 functions, all `search_path=''`; 30 `tests.lint_allow` rows, each with a domain and a reason, and the anon objects expose no personal data; 24 audit-registered tables, each with its guard, and the 17 unregistered written tables are all intentional per the spec; 48 RPCs in the audited-RPC registry, and the four import and reapply RPCs are covered by the `86_admin_*` tests; fixtures fictional only.
   - **The loosened `10_privileges` test 4** now pins the complete set of 39 objects `authenticated` may read (`0d5f241`). It fails on a temporary extra grant and passes once that grant is revoked.
 - Follow-ups recorded in #32: the `sync.failed` audit row has no test; the M4 items listed under Next.
-- **PR #32 opened** for the M3 build; CI running.
+- **PR #32 opened** for the M3 build. CI: `quality`, `e2e`, `bundle`, `db` (3 min 16 s) and `db (slot copy fallback)` all pass; this is the first `db` run on GitHub. Mergeable; waits for the owner.
 
 ### 2026-12-13: #28 and #30 merged; #29's conflict fixed
 

@@ -26,16 +26,27 @@ select is_empty($$ select table_schema || '.' || table_name || '.' || column_nam
   where grantee = 'authenticated' and table_schema in ('public', 'app') and privilege_type in ('INSERT', 'UPDATE')
     and (table_schema || '.' || table_name) not in (select name from tests.lint_allow where kind = 'direct_write') $$,
   'authenticated has no column-level INSERT or UPDATE grant');
-select ok(
+-- The complete set, foundation and domains together: a new SELECT grant (table or column level) must be
+-- added here on purpose, so an unplanned grant fails this test instead of passing unnoticed.
+select is(
   (select array_agg(t order by t) from (
-     select table_name::text as t from information_schema.role_table_grants
+     select (table_schema || '.' || table_name)::text as t from information_schema.role_table_grants
       where grantee = 'authenticated' and table_schema in ('public', 'app') and privilege_type = 'SELECT'
      union
-     select table_name::text from information_schema.column_privileges
-      where grantee = 'authenticated' and table_schema in ('public', 'app') and privilege_type = 'SELECT') x)
-  @> array['chapter_details', 'chapters', 'member_private', 'members', 'notification_prefs', 'notifications',
-           'parent_child_links', 'position_role_mappings', 'public_chapters', 'role_assignments', 'special_assignments'],
-  'authenticated may read at least the foundation objects (domain items add their own)');
+     select (table_schema || '.' || table_name)::text from information_schema.column_privileges
+      where grantee = 'authenticated' and table_schema in ('public', 'app') and privilege_type = 'SELECT') x),
+  array['public.attendance', 'public.chapter_details', 'public.chapters', 'public.consent_documents',
+        'public.event_notes', 'public.events', 'public.invitations', 'public.member_private', 'public.members',
+        'public.notification_prefs', 'public.notifications', 'public.onboarding_answers',
+        'public.parent_child_links', 'public.position_role_mappings', 'public.position_role_mappings_v',
+        'public.post_attachments', 'public.post_photos', 'public.post_reads', 'public.post_related',
+        'public.post_translations', 'public.posts', 'public.public_chapters', 'public.public_posts',
+        'public.registry_chapter_codes', 'public.registry_exceptions', 'public.registry_import_changes',
+        'public.registry_imports', 'public.registry_people', 'public.resource_download_counts',
+        'public.resource_download_log', 'public.resource_uploads', 'public.resources',
+        'public.role_assignments', 'public.role_assignments_v', 'public.rsvps', 'public.special_assignments',
+        'public.special_assignments_v', 'public.translation_reviews', 'public.translation_reviews_v'],
+  'authenticated reads exactly the documented objects, foundation and domains together');
 
 -- 3. anon: only public_chapters and registered anon objects
 select is_empty($$ select table_schema || '.' || table_name from information_schema.role_table_grants

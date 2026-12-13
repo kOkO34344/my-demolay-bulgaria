@@ -33,8 +33,8 @@ select is(
      union
      select table_name::text from information_schema.column_privileges
       where grantee = 'authenticated' and table_schema in ('public', 'app') and privilege_type = 'SELECT') x),
-  array['chapter_details', 'chapters', 'member_private', 'members', 'notification_prefs', 'notifications',
-        'parent_child_links', 'position_role_mappings', 'public_chapters', 'role_assignments', 'special_assignments'],
+  array['chapter_details', 'chapters', 'consent_documents', 'invitations', 'member_private', 'members', 'notification_prefs', 'notifications',
+        'onboarding_answers', 'parent_child_links', 'position_role_mappings', 'public_chapters', 'role_assignments', 'special_assignments'],
   'the exact set of objects authenticated may read');
 
 -- 3. anon: only public_chapters and registered anon objects

@@ -1,0 +1,17 @@
+{
+  "accounts": {
+    "errors": {
+      "demIdTaken": "This DeMolay ID is already held by another member.",
+      "rateLimited": "Too many attempts. Please try again later."
+    },
+    "audit": {
+      "signupSubmitted": "Account request submitted",
+      "rejected": "Account request rejected",
+      "invitationCreated": "Invitation created",
+      "invitationResent": "Invitation resent",
+      "invitationRevoked": "Invitation revoked",
+      "invitationAccepted": "Invitation accepted",
+      "consentChanged": "Consent changed"
+    }
+  }
+}

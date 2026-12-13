@@ -1,0 +1,7 @@
+{
+  "postsDb": {
+    "errors": {
+      "stale": "This post was changed by someone else while you were editing. Reload it and try again."
+    }
+  }
+}

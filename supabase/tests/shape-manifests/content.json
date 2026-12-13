@@ -1,0 +1,71 @@
+{
+  "entries": [
+    {
+      "kind": "rpc",
+      "name": "get_post (member)",
+      "persona": "u-member",
+      "sql": "select public.get_post('a0060000-0000-4000-8000-000000000006')",
+      "contract": "content",
+      "schema": "announcementViewDbSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "get_post (hidden author, secretary)",
+      "persona": "u-officer",
+      "sql": "select public.get_post('a0070000-0000-4000-8000-000000000007')",
+      "contract": "content",
+      "schema": "announcementViewDbSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "list_posts",
+      "persona": "u-member",
+      "sql": "select public.list_posts('{}'::jsonb)",
+      "contract": "content",
+      "schema": "postListDbSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "list_posts (manager)",
+      "persona": "u-s12",
+      "sql": "select public.list_posts('{\"status\":\"submitted\"}'::jsonb)",
+      "contract": "content",
+      "schema": "postListDbSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "get_related_posts",
+      "persona": "u-member",
+      "sql": "select public.get_related_posts('a0060000-0000-4000-8000-000000000006')",
+      "contract": "content",
+      "schema": "relatedPostsDbSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "post_unread_count",
+      "persona": "u-member",
+      "sql": "select public.post_unread_count()",
+      "contract": "content",
+      "schema": "unreadCountDbSchema"
+    },
+    {
+      "kind": "view",
+      "name": "public_posts",
+      "expectedColumns": [
+        "id",
+        "public_slug",
+        "audience_scope",
+        "chapter_id",
+        "title_en",
+        "title_bg",
+        "summary_en",
+        "summary_bg",
+        "body_en",
+        "body_bg",
+        "published_at",
+        "signed_off_at",
+        "updated_at"
+      ]
+    }
+  ]
+}

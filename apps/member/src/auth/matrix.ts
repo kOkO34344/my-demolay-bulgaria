@@ -1,0 +1,90 @@
+import type { Permission, Role, Subject } from '@/domain';
+import { personaSubject, roleSubject } from '@/test/subjects';
+
+import { ROLE_DEFINITIONS } from './roles';
+
+/**
+ * The permission matrix of docs/ROLES-AND-PERMISSIONS.md §4, cell for cell, as data. Pinned by
+ * policy.test.ts and reused by the database generator (supabase/tools/gen-db.ts) so the golden
+ * corpus covers every cell. A non-test module: importable from tooling.
+ */
+
+/** Matrix columns in document order; `parent` is a member type, not a role. */
+export type Column = Role | 'parent';
+export const COLUMNS: Column[] = [
+  'sysadmin',
+  'exec_director',
+  'nat_rep',
+  'nat_sec',
+  'nat_coord',
+  'nat_mc',
+  'nat_treas',
+  'ch_chairman',
+  'ch_mc',
+  'ch_sc', // the matrix's "ch_sc / ch_jc" column; ch_jc is checked against the same cells
+  'ch_sec',
+  'ch_treas',
+  'advisor',
+  'parent',
+];
+
+/** Y allowed, C own chapter only, S submit for approval, '' not allowed. */
+export type Cell = 'Y' | 'C' | 'S' | '';
+
+export interface MatrixRow {
+  capability: string;
+  permissions: Permission[];
+  /** 'chapter' rows are checked against ch-1 (own) and ch-4 (other); 'national' against national objects. */
+  target: 'chapter' | 'national' | 'self';
+  cells: Cell[];
+}
+
+// prettier-ignore
+export const MATRIX: MatrixRow[] = [
+  { capability: 'Read feed, calendar, documents, rituals, library', permissions: ['feed.read', 'event.read', 'resource.read', 'ritual.read'], target: 'chapter',
+    cells: ['Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y'] },
+  { capability: 'Read member directory', permissions: ['chapter.read'], target: 'chapter',
+    cells: ['Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', ''] },
+  { capability: 'Publish national post', permissions: ['post.publish'], target: 'national',
+    cells: ['Y', 'Y', 'Y', 'Y', 'Y', 'Y', '', '', '', '', '', '', '', ''] },
+  { capability: 'Publish chapter post', permissions: ['post.publish'], target: 'chapter',
+    cells: ['Y', 'Y', 'Y', 'Y', 'Y', '', '', 'C', 'C', '', '', '', '', ''] },
+  { capability: 'Submit post for approval', permissions: ['post.submit'], target: 'chapter',
+    cells: ['Y', 'Y', 'Y', 'Y', 'Y', '', '', 'Y', 'Y', 'S', 'S', '', '', ''] },
+  { capability: 'Approve chapter post', permissions: ['post.approve'], target: 'chapter',
+    cells: ['Y', 'Y', 'Y', 'Y', 'Y', '', '', 'C', '', '', '', '', '', ''] },
+  { capability: 'Upload national document', permissions: ['resource.upload'], target: 'national',
+    cells: ['Y', 'Y', 'Y', 'Y', 'Y', '', '', '', '', '', '', '', '', ''] },
+  { capability: 'Upload chapter minutes', permissions: ['resource.upload'], target: 'chapter',
+    cells: ['Y', 'Y', 'Y', 'Y', '', '', '', 'C', '', '', 'C', '', '', ''] },
+  { capability: 'Create chapter event', permissions: ['event.create'], target: 'chapter',
+    cells: ['Y', 'Y', 'Y', 'Y', 'Y', '', '', 'C', 'C', '', '', '', '', ''] },
+  { capability: 'Approve chapter event', permissions: ['event.approve'], target: 'chapter',
+    cells: ['Y', 'Y', 'Y', 'Y', 'Y', '', '', 'C', '', '', '', '', '', ''] },
+  { capability: 'Approve new accounts', permissions: ['account.verify'], target: 'chapter',
+    cells: ['Y', 'Y', 'Y', 'Y', 'Y', '', '', '', '', '', '', '', '', ''] },
+  { capability: 'Assign roles', permissions: ['role.assign'], target: 'chapter',
+    cells: ['Y', '', '', '', '', '', '', '', '', '', '', '', '', ''] },
+  { capability: 'View all payments and dues', permissions: ['payment.read.all'], target: 'national',
+    cells: ['Y', 'Y', 'Y', '', '', '', 'Y', '', '', '', '', '', '', ''] },
+  { capability: 'View chapter dues status', permissions: ['payment.read.chapter'], target: 'chapter',
+    cells: ['Y', 'Y', 'Y', '', '', '', 'Y', 'C', '', '', '', 'C', '', ''] },
+  { capability: 'Record cash or transfer payment', permissions: ['payment.record'], target: 'chapter',
+    cells: ['Y', '', '', '', '', '', 'Y', '', '', '', '', 'C', '', ''] },
+  { capability: 'Send mass email', permissions: ['email.send.mass'], target: 'national',
+    cells: ['Y', 'Y', 'Y', 'Y', 'Y', '', '', '', '', '', '', '', '', ''] },
+  { capability: 'Manage chapter roster', permissions: ['member.access.manage'], target: 'chapter',
+    cells: ['Y', 'Y', 'Y', 'Y', '', '', '', 'C', '', '', 'C', '', '', ''] },
+  { capability: 'Read audit log', permissions: ['audit.read.national', 'audit.read.chapter'], target: 'chapter',
+    cells: ['Y', '', '', '', '', '', '', '', '', '', '', '', '', ''] },
+  { capability: 'Raise a helpdesk ticket', permissions: ['helpdesk.create'], target: 'self',
+    cells: ['Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y'] },
+  { capability: 'Answer helpdesk tickets', permissions: ['helpdesk.answer'], target: 'chapter',
+    cells: ['Y', '', '', '', '', '', '', '', '', '', '', '', '', ''] },
+];
+
+export const columnSubject = (column: Column): Subject =>
+  column === 'parent' ? personaSubject('parent') : roleSubject(column);
+
+export const isNationalColumn = (column: Column): boolean =>
+  column !== 'parent' && ROLE_DEFINITIONS[column].level === 'national' && column !== 'advisor';

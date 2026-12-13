@@ -1,0 +1,700 @@
+{
+  "personas": [
+    {
+      "key": "x-adult-member",
+      "inMock": false,
+      "memberType": "active",
+      "chapter": "ch-1",
+      "status": "active",
+      "birthDate": "2007-01-15",
+      "names": {
+        "firstEn": "Aleksandar",
+        "firstBg": "Александър",
+        "lastEn": "Todorov",
+        "lastBg": "Тодоров"
+      },
+      "roles": [],
+      "specials": [
+        {
+          "permission": "event.create",
+          "scope": "chapter",
+          "chapters": ["ch-1"],
+          "state": "active"
+        }
+      ]
+    },
+    {
+      "key": "u-s01",
+      "inMock": true,
+      "memberType": "active",
+      "chapter": "ch-1",
+      "status": "active",
+      "birthDate": "2008-01-15",
+      "names": {
+        "firstEn": "Daniel",
+        "firstBg": "Даниел",
+        "lastEn": "Iliev",
+        "lastBg": "Илиев"
+      },
+      "roles": [
+        {
+          "role": "ch_mc",
+          "scope": "chapter",
+          "chapters": ["ch-1"],
+          "source": "mapping"
+        }
+      ],
+      "specials": []
+    },
+    {
+      "key": "u-s02",
+      "inMock": true,
+      "memberType": "active",
+      "chapter": "ch-1",
+      "status": "active",
+      "birthDate": "2009-01-15",
+      "names": {
+        "firstEn": "Stefan",
+        "firstBg": "Стефан",
+        "lastEn": "Angelov",
+        "lastBg": "Ангелов"
+      },
+      "roles": [
+        {
+          "role": "ch_sc",
+          "scope": "chapter",
+          "chapters": ["ch-1"],
+          "source": "mapping"
+        }
+      ],
+      "specials": [
+        {
+          "permission": "post.create",
+          "scope": "chapter",
+          "chapters": ["ch-1"],
+          "state": "revoked"
+        }
+      ]
+    },
+    {
+      "key": "u-s03",
+      "inMock": true,
+      "memberType": "active",
+      "chapter": "ch-1",
+      "status": "active",
+      "birthDate": "2010-01-15",
+      "names": {
+        "firstEn": "Nikola",
+        "firstBg": "Никола",
+        "lastEn": "Marinov",
+        "lastBg": "Маринов"
+      },
+      "roles": [
+        {
+          "role": "ch_jc",
+          "scope": "chapter",
+          "chapters": ["ch-1"],
+          "source": "mapping"
+        }
+      ],
+      "specials": []
+    },
+    {
+      "key": "u-s05",
+      "inMock": true,
+      "memberType": "active",
+      "chapter": "ch-1",
+      "status": "active",
+      "birthDate": "2011-01-15",
+      "names": {
+        "firstEn": "Plamen",
+        "firstBg": "Пламен",
+        "lastEn": "Todorov",
+        "lastBg": "Тодоров"
+      },
+      "roles": [],
+      "specials": [],
+      "allowMessages": false
+    },
+    {
+      "key": "u-s06",
+      "inMock": true,
+      "memberType": "active",
+      "chapter": "ch-1",
+      "status": "active",
+      "birthDate": "2011-01-15",
+      "names": {
+        "firstEn": "Boris",
+        "firstBg": "Борис",
+        "lastEn": "Vasilev",
+        "lastBg": "Василев"
+      },
+      "roles": [],
+      "specials": [
+        {
+          "permission": "resource.upload",
+          "scope": "chapter",
+          "chapters": ["ch-1"],
+          "state": "scheduled"
+        }
+      ]
+    },
+    {
+      "key": "u-s07",
+      "inMock": true,
+      "memberType": "active",
+      "chapter": "ch-1",
+      "status": "active",
+      "birthDate": "2010-01-15",
+      "names": {
+        "firstEn": "Teodor",
+        "firstBg": "Теодор",
+        "lastEn": "Kirilov",
+        "lastBg": "Кирилов"
+      },
+      "roles": [],
+      "specials": [
+        {
+          "permission": "event.update",
+          "scope": "chapter",
+          "chapters": ["ch-1"],
+          "state": "expired"
+        }
+      ]
+    },
+    {
+      "key": "u-s08",
+      "inMock": true,
+      "memberType": "active",
+      "chapter": "ch-1",
+      "status": "active",
+      "birthDate": "2012-01-15",
+      "names": {
+        "firstEn": "Ivaylo",
+        "firstBg": "Ивайло",
+        "lastEn": "Mihaylov",
+        "lastBg": "Михайлов"
+      },
+      "roles": [],
+      "specials": []
+    },
+    {
+      "key": "u-s09",
+      "inMock": true,
+      "memberType": "active",
+      "chapter": "ch-1",
+      "status": "active",
+      "birthDate": "2012-01-15",
+      "names": {
+        "firstEn": "Radoslav",
+        "firstBg": "Радослав",
+        "lastEn": "Petkov",
+        "lastBg": "Петков"
+      },
+      "roles": [],
+      "specials": [],
+      "showInDirectory": false
+    },
+    {
+      "key": "u-s10",
+      "inMock": true,
+      "memberType": "active",
+      "chapter": "ch-1",
+      "status": "suspended",
+      "birthDate": "2007-01-15",
+      "names": {
+        "firstEn": "Simeon",
+        "firstBg": "Симеон",
+        "lastEn": "Atanasov",
+        "lastBg": "Атанасов"
+      },
+      "roles": [],
+      "specials": []
+    },
+    {
+      "key": "u-s11",
+      "inMock": true,
+      "memberType": "active",
+      "chapter": "ch-1",
+      "status": "pending",
+      "birthDate": "2012-01-15",
+      "names": {
+        "firstEn": "Lyubomir",
+        "firstBg": "Любомир",
+        "lastEn": "Nedelchev",
+        "lastBg": "Неделчев"
+      },
+      "roles": [],
+      "specials": []
+    },
+    {
+      "key": "u-s12",
+      "inMock": true,
+      "memberType": "advisor",
+      "chapter": "ch-1",
+      "status": "active",
+      "birthDate": "1974-01-15",
+      "names": {
+        "firstEn": "Emil",
+        "firstBg": "Емил",
+        "lastEn": "Kostov",
+        "lastBg": "Костов"
+      },
+      "roles": [
+        {
+          "role": "ch_chairman",
+          "scope": "chapter",
+          "chapters": ["ch-1"],
+          "source": "mapping"
+        }
+      ],
+      "specials": []
+    },
+    {
+      "key": "u-advisor",
+      "inMock": true,
+      "memberType": "advisor",
+      "chapter": "ch-1",
+      "status": "active",
+      "birthDate": "1984-01-15",
+      "names": {
+        "firstEn": "Hristo",
+        "firstBg": "Христо",
+        "lastEn": "Dimitrov",
+        "lastBg": "Димитров"
+      },
+      "roles": [
+        {
+          "role": "ch_chairman",
+          "scope": "chapter",
+          "chapters": ["ch-1"],
+          "source": "mapping"
+        }
+      ],
+      "specials": []
+    },
+    {
+      "key": "u-officer",
+      "inMock": true,
+      "memberType": "active",
+      "chapter": "ch-1",
+      "status": "active",
+      "birthDate": "2007-01-15",
+      "names": {
+        "firstEn": "Viktor",
+        "firstBg": "Виктор",
+        "lastEn": "Stoyanov",
+        "lastBg": "Стоянов"
+      },
+      "roles": [
+        {
+          "role": "ch_sec",
+          "scope": "chapter",
+          "chapters": ["ch-1"],
+          "source": "mapping"
+        }
+      ],
+      "specials": []
+    },
+    {
+      "key": "u-treasurer",
+      "inMock": true,
+      "memberType": "advisor",
+      "chapter": "ch-1",
+      "status": "active",
+      "birthDate": "1988-01-15",
+      "names": {
+        "firstEn": "Ivaylo",
+        "firstBg": "Ивайло",
+        "lastEn": "Marinov",
+        "lastBg": "Маринов"
+      },
+      "roles": [
+        {
+          "role": "ch_treas",
+          "scope": "chapter",
+          "chapters": ["ch-1"],
+          "source": "mapping"
+        }
+      ],
+      "specials": []
+    },
+    {
+      "key": "u-member",
+      "inMock": true,
+      "memberType": "active",
+      "chapter": "ch-1",
+      "status": "active",
+      "birthDate": "2009-01-15",
+      "names": {
+        "firstEn": "Martin",
+        "firstBg": "Мартин",
+        "lastEn": "Georgiev",
+        "lastBg": "Георгиев"
+      },
+      "roles": [],
+      "specials": []
+    },
+    {
+      "key": "u-parent",
+      "inMock": true,
+      "memberType": "parent",
+      "chapter": "ch-1",
+      "status": "active",
+      "birthDate": "1981-01-15",
+      "names": {
+        "firstEn": "Elena",
+        "firstBg": "Елена",
+        "lastEn": "Georgieva",
+        "lastBg": "Георгиева"
+      },
+      "roles": [],
+      "specials": [],
+      "linkedTo": ["u-member"]
+    },
+    {
+      "key": "u-par1",
+      "inMock": true,
+      "memberType": "parent",
+      "chapter": "ch-1",
+      "status": "active",
+      "birthDate": "1980-01-15",
+      "names": {
+        "firstEn": "Daniela",
+        "firstBg": "Даниела",
+        "lastEn": "Koleva",
+        "lastBg": "Колева"
+      },
+      "roles": [],
+      "specials": [],
+      "linkedTo": ["u-s03"],
+      "showInDirectory": false,
+      "allowMessages": false
+    },
+    {
+      "key": "u-p01",
+      "inMock": true,
+      "memberType": "active",
+      "chapter": "ch-2",
+      "status": "active",
+      "birthDate": "2008-01-15",
+      "names": {
+        "firstEn": "Ivan",
+        "firstBg": "Иван",
+        "lastEn": "Zahariev",
+        "lastBg": "Захариев"
+      },
+      "roles": [
+        {
+          "role": "ch_mc",
+          "scope": "chapter",
+          "chapters": ["ch-2"],
+          "source": "mapping"
+        }
+      ],
+      "specials": []
+    },
+    {
+      "key": "u-p02",
+      "inMock": true,
+      "memberType": "active",
+      "chapter": "ch-2",
+      "status": "active",
+      "birthDate": "2009-01-15",
+      "names": {
+        "firstEn": "Kristian",
+        "firstBg": "Кристиан",
+        "lastEn": "Yordanov",
+        "lastBg": "Йорданов"
+      },
+      "roles": [
+        {
+          "role": "ch_sc",
+          "scope": "chapter",
+          "chapters": ["ch-2"],
+          "source": "mapping"
+        }
+      ],
+      "specials": []
+    },
+    {
+      "key": "u-p03",
+      "inMock": true,
+      "memberType": "active",
+      "chapter": "ch-2",
+      "status": "active",
+      "birthDate": "2010-01-15",
+      "names": {
+        "firstEn": "Asen",
+        "firstBg": "Асен",
+        "lastEn": "Dobrev",
+        "lastBg": "Добрев"
+      },
+      "roles": [
+        {
+          "role": "ch_sec",
+          "scope": "chapter",
+          "chapters": ["ch-2"],
+          "source": "mapping"
+        }
+      ],
+      "specials": []
+    },
+    {
+      "key": "u-national-officer",
+      "inMock": true,
+      "memberType": "advisor",
+      "chapter": "ch-2",
+      "status": "active",
+      "birthDate": "1996-01-15",
+      "names": {
+        "firstEn": "Georgi",
+        "firstBg": "Георги",
+        "lastEn": "Kolev",
+        "lastBg": "Колев"
+      },
+      "roles": [
+        {
+          "role": "nat_coord",
+          "scope": "national",
+          "source": "mapping"
+        }
+      ],
+      "specials": []
+    },
+    {
+      "key": "u-admin",
+      "inMock": true,
+      "memberType": "advisor",
+      "chapter": "ch-3",
+      "status": "active",
+      "birthDate": "1979-01-15",
+      "names": {
+        "firstEn": "Petar",
+        "firstBg": "Петър",
+        "lastEn": "Nikolov",
+        "lastBg": "Николов"
+      },
+      "roles": [
+        {
+          "role": "nat_rep",
+          "scope": "national",
+          "source": "mapping"
+        },
+        {
+          "role": "sysadmin",
+          "scope": "system",
+          "source": "manual"
+        }
+      ],
+      "specials": []
+    },
+    {
+      "key": "x-expelled",
+      "inMock": false,
+      "memberType": "active",
+      "chapter": "ch-1",
+      "status": "expelled",
+      "birthDate": "2006-01-15",
+      "names": {
+        "firstEn": "Kiril",
+        "firstBg": "Кирил",
+        "lastEn": "Dimov",
+        "lastBg": "Димов"
+      },
+      "roles": [],
+      "specials": []
+    },
+    {
+      "key": "x-senior",
+      "inMock": false,
+      "memberType": "senior",
+      "chapter": "ch-1",
+      "status": "active",
+      "birthDate": "2002-01-15",
+      "names": {
+        "firstEn": "Rosen",
+        "firstBg": "Росен",
+        "lastEn": "Vladimirov",
+        "lastBg": "Владимиров"
+      },
+      "roles": [],
+      "specials": []
+    },
+    {
+      "key": "x-parent-unlinked",
+      "inMock": false,
+      "memberType": "parent",
+      "chapter": "ch-1",
+      "status": "active",
+      "birthDate": "1982-01-15",
+      "names": {
+        "firstEn": "Maria",
+        "firstBg": "Мария",
+        "lastEn": "Stoilova",
+        "lastBg": "Стоилова"
+      },
+      "roles": [],
+      "specials": []
+    },
+    {
+      "key": "x-minor-unlinked",
+      "inMock": false,
+      "memberType": "active",
+      "chapter": "ch-1",
+      "status": "active",
+      "birthDate": "2011-01-15",
+      "names": {
+        "firstEn": "Dimitar",
+        "firstBg": "Димитър",
+        "lastEn": "Hadzhiev",
+        "lastBg": "Хаджиев"
+      },
+      "roles": [],
+      "specials": []
+    },
+    {
+      "key": "x-ch2-chairman",
+      "inMock": false,
+      "memberType": "advisor",
+      "chapter": "ch-2",
+      "status": "active",
+      "birthDate": "1976-01-15",
+      "names": {
+        "firstEn": "Lyuben",
+        "firstBg": "Любен",
+        "lastEn": "Staykov",
+        "lastBg": "Стайков"
+      },
+      "roles": [
+        {
+          "role": "ch_chairman",
+          "scope": "chapter",
+          "chapters": ["ch-2"],
+          "source": "mapping"
+        }
+      ],
+      "specials": []
+    },
+    {
+      "key": "x-multi",
+      "inMock": false,
+      "memberType": "active",
+      "chapter": "ch-1",
+      "status": "active",
+      "birthDate": "2006-01-15",
+      "names": {
+        "firstEn": "Veselin",
+        "firstBg": "Веселин",
+        "lastEn": "Dragoev",
+        "lastBg": "Драгоев"
+      },
+      "roles": [
+        {
+          "role": "ch_sec",
+          "scope": "chapter",
+          "chapters": ["ch-1"],
+          "source": "manual"
+        },
+        {
+          "role": "ch_treas",
+          "scope": "chapter",
+          "chapters": ["ch-2"],
+          "source": "manual"
+        }
+      ],
+      "specials": []
+    },
+    {
+      "key": "x-nat-officer",
+      "inMock": false,
+      "memberType": "advisor",
+      "chapter": "ch-2",
+      "status": "active",
+      "birthDate": "1991-01-15",
+      "names": {
+        "firstEn": "Milena",
+        "firstBg": "Милена",
+        "lastEn": "Draganova",
+        "lastBg": "Драганова"
+      },
+      "roles": [
+        {
+          "role": "nat_sec",
+          "scope": "national",
+          "source": "mapping"
+        }
+      ],
+      "specials": []
+    },
+    {
+      "key": "x-locked-pending",
+      "inMock": false,
+      "memberType": "active",
+      "chapter": "ch-1",
+      "status": "pending",
+      "birthDate": "2008-01-15",
+      "names": {
+        "firstEn": "Zdravko",
+        "firstBg": "Здравко",
+        "lastEn": "Penev",
+        "lastBg": "Пенев"
+      },
+      "roles": [
+        {
+          "role": "ch_sec",
+          "scope": "chapter",
+          "chapters": ["ch-1"],
+          "source": "manual"
+        }
+      ],
+      "specials": []
+    },
+    {
+      "key": "x-locked-suspended",
+      "inMock": false,
+      "memberType": "active",
+      "chapter": "ch-1",
+      "status": "suspended",
+      "birthDate": "2008-01-15",
+      "names": {
+        "firstEn": "Zlatin",
+        "firstBg": "Златин",
+        "lastEn": "Rusev",
+        "lastBg": "Русев"
+      },
+      "roles": [
+        {
+          "role": "ch_sec",
+          "scope": "chapter",
+          "chapters": ["ch-1"],
+          "source": "manual"
+        }
+      ],
+      "specials": []
+    },
+    {
+      "key": "x-locked-expelled",
+      "inMock": false,
+      "memberType": "active",
+      "chapter": "ch-1",
+      "status": "expelled",
+      "birthDate": "2008-01-15",
+      "names": {
+        "firstEn": "Zhivko",
+        "firstBg": "Живко",
+        "lastEn": "Tonev",
+        "lastBg": "Тонев"
+      },
+      "roles": [
+        {
+          "role": "ch_sec",
+          "scope": "chapter",
+          "chapters": ["ch-1"],
+          "source": "manual"
+        }
+      ],
+      "specials": []
+    }
+  ]
+}

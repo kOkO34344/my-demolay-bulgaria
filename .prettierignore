@@ -8,3 +8,6 @@ package-lock.json
 public
 *.md
 .claude/workflows
+supabase/generated
+supabase/tests/golden
+.db-slots

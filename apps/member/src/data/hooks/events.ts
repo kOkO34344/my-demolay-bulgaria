@@ -173,7 +173,7 @@ export function useRecordAttendance() {
       repositories.events.recordAttendance(eventId, records),
     onSuccess: (entries, { eventId }) => {
       client.setQueryData(queryKeys.events.attendance(eventId), entries);
-      return invalidateDomains(client, ['audit']);
+      return invalidateDomains(client, ['events', 'notifications', 'audit']);
     },
   });
 }

@@ -9,6 +9,7 @@ export * from './members';
 export * from './chapters';
 export * from './posts';
 export * from './events';
+export * from './attendanceGaps';
 export * from './resources';
 export * from './notifications';
 export * from './audit';

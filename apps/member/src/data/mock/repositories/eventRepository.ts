@@ -1,7 +1,6 @@
 import {
   can,
   canCreateEvent,
-  canManageAttendance,
   canPublishNewEvent,
   canViewAttendance,
   canViewEvent,
@@ -141,6 +140,7 @@ function auditEvent(
   key: string,
   params: Record<string, MessageParam> = {},
   metadata: Record<string, AuditMetadataValue> = {},
+  includeStatus = true,
 ): void {
   appendAudit(subject, {
     action,
@@ -151,7 +151,7 @@ function auditEvent(
       title: titleWithFallback(event.translations),
       ...params,
     }),
-    metadata: { status: event.status, ...metadata },
+    metadata: includeStatus ? { status: event.status, ...metadata } : metadata,
   });
 }
 
@@ -208,13 +208,20 @@ function assertReadyToPublish(event: Pick<Event, 'translations' | 'location'>): 
   assertNoFieldErrors(eventReadyIssues(event));
 }
 
+/** Member types on the chapter roster fallback of an attendance sheet (parents are excluded). */
+const ATTENDEE_MEMBER_TYPES: ReadonlySet<string> = new Set(['active', 'senior', 'advisor']);
+
 function eligibleAttendees(event: Event): ID[] {
   const ids = new Set<ID>();
   if (event.chapterId) {
     const activeIds = new Set(db.find('users', (u) => u.status === 'active').map((u) => u.id));
-    db.find('members', (m) => m.chapterId === event.chapterId && activeIds.has(m.userId)).forEach(
-      (m) => ids.add(m.userId),
-    );
+    db.find(
+      'members',
+      (m) =>
+        m.chapterId === event.chapterId &&
+        activeIds.has(m.userId) &&
+        ATTENDEE_MEMBER_TYPES.has(m.memberType),
+    ).forEach((m) => ids.add(m.userId));
   }
   rsvpsOf(event.id).forEach((r) => ids.add(r.userId));
   db.find('attendance', (a) => a.eventId === event.id).forEach((a) => ids.add(a.userId));
@@ -712,17 +719,20 @@ export function createMockEventRepository(): EventRepository {
       mockCall((): AttendanceEntry[] => {
         const subject = requireSubject();
         const event = visibleEvent(subject, eventId);
-        if (event.status !== 'published') throw new ForbiddenError('invalid_transition');
-        if (!canManageAttendance(subject, event)) {
+        if (!can(subject, 'attendance.manage', eventTarget(event))) {
           throw new ForbiddenError('permission_denied', 'attendance.manage');
         }
+        if (event.status !== 'published') invalidTransition();
         if (!canRecordAttendanceAt(event, clock.now())) {
           throw new ConflictError('messages.errors.attendanceNotStarted');
         }
         const data = validateInput(attendanceRecordsSchema, records);
         const eligible = new Set(eligibleAttendees(event));
         if (data.some((r) => !eligible.has(r.userId))) {
-          throw new ValidationError({}, 'messages.errors.attendanceNotEligible');
+          throw new ValidationError(
+            { records: 'messages.errors.attendanceNotEligible' },
+            'messages.errors.attendanceNotEligible',
+          );
         }
         const recordedAt = clock.nowIso();
         db.transaction(() => {
@@ -746,7 +756,10 @@ export function createMockEventRepository(): EventRepository {
             {
               count: data.length,
               present: data.filter((r) => r.status === 'present').length,
+              absent: data.filter((r) => r.status === 'absent').length,
+              excused: data.filter((r) => r.status === 'excused').length,
             },
+            false,
           );
         });
         return attendanceSheet(event);

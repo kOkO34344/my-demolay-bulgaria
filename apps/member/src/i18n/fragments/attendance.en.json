@@ -1,0 +1,57 @@
+{
+  "attendance": {
+    "backToEvent": "Back to the event",
+    "notice": {
+      "editable": "Mark each person, then save. Saved statuses can be changed but not cleared.",
+      "notStarted": "Attendance can be recorded after the event starts.",
+      "cancelled": "This event was cancelled, so attendance can't be recorded.",
+      "draft": "This event is still a draft, so attendance can't be recorded.",
+      "viewOnly": "You can view this attendance sheet but not change it."
+    },
+    "summary": {
+      "label": "Attendance summary",
+      "present": "Present",
+      "absent": "Absent",
+      "excused": "Excused",
+      "unmarked": "Not yet marked",
+      "going": "Replied going",
+      "announce": "{{present}} present, {{absent}} absent, {{excused}} excused, {{unmarked}} not yet marked.",
+      "markedAbsent_one": "{{count}} person marked absent.",
+      "markedAbsent_other": "{{count}} people marked absent."
+    },
+    "sheet": {
+      "label": "Attendance sheet",
+      "person": "Person",
+      "rsvp": "Reply",
+      "status": "Attendance",
+      "noReply": "No reply",
+      "groupLabel": "Attendance: {{name}}",
+      "filterLabel": "Filter people by name",
+      "filterPlaceholder": "Filter by name…",
+      "count_one": "{{count}} person shown",
+      "count_other": "{{count}} people shown",
+      "noMatches": "No one on the sheet matches that name.",
+      "emptyTitle": "No one on this sheet",
+      "emptyDescription": "People appear here when they are on the chapter roster or have replied to the event."
+    },
+    "actions": {
+      "markGoing": "Mark everyone who replied going as present",
+      "markAbsent": "Mark everyone not yet marked as absent",
+      "discard": "Discard changes",
+      "save_one": "Save attendance ({{count}} change)",
+      "save_other": "Save attendance ({{count}} changes)",
+      "saveIdle": "Save attendance",
+      "saving": "Saving…",
+      "bar": "Attendance actions"
+    },
+    "toast": {
+      "saved_one": "Attendance saved for {{count}} person",
+      "saved_other": "Attendance saved for {{count}} people"
+    },
+    "lastRecorded": "Last recorded {{when}}",
+    "neverRecorded": "No attendance recorded yet",
+    "errors": {
+      "notEligible": "The list of people changed while you were editing. It was refreshed and your other choices were kept."
+    }
+  }
+}

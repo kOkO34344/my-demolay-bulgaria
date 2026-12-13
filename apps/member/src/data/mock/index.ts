@@ -4,6 +4,7 @@ import { createMockAuditRepository } from './repositories/auditRepository';
 import { createMockAuthRepository } from './repositories/authRepository';
 import { createMockChapterRepository } from './repositories/chapterRepository';
 import { createMockEventRepository } from './repositories/eventRepository';
+import { createMockHelpdeskRepository } from './repositories/helpdeskRepository';
 import { createMockInvitationRepository } from './repositories/invitationRepository';
 import { createMockMemberRepository } from './repositories/memberRepository';
 import { createMockNotificationRepository } from './repositories/notificationRepository';
@@ -34,5 +35,6 @@ export function createMockRepositories(): Repositories {
     verifications: createMockVerificationRepository(),
     invitations: createMockInvitationRepository(),
     onboarding: createMockOnboardingRepository(),
+    helpdesk: createMockHelpdeskRepository(),
   };
 }

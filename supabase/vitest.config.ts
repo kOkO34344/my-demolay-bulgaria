@@ -1,0 +1,19 @@
+import path from 'node:path';
+import { defineConfig } from 'vitest/config';
+
+export default defineConfig({
+  resolve: {
+    alias: {
+      '@': path.resolve(import.meta.dirname, '../apps/member/src'),
+    },
+  },
+  test: {
+    environment: 'node',
+    include: ['**/*.test.ts'],
+    exclude: ['node_modules', 'tests/**'],
+    globals: false,
+    restoreMocks: true,
+    fsModuleCache: false,
+    env: { VITE_DEMO_MODE: 'true', VITE_DATA_SOURCE: 'mock', VITE_MOCK_LATENCY_MS: '0' },
+  },
+});

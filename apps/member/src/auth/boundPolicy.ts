@@ -95,12 +95,12 @@ export function bindPolicy(subject: Subject | null) {
     checkAssignRole: (
       role: Role,
       scope: Scope,
-      targetUser?: { userId: ID; currentRole?: Role | null },
+      targetUser?: { userId: ID; currentRoles?: readonly Role[] },
     ) => policy.checkAssignRole(subject, role, scope, targetUser),
     canAssignRole: (
       role: Role,
       scope: Scope,
-      targetUser?: { userId: ID; currentRole?: Role | null },
+      targetUser?: { userId: ID; currentRoles?: readonly Role[] },
     ) => policy.canAssignRole(subject, role, scope, targetUser),
     assignableRoles: (scope: Scope) => policy.assignableRoles(subject, scope),
     canCreateSpecialAssignment: (permission: Permission, scope: Scope, targetUserId: ID) =>

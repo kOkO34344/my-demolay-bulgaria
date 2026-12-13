@@ -9,7 +9,8 @@
   },
   "workspaces": [
     "apps/*",
-    "packages/*"
+    "packages/*",
+    "supabase"
   ],
   "scripts": {
     "dev": "npm run dev -w @demolay-bg/member",
@@ -26,7 +27,16 @@
     "check:bundle": "npm run check:bundle -w @demolay-bg/member",
     "e2e:install": "npm run e2e:install -w @demolay-bg/member",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "db:gen": "npm run gen -w @demolay-bg/supabase",
+    "db:gen:check": "npm run gen:check -w @demolay-bg/supabase",
+    "db:shape": "npm run shape -w @demolay-bg/supabase",
+    "db:up": "scripts/db-slot.sh up",
+    "db:reset": "scripts/db-slot.sh reset",
+    "db:test": "scripts/db-slot.sh test",
+    "db:psql": "scripts/db-slot.sh psql",
+    "db:down": "scripts/db-slot.sh down",
+    "db:concurrency": "scripts/db-concurrency.sh"
   },
   "devDependencies": {
     "prettier": "^3.10.2",

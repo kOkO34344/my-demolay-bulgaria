@@ -31,3 +31,8 @@ npm-debug.log*
 # Claude Code (shared settings, agents and workflows are committed)
 .claude/settings.local.json
 .claude/worktrees/
+
+# Database slots (scripts/db-slot.sh) and Supabase CLI state
+.db-slots/
+supabase/.branches/
+supabase/.temp/

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { SCOPE_LEVELS, type ScopeLevel } from '@/domain';
+import { DB_LIMITS } from '@/domain/limits';
 import { vmsg } from '@/i18n/validation';
 
 /**
@@ -43,7 +44,7 @@ export const LIMITS = {
 } as const;
 
 /** Minimum length of free-text justifications (role changes, special permissions…). */
-export const MIN_REASON_LENGTH = 5;
+export const MIN_REASON_LENGTH = DB_LIMITS.MIN_REASON_LENGTH;
 
 export const idSchema = z
   .string()

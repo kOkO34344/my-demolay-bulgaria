@@ -1,0 +1,17 @@
+{
+  "accounts": {
+    "errors": {
+      "demIdTaken": "Този ДеМолай номер вече е зает от друг член.",
+      "rateLimited": "Твърде много опити. Опитайте отново по-късно."
+    },
+    "audit": {
+      "signupSubmitted": "Подадена заявка за профил",
+      "rejected": "Отхвърлена заявка за профил",
+      "invitationCreated": "Създадена покана",
+      "invitationResent": "Повторно изпратена покана",
+      "invitationRevoked": "Отменена покана",
+      "invitationAccepted": "Приета покана",
+      "consentChanged": "Променено съгласие"
+    }
+  }
+}

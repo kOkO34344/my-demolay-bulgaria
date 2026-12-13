@@ -1,0 +1,75 @@
+name: DB
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: db-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  db:
+    name: db
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DM_SLOT: '0'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+
+      # Generated files must be committed; migrations are append-only.
+      - name: Generated files are up to date
+        run: npm run db:gen:check
+      - name: Migration hygiene (applied migrations are immutable)
+        run: scripts/check-migrations.sh --base origin/main --lint
+
+      # TypeScript side: parity, errors, i18n keys, typecheck.
+      - run: npm test -w @demolay-bg/member -- authz.parity fixtures.parity
+      - run: npm test -w @demolay-bg/supabase
+      - run: npm run typecheck -w @demolay-bg/supabase
+      - run: npm run lint -w @demolay-bg/supabase
+
+      # Database side: reset twice (idempotent), pgTAP, shape conformance, concurrency scripts.
+      - run: scripts/db-slot.sh up
+      - run: scripts/db-slot.sh reset
+      - run: scripts/db-slot.sh reset
+      - run: scripts/db-slot.sh test
+      - run: npm run db:shape
+      - run: scripts/db-slot.sh reset
+      - run: npm run db:concurrency
+      - name: Stop the database
+        if: always()
+        run: scripts/db-slot.sh down-all
+
+  db-slot-copy:
+    name: db (slot copy fallback)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DM_SLOT: '1'
+      DM_SLOT_COPY: '1'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: scripts/db-slot.sh up
+      - run: scripts/db-slot.sh reset
+      - run: scripts/db-slot.sh test
+      - name: Stop the database
+        if: always()
+        run: scripts/db-slot.sh down-all

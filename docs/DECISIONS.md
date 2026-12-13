@@ -213,3 +213,9 @@ Decisions taken while building M2a that the spec left open; each entry is open t
 5. **Untranslated text** (resources, chapter details) is shown in the other language with a visible "Not translated yet" note, instead of an empty field.
 6. **Only national uploaders see the Rituals category** in the resource form; it matches the rule that only they may create or move a resource into Rituals.
 7. **Notifications about messages stay hidden everywhere:** marking one as read by its id behaves as if it does not exist.
+
+## 2026-12-13: Phone-change confirmation
+
+Decided by the product owner on 2026-12-13.
+
+1. **Phone changes use Supabase Auth's built-in confirmation** (its own phone-change code), as the M3 Supabase core entry, decision 20, already says. For the real backend this replaces the code rules of the M2a build entry, decision 1 (30 minutes, 5 attempts, the last wrong attempt discards the request): the code's lifetime and the limits on wrong attempts become Supabase Auth's. M4 sets the SMS code lifetime to 30 minutes (proposed; open to correction by the product owner) and brings the mock's phone-change rules into line with Supabase Auth's when it replaces the mock. The database copies a new phone number only after it is confirmed, and audits the change without the code.

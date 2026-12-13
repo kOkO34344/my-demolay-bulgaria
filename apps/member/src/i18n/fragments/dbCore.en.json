@@ -1,0 +1,50 @@
+{
+  "dbCore": {
+    "errors": {
+      "forbidden": "You do not have permission to do this.",
+      "invalidDuration": "The time window is not valid.",
+      "invalidInput": "Some of the information is not valid.",
+      "invalidLink": "This link is not valid.",
+      "invalidScope": "The chosen scope is not valid.",
+      "lastAdmin": "This account is the last system administrator and cannot be locked.",
+      "notFound": "We could not find what you were looking for.",
+      "requestIdReused": "This request was already used for a different action.",
+      "slugTaken": "This address is already used by another chapter.",
+      "unauthorized": "Please sign in to continue.",
+      "unknownAuditAction": "The audit action is not known.",
+      "unknownLimit": "The limit is not known.",
+      "unknownPermission": "The permission is not known."
+    },
+    "audit": {
+      "emailChanged": "The e-mail address of the account was changed",
+      "phoneChanged": "The phone number of the account was changed to {{masked}}",
+      "privateViewed": "Viewed the private details of a member"
+    },
+    "notifications": {
+      "emailChanged": {
+        "title": "Your e-mail address was changed",
+        "body": "The e-mail address of your account was changed. If this was not you, contact your chapter officers."
+      },
+      "phoneChanged": {
+        "title": "Your phone number was changed",
+        "body": "The phone number of your account was changed. If this was not you, contact your chapter officers."
+      },
+      "statusChanged": {
+        "title": "Your account status changed",
+        "body": "Your account status changed. Open the app for details."
+      },
+      "accountSuspended": {
+        "title": "Your account was suspended",
+        "body": "Your account was suspended. Contact your chapter officers for details."
+      },
+      "accountExpelled": {
+        "title": "Your account was expelled",
+        "body": "Your account was expelled. Contact the national officers for details."
+      },
+      "accountReinstated": {
+        "title": "Your account was reactivated",
+        "body": "Your account is active again."
+      }
+    }
+  }
+}

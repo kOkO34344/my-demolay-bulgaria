@@ -1,0 +1,49 @@
+{
+  "entries": [
+    {
+      "kind": "rpc",
+      "name": "chapter_summaries",
+      "persona": "u-national-officer",
+      "sql": "select public.chapter_summaries()",
+      "contract": "integration",
+      "schema": "ChapterSummaryListSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "list_translation_tasks",
+      "persona": "u-s12",
+      "sql": "select public.list_translation_tasks('{}'::jsonb)",
+      "contract": "integration",
+      "schema": "TranslationTaskListSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "update_translation (unchanged text, no write)",
+      "persona": "u-s12",
+      "sql": "select public.update_translation('announcement', 'a0050000-0000-4000-8000-000000000005', 'en', '{\"title\":\"Chapter calendar for the season\",\"summary\":\"Summary: Chapter calendar for the season\",\"body\":\"Body of the announcement \\\"Chapter calendar for the season\\\" (fictional demo text).\"}'::jsonb)",
+      "contract": "integration",
+      "schema": "TranslationTaskSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "mark_translation_reviewed (already reviewed, no write)",
+      "persona": "u-s12",
+      "sql": "select public.mark_translation_reviewed('announcement', 'a0050000-0000-4000-8000-000000000005', 'en')",
+      "contract": "integration",
+      "schema": "TranslationTaskSchema"
+    },
+    {
+      "kind": "view",
+      "name": "translation_reviews_v",
+      "expectedColumns": [
+        "entity_type",
+        "entity_id",
+        "locale",
+        "state",
+        "updated_at",
+        "reviewed_by",
+        "reviewed_at"
+      ]
+    }
+  ]
+}

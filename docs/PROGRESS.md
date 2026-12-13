@@ -29,7 +29,8 @@ Working rules (agreed 2026-11-30):
 | Last updated | 2026-12-13 (owner answers built into the specs) |
 | Current milestones | **M2b** officer screens and **M2c** admin console: specs merged (#34), and the revision with the owner's answers is in **PR #36**. M2a and M3 are merged |
 | Branches | `docs/m2b-m2c-owner-answers` (PR #36, worktree `.claude/worktrees/specs`). `milestone/M2b-officer-screens` is created from `main` after #36 merges; `milestone/M2c-admin-console` after M2b merges. The tracker is on `docs/progress-tracker` in the main checkout |
-| In flight | Waiting for the owner to merge **PR #36** (the revised specs) and the tracker PR. The M2b and M2c questions are answered (2026-12-13); one new question, M2c Q15, has a default |
+| Launch target | **Phase 1 (M6) in February 2027** (owner, 2026-12-13); 50 to 150 users in year one. M2b, M2c, M4, M5 and M6 remain; the owed external items below are the main schedule risk |
+| In flight | Waiting for the owner to merge **PR #36** (the revised specs) and the tracker PR #37. The M2b and M2c questions are answered (2026-12-13); one new question, M2c Q15, has a default |
 | Next | (1) After #36 merges: M2b.0 (verified facts, shared prerequisite edits including the `helpdesk.answer` grants and the obligatory-day field, `M2B0_SHA`), then the M2b build (`build-milestone`, three stages, portBase 4700, DB slot 8). (2) M2c after M2b merges (M2c.0 adds the guard and import-grant edits; M2c.9 is a DB item on slot 8). (3) M4 spec, with the inputs listed in the 2026-12-13 entries below and in both specs. (4) The owner's answers to M3's 54 open questions (needed for M4) |
 
 ## Architecture (decided 2026-11-30)
@@ -155,6 +156,7 @@ Working rules (agreed 2026-11-30):
 - [ ] DeMolay International member export, and named holders of chapter and national offices
 - [ ] Crimson Pro Cyrillic fallback confirmation, and the jurisdictional logo
 - [ ] Where the enquiry form sends its data
+- [ ] Who the system administrators are (at least two recommended: the last administrator cannot be removed, and only a sysadmin applies registry imports). **Not decided yet** (2026-12-13)
 - [ ] Annual dues amounts and the Foundation Stripe account (Phase 2)
 - [x] Whether the GitHub repository stays public. **Decided 2026-11-30:** private. **Changed 2026-12-12:** public again, so the ruleset is enforced without GitHub Pro.
 
@@ -172,6 +174,7 @@ Working rules (agreed 2026-11-30):
 - **Spec changes** (PR #36): M2b.0 gains the grant edit (with a slot-8 DB test run, because the generated parity tests change) and the obligatory-day prerequisites; M2b.6 is now slug `db` (helpdesk tables plus the event column, replaced event functions and `obligatory_day_events`; seeds `95_helpdesk`, `96_event_days`); M2c.0 gains edits (l) route guards and (m) import grants; M2c is now 9 items. M3.md's seed-gate wording is corrected (M2b question 15).
 - **New question for the owner:** M2c Q15, notify sysadmins when a checked import waits to be applied (default: no).
 - **New working preference:** the owner wants questions about the project now and then, at natural pauses.
+- **Project answers (2026-12-13), in DECISIONS.md "Launch target, scale and contact details" (PR #36, `aac89e1`):** Phase 1 launch target **February 2027**; **50 to 150 users** in year one; **system administrators not named yet** (now an owed item); members rarely share contact details, so **every account keeps its own email and phone** (M3 open question 10 answered).
 - Next: the owner merges #36 and the tracker PR, then M2b.0 and the M2b build.
 
 ### 2026-12-13 (end of session): paused, ready to continue

@@ -26,11 +26,12 @@ Working rules (agreed 2026-11-30):
 
 | | |
 |---|---|
-| Last updated | 2026-12-13 |
-| Current milestones | **M2b** officer screens and **M2c** admin console: specs written, in PR #34 for the owner's review. M2a and M3 are merged |
-| Branches | `docs/m2b-m2c-specs` (PR #34, worktree `.claude/worktrees/specs`). `milestone/M2b-officer-screens` is created from `main` after #34 merges; `milestone/M2c-admin-console` after M2b merges. Tracker worktree `.claude/worktrees/tracker` |
-| In flight | Waiting for the owner: **specs PR #34** and its questions (M2c Q1 "OK to replace sync" gates the import item; M2b Q1–Q2 the seven days' dates and Bulgarian names) |
-| Next | (1) After #34 merges: M2b.0 (verified facts, shared prerequisite edits, `M2B0_SHA`), then the M2b build (`build-milestone`, three stages, portBase 4700, DB slot 8). (2) M2c after M2b merges. (3) M4 spec, with the inputs listed in the 2026-12-13 entries below and in both specs. (4) The owner's answers to M3's 54 open questions and to the M2b and M2c questions |
+| Last updated | 2026-12-13 (owner answers built into the specs) |
+| Current milestones | **M2b** officer screens and **M2c** admin console: specs merged (#34), and the revision with the owner's answers is in **PR #36**. M2a and M3 are merged |
+| Branches | `docs/m2b-m2c-owner-answers` (PR #36, worktree `.claude/worktrees/specs`). `milestone/M2b-officer-screens` is created from `main` after #36 merges; `milestone/M2c-admin-console` after M2b merges. The tracker is on `docs/progress-tracker` in the main checkout |
+| Launch target | **Phase 1 (M6) in February 2027** (owner, 2026-12-13); 50 to 150 users in year one. M2b, M2c, M4, M5 and M6 remain; the owed external items below are the main schedule risk |
+| In flight | Waiting for the owner to merge **PR #36** (the revised specs) and the tracker PR #37. The M2b and M2c questions are answered (2026-12-13); one new question, M2c Q15, has a default |
+| Next | (1) After #36 merges: M2b.0 (verified facts, shared prerequisite edits including the `helpdesk.answer` grants and the obligatory-day field, `M2B0_SHA`), then the M2b build (`build-milestone`, three stages, portBase 4700, DB slot 8). (2) M2c after M2b merges (M2c.0 adds the guard and import-grant edits; M2c.9 is a DB item on slot 8). (3) M4 spec, with the inputs listed in the 2026-12-13 entries below and in both specs. (4) The owner's answers to M3's 54 open questions (needed for M4) |
 
 ## Architecture (decided 2026-11-30)
 
@@ -57,8 +58,8 @@ Working rules (agreed 2026-11-30):
 | M0 | Finish feed editor branch: fix 3 failing tests, content e2e spec, commit, PR | — | **Merged** 2026-11-30 | [#5](https://github.com/kOkO34344/my-demolay-bulgaria/pull/5) |
 | M1 | Foundation: monorepo, CI, branch protection, CSP/HSTS, env hardening, mock out of prod bundle, Sentry EU, CLAUDE.md + `.claude/` agents and workflows | M0 | **Merged** 2026-11-30 | [#6](https://github.com/kOkO34344/my-demolay-bulgaria/pull/6) |
 | M2a | Screens: profile (password change), notifications page and preferences, resources and rituals, My Chapter and directory, members roster | M1 | **Merged** 2026-12-13 (build `wf_5aba202d-e68`) | [#29](https://github.com/kOkO34344/my-demolay-bulgaria/pull/29) (spec part in [#27](https://github.com/kOkO34344/my-demolay-bulgaria/pull/27)) |
-| M2b | Screens: event editor, attendance sheet, seven obligatory days, officer workspace, helpdesk (domain, mock, screens), global search | M1 | **Spec in review** ([milestones/M2b.md](milestones/M2b.md) in #34): 7 items, 3 stages, helpdesk DB item; built first | [#34](https://github.com/kOkO34344/my-demolay-bulgaria/pull/34) (spec) |
-| M2c | Admin console: roles and special assignments, audit log, chapters, translations, DI-export CSV import (replacing "sync") | M1 | **Spec in review** ([milestones/M2c.md](milestones/M2c.md) in #34): 8 items, 3 stages, no DB item; built after M2b merges | [#34](https://github.com/kOkO34344/my-demolay-bulgaria/pull/34) (spec) |
+| M2b | Screens: event editor, attendance sheet, seven obligatory days, officer workspace, helpdesk (domain, mock, screens), global search | M1 | **Spec merged** ([milestones/M2b.md](milestones/M2b.md), #34); owner answers in #36: 7 items, 3 stages, DB item for the helpdesk and the obligatory-day tag; built first | [#34](https://github.com/kOkO34344/my-demolay-bulgaria/pull/34) (spec) |
+| M2c | Admin console: roles and special assignments, audit log, chapters, translations, DI-export CSV import (replacing "sync") | M1 | **Spec merged** ([milestones/M2c.md](milestones/M2c.md), #34); owner answers in #36: 9 items, 3 stages, one DB item (M2c.9, the import apply gate); built after M2b merges | [#34](https://github.com/kOkO34344/my-demolay-bulgaria/pull/34) (spec) |
 | M3 | Supabase core: schema, generated grants, `can()`, RLS, RPCs, audit, storage, auth hooks, fixes for logic bugs 1–9, pgTAP and parity tests | M1 | **Merged** 2026-12-13 (build `wf_39a6e7b7-5c5`) | [#32](https://github.com/kOkO34344/my-demolay-bulgaria/pull/32) (spec in [#28](https://github.com/kOkO34344/my-demolay-bulgaria/pull/28)) |
 | M4 | Supabase repositories + edge functions (codes, email, ritual watermark), e2e on local Supabase, staging live | M2a–c, M3 | Not started | |
 | M5 | Public site (`apps/web`): sections, news from `public_posts`, chapters, programmes, charity, enquiry form with Turnstile, SEO | M1, M3 | Not started | |
@@ -149,18 +150,32 @@ Working rules (agreed 2026-11-30):
 
 **Owed by the product owner / Executive Director:**
 - [ ] Subdomain layout: demolay.bg + my.demolay.bg (recommended)
-- [ ] OK to replace the "sync" engine with a CSV import of the DeMolay International export
+- [x] OK to replace the "sync" engine with a CSV import of the DeMolay International export. **Decided 2026-12-13:** yes.
 - [ ] Signed privacy notice, terms and photo consent, with versions
 - [ ] Retention windows (rejected accounts in the audit log, messages)
 - [ ] DeMolay International member export, and named holders of chapter and national offices
 - [ ] Crimson Pro Cyrillic fallback confirmation, and the jurisdictional logo
 - [ ] Where the enquiry form sends its data
+- [ ] Who the system administrators are (at least two recommended: the last administrator cannot be removed, and only a sysadmin applies registry imports). **Not decided yet** (2026-12-13)
 - [ ] Annual dues amounts and the Foundation Stripe account (Phase 2)
 - [x] Whether the GitHub repository stays public. **Decided 2026-11-30:** private. **Changed 2026-12-12:** public again, so the ruleset is enforced without GitHub Pro.
 
 ---
 
 ## Session log
+
+### 2026-12-13 (later): the owner's answers built into the M2b and M2c specs
+
+- **The owner answered** the questions that change what gets built; the others keep their defaults. Recorded in both specs (questions sections) and in the DECISIONS.md entries for M2b and M2c.
+  - **M2b:** each chapter chooses its own dates for the seven days; the Bulgarian names and the 15 November season start are confirmed; events get an **obligatory-day tag**, with per-chapter progress this year and a chapters overview for national staff; the **Executive Director and the National Coordinator answer helpdesk tickets** (not the National Representative, so `roles.ts` splits their shared grant set; a deviation from the imported matrix, M2b decision 22); minors in the helpdesk: name and chapter, audited (default); staff who may open the roster **search the roster**; new events default to **"all members see who replied"**.
+  - **M2c:** replace sync with the CSV import (owed item ticked); the **Executive Director and the National Secretary may import**; proposed DI columns until a real file arrives; a member who leaves the registry raises an exception; thin admin lists, no overview; audit export with the warning; **read-only Roles tab for `role.read` holders**.
+- **Security finding while applying the answers:** applying an import (and the "map to a position" resolution) gives roles through M3's `internal.apply_mapped_role`, which has no rank check, so a non-sysadmin importer could raise a role, their own included, with a crafted row. The owner chose: **they stage, a sysadmin applies.** New M2c item **M2c.9** (band 80, slot 8, tests `89_registry_*`) adds the `system.manage` gate in SQL; M2c.4 mirrors it in the mock.
+- **The owner merged #34 (specs) and #35 (tracker) at 18:10**, before the revision was pushed, so the revision went to a new branch from `main`: **PR #36** (`docs/m2b-m2c-owner-answers`, `856d49d`, the same change as `cfa40ba` on the old branch).
+- **Spec changes** (PR #36): M2b.0 gains the grant edit (with a slot-8 DB test run, because the generated parity tests change) and the obligatory-day prerequisites; M2b.6 is now slug `db` (helpdesk tables plus the event column, replaced event functions and `obligatory_day_events`; seeds `95_helpdesk`, `96_event_days`); M2c.0 gains edits (l) route guards and (m) import grants; M2c is now 9 items. M3.md's seed-gate wording is corrected (M2b question 15).
+- **New question for the owner:** M2c Q15, notify sysadmins when a checked import waits to be applied (default: no).
+- **New working preference:** the owner wants questions about the project now and then, at natural pauses.
+- **Project answers (2026-12-13), in DECISIONS.md "Launch target, scale and contact details" (PR #36, `aac89e1`):** Phase 1 launch target **February 2027**; **50 to 150 users** in year one; **system administrators not named yet** (now an owed item); members rarely share contact details, so **every account keeps its own email and phone** (M3 open question 10 answered).
+- Next: the owner merges #36 and the tracker PR, then M2b.0 and the M2b build.
 
 ### 2026-12-13 (end of session): paused, ready to continue
 

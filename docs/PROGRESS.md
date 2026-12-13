@@ -178,6 +178,9 @@ Working rules (agreed 2026-11-30):
   - Review: 1 finding (the special-assignments path of the helper untested), confirmed and fixed.
 - **`M2B0_SHA` = `f935fb41640ae4432f7b778556681300bb652627`**, substituted in the M2b.6 `extra` and `checks`.
 - **`build-milestone` running: `wf_b4f10504-c1e`** (three stages, portBase 4700, M2b.6 on slot 8 with `DM_SLOT_TAKEOVER=1` in its DB block, eight lenses, `maxFindingsPerLens` 3, all Sonnet). Slots were down before the run.
+- **Owner asked (2026-12-14):** add "Mark everyone not yet marked as absent" to the attendance sheet: in the M2b.4 spec and DECISIONS (`7028839`, before stage 2 started).
+- **Progress at the owner's check-in:** stage 1 built and integrated cleanly (unit 1251/1251, e2e 109 passed and 0 failed); in stage 2, M2b.5 was built (its tests green), and M2b.4 and M2b.6 were building. Watch item: `e2e/search.spec.ts:124` (desktop, Tab into the header search) failed in M2b.5's worktree and on the branch without its change, but passed at the stage-1 integration, so it is probably flaky.
+- **Orchestrator checklist addition (owner approved 2026-12-14): fix the ConfirmDialog submit bubbling.** `ConfirmDialog` renders a `<form>` in a portal, and React submit events bubble through the React tree to an enclosing form, so confirming Publish (and the other confirm dialogs) in `PostEditor` also runs its Save. Found by the M2b.1 builder, who guarded only the event editor. Fix: `event.stopPropagation()` in ConfirmDialog's `onSubmit`; a ConfirmDialog test (a dialog inside a form does not submit the outer form) and a PostEditor test (confirming Publish does not save). Do it after the workflow, in the milestone branch.
 
 ### 2026-12-13 (later): the owner's answers built into the M2b and M2c specs
 

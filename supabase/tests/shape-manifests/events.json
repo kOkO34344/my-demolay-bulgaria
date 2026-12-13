@@ -1,0 +1,84 @@
+{
+  "entries": [
+    {
+      "kind": "rpc",
+      "name": "list_events",
+      "persona": "u-s12",
+      "sql": "select public.list_events('{}'::jsonb)",
+      "contract": "events",
+      "schema": "eventListSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "list_events (member)",
+      "persona": "u-member",
+      "sql": "select public.list_events('{\"month\":\"2026-06\"}'::jsonb)",
+      "contract": "events",
+      "schema": "eventListSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "get_event",
+      "persona": "u-s12",
+      "sql": "select public.get_event('e2000000-0000-4000-8000-000000000002')",
+      "contract": "events",
+      "schema": "eventViewSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "get_event (member, online event)",
+      "persona": "u-member",
+      "sql": "select public.get_event('e2000000-0000-4000-8000-000000000012')",
+      "contract": "events",
+      "schema": "eventViewSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "get_event (member, national)",
+      "persona": "u-member",
+      "sql": "select public.get_event('e2000000-0000-4000-8000-000000000011')",
+      "contract": "events",
+      "schema": "eventViewSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "event_participants",
+      "persona": "u-s12",
+      "sql": "select public.event_participants('e2000000-0000-4000-8000-000000000002')",
+      "contract": "events",
+      "schema": "eventParticipantSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "event_participants (member)",
+      "persona": "u-member",
+      "sql": "select public.event_participants('e2000000-0000-4000-8000-000000000001')",
+      "contract": "events",
+      "schema": "eventParticipantSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "event_attendance_sheet",
+      "persona": "u-officer",
+      "sql": "select public.event_attendance_sheet('e2000000-0000-4000-8000-000000000008')",
+      "contract": "events",
+      "schema": "eventAttendanceRowSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "rsvp_set",
+      "persona": "u-member",
+      "sql": "select public.rsvp_set('e2000000-0000-4000-8000-000000000002', 'maybe') from (select set_config('dm.test_now', '2026-06-01T09:00:00Z', true)) c",
+      "contract": "events",
+      "schema": "rsvpResultSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "add_event_note",
+      "persona": "u-s12",
+      "sql": "select public.add_event_note('e2000000-0000-4000-8000-000000000002', 'Shape check note.')",
+      "contract": "events",
+      "schema": "eventNoteSchema"
+    }
+  ]
+}

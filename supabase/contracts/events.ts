@@ -1,0 +1,155 @@
+import { z } from 'zod';
+
+import { personRefSchema } from './foundation';
+
+/**
+ * Events contracts: exact key sets (`*_FIELDS`) and strict zod schemas the shape check parses RPC output
+ * with. The TS domain types are not edited in M3; the differences from them are overrides (M4 prerequisites):
+ *  - `translations` carries a locale key only when that locale has text (partial per locale);
+ *  - `imageUrl` and `organizer.avatarUrl` hold storage paths until M4 swaps in signed URLs;
+ *  - `location.url` is null for callers who may not see the meeting link;
+ *  - the `.ics` builder and `eventReadyIssues` stay client side (M4).
+ */
+
+export const EVENT_VIEW_FIELDS = [
+  'id',
+  'status',
+  'scope',
+  'chapterId',
+  'category',
+  'translations',
+  'translationStatus',
+  'startsAt',
+  'endsAt',
+  'registrationDeadline',
+  'location',
+  'organizerId',
+  'capacity',
+  'participantVisibility',
+  'notes',
+  'cancelledReason',
+  'cancelledAt',
+  'publishedAt',
+  'imageUrl',
+  'createdBy',
+  'createdAt',
+  'updatedAt',
+  'organizer',
+  'chapterName',
+  'myRsvp',
+  'totals',
+] as const;
+export const EVENT_TOTALS_FIELDS = [
+  'going',
+  'maybe',
+  'notGoing',
+  'capacity',
+  'spotsLeft',
+  'isFull',
+] as const;
+export const EVENT_PARTICIPANT_FIELDS = ['person', 'chapterId', 'status', 'respondedAt'] as const;
+export const EVENT_ATTENDANCE_SHEET_FIELDS = ['person', 'chapterId', 'rsvp', 'record'] as const;
+export const EVENT_NOTE_FIELDS = ['id', 'authorId', 'body', 'createdAt'] as const;
+
+const id = z.string().regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
+const isoDateTime = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
+const localized = z.strictObject({ en: z.string(), bg: z.string() });
+const translationText = z.strictObject({
+  title: z.string(),
+  summary: z.string(),
+  description: z.string(),
+});
+const translationStatus = z.enum(['missing', 'needs_review', 'reviewed']);
+const rsvpStatus = z.enum(['going', 'maybe', 'not_going']);
+
+export const eventTotalsSchema = z.strictObject({
+  going: z.number().int(),
+  maybe: z.number().int(),
+  notGoing: z.number().int(),
+  capacity: z.number().int().nullable(),
+  spotsLeft: z.number().int().nullable(),
+  isFull: z.boolean(),
+});
+
+export const eventNoteSchema = z.strictObject({
+  id,
+  authorId: id,
+  body: z.string().min(1),
+  createdAt: isoDateTime,
+});
+
+export const eventViewSchema = z.strictObject({
+  id,
+  status: z.enum(['draft', 'published', 'cancelled']),
+  scope: z.enum(['national', 'chapter']),
+  chapterId: id.nullable(),
+  category: z.enum([
+    'meeting',
+    'ceremony',
+    'service',
+    'social',
+    'education',
+    'fundraiser',
+    'conference',
+    'sports',
+  ]),
+  translations: z.strictObject({
+    en: translationText.optional(),
+    bg: translationText.optional(),
+  }),
+  translationStatus: z.strictObject({ en: translationStatus, bg: translationStatus }),
+  startsAt: isoDateTime,
+  endsAt: isoDateTime,
+  registrationDeadline: isoDateTime.nullable(),
+  location: z.strictObject({
+    name: localized,
+    address: localized,
+    online: z.boolean(),
+    url: z.string().nullable(),
+  }),
+  organizerId: id,
+  capacity: z.number().int().nullable(),
+  participantVisibility: z.enum(['members', 'organizers']),
+  notes: z.array(eventNoteSchema),
+  cancelledReason: z.string().nullable(),
+  cancelledAt: isoDateTime.nullable(),
+  publishedAt: isoDateTime.nullable(),
+  imageUrl: z.string().nullable(),
+  createdBy: id,
+  createdAt: isoDateTime,
+  updatedAt: isoDateTime,
+  organizer: personRefSchema,
+  chapterName: localized.nullable(),
+  myRsvp: rsvpStatus.nullable(),
+  totals: eventTotalsSchema,
+});
+
+export const eventListSchema = z.strictObject({
+  items: z.array(eventViewSchema),
+  total: z.number().int(),
+});
+
+export const rsvpResultSchema = z.strictObject({ status: rsvpStatus, totals: eventTotalsSchema });
+
+export const eventParticipantSchema = z.strictObject({
+  person: personRefSchema,
+  chapterId: id,
+  status: rsvpStatus,
+  respondedAt: isoDateTime,
+});
+
+export const eventAttendanceRowSchema = z.strictObject({
+  person: personRefSchema,
+  chapterId: id,
+  rsvp: rsvpStatus.nullable(),
+  record: z
+    .strictObject({
+      id: z.string(),
+      eventId: id,
+      userId: id,
+      status: z.enum(['present', 'absent', 'excused']),
+      recordedBy: id,
+      recordedAt: isoDateTime,
+    })
+    .nullable(),
+});

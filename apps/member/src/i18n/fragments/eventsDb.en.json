@@ -1,0 +1,10 @@
+{
+  "eventsDb": {
+    "errors": {
+      "invalidImagePath": "This image location is not valid for this event.",
+      "invalidTransition": "This event can't be changed in its current state.",
+      "moveBlocked": "An event with organizer notes or recorded attendance can't be moved to another chapter.",
+      "notReady": "Complete the highlighted details in both languages before publishing this event."
+    }
+  }
+}

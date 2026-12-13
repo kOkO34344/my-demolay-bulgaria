@@ -290,3 +290,12 @@ Answers from the product owner (2026-12-13); open to correction by the product o
 2. **Scale: 50 to 150 users in the first year** (members, parents and advisors together). Admin screens page at 25 rows and need no bulk tools beyond the registry import; the Supabase and Vercel plans are sized for this.
 3. **System administrators are not named yet.** At least two are recommended: the database refuses to lock or demote the last administrator, and only a system administrator applies a registry import (M2c decision 26).
 4. **Every account has its own email and phone** (M3 open question 10). Parents and children rarely share contact details, so Supabase Auth's unique email and phone rules stand; no shared phone is stored outside `auth.users`.
+
+## 2026-12-14: M2b.0 build
+
+Choices made while doing the M2b.0 prerequisite edits; open to correction by the product owner.
+
+1. **Help sits directly before Profile in the navigation.** `NAV_ITEMS` order: home, news, events, chapter, resources, notifications, officerWorkspace, content, members, invitations, verification, helpdeskQueue, admin, helpdesk, profile, more. The sidebar groups items by their group, so Help shows in the account group.
+2. **The phone More page gets an account section** (built by M2b.3, which owns `MorePage.tsx`). Today the More page renders only the main and workspace groups, so Help (account group) would never appear on phones. The alternative, moving Help to the main group, was not chosen because the account group is where members look for personal help and settings.
+3. **Test helper:** `signInAsCustom` leaves a kind of row (roles or special assignments) as seeded when that option is omitted, and `roles: []` gives a subject with no roles; custom roles are stored as manual assignments.
+4. **Seed tags:** the mock event seed carries the obligatory day as an optional `day` field on the seed spec. Only the three events named in the spec are tagged.

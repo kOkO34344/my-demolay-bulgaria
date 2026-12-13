@@ -27,10 +27,10 @@ Working rules (agreed 2026-11-30):
 | | |
 |---|---|
 | Last updated | 2026-12-13 |
-| Current milestones | **M2a** member screens (PR #29, waiting for the owner) and **M3** Supabase core (built green; orchestrator checklist next) |
-| Branches | `milestone/M2a-member-screens` (PR #29) and `milestone/M3-supabase-core` (PR #28, opened by the owner; it becomes the M3 PR once built). Integration worktrees `.claude/worktrees/milestone-M2a` and `.claude/worktrees/milestone-M3` |
-| In flight | **Paused by the owner.** The M3 build `wf_39a6e7b7-5c5` finished green overnight; its result is on the local `milestone/M3-supabase-core` (`946956c`), **not pushed**, so #28 still shows only the spec. Waiting for the owner: **M2a PR #29** and tracker PR #30. Please do not merge #28 until the M3 checklist is done |
-| Next | (1) M3 orchestrator checklist (spec, "Orchestrator checklist" > After the workflow): slot-7 double reset and test, `check:bundle`, the migration-edit check, slots 0 and 1 side by side, the orchestrator review, and an extra look at the loosened `10_privileges` test 4. Then push and fill in #28's description. (2) After #29 merges: merge `main` into the M3 branch (DECISIONS.md append conflict expected). (3) M2b and M2c specs |
+| Current milestones | **M2a** member screens (PR #29, conflict fixed, ready to merge) and **M3** Supabase core (built green; orchestrator checklist next) |
+| Branches | `milestone/M2a-member-screens` (PR #29) and `milestone/M3-supabase-core` (its first PR, #28, merged the spec and decisions only; the build goes in a new PR). Integration worktrees `.claude/worktrees/milestone-M2a` and `.claude/worktrees/milestone-M3` |
+| In flight | The owner merged #28 and #30 on 2026-12-13. #28 carried only the M3 spec and decisions: the M3 build `wf_39a6e7b7-5c5` is still local on `milestone/M3-supabase-core` (`946956c`), **not pushed**. #29 conflicted with that merge in DECISIONS.md; fixed in `8e71ec4`, all checks green. Waiting for the owner: **merge M2a PR #29** |
+| Next | (1) M3 orchestrator checklist (spec, "Orchestrator checklist" > After the workflow): slot-7 double reset and test, `check:bundle`, the migration-edit check, slots 0 and 1 side by side, the orchestrator review, and an extra look at the loosened `10_privileges` test 4. Then push and open a **new** M3 PR (milestone, checks, DECISIONS entries, spike findings and limits). (2) After #29 merges: merge `main` into the M3 branch first (DECISIONS.md append conflict expected: keep main's text, append nothing new). (3) M2b and M2c specs |
 
 ## Architecture (decided 2026-11-30)
 
@@ -59,7 +59,7 @@ Working rules (agreed 2026-11-30):
 | M2a | Screens: profile (password change), notifications page and preferences, resources and rituals, My Chapter and directory, members roster | M1 | **PR open** 2026-12-12: build `wf_5aba202d-e68` green, orchestrator checklist done | [#29](https://github.com/kOkO34344/my-demolay-bulgaria/pull/29) (spec part merged in [#27](https://github.com/kOkO34344/my-demolay-bulgaria/pull/27)) |
 | M2b | Screens: event editor, attendance sheet, seven obligatory days, officer workspace, helpdesk (domain, mock, screens), global search | M1 | Not started | |
 | M2c | Admin console: roles and special assignments, audit log, chapters, translations, DI-export CSV import (replacing "sync") | M1 | Not started | |
-| M3 | Supabase core: schema, generated grants, `can()`, RLS, RPCs, audit, storage, auth hooks, fixes for logic bugs 1–9, pgTAP and parity tests | M1 | **Built** (`wf_39a6e7b7-5c5`, green 2026-12-13); orchestrator checklist next, not pushed; spec committed ([milestones/M3.md](milestones/M3.md)) | [#28](https://github.com/kOkO34344/my-demolay-bulgaria/pull/28) |
+| M3 | Supabase core: schema, generated grants, `can()`, RLS, RPCs, audit, storage, auth hooks, fixes for logic bugs 1–9, pgTAP and parity tests | M1 | **Built** (`wf_39a6e7b7-5c5`, green 2026-12-13); orchestrator checklist next, not pushed; spec merged ([milestones/M3.md](milestones/M3.md)) | spec merged in [#28](https://github.com/kOkO34344/my-demolay-bulgaria/pull/28); build PR to open |
 | M4 | Supabase repositories + edge functions (codes, email, ritual watermark), e2e on local Supabase, staging live | M2a–c, M3 | Not started | |
 | M5 | Public site (`apps/web`): sections, news from `public_posts`, chapters, programmes, charity, enquiry form with Turnstile, SEO | M1, M3 | Not started | |
 | M6 | Launch readiness (Phase 1 gate): GDPR export and erase, retention, backups, security scan, RLS attack run, data import, cutover, testers | M4, M5 | Not started | |
@@ -158,6 +158,14 @@ Working rules (agreed 2026-11-30):
 ---
 
 ## Session log
+
+### 2026-12-13: #28 and #30 merged; #29's conflict fixed
+
+- The owner merged **#28** (the M3 spec and its decisions entry; the M3 build was not pushed, so none of it went in) and **#30** (tracker).
+- **#29** then conflicted in `docs/DECISIONS.md`, because both sides had appended a section at the end. Merged `main` into `milestone/M2a-member-screens` (`8e71ec4`) and kept both, in date order: the M3 Supabase core entry (2026-12-02) unchanged, then the M2a build entry (2026-12-12). Nothing on `main` changed; the merge brought in only docs.
+- Checks on `8e71ec4`: typecheck, lint (0 warnings) and format:check pass; **998/998 unit (71 files)**; **76/76 e2e**. CI on `8e71ec4`: `quality`, `e2e` and `bundle` pass. The PR is mergeable and waits only for the owner's approval.
+- **For the owner:** two decisions now disagree. M2a decision 1 (phone-change codes last 30 minutes and allow 5 attempts) says the Supabase side should match the mock. M3 decision 20 drops the SQL phone-change code and uses GoTrue's own confirmed flow, which has its own expiry and attempt limits. Proposed: keep GoTrue's flow and set its OTP expiry to 30 minutes in M4. Open to correction by the product owner.
+- Next: the owner merges #29. Then the M3 orchestrator checklist, merging `main` into the M3 branch, and a new M3 PR.
 
 ### 2026-12-13: M3 build finished green (recorded only; the owner paused the session)
 

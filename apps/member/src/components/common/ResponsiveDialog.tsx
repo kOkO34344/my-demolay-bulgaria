@@ -25,6 +25,8 @@ import {
 import { useIsDesktop } from '@/lib/hooks';
 import { cn } from '@/lib/utils';
 
+import { useReturnFocus } from './useReturnFocus';
+
 const DIALOG_WIDTH = {
   sm: 'sm:max-w-md',
   md: 'sm:max-w-lg',
@@ -64,6 +66,7 @@ export function ResponsiveDialog({
 }: ResponsiveDialogProps) {
   const { t } = useTranslation();
   const isDesktop = useIsDesktop();
+  const returnFocus = useReturnFocus();
 
   if (isDesktop) {
     return (
@@ -71,6 +74,7 @@ export function ResponsiveDialog({
         {trigger ? <DialogTrigger asChild>{trigger}</DialogTrigger> : null}
         <DialogContent
           className={cn(DIALOG_WIDTH[size], className)}
+          {...returnFocus}
           {...(description ? {} : { 'aria-describedby': undefined })}
         >
           <DialogHeader>
@@ -85,10 +89,14 @@ export function ResponsiveDialog({
   }
 
   return (
-    <Drawer open={open} onOpenChange={onOpenChange}>
+    // autoFocus: vaul leaves focus on the page behind by default, so the sheet's focus trap never
+    // engaged and Tab walked the page underneath.
+    // eslint-disable-next-line jsx-a11y/no-autofocus -- vaul's Root option: moves focus into the open modal sheet, as Radix dialogs do; not page-load autofocus
+    <Drawer open={open} onOpenChange={onOpenChange} autoFocus>
       {trigger ? <DrawerTrigger asChild>{trigger}</DrawerTrigger> : null}
       <DrawerContent
         className={cn('max-h-[92dvh]', className)}
+        {...returnFocus}
         {...(description ? {} : { 'aria-describedby': undefined })}
       >
         <DrawerHeader className="relative pr-14">

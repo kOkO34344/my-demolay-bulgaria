@@ -3,7 +3,6 @@ import { z } from 'zod';
 import { vmsg } from '@/i18n/validation';
 
 import {
-  ACCOUNT_STATUSES,
   ENTITY_TYPES,
   NOTIFICATION_CATEGORIES,
   DIGEST_FREQUENCIES,
@@ -28,27 +27,36 @@ import {
 export const PHONE_PATTERN = /^\+?[0-9][0-9 ()-]{5,19}$/;
 
 /**
- * Own-profile update. Only bio, avatar, phone and privacy settings exist in the schema — anything
+ * Own-profile update. Only bio, avatar and privacy settings exist in the schema — anything
  * else (chapter, imported position, role, scope) is stripped, so it can never be changed by a member.
  */
 export const ownProfileUpdateSchema = z.object({
   bio: optionalText(LIMITS.bio).nullable().optional(),
   avatarUrl: imageUrlSchema.nullable().optional(),
-  phone: z
-    .string()
-    .trim()
-    .regex(PHONE_PATTERN, { error: 'messages.validation.phoneFormat' })
-    .nullable()
-    .optional(),
   privacy: z
     .object({ showInDirectory: z.boolean().optional(), allowMessages: z.boolean().optional() })
     .optional(),
 });
 
+/** A phone change is requested with the new number (it cannot be cleared: the number is mandatory). */
+export const phoneChangeRequestSchema = z.object({
+  phone: z.string().trim().regex(PHONE_PATTERN, { error: 'messages.validation.phoneFormat' }),
+});
+
+export const phoneChangeConfirmSchema = z.object({
+  code: z
+    .string()
+    .trim()
+    .regex(/^\d{6}$/, { error: 'validation.invalidCode' }),
+});
+
+/** Status changes accept a shorter reason than other audited actions (5 to 300 characters). */
+export const STATUS_REASON_MAX_LENGTH = 300;
+
 export const memberStatusChangeSchema = z.object({
   userId: idSchema,
-  status: z.enum(ACCOUNT_STATUSES, { error: 'validation.selectOption' }),
-  reason: requiredText(LIMITS.reason, MIN_REASON_LENGTH),
+  status: z.enum(['active', 'suspended', 'expelled'], { error: 'validation.selectOption' }),
+  reason: requiredText(STATUS_REASON_MAX_LENGTH, MIN_REASON_LENGTH),
 });
 
 /** Verification decision: rejecting needs a reason (it is audited); approving does not. */

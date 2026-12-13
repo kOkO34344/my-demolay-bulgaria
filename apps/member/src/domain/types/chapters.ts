@@ -32,10 +32,19 @@ export interface Chapter {
 export interface ChapterDetail extends Chapter {
   /** Officers and advisors (privacy-safe entries). */
   leaders: DirectoryEntry[];
+  /**
+   * Total accounts for subjects with `chapter.directory.read` in this chapter; the number of
+   * active members for everyone else (so "members minus active members" reveals nothing).
+   */
   memberCount: number;
 }
 
-/** Operational summary per chapter for national roles (no vanity metrics). */
+/**
+ * Operational summary per chapter (no vanity metrics). `activeMemberCount`, `leaderCount` and
+ * `upcomingEventCount` go to every reader of the chapter. The other fields are reduced for subjects
+ * without `chapter.directory.read` in that chapter: `memberCount` equals `activeMemberCount` and
+ * the nullable fields are `null`.
+ */
 export interface ChapterSummary {
   chapterId: ID;
   name: LocalizedText;
@@ -44,8 +53,8 @@ export interface ChapterSummary {
   activeMemberCount: number;
   leaderCount: number;
   upcomingEventCount: number;
-  publishedAnnouncementCount30d: number;
-  pendingApprovalCount: number;
+  publishedAnnouncementCount30d: number | null;
+  pendingApprovalCount: number | null;
   lastActivityAt: ISODateTime | null;
 }
 

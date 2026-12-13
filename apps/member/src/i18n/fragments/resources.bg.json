@@ -1,0 +1,98 @@
+{
+  "resources": {
+    "description": "Документи, бланки и ритуали за членове и ръководители.",
+    "add": "Нов ресурс",
+    "filters": {
+      "searchLabel": "Търсене в ресурсите",
+      "searchPlaceholder": "Търсете ресурси…",
+      "category": "Категория",
+      "allCategories": "Всички категории",
+      "language": "Език",
+      "allLanguages": "Всички езици",
+      "scope": "Обхват",
+      "allScopes": "Национални и на отделения",
+      "scopeNational": "Само национални",
+      "scopeChapter": "Само на отделение",
+      "showArchived": "Показвай архивираните"
+    },
+    "resultCount_one": "{{count}} ресурс",
+    "resultCount_other": "{{count}} ресурса",
+    "empty": {
+      "title": "Все още няма ресурси",
+      "description": "Тук се показват документите и бланките, които можете да четете."
+    },
+    "ritualsNote": "Ритуалите са с ограничен достъп. Когато изтеглянията станат реални (в по-късен етап), всеки файл ще бъде маркиран с името на човека, който го изтегля.",
+    "badges": {
+      "leadership": "Само за ръководството",
+      "restricted": "Ограничен достъп",
+      "archived": "Архивиран",
+      "needsReview": "Чака преглед"
+    },
+    "card": {
+      "uploadedBy": "Добавен от {{name}}",
+      "updated": "Обновен на {{date}}",
+      "version": "Версия {{version}}",
+      "national": "Национален",
+      "downloads_one": "{{count}} изтегляне",
+      "downloads_other": "{{count}} изтегляния",
+      "download": "Изтегли",
+      "downloadLabel": "Изтегли {{title}}, {{fileName}}, {{size}}",
+      "edit": "Редактирай",
+      "editLabel": "Редактирай {{title}}",
+      "archive": "Архивирай",
+      "archiveLabel": "Архивирай {{title}}",
+      "restore": "Възстанови",
+      "restoreLabel": "Възстанови {{title}}"
+    },
+    "toasts": {
+      "downloaded": "Демонстрационно изтегляне: нищо не е прехвърлено.",
+      "downloadedWatermarked": "Маркиран за {{name}} (демо). Нищо не е прехвърлено.",
+      "created": "Ресурсът е добавен.",
+      "updated": "Ресурсът е запазен.",
+      "archived": "Ресурсът е архивиран.",
+      "restored": "Ресурсът е възстановен."
+    },
+    "archive": {
+      "title": "Да архивирате ли този ресурс?",
+      "description": "„{{title}}“ се скрива от читателите. Можете да го възстановите по-късно.",
+      "confirm": "Архивирай"
+    },
+    "restore": {
+      "title": "Да възстановите ли този ресурс?",
+      "description": "„{{title}}“ отново става видим за читателите.",
+      "confirm": "Възстанови"
+    },
+    "form": {
+      "createTitle": "Нов ресурс",
+      "editTitle": "Редакция на ресурс",
+      "description": "Записват се само името, размерът и видът на файла. В демото нищо не се качва.",
+      "english": "Английски",
+      "bulgarian": "Български",
+      "title": "Заглавие",
+      "descriptionField": "Описание",
+      "category": "Категория",
+      "fileLanguage": "Език на файла",
+      "chapter": "Отделение",
+      "visibility": "Кой може да го чете",
+      "visibilityAll": "Всички членове",
+      "visibilityLeadership": "Само ръководството",
+      "version": "Версия",
+      "versionHint": "Например 1.0 или 2.1.3.",
+      "file": "Файл",
+      "fileHint": "Не включвайте името на непълнолетен в името на файла.",
+      "currentFile": "Избран файл: {{fileName}} ({{size}})",
+      "noFile": "Не е избран файл.",
+      "save": "Запази",
+      "create": "Добави ресурс",
+      "saving": "Запазване…"
+    },
+    "errors": {
+      "unknownExtension": "Този вид файл не се приема. Използвайте PDF, Word, Excel, PowerPoint, изображение, ZIP, MP4 или текст.",
+      "fileName": "Името на файла не трябва да съдържа наклонени черти или управляващи знаци.",
+      "fileRequired": "Изберете файл."
+    },
+    "audit": {
+      "downloaded": "Изтегли ритуала „{{title}}“"
+    }
+  }
+}

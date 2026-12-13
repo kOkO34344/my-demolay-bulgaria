@@ -23,19 +23,12 @@ import {
   requireSubject,
   simulateLatency,
   subjectForSession,
-  type MemberRecord,
 } from '@/data/store';
-import type {
-  CurrentMember,
-  DemoPersonaId,
-  ID,
-  PasswordResetTicket,
-  Session,
-  Subject,
-} from '@/domain';
+import type { DemoPersonaId, ID, PasswordResetTicket, Session, Subject } from '@/domain';
 import { clock } from '@/lib/clock';
 
 import { oneTimeCode } from '../helpers';
+import { toCurrentMember } from '../services/views';
 
 /**
  * Mock authentication (OWNED BY THE CORE TEAM).
@@ -58,12 +51,6 @@ function findCredentialByUsername(username: string) {
   return db.find('credentials', (c) => normalize(c.username) === wanted)[0];
 }
 
-function toCurrentMember(record: MemberRecord, userId: ID): CurrentMember {
-  const account = db.require('users', userId, 'user');
-  const { id: _id, private: privateFields, ...profile } = record;
-  return { ...profile, account, private: privateFields };
-}
-
 /** Builds the Session DTO for a signed-in user (also used by test utilities). */
 export function buildSessionForUser(userId: ID): Session {
   const record = getSessionRecord();
@@ -76,7 +63,7 @@ export function buildSessionForUser(userId: ID): Session {
   const demoEnabled = isDemoModeEnabled();
   return {
     user,
-    member: toCurrentMember(member, userId),
+    member: toCurrentMember(member),
     assignments: assignmentsFor(userId),
     specialAssignments: db.find('specialAssignments', (sa) => sa.userId === userId),
     subject: requireSubjectFor(sessionRecord),
@@ -168,6 +155,7 @@ export function createMockAuthRepository(): AuthRepository {
       const user = db.require('users', userId, 'user');
       if (user.status === 'suspended') throw new ForbiddenError('account_suspended');
       if (user.status === 'pending') throw new ForbiddenError('account_pending');
+      if (user.status === 'expelled') throw new ForbiddenError('account_expelled');
 
       const now = clock.nowIso();
       db.transaction(() => {

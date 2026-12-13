@@ -24,9 +24,10 @@ Phase 1 (identity and content). "Backend" is the mock repository layer in `src/d
 | Home | n/a | Done: greeting, key dates, latest news |
 | Feed with approval flow | Done: draft → submitted → published, audiences national, Europe, chapter and several chapters, photos, public news page request with adult sign-off for authors under 18 | Done: feed (with a Europe filter), post page with photos, `/content` (to review, my posts, all posts) and the editor at `/content/new` and `/content/<id>/edit` |
 | Calendar | Done: events with RSVP and attendance | Reading and RSVP done (list, event, add to calendar). Editor and attendance sheet not yet |
-| Documents and rituals | Done: resources by category, with rituals restricted | Not yet |
-| Member directory and chapter pages | Done | Not yet |
+| Documents and rituals | Done: resources by category, with rituals restricted (national uploaders only), atomic download count, ritual downloads audited | Done: `/resources` (library by category, filters in the URL, add, edit, archive and restore for uploaders) |
+| Member directory and chapter pages | Done: staff-only roster, directory without contact details, reduced chapter summaries for members | Done: `/chapter` (My Chapter, leaders, directory, chapter switcher for national roles) and `/members` (roster, member drawer, audited status changes) |
 | Administration console and audit log | Done | Not yet |
+| Profile and notifications | Done: verified phone change, password change, notification preferences (account notices cannot be switched off in the app) | Done: `/profile` (details, phone, privacy, password, consents) and `/notifications` (list, filters, preferences) |
 | Signup, verification queue, consent capture | Done: email and phone codes (simulated), consents with version and time, automatic checks, approve or reject with audit | Done: `/signup` and `/verification` |
 | Invitations by administrators and officers | Done: link instead of email code, pre-approved when the inviter may approve accounts | Done: `/invitations` and `/invite/<token>` |
 | Onboarding questionnaire | Done: questions by member type, age band from date of birth, totals for planners | Done: `/onboarding` after first sign-in, Home reminder, audience panel on Events for planners |

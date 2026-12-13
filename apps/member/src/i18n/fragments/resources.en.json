@@ -1,0 +1,98 @@
+{
+  "resources": {
+    "description": "Documents, forms and rituals for members and leaders.",
+    "add": "New resource",
+    "filters": {
+      "searchLabel": "Search resources",
+      "searchPlaceholder": "Search resources…",
+      "category": "Category",
+      "allCategories": "All categories",
+      "language": "Language",
+      "allLanguages": "All languages",
+      "scope": "Scope",
+      "allScopes": "National and chapter",
+      "scopeNational": "National only",
+      "scopeChapter": "Chapter only",
+      "showArchived": "Show archived"
+    },
+    "resultCount_one": "{{count}} resource",
+    "resultCount_other": "{{count}} resources",
+    "empty": {
+      "title": "No resources yet",
+      "description": "Documents and forms that you can read appear here."
+    },
+    "ritualsNote": "Rituals are restricted. When downloads are real (a later milestone), every file will be watermarked with the name of the person who downloads it.",
+    "badges": {
+      "leadership": "Leadership only",
+      "restricted": "Restricted",
+      "archived": "Archived",
+      "needsReview": "Needs review"
+    },
+    "card": {
+      "uploadedBy": "Added by {{name}}",
+      "updated": "Updated {{date}}",
+      "version": "Version {{version}}",
+      "national": "National",
+      "downloads_one": "{{count}} download",
+      "downloads_other": "{{count}} downloads",
+      "download": "Download",
+      "downloadLabel": "Download {{title}}, {{fileName}}, {{size}}",
+      "edit": "Edit",
+      "editLabel": "Edit {{title}}",
+      "archive": "Archive",
+      "archiveLabel": "Archive {{title}}",
+      "restore": "Restore",
+      "restoreLabel": "Restore {{title}}"
+    },
+    "toasts": {
+      "downloaded": "Demo download: nothing was transferred.",
+      "downloadedWatermarked": "Watermarked for {{name}} (demo). Nothing was transferred.",
+      "created": "Resource added.",
+      "updated": "Resource saved.",
+      "archived": "Resource archived.",
+      "restored": "Resource restored."
+    },
+    "archive": {
+      "title": "Archive this resource?",
+      "description": "“{{title}}” is hidden from readers. You can restore it later.",
+      "confirm": "Archive"
+    },
+    "restore": {
+      "title": "Restore this resource?",
+      "description": "“{{title}}” becomes visible to readers again.",
+      "confirm": "Restore"
+    },
+    "form": {
+      "createTitle": "New resource",
+      "editTitle": "Edit resource",
+      "description": "Only the name, size and type of the file are recorded. Nothing is uploaded in the demo.",
+      "english": "English",
+      "bulgarian": "Bulgarian",
+      "title": "Title",
+      "descriptionField": "Description",
+      "category": "Category",
+      "fileLanguage": "Language of the file",
+      "chapter": "Chapter",
+      "visibility": "Who can read it",
+      "visibilityAll": "All members",
+      "visibilityLeadership": "Leadership only",
+      "version": "Version",
+      "versionHint": "For example 1.0 or 2.1.3.",
+      "file": "File",
+      "fileHint": "Do not put a minor's name in a file name.",
+      "currentFile": "Selected file: {{fileName}} ({{size}})",
+      "noFile": "No file chosen.",
+      "save": "Save",
+      "create": "Add resource",
+      "saving": "Saving…"
+    },
+    "errors": {
+      "unknownExtension": "This file type is not accepted. Use PDF, Word, Excel, PowerPoint, an image, ZIP, MP4 or text.",
+      "fileName": "The file name must not contain slashes or control characters.",
+      "fileRequired": "Choose a file."
+    },
+    "audit": {
+      "downloaded": "Downloaded the ritual “{{title}}”"
+    }
+  }
+}

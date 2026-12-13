@@ -1,4 +1,5 @@
 import type {
+  AccountStatus,
   Announcement,
   Audience,
   AudienceScope,
@@ -81,6 +82,11 @@ export function bindPolicy(subject: Subject | null) {
     canInvite: (chapterId: ID) => policy.canInvite(subject, chapterId),
     canInviteAnywhere: () => policy.canInviteAnywhere(subject),
     canManageMember: (member: MemberRef) => policy.canManageMember(subject, member),
+    canChangeMemberStatus: (
+      member: MemberRef & { status: AccountStatus },
+      assignments: ReadonlyArray<{ role: Role }>,
+      nextStatus: AccountStatus,
+    ) => policy.canChangeMemberStatus(subject, member, assignments, nextStatus),
     canViewDirectory: (chapterId: ID) => policy.canViewDirectory(subject, chapterId),
     canViewRoster: (chapterId: ID) => policy.canViewRoster(subject, chapterId),
     canUpdateChapter: (chapterId: ID) => policy.canUpdateChapter(subject, chapterId),

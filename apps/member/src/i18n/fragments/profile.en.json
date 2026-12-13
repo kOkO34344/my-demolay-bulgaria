@@ -1,0 +1,133 @@
+{
+  "profile": {
+    "description": "Your details, privacy, password and consents.",
+    "errorTitle": "We could not load your profile",
+    "readOnly": "Your profile is read-only. You cannot change it at the moment.",
+    "summary": {
+      "title": "About you",
+      "chapter": "Chapter",
+      "position": "Position",
+      "demId": "DeMolay ID",
+      "memberSince": "Member since",
+      "memberType": "Member type",
+      "role": "Role",
+      "linkedChildren": "Your children",
+      "notEditable": "Your chapter, position, role and member type are managed by your chapter and cannot be changed here."
+    },
+    "personal": {
+      "title": "Personal details",
+      "description": "Your bio and photo are shown to the members of your chapter.",
+      "email": "Email",
+      "birthDate": "Date of birth",
+      "bio": {
+        "label": "About me",
+        "description": "Up to {{max}} characters.",
+        "counter": "{{count}} of {{max}} characters"
+      },
+      "avatar": {
+        "label": "Profile photo",
+        "choose": "Choose a photo",
+        "change": "Change photo",
+        "remove": "Remove photo",
+        "note": "Your photo is visible to the members of your chapter. It is cropped to a square and resized to 256 px, and its metadata is removed.",
+        "requirements": "JPEG, PNG or WebP, up to 5 MB.",
+        "noConsent": "Photo upload is off because there is no photo consent on your account. Ask your chapter secretary to record it.",
+        "preview": "New photo selected. Save to keep it.",
+        "removed": "The photo will be removed when you save.",
+        "errors": {
+          "type": "Choose a JPEG, PNG or WebP image.",
+          "size": "This image is larger than 5 MB.",
+          "decode": "This image could not be read. Try another one.",
+          "tooLarge": "This image is too large even after resizing. Try another one."
+        }
+      },
+      "save": "Save changes",
+      "saving": "Saving",
+      "saved": "Your profile was saved.",
+      "unchanged": "No changes to save."
+    },
+    "phone": {
+      "title": "Phone number",
+      "description": "Your phone number is required. A new number takes effect only after you confirm it with a code.",
+      "current": "Current number",
+      "none": "No number on file",
+      "verified": "Verified",
+      "verifiedOn": "Verified on",
+      "newLabel": "New phone number",
+      "request": "Send a code",
+      "requesting": "Sending",
+      "requested": "A code was sent to the new number.",
+      "pendingTitle": "Waiting for confirmation",
+      "pendingNumber": "New number: {{phone}}",
+      "pendingHint": "Your current number stays verified until you confirm the new one.",
+      "demoCode": "Demo code: {{code}}",
+      "demoNote": "In this prototype no SMS is sent, so the code is shown here.",
+      "codeLabel": "Confirmation code",
+      "codeDescription": "The 6-digit code. You can paste it.",
+      "confirm": "Confirm number",
+      "confirming": "Confirming",
+      "confirmed": "Your phone number was changed and verified.",
+      "attemptsLeft_one": "{{count}} attempt left.",
+      "attemptsLeft_other": "{{count}} attempts left.",
+      "expires": "The code expires at",
+      "errors": {
+        "nothingPending": "There is no phone change waiting for a code. Request a new code.",
+        "expired": "This code has expired. Request a new code.",
+        "wrongCode": "This code is not correct.",
+        "tooManyAttempts": "Too many wrong codes. Request a new code."
+      }
+    },
+    "privacy": {
+      "title": "Privacy",
+      "description": "Choose what other members of your chapter can see.",
+      "showInDirectory": {
+        "label": "Show me in the chapter directory",
+        "description": "The directory shows only your name, photo and position, never your contact details."
+      },
+      "save": "Save privacy settings",
+      "saved": "Your privacy settings were saved.",
+      "parentNote": "Parents are never listed in the chapter directory, so there is nothing to set here."
+    },
+    "password": {
+      "title": "Change password",
+      "description": "Choose a new password. You will use it the next time you sign in.",
+      "current": "Current password",
+      "new": "New password",
+      "confirm": "Confirm new password",
+      "submit": "Change password",
+      "submitting": "Changing",
+      "success": "Your password was changed. Use it the next time you sign in."
+    },
+    "consents": {
+      "title": "Consents",
+      "description": "The documents you accepted, with their version and date.",
+      "listLabel": "Accepted documents",
+      "version": "Version {{version}}",
+      "acceptedOn": "Accepted on",
+      "empty": "No consents are on record.",
+      "withdraw": "To withdraw a consent, contact your chapter secretary.",
+      "kinds": {
+        "privacy": "Privacy policy",
+        "terms": "Terms of use",
+        "photo": "Photo consent"
+      }
+    },
+    "account": {
+      "title": "Account",
+      "username": "Username",
+      "memberSince": "Member since",
+      "lastSignIn": "Last sign-in",
+      "never": "Never"
+    },
+    "links": {
+      "title": "More about you",
+      "notifications": "Notification preferences",
+      "notificationsDescription": "Choose which updates reach you and how.",
+      "onboarding": "My onboarding answers",
+      "onboardingDescription": "Your interests, availability and ways you can help.",
+      "onboardingSummary_one": "{{count}} answer on record",
+      "onboardingSummary_other": "{{count}} answers on record",
+      "onboardingNone": "Not answered yet"
+    }
+  }
+}

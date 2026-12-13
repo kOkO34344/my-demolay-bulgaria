@@ -36,7 +36,18 @@ export const SCHEMA_VERSION = 6;
 export interface MemberRecord extends MemberProfile {
   /** = userId (every stored entity is keyed by `id`). */
   id: ID;
-  private: MemberPrivateFields;
+  private: Omit<MemberPrivateFields, 'phoneVerifiedAt'>;
+  /** When the phone was last confirmed with a code; absent means verified at `joinedAt`. */
+  phoneVerifiedAt?: ISODateTime;
+  /** A requested but unconfirmed phone change. The stored number does not change until confirmed. */
+  pendingPhone?: PendingPhoneRecord;
+}
+
+export interface PendingPhoneRecord {
+  phone: string;
+  code: string;
+  expiresAt: ISODateTime;
+  attemptsLeft: number;
 }
 
 /** Demo credential record. Plain text ONLY because this is a prototype; production uses Argon2id hashes. */

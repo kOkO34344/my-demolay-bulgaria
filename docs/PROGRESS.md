@@ -171,7 +171,8 @@ Working rules (agreed 2026-11-30):
 - Removed the merged spec worktree and the local `docs/m2b-m2c-specs` and `docs/m2b-m2c-owner-answers` branches.
 - **Baseline on `8c8edff`: green.** typecheck, lint, format:check pass; unit **1013/1013** (73 files) and supabase **9/9**; e2e **76/76**; `check:bundle` clean; `db:gen:check` up to date.
 - **M2b.0 running as workflow `wf_5dff66e2-0df`** (all agents Sonnet): 5 read-only fact readers (routes, events, seed counts, search, DB) → 5 sequential edit agents, one commit each (grants with `db:gen` and a slot-8 DB run; routes, nav, i18n and audit vocabulary; obligatory-day groundwork, notification link and `SCHEMA_VERSION` 7; DB tooling; the `signInAsCustom` helper) → the facts written into the spec → full checks with the DB block on slot 8, plus an adversarial review of the M2b.0 diff with one refuter → at most 2 fix rounds.
-- Next: review the M2b.0 result, record `M2B0_SHA`, substitute it in the M2b.6 args, then `build-milestone`.
+- **Paused by the usage limit.** `wf_5dff66e2-0df` was stopped after the 5 fact readers and the first edit: commit `4a56f5c` (helpdesk.answer grants) is on `milestone/M2b-officer-screens` and not yet reviewed or checked. The interrupted routes-and-nav edit is parked on local branch `wip/m2b0-routes-nav` (reference only). Slots are down; the milestone tree is clean.
+- **To resume:** `Workflow({scriptPath: <session>/workflows/scripts/m2b-prereqs-wf_5dff66e2-0df.js, resumeFromRunId: 'wf_5dff66e2-0df'})` with the same args (the facts and the grants edit come from the cache; the routes-and-nav edit and everything after it run live). Then record `M2B0_SHA`, substitute it in the M2b.6 args, and run `build-milestone`.
 
 ### 2026-12-13 (later): the owner's answers built into the M2b and M2c specs
 

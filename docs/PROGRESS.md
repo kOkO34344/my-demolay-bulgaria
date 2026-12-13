@@ -27,10 +27,10 @@ Working rules (agreed 2026-11-30):
 | | |
 |---|---|
 | Last updated | 2026-12-13 (owner answers built into the specs) |
-| Current milestones | **M2b** officer screens and **M2c** admin console: specs merged (#34), and the revision with the owner's answers is in **PR #36**. M2a and M3 are merged |
-| Branches | `docs/m2b-m2c-owner-answers` (PR #36, worktree `.claude/worktrees/specs`). `milestone/M2b-officer-screens` is created from `main` after #36 merges; `milestone/M2c-admin-console` after M2b merges. The tracker is on `docs/progress-tracker` in the main checkout |
+| Current milestones | **M2b** officer screens: **started 2026-12-13** (M2b.0 in progress). M2c follows after M2b merges. Specs for both are merged (#34, #36) |
+| Branches | `milestone/M2b-officer-screens` (worktree `.claude/worktrees/milestone-M2b`, from `main` `8c8edff`). The tracker is on `docs/progress-tracker` in the main checkout |
 | Launch target | **Phase 1 (M6) in February 2027** (owner, 2026-12-13); 50 to 150 users in year one. M2b, M2c, M4, M5 and M6 remain; the owed external items below are the main schedule risk |
-| In flight | Waiting for the owner to merge **PR #36** (the revised specs) and the tracker PR #37. The M2b and M2c questions are answered (2026-12-13); one new question, M2c Q15, has a default |
+| In flight | **M2b.0** (baseline, verified facts, shared prerequisite edits, `M2B0_SHA`), then the `build-milestone` run |
 | Next | (1) After #36 merges: M2b.0 (verified facts, shared prerequisite edits including the `helpdesk.answer` grants and the obligatory-day field, `M2B0_SHA`), then the M2b build (`build-milestone`, three stages, portBase 4700, DB slot 8). (2) M2c after M2b merges (M2c.0 adds the guard and import-grant edits; M2c.9 is a DB item on slot 8). (3) M4 spec, with the inputs listed in the 2026-12-13 entries below and in both specs. (4) The owner's answers to M3's 54 open questions (needed for M4) |
 
 ## Architecture (decided 2026-11-30)
@@ -58,7 +58,7 @@ Working rules (agreed 2026-11-30):
 | M0 | Finish feed editor branch: fix 3 failing tests, content e2e spec, commit, PR | — | **Merged** 2026-11-30 | [#5](https://github.com/kOkO34344/my-demolay-bulgaria/pull/5) |
 | M1 | Foundation: monorepo, CI, branch protection, CSP/HSTS, env hardening, mock out of prod bundle, Sentry EU, CLAUDE.md + `.claude/` agents and workflows | M0 | **Merged** 2026-11-30 | [#6](https://github.com/kOkO34344/my-demolay-bulgaria/pull/6) |
 | M2a | Screens: profile (password change), notifications page and preferences, resources and rituals, My Chapter and directory, members roster | M1 | **Merged** 2026-12-13 (build `wf_5aba202d-e68`) | [#29](https://github.com/kOkO34344/my-demolay-bulgaria/pull/29) (spec part in [#27](https://github.com/kOkO34344/my-demolay-bulgaria/pull/27)) |
-| M2b | Screens: event editor, attendance sheet, seven obligatory days, officer workspace, helpdesk (domain, mock, screens), global search | M1 | **Spec merged** ([milestones/M2b.md](milestones/M2b.md), #34); owner answers in #36: 7 items, 3 stages, DB item for the helpdesk and the obligatory-day tag; built first | [#34](https://github.com/kOkO34344/my-demolay-bulgaria/pull/34) (spec) |
+| M2b | Screens: event editor, attendance sheet, seven obligatory days, officer workspace, helpdesk (domain, mock, screens), global search | M1 | **In progress** (started 2026-12-13). Spec [milestones/M2b.md](milestones/M2b.md) (#34, #36): 7 items, 3 stages, DB item for the helpdesk and the obligatory-day tag; built first | [#34](https://github.com/kOkO34344/my-demolay-bulgaria/pull/34) (spec) |
 | M2c | Admin console: roles and special assignments, audit log, chapters, translations, DI-export CSV import (replacing "sync") | M1 | **Spec merged** ([milestones/M2c.md](milestones/M2c.md), #34); owner answers in #36: 9 items, 3 stages, one DB item (M2c.9, the import apply gate); built after M2b merges | [#34](https://github.com/kOkO34344/my-demolay-bulgaria/pull/34) (spec) |
 | M3 | Supabase core: schema, generated grants, `can()`, RLS, RPCs, audit, storage, auth hooks, fixes for logic bugs 1–9, pgTAP and parity tests | M1 | **Merged** 2026-12-13 (build `wf_39a6e7b7-5c5`) | [#32](https://github.com/kOkO34344/my-demolay-bulgaria/pull/32) (spec in [#28](https://github.com/kOkO34344/my-demolay-bulgaria/pull/28)) |
 | M4 | Supabase repositories + edge functions (codes, email, ritual watermark), e2e on local Supabase, staging live | M2a–c, M3 | Not started | |
@@ -163,6 +163,13 @@ Working rules (agreed 2026-11-30):
 ---
 
 ## Session log
+
+### 2026-12-13 (evening): M2b started
+
+- The owner merged **#36** (specs with the owner's answers) and **#37** (tracker). `main` is `8c8edff`.
+- Created `milestone/M2b-officer-screens` from `main` and the worktree `.claude/worktrees/milestone-M2b`; `npm ci`; `caffeinate -is -w <claude pid>` running. Docker up (10 CPUs, 8 GB). `supabase/.remote-applied` does not exist (band-00 naming applies).
+- Removed the merged spec worktree and the local `docs/m2b-m2c-specs` and `docs/m2b-m2c-owner-answers` branches.
+- Next: the baseline, then M2b.0 as a workflow (fact readers, then sequential prerequisite edits, then full checks and an adversarial review of the M2b.0 diff against the spec), then `build-milestone`.
 
 ### 2026-12-13 (later): the owner's answers built into the M2b and M2c specs
 

@@ -332,6 +332,9 @@
     "chapterShort": "Chapter",
     "resources": "Resources",
     "notifications": "Notifications",
+    "helpdesk": "Help",
+    "helpdeskQueue": "Helpdesk queue",
+    "search": "Search",
     "profile": "Profile",
     "settings": "Settings",
     "more": "More",
@@ -862,7 +865,8 @@
     "notification": "Notification",
     "message": "Message",
     "translation": "Translation",
-    "invitation": "Invitation"
+    "invitation": "Invitation",
+    "ticket": "Helpdesk ticket"
   },
   "auditActions": {
     "auth": {
@@ -936,6 +940,13 @@
     "translation": {
       "updated": "Updated translation",
       "reviewed": "Reviewed translation"
+    },
+    "helpdesk": {
+      "ticket_created": "Raised helpdesk ticket",
+      "ticket_replied": "Replied to helpdesk ticket",
+      "ticket_closed": "Closed helpdesk ticket",
+      "ticket_reopened": "Reopened helpdesk ticket",
+      "ticket_viewed": "Read another person's helpdesk ticket"
     },
     "demo": {
       "role_switched": "Switched demo role",

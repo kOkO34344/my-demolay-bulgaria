@@ -55,6 +55,11 @@ export const AUDIT_ACTIONS = [
   'sync.exception_ignored',
   'translation.updated',
   'translation.reviewed',
+  'helpdesk.ticket_created',
+  'helpdesk.ticket_replied',
+  'helpdesk.ticket_closed',
+  'helpdesk.ticket_reopened',
+  'helpdesk.ticket_viewed',
   'demo.role_switched',
   'demo.data_reset',
 ] as const;

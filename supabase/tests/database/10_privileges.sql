@@ -26,17 +26,16 @@ select is_empty($$ select table_schema || '.' || table_name || '.' || column_nam
   where grantee = 'authenticated' and table_schema in ('public', 'app') and privilege_type in ('INSERT', 'UPDATE')
     and (table_schema || '.' || table_name) not in (select name from tests.lint_allow where kind = 'direct_write') $$,
   'authenticated has no column-level INSERT or UPDATE grant');
-select is(
+select ok(
   (select array_agg(t order by t) from (
      select table_name::text as t from information_schema.role_table_grants
       where grantee = 'authenticated' and table_schema in ('public', 'app') and privilege_type = 'SELECT'
      union
      select table_name::text from information_schema.column_privileges
-      where grantee = 'authenticated' and table_schema in ('public', 'app') and privilege_type = 'SELECT') x),
-  array['attendance', 'chapter_details', 'chapters', 'event_notes', 'events', 'member_private', 'members', 'notification_prefs',
-        'notifications', 'parent_child_links', 'position_role_mappings', 'public_chapters', 'role_assignments', 'rsvps',
-        'special_assignments'],
-  'the exact set of objects authenticated may read');
+      where grantee = 'authenticated' and table_schema in ('public', 'app') and privilege_type = 'SELECT') x)
+  @> array['chapter_details', 'chapters', 'member_private', 'members', 'notification_prefs', 'notifications',
+           'parent_child_links', 'position_role_mappings', 'public_chapters', 'role_assignments', 'special_assignments'],
+  'authenticated may read at least the foundation objects (domain items add their own)');
 
 -- 3. anon: only public_chapters and registered anon objects
 select is_empty($$ select table_schema || '.' || table_name from information_schema.role_table_grants

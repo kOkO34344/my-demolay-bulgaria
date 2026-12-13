@@ -1,0 +1,60 @@
+{
+  "entries": [
+    {
+      "kind": "rpc",
+      "name": "signup_options",
+      "persona": "u-member",
+      "sql": "select public.signup_options()",
+      "contract": "accounts",
+      "schema": "signupOptionsSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "invitation_preview",
+      "persona": "u-member",
+      "sql": "select public.invitation_preview('seed-token-pending')",
+      "contract": "accounts",
+      "schema": "invitationPreviewSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "invitation_list",
+      "persona": "u-officer",
+      "sql": "select public.invitation_list()",
+      "contract": "accounts",
+      "schema": "invitationListSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "invitation_create",
+      "persona": "u-officer",
+      "sql": "select public.invitation_create('{\"email\":\"shape.invitee@example.org\",\"firstName\":\"Shape\",\"lastName\":\"Invitee\",\"memberType\":\"active\",\"chapterId\":\"c0a00000-0000-4000-8000-000000000001\",\"demId\":\"DEM-SHAPE-1\",\"childDemId\":null}'::jsonb)",
+      "contract": "accounts",
+      "schema": "invitationViewSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "verification_list",
+      "persona": "u-national-officer",
+      "sql": "select public.verification_list()",
+      "contract": "accounts",
+      "schema": "verificationListSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "onboarding_mine",
+      "persona": "u-member",
+      "sql": "select public.onboarding_mine()",
+      "contract": "accounts",
+      "schema": "onboardingStatusSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "onboarding_insights",
+      "persona": "u-s01",
+      "sql": "select public.onboarding_insights('c0a00000-0000-4000-8000-000000000001')",
+      "contract": "accounts",
+      "schema": "audienceInsightsSchema"
+    }
+  ]
+}

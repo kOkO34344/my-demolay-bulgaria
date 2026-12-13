@@ -24,8 +24,11 @@ function myRsvp(eventId: string) {
 describe('EventsPage', () => {
   it('lists upcoming events under month headings, soonest first', async () => {
     renderWithProviders(<EventsPage />, { route: '/events', path: '/events' });
-    const firstMonth = await screen.findAllByRole('heading', { level: 2 });
-    expect(firstMonth[0]?.textContent).toMatch(/\d{4}/);
+    await screen.findByRole('link', { name: 'Exam study session' });
+    const monthHeadings = screen
+      .getAllByRole('heading', { level: 2 })
+      .filter((h) => /\d{4}/.test(h.textContent ?? ''));
+    expect(monthHeadings.length).toBeGreaterThan(0);
     const study = screen.getByRole('link', { name: 'Exam study session' });
     const meeting = screen.getByRole('link', { name: 'Working meeting: public speaking' });
     expect(study.compareDocumentPosition(meeting) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -127,5 +130,22 @@ describe('EventDetailPage', () => {
     const { container } = renderDetail('ev-ch1-meeting-next');
     await screen.findByRole('heading', { level: 2, name: 'Who is coming' });
     expect(summarizeViolations(await axeViolations(container))).toEqual([]);
+  });
+});
+
+describe('EventsPage obligatory days panel', () => {
+  it('shows the panel on the Upcoming tab only', async () => {
+    const { user } = renderWithProviders(<EventsPage />, { route: '/events', path: '/events' });
+    await screen.findByRole('link', { name: 'Exam study session' });
+    expect(screen.getByRole('button', { name: 'The seven obligatory days' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    );
+    await user.click(screen.getByRole('radio', { name: 'Past' }));
+    await vi.waitFor(() =>
+      expect(
+        screen.queryByRole('button', { name: 'The seven obligatory days' }),
+      ).not.toBeInTheDocument(),
+    );
   });
 });

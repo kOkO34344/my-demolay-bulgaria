@@ -1,0 +1,59 @@
+{
+  "obligatoryDays": {
+    "title": "The seven obligatory days",
+    "intro": "Each chapter chooses its own dates and marks a day by tagging one of its events with it.",
+    "listLabel": "The seven obligatory days, in order",
+    "inSeason": "In season now",
+    "progress": {
+      "held": "Held on {{date}}",
+      "planned": "Planned for {{date}}",
+      "none": "Not planned yet"
+    },
+    "readAnnouncement": "Read the announcement",
+    "announcementQuery": "seven obligatory days",
+    "planThisDay": "Plan this day",
+    "howMarkedTitle": "How the day is marked",
+    "howMarked": "Your chapter's officers choose the date and tag one of the chapter's events with this day. Once the event is published, it counts toward the chapter's progress for the year.",
+    "overview": {
+      "title": "Chapters overview, {{year}}",
+      "caption": "Progress of every chapter on the seven obligatory days in {{year}}",
+      "chapter": "Chapter",
+      "national": "National events",
+      "held": "Held",
+      "planned": "Planned",
+      "none": "Not yet",
+      "withDate": "{{state}}, {{date}}",
+      "cardsLabel": "Progress of {{name}}"
+    },
+    "days": {
+      "frank_land": {
+        "purpose": "Remember the founder of DeMolay, Frank S. Land.",
+        "description": "This day remembers Frank S. Land, who founded DeMolay in 1919. The chapter holds a programme in the week of the day and may run a charity collection. The chapter reports the day to the national team."
+      },
+      "comfort": {
+        "purpose": "Visit and comfort people in need, from mid-November to the end of December.",
+        "description": "The Day of Comfort is dedicated to visiting and comforting people in need, such as the sick, the elderly and the lonely. The season runs from 15 November to the end of December. The chapter chooses a date in that time and plans the visits together."
+      },
+      "patriots": {
+        "purpose": "A programme about a great event in Bulgarian history.",
+        "description": "On Patriots' Day the chapter holds a programme about a great event in Bulgarian history. It can be a visit to a monument, a talk or a wreath-laying. The aim is to honour the people who shaped the country."
+      },
+      "devotional": {
+        "purpose": "Attend a service at a place of worship approved by the advisors.",
+        "description": "On Devotional Day the chapter attends a service at a place of worship. The advisors approve the place beforehand. Members of every faith are welcome to take part in the way that suits them."
+      },
+      "educational": {
+        "purpose": "An educational programme for the chapter.",
+        "description": "Educational Day stresses the value of learning. The chapter holds an educational programme, for example a lecture, a workshop or a visit to a school or museum. The chapter chooses the topic and the date."
+      },
+      "parents": {
+        "purpose": "A celebration for parents, guardians and mentors.",
+        "description": "Parents' Day is a celebration for the parents, guardians and mentors of the members. The chapter invites them to an evening or an outing and thanks them for their support. The chapter's officers plan the programme."
+      },
+      "government": {
+        "purpose": "A visit to a state or municipal institution.",
+        "description": "On My Government Day the members visit a state or municipal institution, such as a town hall or a court. They see how it works and meet the people who work there. The chapter arranges the visit in advance."
+      }
+    }
+  }
+}

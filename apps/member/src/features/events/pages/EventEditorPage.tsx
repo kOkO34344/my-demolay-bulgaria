@@ -1,6 +1,6 @@
 import { BanIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Link, useParams } from 'react-router';
+import { Link, useParams, useSearchParams } from 'react-router';
 
 import { usePolicy } from '@/auth';
 import { ErrorState } from '@/components/common/ErrorState';
@@ -16,15 +16,17 @@ import { paths } from '@/lib/routes';
 
 import { EventEditor } from '../components/EventEditor';
 import { EventStatusBar } from '../components/EventStatusBar';
+import { prefillFromDay } from '../obligatoryPrefill';
 
 /**
  * One page for both routes: /events/new (create) and /events/:eventId/edit (edit, publish, cancel).
  * The editor remounts when the status changes, so its validation follows the new status.
  */
 export default function EventEditorPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { eventId } = useParams();
   const { pick } = useLocalized();
+  const [params] = useSearchParams();
   const policy = usePolicy();
   const allowed = policy.canAccessRoute(eventId ? 'eventEdit' : 'eventCreate');
   const query = useEvent(eventId, { enabled: allowed });
@@ -36,6 +38,11 @@ export default function EventEditorPage() {
     ? { to: paths.eventDetail(eventId), label: t('eventEditor.backToEvent') }
     : { to: paths.events(), label: t('events.detail.back') };
   const pageTitle = eventId ? t('shell.routes.eventEdit') : t('shell.routes.eventCreate');
+
+  // `?day=<id>` pre-fills a new event for one of the seven obligatory days; unknown ids and edit mode ignore it.
+  const prefill = eventId
+    ? null
+    : prefillFromDay(params.get('day'), (key, lng) => i18n.t(key, { lng }));
 
   if (!allowed) return <PermissionDenied />;
 
@@ -94,6 +101,7 @@ export default function EventEditorPage() {
             event={event}
             chapters={chapters.data ?? []}
             defaultChapterId={member.data?.chapterId ?? null}
+            prefill={prefill}
           />
         )}
       </PageStack>

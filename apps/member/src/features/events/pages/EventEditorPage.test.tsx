@@ -478,3 +478,39 @@ describe('EventEditorPage: Bulgarian and accessibility', () => {
     expect(summarizeViolations(violations)).toEqual([]);
   });
 });
+
+describe('EventEditorPage obligatory-day prefill', () => {
+  function renderWithDay(route: string, edit?: string) {
+    return renderWithProviders(<EventEditorPage />, {
+      route,
+      path: edit ? '/events/:eventId/edit' : '/events/new',
+      persona: 'chapter_chairman',
+    });
+  }
+
+  it('prefills category, tag and both languages from ?day=comfort', async () => {
+    const { user } = renderWithDay('/events/new?day=comfort');
+    expect(await screen.findByRole('textbox', { name: /^Title/ })).toHaveValue('Day of Comfort');
+    expect(screen.getByRole('combobox', { name: /Category/ })).toHaveTextContent('Service');
+    expect(screen.getByRole('combobox', { name: /obligatory days/ })).toHaveTextContent(
+      'Day of Comfort',
+    );
+    await user.click(screen.getByRole('tab', { name: /^Bulgarian/ }));
+    expect(screen.getByRole('textbox', { name: /^Title/ })).toHaveValue('Ден на комфорта');
+  });
+
+  it('ignores an unknown day', async () => {
+    renderWithDay('/events/new?day=nope');
+    expect(await screen.findByRole('textbox', { name: /^Title/ })).toHaveValue('');
+  });
+
+  it('ignores the day when editing', async () => {
+    const draft = db.list('events').find((e) => e.status === 'draft' && e.chapterId === 'ch-1');
+    if (!draft) throw new Error('no seeded draft');
+    renderWithDay(`/events/${draft.id}/edit?day=comfort`, draft.id);
+    await screen.findByRole('textbox', { name: /^Title/ });
+    expect(screen.getByRole('combobox', { name: /obligatory days/ })).not.toHaveTextContent(
+      'Day of Comfort',
+    );
+  });
+});

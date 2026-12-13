@@ -27,10 +27,10 @@ Working rules (agreed 2026-11-30):
 | | |
 |---|---|
 | Last updated | 2026-12-13 |
-| Current milestones | **M3** Supabase core (PR #32 open, all checks green locally and on CI). M2a is merged (#29) |
-| Branches | `milestone/M3-supabase-core` (PR #32; its first PR, #28, merged the spec and decisions only). Integration worktree `.claude/worktrees/milestone-M3`. `milestone/M2a-member-screens` is merged |
-| In flight | **M3 PR #32** is green on CI (`quality`, `e2e`, `bundle`, `db` and `db (slot copy fallback)`) and waits for the owner's review and merge. The orchestrator checklist is done (session log 2026-12-13, second entry) |
-| Next | (1) After #32 merges: one green `db` run on `main`, then add `db` to the required checks of ruleset 28409370; clean up the `wf_39a6e7b7-5c5-*` worktrees and `m3/*` branches. (2) M2b and M2c specs. (3) M4 spec, with these inputs: staging with real GoTrue; the new audit codes in `AUDIT_ACTIONS`; Supabase Auth's SMS code lifetime (30 minutes, proposed) and the mock's phone-change rules (decided 2026-12-13); `canChangeMemberStatus` without the national exception (M3 decision 14). (4) The owner's answers to M3's 54 open questions |
+| Current milestones | **M2b** officer screens and **M2c** admin console: specs written, in PR #34 for the owner's review. M2a and M3 are merged |
+| Branches | `docs/m2b-m2c-specs` (PR #34, worktree `.claude/worktrees/specs`). `milestone/M2b-officer-screens` is created from `main` after #34 merges; `milestone/M2c-admin-console` after M2b merges. Tracker worktree `.claude/worktrees/tracker` |
+| In flight | Waiting for the owner: **specs PR #34** and its questions (M2c Q1 "OK to replace sync" gates the import item; M2b Q1–Q2 the seven days' dates and Bulgarian names) |
+| Next | (1) After #34 merges: M2b.0 (verified facts, shared prerequisite edits, `M2B0_SHA`), then the M2b build (`build-milestone`, three stages, portBase 4700, DB slot 8). (2) M2c after M2b merges. (3) M4 spec, with the inputs listed in the 2026-12-13 entries below and in both specs. (4) The owner's answers to M3's 54 open questions and to the M2b and M2c questions |
 
 ## Architecture (decided 2026-11-30)
 
@@ -57,9 +57,9 @@ Working rules (agreed 2026-11-30):
 | M0 | Finish feed editor branch: fix 3 failing tests, content e2e spec, commit, PR | — | **Merged** 2026-11-30 | [#5](https://github.com/kOkO34344/my-demolay-bulgaria/pull/5) |
 | M1 | Foundation: monorepo, CI, branch protection, CSP/HSTS, env hardening, mock out of prod bundle, Sentry EU, CLAUDE.md + `.claude/` agents and workflows | M0 | **Merged** 2026-11-30 | [#6](https://github.com/kOkO34344/my-demolay-bulgaria/pull/6) |
 | M2a | Screens: profile (password change), notifications page and preferences, resources and rituals, My Chapter and directory, members roster | M1 | **Merged** 2026-12-13 (build `wf_5aba202d-e68`) | [#29](https://github.com/kOkO34344/my-demolay-bulgaria/pull/29) (spec part in [#27](https://github.com/kOkO34344/my-demolay-bulgaria/pull/27)) |
-| M2b | Screens: event editor, attendance sheet, seven obligatory days, officer workspace, helpdesk (domain, mock, screens), global search | M1 | Not started | |
-| M2c | Admin console: roles and special assignments, audit log, chapters, translations, DI-export CSV import (replacing "sync") | M1 | Not started | |
-| M3 | Supabase core: schema, generated grants, `can()`, RLS, RPCs, audit, storage, auth hooks, fixes for logic bugs 1–9, pgTAP and parity tests | M1 | **PR open** 2026-12-13: build `wf_39a6e7b7-5c5` green, orchestrator checklist done | [#32](https://github.com/kOkO34344/my-demolay-bulgaria/pull/32) (spec in [#28](https://github.com/kOkO34344/my-demolay-bulgaria/pull/28)) |
+| M2b | Screens: event editor, attendance sheet, seven obligatory days, officer workspace, helpdesk (domain, mock, screens), global search | M1 | **Spec in review** ([milestones/M2b.md](milestones/M2b.md) in #34): 7 items, 3 stages, helpdesk DB item; built first | [#34](https://github.com/kOkO34344/my-demolay-bulgaria/pull/34) (spec) |
+| M2c | Admin console: roles and special assignments, audit log, chapters, translations, DI-export CSV import (replacing "sync") | M1 | **Spec in review** ([milestones/M2c.md](milestones/M2c.md) in #34): 8 items, 3 stages, no DB item; built after M2b merges | [#34](https://github.com/kOkO34344/my-demolay-bulgaria/pull/34) (spec) |
+| M3 | Supabase core: schema, generated grants, `can()`, RLS, RPCs, audit, storage, auth hooks, fixes for logic bugs 1–9, pgTAP and parity tests | M1 | **Merged** 2026-12-13 (build `wf_39a6e7b7-5c5`) | [#32](https://github.com/kOkO34344/my-demolay-bulgaria/pull/32) (spec in [#28](https://github.com/kOkO34344/my-demolay-bulgaria/pull/28)) |
 | M4 | Supabase repositories + edge functions (codes, email, ritual watermark), e2e on local Supabase, staging live | M2a–c, M3 | Not started | |
 | M5 | Public site (`apps/web`): sections, news from `public_posts`, chapters, programmes, charity, enquiry form with Turnstile, SEO | M1, M3 | Not started | |
 | M6 | Launch readiness (Phase 1 gate): GDPR export and erase, retention, backups, security scan, RLS attack run, data import, cutover, testers | M4, M5 | Not started | |
@@ -84,12 +84,14 @@ Working rules (agreed 2026-11-30):
 - [x] Review and fix (workflow `wf_5919c521-252`, plus one orchestrator fix); PROGRESS.md updated; M1 PR opened
 - [x] Protect `main`: ruleset 28409370 (PR, 1 approval + code owner, owner may bypass only through a PR, no force push or deletion)
 - [x] Add the required checks `quality`, `e2e`, `bundle` to ruleset 28409370. **Done 2026-12-12** after the repo became public (GitHub Actions app 15368; branches need not be up to date with `main`).
+- [x] Add `db` to the required checks. **Done 2026-12-13** after its first green run on `main` (run 49113082028). `db.yml` runs on every pull request, with no path filter, so no PR can wait on a check that never starts.
 
 ## Done milestones
 
 - **M0** (PR #5, merged): post editor, approval queue, photos and public sign-off. 784/784 unit, 12/12 e2e.
 - **M1** (PR #6, merged): foundation. 810/810 unit, 12/12 e2e under the production CSP, `check:bundle` clean.
 - **M2a** (PR #29, merged 2026-12-13; spec in #27): member screens. 998/998 unit, 76/76 e2e, `check:bundle` clean.
+- **M3** (PR #32, merged 2026-12-13; spec in #28): Supabase core. 71 migrations, 56 pgTAP files with 2723 tests, `db` CI green on `main`.
 
 ## Known issues to fix (from the 2026-11-30 audit)
 
@@ -101,7 +103,7 @@ Working rules (agreed 2026-11-30):
 - [x] Seed data and plaintext demo passwords ship in every bundle. **Fixed in M1** for non-mock builds; CI's `bundle` job checks it.
 - [ ] The API layer (`src/data/api/*`) targets FastAPI REST rather than Supabase. It will be replaced in M4.
 
-**Logic bugs to fix in the real backend (M3/M4), not port:** (M3 PR #32 carries the database side of 1–9, each with pgTAP tests; tick them when it merges.)
+**Logic bugs to fix in the real backend (M3/M4), not port:** (M3, #32, merged 2026-12-13, fixed the database side of 1–9, each with pgTAP tests; the app side moves with M4.)
 1. [ ] Pre-approved invitations trust the DeM IDs the invitee types in, so a parent could link to any minor. Take the IDs from the invitation row, and enforce unique DeM IDs.
 2. [x] Rosters leak email addresses, because `username` is the email. **Fixed in the mock** (M2a, #29); the real fix is M3's.
 3. [x] Expelled accounts can sign in. **Fixed in the mock** (M2a, #29); the real fix is M3's.
@@ -159,6 +161,38 @@ Working rules (agreed 2026-11-30):
 ---
 
 ## Session log
+
+### 2026-12-13 (end of session): paused, ready to continue
+
+**State for the next session:**
+- **Waiting for the owner:** specs PR **#34** (`docs/m2b-m2c-specs`, `docs/milestones/M2b.md`, `docs/milestones/M2c.md`, DECISIONS entries) and tracker PR **#35**. Both are docs only.
+- **Nothing is running:** no workflow, no database stacks (`scripts/db-slot.sh down-all` done), no `caffeinate`. Local worktrees removed; the main checkout is on `docs/progress-tracker`. Local planning outputs stay in `.claude/plans/m2b-m2c/` (fact sheets, drafts, `rev_M2b.md`, `rev_M2c.md`, and the pre-review copies).
+- **Ruleset 28409370** requires `quality`, `e2e`, `bundle` and `db` on `main`.
+
+**Next steps, in order:**
+1. After #34 merges: create `milestone/M2b-officer-screens` from `main` and the worktree `.claude/worktrees/milestone-M2b`; `npm ci`; baseline (typecheck, lint, format:check, test, `CI= npm run test:e2e`, `check:bundle`, `db:gen:check`).
+2. **M2b.0** (spec, "Done before the workflow"): verify the listed facts and write the seed counts into the spec; the shared prerequisite edits (routes, nav and icons, route access, central i18n keys, audit actions and the `ticket` entity type, `plannedPhase` drop plus `npm run db:gen`, the `attendanceMissing` link, `SCHEMA_VERSION` 7, `check-migrations.sh` band 70, the `signInAsCustom` test helper); record `M2B0_SHA` and put it into the M2b.6 `extra` and `checks`.
+3. Run `build-milestone` with the spec's args (three stages, `portBase` 4700, M2b.6 on DB slot 8, eight lenses, `maxFindingsPerLens` 3); `caffeinate -is -w <claude pid>` first; `scripts/db-slot.sh down-all` before, between the stages and after.
+4. The orchestrator checklist, then the M2b PR. M2c follows after M2b merges (its M2c.0 re-verifies what M2b changed; the import item needs the owner's "OK to replace sync").
+
+### 2026-12-13: M3 merged; `db` required; M2b and M2c specs started
+
+- The owner merged **#32** (M3 build) and **#33** (tracker).
+- **`db` is a required check** on `main` (ruleset 28409370 now requires `quality`, `e2e`, `bundle` and `db`), after `db` passed on `main` (run 49113082028; the earlier run on `6ef4186` was cancelled by the next push).
+- **Cleanup:** the 8 build worktrees `wf_39a6e7b7-5c5-*`, the `milestone-M2a` and `milestone-M3` integration worktrees, and the merged local branches (`m3/*`, `worktree-wf_39a6e7b7-5c5-*`, both milestone branches) are removed. Each was checked as merged into `origin/main` and free of uncommitted files first.
+- **Owner decisions (2026-12-13):** write the M2b and M2c specs with a planning workflow, as for M2a and M3; build **M2b first, then M2c** after M2b merges.
+- **Planning run `wf_1cc3715f-dd1` started** (all agents Sonnet; `caffeinate -is -w <claude pid>` keeps the Mac awake):
+  - 9 readers write verified fact sheets: event editor; attendance and the seven obligatory days; officer workspace; helpdesk and search; roles and special assignments; audit log and admin lists; chapters and translations; the DI-export import; shared conventions.
+  - Per spec: a drafter (M2a.md structure), two critics (facts against the repo; buildability and product rules), a reviser, a verifier and a fixer.
+  - Then a cross-spec consistency check and fixers.
+  - Binding inputs: the ownership split (M2b: events editor, attendance, obligatory days, workspace, helpdesk incl. the answering queue, search; M2c: every `/admin/*` screen and the CSV import); the mock must match M3's database contract; helpdesk tables come with M2b (M3 deferred them).
+- **Result of `wf_1cc3715f-dd1`:** 24 of 24 agents, about 4.7 hours including one usage-limit wait (reset at 19:30); outputs in `.claude/plans/m2b-m2c/` (fact sheets, drafts, revisions).
+  - M2b: 7 items in 3 stages (event editor, helpdesk, search; attendance, obligatory days, helpdesk DB in band 70 on slot 8; workspace). Critics 24 findings (3 blockers, 13 major, 8 minor), all applied; the verifier left 4, fixed; cross-spec 4, fixed. 21 decisions, 17 questions.
+  - M2c: 8 items in 3 stages (audit, chapters, translations, registry import, admin lists, permissions; mappings; roles). No DB item. Critics 43 findings (3 blockers, 24 major, 16 minor), all applied; the verifier left 4, fixed; cross-spec 7, fixed. 25 decisions, 14 questions plus one cross-reference.
+  - Blockers the critics caught, for example: the helpdesk seed gate would have reset `dm.seeding` before the deferred audit triggers fired; `check-migrations --band 70` would have failed on M2b.0's band-00 reference migration (now `--base $M2B0_SHA`); the Bulgarian name of the Day of Comfort contradicted every seeded text.
+- **My review before committing:** removed the run's proposal to change the commit trailer in `build-milestone.js` (outside both milestones); M2c.0 now only verifies the custom-grants test helper that M2b.0 creates; reconciled M2c.0's `db:gen:check` step with "no grant change"; the `.0` decision bullets now say the entries are already appended.
+- **PR #34** (`docs/m2b-m2c-specs`, `e42be6d`): `docs/milestones/M2b.md`, `docs/milestones/M2c.md`, and the DECISIONS.md entries "2026-12-13: M2b Officer screens" and "2026-12-13: M2c Admin console". One docs PR for both, so the two DECISIONS.md appends do not conflict.
+
 
 ### 2026-12-13: M2a merged; M3 checklist done and PR #32 opened
 

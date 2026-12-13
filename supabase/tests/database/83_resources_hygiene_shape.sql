@@ -57,8 +57,9 @@ select ok(tests.throws_code('u-admin', 'select checksum_sha256 from public.resou
 select ok(tests.throws_code('u-member', 'select * from public.resources', '42501'), 'select * is refused (it would include the storage columns)');
 
 -- audit registration
-select is((select allowed_actions from internal.require_audit_registry where table_name = 'public.resources'::regclass),
-  array['resource.created', 'resource.updated', 'resource.archived', 'resource.restored'], 'public.resources is registered with its four actions');
+-- M3.7 (band 90) widens the list with the two translation actions, so the four own actions are checked as a subset.
+select ok((select allowed_actions from internal.require_audit_registry where table_name = 'public.resources'::regclass)
+  @> array['resource.created', 'resource.updated', 'resource.archived', 'resource.restored'], 'public.resources is registered with its four actions');
 select is((select entity_type || '/' || key_column from internal.require_audit_registry where table_name = 'public.resources'::regclass), 'resource/id', 'the guard keys on entity type resource and the row id');
 select is((select count(*)::int from internal.require_audit_registry where table_name = 'public.resource_download_counts'::regclass), 0, 'the download counter is not registered');
 select is((select count(*)::int from tests.audited_rpcs where rpc in ('create_resource', 'update_resource', 'archive_resource', 'restore_resource')), 4, 'the four audited RPCs are in the registry (72_meta_audit runs them)');

@@ -47,6 +47,18 @@
     "status",
     "updatedAt"
   ],
+  "CHAPTER_SUMMARY_FIELDS": [
+    "activeMemberCount",
+    "chapterId",
+    "lastActivityAt",
+    "leaderCount",
+    "memberCount",
+    "name",
+    "pendingApprovalCount",
+    "publishedAnnouncementCount30d",
+    "status",
+    "upcomingEventCount"
+  ],
   "CHECK_ASSIGN_ROLE_FIELDS": [
     "allowed",
     "reason"
@@ -294,5 +306,15 @@
     "roles",
     "specialAssignments",
     "userId"
+  ],
+  "TRANSLATION_TASK_FIELDS": [
+    "chapterId",
+    "entityId",
+    "entityType",
+    "id",
+    "locales",
+    "sourceLocale",
+    "title",
+    "updatedAt"
   ]
 }

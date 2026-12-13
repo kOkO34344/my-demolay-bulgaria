@@ -20,6 +20,7 @@ import {
   TRANSLATION_STATES,
   RSVP_STATUSES,
   ATTENDANCE_STATUSES,
+  OBLIGATORY_DAY_IDS,
   PARTICIPANT_VISIBILITIES,
   AUDIENCE_SCOPES,
   AUDIENCE_VISIBILITIES,
@@ -168,6 +169,7 @@ describe('i18n resources', () => {
     RSVP_STATUSES.forEach((s) => check(labelKeys.rsvp(s)));
     ATTENDANCE_STATUSES.forEach((s) => check(labelKeys.attendance(s)));
     PARTICIPANT_VISIBILITIES.forEach((s) => check(labelKeys.participantVisibility(s)));
+    OBLIGATORY_DAY_IDS.forEach((s) => check(labelKeys.obligatoryDay(s)));
     AUDIENCE_SCOPES.forEach((s) => check(labelKeys.audienceScope(s)));
     AUDIENCE_VISIBILITIES.forEach((s) => check(labelKeys.audienceVisibility(s)));
     DIGEST_FREQUENCIES.forEach((s) => check(labelKeys.digest(s)));

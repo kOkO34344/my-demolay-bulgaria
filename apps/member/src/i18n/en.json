@@ -787,6 +787,15 @@
     "members": "Visible to members",
     "organizers": "Organizers and officers only"
   },
+  "obligatoryDayNames": {
+    "frank_land": "Frank S. Land Memorial Day",
+    "comfort": "Day of Comfort",
+    "patriots": "Patriots' Day",
+    "devotional": "Devotional Day",
+    "educational": "Educational Day",
+    "parents": "Parents' Day",
+    "government": "My Government Day"
+  },
   "accountStatus": {
     "active": "Active",
     "suspended": "Suspended",

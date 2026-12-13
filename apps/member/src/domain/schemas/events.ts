@@ -4,6 +4,7 @@ import {
   ATTENDANCE_STATUSES,
   EVENT_CATEGORIES,
   EVENT_SCOPES,
+  OBLIGATORY_DAY_IDS,
   PARTICIPANT_VISIBILITIES,
   RSVP_STATUSES,
 } from '@/domain';
@@ -74,6 +75,10 @@ const eventFields = {
   capacity: capacitySchema,
   registrationDeadline: isoDateTimeSchema.nullable(),
   participantVisibility: z.enum(PARTICIPANT_VISIBILITIES, { error: 'validation.selectOption' }),
+  obligatoryDay: z
+    .enum(OBLIGATORY_DAY_IDS, { error: 'validation.selectOption' })
+    .nullable()
+    .optional(),
   imageUrl: imageUrlSchema.nullable(),
 };
 

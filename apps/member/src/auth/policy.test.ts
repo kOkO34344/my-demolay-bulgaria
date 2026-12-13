@@ -529,6 +529,7 @@ function event(overrides: Partial<Event> = {}): Event {
     capacity: 30,
     registrationDeadline: null,
     participantVisibility: 'organizers',
+    obligatoryDay: null,
     notes: [],
     cancelledReason: null,
     cancelledAt: null,

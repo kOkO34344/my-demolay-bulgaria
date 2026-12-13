@@ -355,6 +355,7 @@ export function createMockEventRepository(): EventRepository {
           capacity: data.capacity,
           registrationDeadline: data.registrationDeadline,
           participantVisibility: data.participantVisibility,
+          obligatoryDay: data.obligatoryDay ?? null,
           notes: [],
           cancelledReason: null,
           cancelledAt: null,

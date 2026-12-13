@@ -9,6 +9,7 @@ import type {
   EventTranslation,
   ID,
   Locale,
+  ObligatoryDayId,
   ParticipantVisibility,
   RSVP,
   RsvpStatus,
@@ -37,6 +38,8 @@ interface EventSeed {
   capacity: number | null;
   deadline?: When;
   visibility: ParticipantVisibility;
+  /** Obligatory day this event marks (default: none). */
+  day?: ObligatoryDayId;
   published?: When;
   created: When;
   cancelled?: { at: When; reason: string };
@@ -177,6 +180,7 @@ The ceremony takes about an hour and is followed by a reception prepared by the 
   },
   {
     id: 'ev-ch1-day-of-comfort',
+    day: 'comfort',
     status: 'published',
     chapterId: 'ch-1',
     category: 'service',
@@ -742,6 +746,7 @@ Wear the chapter T-shirt and bring a warm jacket.`,
   },
   {
     id: 'ev-ch1-past-parents-evening',
+    day: 'parents',
     status: 'published',
     chapterId: 'ch-1',
     category: 'ceremony',
@@ -830,6 +835,7 @@ The recording is available to officers on request.`,
   },
   {
     id: 'ev-ch2-past-wreath',
+    day: 'patriots',
     status: 'published',
     chapterId: 'ch-2',
     category: 'ceremony',
@@ -918,6 +924,7 @@ export function seedEvents(ctx: SeedContext): EventsSeed {
       capacity: s.capacity,
       registrationDeadline: s.deadline ? when(s.deadline) : null,
       participantVisibility: s.visibility,
+      obligatoryDay: s.day ?? null,
       notes,
       cancelledReason: s.cancelled?.reason ?? null,
       cancelledAt,

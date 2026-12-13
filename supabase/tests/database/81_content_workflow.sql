@@ -201,10 +201,10 @@ select is(pg_temp.try('u-officer', format('select public.update_post(%L, %L::jso
 select tests.rows_as('u-officer', format('select public.create_post(%L::jsonb) as r', pg_temp.input('chapter', '["c0a00000-0000-4000-8000-000000000001"]')));
 select tests.rows_as('x-nat-officer', format('select public.create_post(%L::jsonb) as r', pg_temp.input('multi_chapter', '["c0a00000-0000-4000-8000-000000000001","c0a00000-0000-4000-8000-000000000002"]')));
 select tests.rows_as('x-nat-officer', format('select public.create_post(%L::jsonb) as r', pg_temp.input('national', '[]')));
-select is((select count(*)::int from public.audit_log where action = 'post.created'), 3, 'each create_post wrote one audit row');
-select is((select chapter_id from public.audit_log where action = 'post.created' and actor_id = tests.uid('u-officer')), 'c0a00000-0000-4000-8000-000000000001'::uuid, 'a chapter post is audited under its chapter');
-select is((select count(*)::int from public.audit_log where action = 'post.created' and actor_id = tests.uid('x-nat-officer') and chapter_id is null), 2, 'national and multi-chapter posts are audited with a null chapter');
-select is((select count(*)::int from public.audit_log where entity_type = 'announcement' and txid <> txid_current()), 0, 'every announcement audit row of this test carries the transaction id');
+select is((select count(*)::int from public.audit_log where action = 'post.created' and txid = txid_current()), 3, 'each create_post wrote one audit row');
+select is((select chapter_id from public.audit_log where action = 'post.created' and actor_id = tests.uid('u-officer') and txid = txid_current()), 'c0a00000-0000-4000-8000-000000000001'::uuid, 'a chapter post is audited under its chapter');
+select is((select count(*)::int from public.audit_log where action = 'post.created' and actor_id = tests.uid('x-nat-officer') and chapter_id is null and txid = txid_current()), 2, 'national and multi-chapter posts are audited with a null chapter');
+select is((select count(*)::int from public.audit_log where entity_type = 'announcement' and txid <> txid_current() and at >= transaction_timestamp()), 0, 'every announcement audit row of this test carries the transaction id');
 select is((select count(*)::int from public.audit_log where entity_type = 'announcement' and summary ->> 'kind' <> 'key'), 0, 'audit summaries are i18n keys');
 select is(tests.rows_as('u-officer', format('select public.update_post(%L, %L::jsonb) as r', pg_temp.pid(13), pg_temp.input('chapter', '["c0a00000-0000-4000-8000-000000000001"]'))) is not null, true, 'update_post runs');
 select is((select metadata -> 'fields' from public.audit_log where action = 'post.updated' and entity_id = pg_temp.pid(13)::text order by seq desc limit 1), '["translations.en", "translations.bg"]'::jsonb, 'post.updated metadata lists field names only');

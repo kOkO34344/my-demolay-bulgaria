@@ -94,4 +94,6 @@ export interface DownloadTicket {
   fileSize: number;
   simulated: true;
   requestedAt: ISODateTime;
+  /** Rituals only: the reader the real file would be watermarked for (M4); null otherwise. */
+  watermarkedFor: LocalizedText | null;
 }

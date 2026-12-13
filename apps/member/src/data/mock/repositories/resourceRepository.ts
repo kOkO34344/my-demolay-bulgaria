@@ -32,7 +32,7 @@ import { clock } from '@/lib/clock';
 import { createId } from '@/lib/ids';
 import { paths } from '@/lib/routes';
 
-import { matchesSearch, msg, validateInput } from '../helpers';
+import { matchesSearch, msg, personRef, validateInput } from '../helpers';
 import { isLocalTo } from '../services/audience';
 import { notifyUsers } from '../services/notify';
 import { activeUserSubjects } from '../services/subjects';
@@ -87,6 +87,16 @@ function auditResource(
       status: resource.status,
     },
   });
+}
+
+/**
+ * Rituals are a national collection (decision 5; not in the permission matrix): only a subject who
+ * may upload national resources may create a ritual or move a resource into that category.
+ */
+function assertRitualRule(subject: Subject, category: ResourceInput['category']): void {
+  if (category === 'rituals' && !canUploadResource(subject, null)) {
+    throw new ForbiddenError('permission_denied', 'resource.upload');
+  }
 }
 
 function notifyNewResource(subject: Subject, resource: Resource): void {
@@ -154,6 +164,7 @@ export function createMockResourceRepository(): ResourceRepository {
         if (!canUploadResource(subject, data.chapterId)) {
           throw new ForbiddenError('permission_denied', 'resource.upload');
         }
+        assertRitualRule(subject, data.category);
         const now = clock.nowIso();
         const translations = translationsOf(data);
         const resource: Resource = {
@@ -196,11 +207,13 @@ export function createMockResourceRepository(): ResourceRepository {
         if (!canManageResource(subject, resource, 'update')) {
           throw new ForbiddenError('permission_denied', 'resource.update');
         }
+        if (resource.status !== 'active') throw new ForbiddenError('invalid_transition');
         const data = validateInput(resourceInputSchema, input);
         assertChapterExists(data.chapterId);
         if (data.chapterId !== resource.chapterId && !canUploadResource(subject, data.chapterId)) {
           throw new ForbiddenError('permission_denied', 'resource.upload');
         }
+        if (data.category !== resource.category) assertRitualRule(subject, data.category);
         const translations = translationsOf(data);
         const updated: Resource = {
           ...resource,
@@ -279,13 +292,34 @@ export function createMockResourceRepository(): ResourceRepository {
         if (!canDownloadResource(subject, resource, clock.now())) {
           throw new ForbiddenError('invalid_transition');
         }
-        db.update('resources', resource.id, { downloadCount: resource.downloadCount + 1 });
+        // Read and write in one transaction through an updater, so concurrent downloads (the
+        // Supabase RPC) never lose a count.
+        db.transaction(() => {
+          db.update('resources', resource.id, (current) => ({
+            ...current,
+            downloadCount: current.downloadCount + 1,
+          }));
+          if (resource.category === 'rituals') {
+            appendAudit(subject, {
+              action: 'resource.downloaded',
+              entityType: 'resource',
+              entityId: resource.id,
+              chapterId: resource.chapterId,
+              summary: msg('resources.audit.downloaded', {
+                title: titleWithFallback(resource.translations),
+              }),
+              metadata: { category: resource.category, version: resource.version },
+            });
+          }
+        });
         return {
           resourceId: resource.id,
           fileName: resource.fileName,
           fileSize: resource.fileSize,
           simulated: true,
           requestedAt: clock.nowIso(),
+          watermarkedFor:
+            resource.category === 'rituals' ? personRef(subject.userId).displayName : null,
         };
       }),
   };

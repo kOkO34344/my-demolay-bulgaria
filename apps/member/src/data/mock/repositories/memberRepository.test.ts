@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { DIRECTORY_ENTRY_FIELDS } from '@/domain/rules/directory';
-import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@/data/errors';
+import { ForbiddenError, NotFoundError, ValidationError } from '@/data/errors';
 import { db } from '@/data/store';
 import type { OwnProfileUpdate } from '@/domain';
 
@@ -34,8 +34,7 @@ describe('member repository — privacy-first directory', () => {
     expect(ids).not.toContain(M.hiddenFromDirectory);
     expect(ids).not.toContain(M.suspended);
     expect(ids).not.toContain(M.pending);
-    expect(entries.find((e) => e.id === M.noMessages)?.canContact).toBe(false);
-    expect(entries.find((e) => e.id === 'u-member')?.canContact).toBe(false);
+    for (const entry of entries) expect(entry).not.toHaveProperty('canContact');
     expect(entries.find((e) => e.id === 'u-advisor')?.isLeader).toBe(true);
     expect(entries.find((e) => e.id === 'u-s06')?.isLeader).toBe(false);
     expect(entries[0]?.isLeader).toBe(true);
@@ -47,31 +46,74 @@ describe('member repository — privacy-first directory', () => {
     await expect(members.directory('ch-404')).rejects.toBeInstanceOf(NotFoundError);
   });
 
-  it('members cannot list or open staff member records', async () => {
+  it('shows no avatar for members without photo consent (decision 12)', async () => {
+    const photo = 'https://example.org/avatar.png';
+    for (const id of ['u-s08', 'u-s01']) db.update('members', id, { avatarUrl: photo }, 'member');
     signInAs('active_member');
+    const entries = await members.directory('ch-1');
+    expect(entries.find((e) => e.id === 'u-s08')?.avatarUrl).toBeNull();
+    expect(entries.find((e) => e.id === 'u-s01')?.avatarUrl).toBe(photo);
+    db.update('members', 'u-t03', { avatarUrl: photo }, 'member');
+    signInAs('sysadmin');
+    const roster = await members.list({ pageSize: 200 });
+    expect(roster.items.find((m) => m.userId === 'u-s08')?.avatarUrl).toBeNull();
+    expect(roster.items.find((m) => m.userId === 'u-t03')?.avatarUrl).toBeNull();
+    expect(roster.items.find((m) => m.userId === 'u-s01')?.avatarUrl).toBe(photo);
+    expect((await members.get('u-s08')).avatarUrl).toBeNull();
+  });
+});
+
+describe('member repository — staff roster (decision 10)', () => {
+  const REFUSED = ['chapter_treasurer', 'national_coordinator', 'active_member', 'parent'] as const;
+
+  it.each(REFUSED)('refuses the roster to %s and hides other members', async (persona) => {
+    signInAs(persona);
     await expect(members.list({})).rejects.toBeInstanceOf(ForbiddenError);
-    await expect(members.get('u-s01')).rejects.toBeInstanceOf(NotFoundError);
+    await expect(members.get('u-s10')).rejects.toBeInstanceOf(NotFoundError);
+    await expect(members.get('u-p01')).rejects.toBeInstanceOf(NotFoundError);
+  });
+
+  it('members can still read their own record', async () => {
+    signInAs('active_member');
     expect((await members.getMe()).private.email).toMatch(/@example\.org$/);
+    expect((await members.get('u-member')).userId).toBe('u-member');
   });
 
-  it('officers without roster duties get a chapter roster without contact data', async () => {
-    signInAs('chapter_treasurer');
-    const page = await members.list({ pageSize: 100 });
-    expect(page.items.every((m) => m.chapterId === 'ch-1')).toBe(true);
-    expect(page.total).toBe(db.count('members', (m) => m.chapterId === 'ch-1'));
-    expectNoContactData(page.items);
-    const detail = await members.get('u-s01');
-    expect(detail.private).toBeNull();
-    await expect(members.get('u-p01')).rejects.toBeInstanceOf(NotFoundError);
-  });
+  it.each(['chapter_secretary', 'chapter_chairman'] as const)(
+    '%s lists only their own chapter, without contact data or usernames',
+    async (persona) => {
+      signInAs(persona);
+      const page = await members.list({ pageSize: 100 });
+      expect(page.items.every((m) => m.chapterId === 'ch-1')).toBe(true);
+      expect(page.total).toBe(19);
+      expect(page.total).toBe(db.count('members', (m) => m.chapterId === 'ch-1'));
+      expectNoContactData(page.items);
+      for (const item of page.items) expect(item).not.toHaveProperty('username');
+      expect(
+        (await members.list({ chapterId: 'ch-2' })).total,
+        'another chapter is out of scope',
+      ).toBe(0);
+      await expect(members.get('u-p06')).rejects.toBeInstanceOf(NotFoundError);
+    },
+  );
 
-  it('advisors see restricted fields within their chapter; admins everywhere', async () => {
+  it('staff see restricted fields and the username only together', async () => {
     signInAs('chapter_chairman');
-    expect((await members.get('u-s01')).private?.email).toMatch(/@example\.org$/);
-    await expect(members.get('u-p01')).rejects.toBeInstanceOf(NotFoundError);
+    const detail = await members.get('u-s01');
+    expect(detail.private?.email).toMatch(/@example\.org$/);
+    expect(detail.account.username).toBe(db.require('users', 'u-s01', 'user').username);
+    signInAs('active_member');
+    const own = await members.get('u-member');
+    expect(own.private).not.toBeNull();
+  });
+
+  it('administrators list everything; search ignores usernames and emails', async () => {
     signInAs('sysadmin');
     const all = await members.list({ pageSize: 200 });
     expect(all.total).toBe(db.count('members'));
+    expect(all.total).toBe(40);
+    expect(new Set(all.items.map((m) => m.chapterId)).size).toBe(5);
+    expectNoContactData(all.items);
     expect((await members.get('u-p01')).private).not.toBeNull();
     const suspended = await members.list({ status: 'suspended' });
     expect(suspended.items.every((m) => m.status === 'suspended')).toBe(true);
@@ -82,21 +124,17 @@ describe('member repository — privacy-first directory', () => {
     expect(parents.items.every((m) => m.memberType === 'parent' && m.roles.length === 0)).toBe(
       true,
     );
-    const search = await members.list({ search: 'Илиев' });
-    expect(search.items.map((m) => m.userId)).toContain('u-s01');
-  });
-
-  it('national officers get the national roster but never restricted fields', async () => {
-    signInAs('national_coordinator');
-    const roster = await members.list({ pageSize: 200 });
-    expect(new Set(roster.items.map((m) => m.chapterId)).size).toBe(5);
-    expectNoContactData(roster.items);
-    expect((await members.get('u-p01')).private).toBeNull();
+    const byName = await members.list({ search: 'Илиев' });
+    expect(byName.items.map((m) => m.userId)).toContain('u-s01');
+    expect((await members.list({ search: 'example.org' })).total).toBe(0);
+    const username = db.require('users', 'u-s01', 'user').username;
+    expect((await members.list({ search: username })).total).toBe(0);
+    expect((await members.list({ search: 'officer.demo' })).total).toBe(0);
   });
 });
 
 describe('member repository — account status', () => {
-  it('advisor suspends a chapter member → audit + notification to the member', async () => {
+  it('advisor suspends a chapter member: audit with the reason, generic notification', async () => {
     signInAs('chapter_chairman');
     const detail = await members.setStatus({
       userId: 'u-s07',
@@ -104,30 +142,111 @@ describe('member repository — account status', () => {
       reason: 'Membership dues unpaid for two terms.',
     });
     expect(detail.account.status).toBe('suspended');
-    expect(auditEntries('member.status_changed', 'u-s07')[0]).toMatchObject({
+    const entry = auditEntries('member.status_changed', 'u-s07')[0];
+    expect(entry).toMatchObject({
       actorId: 'u-advisor',
       chapterId: 'ch-1',
       metadata: { from: 'active', to: 'suspended' },
     });
-    expect(notificationsOf('u-s07')[0]).toMatchObject({
+    expect(JSON.stringify(entry?.summary)).toContain('Membership dues unpaid');
+    const note = notificationsOf('u-s07')[0];
+    expect(note).toMatchObject({
       category: 'account',
       title: { key: 'messages.notifications.accountSuspended.title' },
     });
+    expect(JSON.stringify(note)).not.toContain('Membership dues');
   });
 
-  it('reactivates the suspended account and activates the pending one', async () => {
-    signInAs('sysadmin');
+  it('expelling ends role and special assignments and notifies without the reason', async () => {
+    signInAs('chapter_chairman');
+    expect(
+      db.find('specialAssignments', (sa) => sa.userId === 'u-s07' && !sa.revokedAt),
+    ).not.toHaveLength(0);
+    await members.setStatus({
+      userId: 'u-s07',
+      status: 'expelled',
+      reason: 'Repeated breach of the code of conduct.',
+    });
+    expect(
+      db.find('specialAssignments', (sa) => sa.userId === 'u-s07' && !sa.revokedAt),
+    ).toHaveLength(0);
+    const detail = await members.get('u-s07');
+    expect(detail.roleAssignments).toHaveLength(0);
+    expect(detail.account.status).toBe('expelled');
+    const note = notificationsOf('u-s07')[0];
+    expect(note?.title).toMatchObject({ key: 'messages.notifications.accountExpelled.title' });
+    expect(JSON.stringify(note)).not.toContain('code of conduct');
+  });
+
+  it('the chairman suspends the secretary, which ends the role', async () => {
+    signInAs('chapter_chairman');
+    const detail = await members.setStatus({
+      userId: 'u-officer',
+      status: 'suspended',
+      reason: 'Stepping aside during review.',
+    });
+    expect(detail.roleAssignments).toHaveLength(0);
+    expect(auditEntries('member.status_changed', 'u-officer')[0]?.metadata).toMatchObject({
+      rolesEnded: 'ch_sec',
+    });
+  });
+
+  it('the secretary cannot act on the treasurer or the chairman (rank)', async () => {
+    signInAs('chapter_secretary');
+    for (const userId of ['u-treasurer', 'u-advisor']) {
+      await expect(
+        members.setStatus({ userId, status: 'suspended', reason: 'Not allowed' }),
+      ).rejects.toMatchObject({ reason: 'role_escalation' });
+    }
+  });
+
+  it('reactivates the suspended account; activating pending needs account.verify', async () => {
+    signInAs('chapter_secretary');
     expect(
       (await members.setStatus({ userId: M.suspended, status: 'active', reason: 'Dues paid.' }))
         .account.status,
     ).toBe('active');
+    await expect(
+      members.setStatus({ userId: M.pending, status: 'active', reason: 'Initiated.' }),
+    ).rejects.toMatchObject({ reason: 'permission_denied', permission: 'account.verify' });
+    signInAs('sysadmin');
     expect(
       (await members.setStatus({ userId: M.pending, status: 'active', reason: 'Initiated.' }))
         .account.status,
     ).toBe('active');
   });
 
-  it('refuses self-changes, escalation and missing permissions', async () => {
+  it('rejects transitions outside the table', async () => {
+    signInAs('sysadmin');
+    await expect(
+      members.setStatus({ userId: M.pending, status: 'suspended', reason: 'Not valid' }),
+    ).rejects.toMatchObject({ reason: 'invalid_transition' });
+    await expect(
+      members.setStatus({ userId: M.pending, status: 'expelled', reason: 'Not valid' }),
+    ).rejects.toMatchObject({ reason: 'invalid_transition' });
+    await expect(
+      members.setStatus({ userId: 'u-s01', status: 'active', reason: 'Already active' }),
+    ).rejects.toMatchObject({ reason: 'invalid_transition' });
+    await expect(
+      members.setStatus({ userId: 'u-s01', status: 'pending' as never, reason: 'Back to pending' }),
+    ).rejects.toBeInstanceOf(ValidationError);
+  });
+
+  it('only national scope reactivates an expelled account', async () => {
+    signInAs('sysadmin');
+    await members.setStatus({ userId: 'u-s01', status: 'expelled', reason: 'Expelled for test.' });
+    signInAs('chapter_chairman');
+    await expect(
+      members.setStatus({ userId: 'u-s01', status: 'active', reason: 'Let them back in.' }),
+    ).rejects.toBeInstanceOf(ForbiddenError);
+    signInAs('sysadmin');
+    expect(
+      (await members.setStatus({ userId: 'u-s01', status: 'active', reason: 'Appeal upheld.' }))
+        .account.status,
+    ).toBe('active');
+  });
+
+  it('refuses self-changes, escalation, bad reasons and missing permissions', async () => {
     signInAs('chapter_chairman');
     await expect(
       members.setStatus({ userId: 'u-advisor', status: 'suspended', reason: 'Testing myself' }),
@@ -142,10 +261,16 @@ describe('member repository — account status', () => {
     await expect(
       members.setStatus({ userId: 'u-s07', status: 'suspended', reason: 'no' }),
     ).rejects.toBeInstanceOf(ValidationError);
+    await expect(
+      members.setStatus({ userId: 'u-s07', status: 'suspended', reason: 'x'.repeat(301) }),
+    ).rejects.toBeInstanceOf(ValidationError);
+    await expect(
+      members.setStatus({ userId: 'u-p06', status: 'active', reason: 'Other chapter' }),
+    ).rejects.toBeInstanceOf(NotFoundError);
     signInAs('chapter_treasurer');
     await expect(
       members.setStatus({ userId: 'u-s07', status: 'suspended', reason: 'Not my call' }),
-    ).rejects.toBeInstanceOf(ForbiddenError);
+    ).rejects.toBeInstanceOf(NotFoundError);
   });
 });
 
@@ -158,52 +283,37 @@ describe('member repository — own profile and messages', () => {
       privacy: { allowMessages: false },
       chapterId: 'ch-4',
       importedPosition: null,
-    } as OwnProfileUpdate;
+    } as OwnProfileUpdate & { phone: string };
+    const phoneBefore = (await members.getMe()).private.phone;
     const me = await members.updateOwnProfile(input);
     expect(me).toMatchObject({
       bio: 'Robotics and football.',
       chapterId: 'ch-1',
       privacy: { showInDirectory: true, allowMessages: false },
-      private: { phone: '+359 000 000 999' },
     });
+    // The phone is ignored here: it changes only through requestPhoneChange / confirmPhoneChange.
+    expect(me.private.phone).toBe(phoneBefore);
+    expect(me.private.phone).not.toBe('+359 000 000 999');
     expect(me.importedPosition?.code).toBe('CH_STANDARD_BEARER');
     expect(auditEntries('member.profile_updated', 'u-member')).toHaveLength(1);
-    await expect(members.updateOwnProfile({ phone: 'call me maybe' })).rejects.toBeInstanceOf(
+    await expect(members.updateOwnProfile({ bio: 'x'.repeat(2000) })).rejects.toBeInstanceOf(
       ValidationError,
     );
   });
 
-  it('in-app messages notify the recipient and never expose contact data', async () => {
-    signInAs('active_member');
-    const sent = await members.sendMessage({
-      toUserId: 'u-officer',
-      subject: 'Bowling night',
-      body: 'Is there still a place for my friend?',
-    });
-    expect(sent).toMatchObject({ direction: 'outbound', to: { id: 'u-officer' } });
-    expectNoContactData(sent);
-    expect(notificationsOf('u-officer')[0]).toMatchObject({
-      category: 'chapter',
-      link: { entityType: 'message', entityId: sent.id },
-    });
-    signInAs('chapter_secretary');
-    const inbox = await members.listMyMessages();
-    expect(inbox[0]).toMatchObject({ id: sent.id, direction: 'inbound', readAt: null });
-    await members.markMessageRead(sent.id);
-    expect((await members.listMyMessages())[0]?.readAt).not.toBeNull();
+  it('messaging is disabled for everyone (bug 9)', async () => {
+    for (const persona of ['active_member', 'chapter_secretary', 'sysadmin'] as const) {
+      signInAs(persona);
+      await expect(
+        members.sendMessage({ toUserId: 'u-s01', subject: 'Hi', body: 'Hello' }),
+      ).rejects.toMatchObject({ reason: 'messaging_disabled' });
+      await expect(members.listMyMessages()).resolves.toEqual([]);
+    }
+    expect(db.count('messages', (m) => m.subject === 'Hi')).toBe(0);
   });
 
-  it('respects the recipient’s message setting and refuses messages to yourself', async () => {
+  it('only the recipient may mark a stored message read', async () => {
     signInAs('active_member');
-    await expect(
-      members.sendMessage({ toUserId: M.noMessages, subject: 'Hi', body: 'Hello' }),
-    ).rejects.toBeInstanceOf(ConflictError);
-    await expect(
-      members.sendMessage({ toUserId: 'u-member', subject: 'Hi', body: 'Hello' }),
-    ).rejects.toBeInstanceOf(ValidationError);
-    await expect(
-      members.sendMessage({ toUserId: 'u-p01', subject: 'Hi', body: 'Hello' }),
-    ).rejects.toBeInstanceOf(NotFoundError);
     const someoneElses = db.find('messages', (m) => m.toUserId !== 'u-member')[0];
     await expect(members.markMessageRead(someoneElses?.id ?? 'x')).rejects.toBeInstanceOf(
       NotFoundError,

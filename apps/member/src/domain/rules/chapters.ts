@@ -73,3 +73,18 @@ export function summarizeChapter(input: ChapterSummaryInput): ChapterSummary {
     ]),
   };
 }
+
+/**
+ * The reduced summary for readers without `chapter.directory.read` in the chapter: only the counts
+ * every reader may see. Total members cannot exceed active members, so the number of suspended or
+ * pending people cannot be derived.
+ */
+export function reduceChapterSummary(summary: ChapterSummary): ChapterSummary {
+  return {
+    ...summary,
+    memberCount: summary.activeMemberCount,
+    publishedAnnouncementCount30d: null,
+    pendingApprovalCount: null,
+    lastActivityAt: null,
+  };
+}

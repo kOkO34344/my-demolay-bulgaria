@@ -11,6 +11,8 @@ import type {
   MemberStatusChangeInput,
   MemberSummary,
   OwnProfileUpdate,
+  PhoneChangeConfirmInput,
+  PhoneChangeRequestInput,
   Paginated,
   SendMessageInput,
 } from '@/domain';
@@ -77,6 +79,27 @@ export function useUpdateOwnProfile() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (input: OwnProfileUpdate) => repositories.members.updateOwnProfile(input),
+    onSuccess: (member) => {
+      client.setQueryData(queryKeys.members.me(), member);
+      return invalidateDomains(client, ['auth', 'members', 'audit']);
+    },
+  });
+}
+
+/** Starts a phone change: the new number waits for its one-time code. */
+export function useRequestPhoneChange() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (input: PhoneChangeRequestInput) => repositories.members.requestPhoneChange(input),
+    onSuccess: () => invalidateDomains(client, ['auth', 'members', 'audit']),
+  });
+}
+
+/** Confirms the pending phone number with the code; refreshes the member. */
+export function useConfirmPhoneChange() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (input: PhoneChangeConfirmInput) => repositories.members.confirmPhoneChange(input),
     onSuccess: (member) => {
       client.setQueryData(queryKeys.members.me(), member);
       return invalidateDomains(client, ['auth', 'members', 'audit']);

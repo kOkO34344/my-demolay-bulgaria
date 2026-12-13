@@ -8,6 +8,7 @@ import type {
   ChapterDetail,
   ChapterSummary,
   CurrentMember,
+  PhoneChangeTicket,
   DirectoryEntry,
   DownloadTicket,
   EventNote,
@@ -96,6 +97,9 @@ export function createApiMemberRepository(api: ApiClient): MemberRepository {
   return {
     getMe: () => api.get<CurrentMember>('/members/me'),
     updateOwnProfile: (input) => api.patch<CurrentMember>('/members/me', input),
+    requestPhoneChange: (input) => api.post<PhoneChangeTicket>('/members/me/phone-change', input),
+    confirmPhoneChange: (input) =>
+      api.post<CurrentMember>('/members/me/phone-change/confirm', input),
     list: (query) => api.get<Paginated<MemberSummary>>('/members', query),
     get: (userId) => api.get<MemberDetail>(`/members/${e(userId)}`),
     directory: (chapterId) => api.get<DirectoryEntry[]>(`/chapters/${e(chapterId)}/directory`),

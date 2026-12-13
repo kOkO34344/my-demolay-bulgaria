@@ -15,7 +15,6 @@ export const DIRECTORY_ENTRY_FIELDS = [
   'position',
   'positionIsDemoData',
   'isLeader',
-  'canContact',
 ] as const satisfies ReadonlyArray<keyof DirectoryEntry>;
 
 export type DirectorySource = Pick<
@@ -43,15 +42,16 @@ export function toDirectoryEntry(
     position: position ? { en: position.title.en, bg: position.title.bg } : null,
     positionIsDemoData: position?.isDemoData ?? false,
     isLeader: context.isLeader,
-    canContact: member.privacy.allowMessages && member.userId !== context.viewerUserId,
   };
 }
 
 /** Listed only when the member opted in and the account is active. */
 export function isListedInDirectory(
-  member: Pick<MemberProfile, 'privacy'>,
+  member: Pick<MemberProfile, 'privacy' | 'memberType'>,
   accountStatus: AccountStatus,
 ): boolean {
+  // Parents are never listed, whatever the stored flag says.
+  if (member.memberType === 'parent') return false;
   return member.privacy.showInDirectory && accountStatus === 'active';
 }
 

@@ -21,6 +21,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { errorMessageKey } from '@/data/errors';
 import { cn } from '@/lib/utils';
 
+import { useReturnFocus } from './useReturnFocus';
+
 export interface ConfirmDetails {
   /** Trimmed reason text ('' when no reason field is shown). */
   reason: string;
@@ -148,6 +150,7 @@ function ConfirmDialogBody({
   const [error, setError] = useState<unknown>(null);
   const firstFieldRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
   const typedId = useId();
+  const returnFocus = useReturnFocus();
   const reasonId = useId();
   const reasonHintId = useId();
 
@@ -183,11 +186,13 @@ function ConfirmDialogBody({
     <AlertDialogContent
       {...(description ? {} : { 'aria-describedby': undefined })}
       onOpenAutoFocus={(event) => {
+        returnFocus.onOpenAutoFocus();
         if (firstFieldRef.current) {
           event.preventDefault();
           firstFieldRef.current.focus();
         }
       }}
+      onCloseAutoFocus={returnFocus.onCloseAutoFocus}
       onEscapeKeyDown={(event) => {
         if (pending) event.preventDefault();
       }}

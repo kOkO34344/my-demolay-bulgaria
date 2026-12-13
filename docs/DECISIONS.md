@@ -201,3 +201,15 @@ Recorded before the M3 build; each entry is open to correction by the product ow
 - **Accounts (M3.5):** rate-limit errors map to `PT429`; rejecting an applicant erases their data (the audit keeps member type, chapter, reason and verifier); onboarding insights use k=5 without merging age bands; the email code is always required, even for invitation links; invitation tokens are stored hashed, so staff "resend" (rotate) a link instead of copying it; each account needs its own email and phone; approving a parent needs `account.verify` over both the applicant's and the child's chapter.
 - **Admin (M3.6):** mapped roles need an identity match (DeM ID, birth date and last name hash) and never go to parents; special assignments are limited to the ten allowlisted permissions; the registry column list is a proposal until a real export header is seen; an import never creates accounts; a member who leaves the registry becomes an exception, not an automatic suspension; mapping edits do not auto-apply to current holders (`reapply_position_mappings` is the explicit step).
 - **Integration (M3.7):** the translation-review ledger is a projection written by triggers, and the owners' tables stay the source of truth; translation audit rows use the item's own entity type; editing the text of a published item through the queue keeps it published but clears a post's public sign-off; `mark_translation_reviewed` needs a reviewer other than the last editor (except `system.manage` holders); `chapter_summaries` is limited to `chapter.directory.read` holders; translation work sends no notifications.
+
+## 2026-12-12: M2a build
+
+Decisions taken while building M2a that the spec left open; each entry is open to correction by the product owner. They are in the mock and its tests, and the Supabase implementation (M3/M4) should match them.
+
+1. **Phone change codes** last 30 minutes and allow 5 attempts, like the signup codes; the last wrong attempt discards the request. The audit entry records that the phone was changed, never the number or the code.
+2. **Parents are not listed in the chapter directory**, and a parent cannot switch the listing on. The directory is for the chapter's members; a parent appears only to staff, through the roster.
+3. **A status change to the same status** (for example active to active) is rejected as an invalid change instead of being silently ignored.
+4. **Suspending or expelling a member ends their special permissions.** The reason stays in the audit entry only; it is not copied to the permission record or the member's notification.
+5. **Untranslated text** (resources, chapter details) is shown in the other language with a visible "Not translated yet" note, instead of an empty field.
+6. **Only national uploaders see the Rituals category** in the resource form; it matches the rule that only they may create or move a resource into Rituals.
+7. **Notifications about messages stay hidden everywhere:** marking one as read by its id behaves as if it does not exist.

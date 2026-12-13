@@ -1,4 +1,5 @@
 import type {
+  AccountStatus,
   Announcement,
   AnnouncementAction,
   AnnouncementStatus,
@@ -16,6 +17,7 @@ import type {
   SpecialAssignmentState,
   Subject,
 } from '@/domain';
+import { isStatusTransitionAllowed } from '@/domain/rules/memberStatus';
 import { clock } from '@/lib/clock';
 
 import { MEMBER_TYPE_GRANTS } from './memberTypes';
@@ -654,6 +656,30 @@ export function canManageMember(
     member.userId !== subject.userId &&
     can(subject, 'member.access.manage', { chapterId: member.chapterId }, now)
   );
+}
+
+/**
+ * May `subject` move `member` to `nextStatus`? One predicate for the roster buttons and the
+ * repository. Combines: the transition table (domain/rules/memberStatus), never yourself, the
+ * permission for the member's chapter (`account.verify` for pending rows, `member.access.manage`
+ * otherwise) and the rank rule: chapter staff may only act on people who hold a strictly lower
+ * role rank than their own highest role (`assignments` are the target's active role assignments;
+ * every one of the subject's roles counts, not just the first). National managers skip the rank rule.
+ */
+export function canChangeMemberStatus(
+  subject: Subject | null | undefined,
+  member: MemberRef & { status: AccountStatus },
+  assignments: ReadonlyArray<{ role: Role }>,
+  nextStatus: AccountStatus,
+  now: Date = clock.now(),
+): boolean {
+  if (!subject || member.userId === subject.userId) return false;
+  const national = can(subject, 'member.access.manage', { level: 'national' }, now);
+  const verifier = canVerifyAccount(subject, member, now);
+  if (!isStatusTransitionAllowed(member.status, nextStatus, { national, verifier })) return false;
+  if (member.status === 'pending') return true;
+  if (!canManageMember(subject, member, now)) return false;
+  return national || maxRoleRank(assignments) < maxRoleRank(subject.roles);
 }
 
 /** Privacy-safe directory (name, photo, chapter, position, contact action). */

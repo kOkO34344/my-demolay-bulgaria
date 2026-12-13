@@ -9,7 +9,7 @@ import {
 import { assignmentsFor, db, type MemberRecord } from '@/data/store';
 import { isOnPublicSite, publicMirrorState } from '@/domain/rules/announcements';
 import { computeParticipantTotals } from '@/domain/rules/events';
-import { toDirectoryEntry } from '@/domain/rules/directory';
+import { isListedInDirectory, toDirectoryEntry } from '@/domain/rules/directory';
 import type {
   Announcement,
   AnnouncementView,
@@ -19,6 +19,7 @@ import type {
   EventView,
   ID,
   MemberDetail,
+  MemberPrivateFields,
   MemberProfile,
   MemberSummary,
   ParticipantTotals,
@@ -135,18 +136,42 @@ export function toCurrentMember(record: MemberRecord): CurrentMember {
   return {
     ...toMemberProfile(record),
     account: db.require('users', record.userId, 'user'),
-    private: { ...record.private },
+    private: privateFieldsOf(record),
+    pendingPhone: pendingPhoneView(record),
+    linkedMembers: record.linkedMemberIds.map((id) => {
+      const { displayName } = personRef(id);
+      return { id, displayName };
+    }),
   };
 }
 
-/** Staff roster row — never contains contact data. */
+/** Restricted fields as the contract returns them (a record without a change counts as verified). */
+function privateFieldsOf(record: MemberRecord): MemberPrivateFields {
+  return {
+    ...record.private,
+    phoneVerifiedAt: record.phoneVerifiedAt ?? `${record.joinedAt}T00:00:00.000Z`,
+  };
+}
+
+/** The open phone change without its code; an expired request is not shown. */
+function pendingPhoneView(record: MemberRecord): CurrentMember['pendingPhone'] {
+  const pending = record.pendingPhone;
+  if (!pending || pending.expiresAt <= clock.nowIso()) return null;
+  return { phone: pending.phone, expiresAt: pending.expiresAt, attemptsLeft: pending.attemptsLeft };
+}
+
+/** A photo is shown to others only when the member gave photo consent (decision 12). */
+export function sharedAvatarUrl(record: MemberRecord): string | null {
+  return record.private.consents.some((c) => c.kind === 'photo') ? record.avatarUrl : null;
+}
+
+/** Staff roster row: no contact data and no username (the login name is an email address). */
 export function toMemberSummary(record: MemberRecord): MemberSummary {
   const user = db.require('users', record.userId, 'user');
   return {
     userId: record.userId,
-    username: user.username,
     displayName: record.displayName,
-    avatarUrl: record.avatarUrl,
+    avatarUrl: sharedAvatarUrl(record),
     chapterId: record.chapterId,
     status: user.status,
     memberType: record.memberType,
@@ -163,14 +188,20 @@ export function toMemberDetail(
   subject: Subject,
   now: Date = clock.now(),
 ): MemberDetail {
+  const privateFields = canViewMemberPrivateFields(subject, record, now)
+    ? privateFieldsOf(record)
+    : null;
+  const { username, ...account } = db.require('users', record.userId, 'user');
   return {
     ...toMemberProfile(record),
-    account: db.require('users', record.userId, 'user'),
+    avatarUrl: record.userId === subject.userId ? record.avatarUrl : sharedAvatarUrl(record),
+    account: { ...account, username: privateFields ? username : null },
     roleAssignments: assignmentsFor(record.userId),
     specialAssignments: db
       .find('specialAssignments', (sa) => sa.userId === record.userId)
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
-    private: canViewMemberPrivateFields(subject, record, now) ? { ...record.private } : null,
+    linkedMembers: record.linkedMemberIds.map((id) => ({ ...personRef(id), avatarUrl: null })),
+    private: privateFields,
   };
 }
 
@@ -181,8 +212,30 @@ export function directoryEntryFor(
   chapterId: ID,
   now: Date = clock.now(),
 ): DirectoryEntry {
-  return toDirectoryEntry(record, {
-    viewerUserId: viewerId,
-    isLeader: isLeaderFor(record.userId, chapterId, now),
+  return toDirectoryEntry(
+    { ...record, avatarUrl: sharedAvatarUrl(record) },
+    { viewerUserId: viewerId, isLeader: isLeaderFor(record.userId, chapterId, now) },
+  );
+}
+
+/**
+ * Members who may appear in a chapter's directory and leader list: home-chapter members plus
+ * members holding a `chapter` or `multi_chapter` assignment for it, each once, opted in and active.
+ */
+export function listedCandidates(chapterId: ID): MemberRecord[] {
+  const seen = new Set<ID>();
+  return db.list('members').filter((m) => {
+    if (seen.has(m.userId)) return false;
+    const status = db.get('users', m.userId)?.status ?? 'pending';
+    if (!isListedInDirectory(m, status)) return false;
+    const inChapter =
+      m.chapterId === chapterId ||
+      assignmentsFor(m.userId).some(
+        ({ scope }) =>
+          (scope.level === 'chapter' || scope.level === 'multi_chapter') &&
+          (scope.chapterIds ?? []).includes(chapterId),
+      );
+    if (inChapter) seen.add(m.userId);
+    return inChapter;
   });
 }

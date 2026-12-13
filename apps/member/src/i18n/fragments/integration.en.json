@@ -1,0 +1,13 @@
+{
+  "integration": {
+    "errors": {
+      "forbidden": "You are not allowed to do this.",
+      "invalidFields": "Check the highlighted fields.",
+      "invalidQuery": "The filter is not valid.",
+      "notFound": "This item does not exist or you cannot see it.",
+      "selfReview": "You edited this text yourself, so someone else has to review it.",
+      "translationEntityMissing": "The item for this translation does not exist.",
+      "unknownField": "This field does not exist for this kind of item."
+    }
+  }
+}

@@ -12,6 +12,7 @@ import type {
   RoleAssignmentQuery,
   SpecialAssignmentQuery,
   SyncExceptionQuery,
+  TicketListQuery,
   TranslationTaskQuery,
 } from '@/domain';
 
@@ -117,6 +118,13 @@ export const queryKeys = {
     all: [...root, 'onboarding'] as const,
     mine: () => [...root, 'onboarding', 'mine'] as const,
     insights: (query: AudienceInsightsQuery) => [...root, 'onboarding', 'insights', query] as const,
+  },
+  helpdesk: {
+    all: [...root, 'helpdesk'] as const,
+    lists: () => [...root, 'helpdesk', 'list'] as const,
+    list: (query: TicketListQuery) => [...root, 'helpdesk', 'list', query] as const,
+    detail: (ticketId: ID) => [...root, 'helpdesk', 'detail', ticketId] as const,
+    queueCounts: () => [...root, 'helpdesk', 'queueCounts'] as const,
   },
 } as const;
 

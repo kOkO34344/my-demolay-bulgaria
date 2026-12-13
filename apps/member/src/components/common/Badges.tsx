@@ -15,6 +15,7 @@ import {
   LayersIcon,
   LockIcon,
   MapPinIcon,
+  MessageSquareReplyIcon,
   PencilLineIcon,
   RefreshCwIcon,
   SendIcon,
@@ -44,6 +45,7 @@ import type {
   SpecialAssignmentState,
   SyncExceptionStatus,
   SyncJobStatus,
+  TicketStatus,
   TranslationState,
   MemberType,
 } from '@/domain';
@@ -72,7 +74,8 @@ export type StatusBadgeInput =
   | { kind: 'chapter'; status: ChapterStatus }
   | { kind: 'resource'; status: ResourceStatus }
   | { kind: 'rsvp'; status: RsvpStatus }
-  | { kind: 'attendance'; status: AttendanceStatus };
+  | { kind: 'attendance'; status: AttendanceStatus }
+  | { kind: 'ticket'; status: TicketStatus };
 
 function statusStyle(input: StatusBadgeInput): StatusStyle {
   switch (input.kind) {
@@ -160,6 +163,14 @@ function statusStyle(input: StatusBadgeInput): StatusStyle {
         excused: { variant: 'neutral', icon: CircleDotIcon },
       };
       return { ...map[input.status], labelKey: labelKeys.attendance(input.status) };
+    }
+    case 'ticket': {
+      const map: Record<TicketStatus, Omit<StatusStyle, 'labelKey'>> = {
+        open: { variant: 'warning', icon: CircleDotIcon },
+        answered: { variant: 'info', icon: MessageSquareReplyIcon },
+        closed: { variant: 'neutral', icon: CircleCheckIcon },
+      };
+      return { ...map[input.status], labelKey: `helpdesk.status.${input.status}` };
     }
   }
 }

@@ -15,3 +15,4 @@ export * from './resources';
 export * from './members';
 export * from './onboarding';
 export * from './memberStatus';
+export * from './helpdesk';

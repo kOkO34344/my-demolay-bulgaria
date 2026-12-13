@@ -11,6 +11,7 @@ import { seedChapters } from './chapters';
 import { seedContent } from './content';
 import { ago, at, type SeedContext } from './context';
 import { seedDemoAccounts } from './demoAccounts';
+import { seedHelpdesk } from './helpdesk';
 import { seedOnboarding } from './onboarding';
 import { SYNC_PROVIDER_LABEL, lastSeededSyncFinishedAt, seededJobFinishedAt } from './sync';
 
@@ -126,6 +127,10 @@ export function buildSeedState(now: Date): DatabaseState {
   )) {
     collections.onboarding[record.id] = record;
   }
+
+  const helpdesk = seedHelpdesk(ctx, (userId) => collections.members[userId]?.chapterId ?? null);
+  put('tickets', helpdesk.tickets);
+  put('ticketMessages', helpdesk.messages);
 
   const meta = defaultMeta(now.toISOString());
   meta.integration = { providerLabel: SYNC_PROVIDER_LABEL, nextScheduledAt: at(ctx, 1, '03:00') };

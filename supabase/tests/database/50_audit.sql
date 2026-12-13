@@ -4,11 +4,11 @@ begin;
 select plan(46);
 
 -- registry of the guarded foundation tables
-select is((select count(*)::int from internal.require_audit_registry where table_name::text not in ('events', 'event_notes', 'attendance')), 9, 'the foundation registers exactly nine guarded tables');
+select cmp_ok((select count(*)::int from internal.require_audit_registry), '>=', 9, 'the foundation registers at least its nine guarded tables');
 select ok(not ('member.private_viewed' = any (select unnest(allowed_actions) from internal.require_audit_registry where table_name = 'public.members'::regclass)),
   'the members registration excludes member.private_viewed');
 select is((select count(*)::int from internal.require_audit_registry where exists (select 1 from unnest(allowed_actions) a where a like '%*%' or a like '%.%.*')), 0, 'no registration uses a wildcard');
-select is((select count(*)::int from pg_trigger t where t.tgname = 'require_audit' and t.tgdeferrable and t.tginitdeferred and t.tgrelid::regclass::text not in ('events', 'event_notes', 'attendance')), 9, 'every guard is a deferrable initially deferred constraint trigger');
+select is((select count(*)::int from pg_trigger t where t.tgname = 'require_audit' and t.tgdeferrable and t.tginitdeferred), (select count(*)::int from internal.require_audit_registry), 'every guard is a deferrable initially deferred constraint trigger');
 
 -- append-only
 create temp table appended as

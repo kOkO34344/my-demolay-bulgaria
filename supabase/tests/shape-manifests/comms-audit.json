@@ -1,0 +1,68 @@
+{
+  "entries": [
+    {
+      "kind": "rpc",
+      "name": "notification_list",
+      "persona": "u-s03",
+      "sql": "select public.notification_list()",
+      "contract": "comms-audit",
+      "schema": "notificationListSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "notification_preferences_get",
+      "persona": "u-s05",
+      "sql": "select public.notification_preferences_get()",
+      "contract": "comms-audit",
+      "schema": "notificationPreferencesSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "notification_preferences_get (defaults)",
+      "persona": "u-p01",
+      "sql": "select public.notification_preferences_get()",
+      "contract": "comms-audit",
+      "schema": "notificationPreferencesSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "notification_broadcast",
+      "persona": "u-s01",
+      "sql": "select public.notification_broadcast('84000000-0000-4000-8000-0000000000f1', '{\"scope\":\"chapter\",\"chapterId\":\"c0a00000-0000-4000-8000-000000000001\"}', 'chapter', '{\"en\":\"Shape check\",\"bg\":\"Проверка на формата\"}', '{\"en\":\"Body\",\"bg\":\"Текст\"}', null)",
+      "contract": "comms-audit",
+      "schema": "broadcastResultSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "audit_list",
+      "persona": "u-admin",
+      "sql": "select public.audit_list('{\"pageSize\":100}')",
+      "contract": "comms-audit",
+      "schema": "auditListSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "audit_for_entity",
+      "persona": "u-admin",
+      "sql": "select public.audit_for_entity('announcement', '60000000-0000-4000-8000-0000000a0001')",
+      "contract": "comms-audit",
+      "schema": "auditEntryListSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "audit_for_member",
+      "persona": "u-admin",
+      "sql": "select public.audit_for_member(md5('dm:u-s01')::uuid)",
+      "contract": "comms-audit",
+      "schema": "auditEntryListSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "audit_export",
+      "persona": "u-admin",
+      "sql": "select public.audit_export('{}')",
+      "contract": "comms-audit",
+      "schema": "auditEntryListSchema"
+    }
+  ]
+}

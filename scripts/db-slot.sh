@@ -30,7 +30,7 @@ else
   N="${DM_SLOT:-}"
 fi
 if [ "$cmd" != "down-all" ] && [ -z "$N" ]; then
-  echo "db-slot: no slot given. Pass N or export DM_SLOT (0 foundation, 1 content ... 7 integration)." >&2
+  echo "db-slot: no slot given. Pass N or export DM_SLOT (0 foundation, 1 content ... 7 integration, 8 helpdesk)." >&2
   exit 2
 fi
 

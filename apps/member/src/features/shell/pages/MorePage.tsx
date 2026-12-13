@@ -1,6 +1,6 @@
 import { ChevronRightIcon, LogOutIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 
 import { primaryRole, useAuth, usePolicy, type NavItem } from '@/auth';
 import { RoleBadge } from '@/components/common/Badges';
@@ -15,6 +15,7 @@ import { useSignOut, useUnreadCount } from '@/components/layout/hooks';
 import { NavIcon } from '@/components/layout/NavIcon';
 import { CountBadge } from '@/components/layout/NotificationBell';
 import { Button } from '@/components/ui/button';
+import { SearchForm } from '@/features/search/components/SearchForm';
 import { useLocalized } from '@/i18n/public';
 import { paths } from '@/lib/routes';
 
@@ -63,15 +64,23 @@ export default function MorePage() {
   const unread = useUnreadCount();
   const { signOut, isSigningOut } = useSignOut();
   const chapterName = useChapterName();
+  const navigate = useNavigate();
 
   const items = policy.visibleNavItems('mobileMore').filter((item) => item.id !== 'profile');
   const mainItems = items.filter((item) => item.group === 'main');
   const workspaceItems = items.filter((item) => item.group === 'workspace');
+  const accountItems = items.filter((item) => item.group === 'account');
 
   return (
     <>
       <PageHeader title={t('nav.more')} description={t('shell.more.description')} />
       <PageStack>
+        <SearchForm
+          onSearch={(q) => void navigate(paths.search({ q }))}
+          landmarkLabel={t('search.landmark.more')}
+          label={t('search.form.label')}
+        />
+
         {member && subject ? (
           <Link
             to={paths.profile()}
@@ -111,6 +120,12 @@ export default function MorePage() {
         {workspaceItems.length > 0 ? (
           <Section title={t('nav.groups.workspace')}>
             <MenuList items={workspaceItems} unread={unread} />
+          </Section>
+        ) : null}
+
+        {accountItems.length > 0 ? (
+          <Section title={t('shell.more.account')}>
+            <MenuList items={accountItems} unread={unread} />
           </Section>
         ) : null}
 

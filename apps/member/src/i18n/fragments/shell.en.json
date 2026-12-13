@@ -52,6 +52,7 @@
     "more": {
       "description": "Everything else you can open, plus your preferences.",
       "browse": "Browse",
+      "account": "Account",
       "preferences": "Preferences"
     },
     "notifications": {

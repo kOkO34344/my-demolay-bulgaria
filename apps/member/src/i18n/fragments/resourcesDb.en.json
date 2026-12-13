@@ -1,0 +1,14 @@
+{
+  "resourcesDb": {
+    "errors": {
+      "fileHintMismatch": "The file details do not match the uploaded file. Upload the file again.",
+      "fileMissing": "The file was not found. Upload it again.",
+      "fileNameInvalid": "Use a file name of up to 200 characters without slashes.",
+      "fileSizeMismatch": "The uploaded file is not the size that was announced. Upload it again.",
+      "fileTypeMismatch": "The uploaded file does not match the chosen file type.",
+      "uploadChapterMismatch": "The uploaded file was prepared for a different chapter.",
+      "uploadLimit": "Too many uploads are waiting. Finish or wait for them to expire before adding more.",
+      "versionUnchanged": "A new file needs a new version number."
+    }
+  }
+}

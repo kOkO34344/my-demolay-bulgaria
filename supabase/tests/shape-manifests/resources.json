@@ -1,0 +1,44 @@
+{
+  "entries": [
+    {
+      "kind": "rpc",
+      "name": "get_resource",
+      "persona": "u-s01",
+      "sql": "select public.get_resource(tests.uid('res-ch1-welcome-pack'))",
+      "contract": "resources",
+      "schema": "resourceViewSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "get_resource (national ritual)",
+      "persona": "u-s01",
+      "sql": "select public.get_resource(tests.uid('res-ritual-initiatory'))",
+      "contract": "resources",
+      "schema": "resourceViewSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "list_resources",
+      "persona": "u-s03",
+      "sql": "select public.list_resources()",
+      "contract": "resources",
+      "schema": "resourceListSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "create_resource",
+      "persona": "u-officer",
+      "sql": "select public.create_resource(tests.uid('up-registry'), '{\"translations\": {\"en\": {\"title\": \"Shape check resource\", \"description\": \"Created by the shape check.\"}, \"bg\": {\"title\": \"Ресурс за проверка\", \"description\": \"Създаден от проверката на формата.\"}}, \"category\": \"forms\", \"language\": \"en\", \"version\": \"1.0\", \"chapterId\": \"c0a00000-0000-4000-8000-000000000001\", \"visibility\": \"all_members\"}'::jsonb)",
+      "contract": "resources",
+      "schema": "resourceViewSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "archive_resource",
+      "persona": "u-officer",
+      "sql": "select public.archive_resource(tests.uid('res-ch1-attendance-sheet'))",
+      "contract": "resources",
+      "schema": "resourceViewSchema"
+    }
+  ]
+}

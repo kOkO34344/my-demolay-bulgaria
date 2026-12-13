@@ -1,0 +1,167 @@
+{
+  "entries": [
+    {
+      "kind": "rpc",
+      "name": "assign_role",
+      "persona": "u-admin",
+      "sql": "select public.assign_role(tests.uid('x-adult-member'), 'ch_jc', '{\"level\":\"chapter\",\"chapterIds\":[\"c0a00000-0000-4000-8000-000000000001\"]}', 'Shape check')",
+      "contract": "admin",
+      "schema": "RoleAssignmentSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "end_role",
+      "persona": "u-admin",
+      "sql": "select public.end_role('60000000-0000-4000-8000-000000000101', 'Shape check')",
+      "contract": "admin",
+      "schema": "RoleAssignmentSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "check_assign_role",
+      "persona": "u-admin",
+      "sql": "select public.check_assign_role('ch_jc', '{\"level\":\"chapter\",\"chapterIds\":[\"c0a00000-0000-4000-8000-000000000001\"]}', tests.uid('x-adult-member'))",
+      "contract": "admin",
+      "schema": "CheckAssignRoleSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "create_special_assignment",
+      "persona": "u-admin",
+      "sql": "select public.create_special_assignment(tests.uid('x-adult-member'), 'event.create', '{\"level\":\"chapter\",\"chapterIds\":[\"c0a00000-0000-4000-8000-000000000001\"]}', '2099-03-01T00:00:00Z', '2099-04-01T00:00:00Z', 'Shape check', tests.uid('u-s01'))",
+      "contract": "admin",
+      "schema": "SpecialAssignmentSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "revoke_special_assignment",
+      "persona": "u-admin",
+      "sql": "select public.revoke_special_assignment('60000000-0000-4000-8000-000000000201', 'Shape check')",
+      "contract": "admin",
+      "schema": "SpecialAssignmentSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "create_position_mapping",
+      "persona": "u-admin",
+      "sql": "select public.create_position_mapping('{\"positionCode\":\"CH_SHAPE\",\"positionTitle\":{\"en\":\"Shape\",\"bg\":\"Форма\"},\"role\":\"ch_sec\",\"scopeLevel\":\"chapter\",\"priority\":100,\"active\":true,\"notes\":\"\"}')",
+      "contract": "admin",
+      "schema": "PositionRoleMappingSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "preview_position_mapping",
+      "persona": "u-admin",
+      "sql": "select public.preview_position_mapping('CH_SECRETARY')",
+      "contract": "admin",
+      "schema": "MappingPreviewSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "preview_position_mapping (unmapped)",
+      "persona": "u-admin",
+      "sql": "select public.preview_position_mapping('CH_SENIOR_DEACON')",
+      "contract": "admin",
+      "schema": "MappingPreviewSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "registry_status",
+      "persona": "u-admin",
+      "sql": "select public.registry_status()",
+      "contract": "admin",
+      "schema": "IntegrationStatusSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "list_registry_imports",
+      "persona": "u-admin",
+      "sql": "select public.list_registry_imports()",
+      "contract": "admin",
+      "schema": "RegistryImportListSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "get_registry_import",
+      "persona": "u-admin",
+      "sql": "select public.get_registry_import('60000000-0000-4000-8000-000000000301')",
+      "contract": "admin",
+      "schema": "RegistryImportDetailSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "list_registry_exceptions",
+      "persona": "u-admin",
+      "sql": "select public.list_registry_exceptions()",
+      "contract": "admin",
+      "schema": "RegistryExceptionListSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "resolve_registry_exception",
+      "persona": "u-admin",
+      "sql": "select public.resolve_registry_exception('60000000-0000-4000-8000-000000000401', 'manual', 'Shape check')",
+      "contract": "admin",
+      "schema": "RegistryExceptionSchema"
+    },
+    {
+      "kind": "view",
+      "name": "role_assignments_v",
+      "expectedColumns": [
+        "id",
+        "user_id",
+        "role",
+        "scope_level",
+        "chapter_ids",
+        "member_chapter_id",
+        "source",
+        "mapping_id",
+        "assigned_by",
+        "reason",
+        "started_at",
+        "ended_at",
+        "ended_by",
+        "ended_reason",
+        "created_at"
+      ]
+    },
+    {
+      "kind": "view",
+      "name": "special_assignments_v",
+      "expectedColumns": [
+        "id",
+        "user_id",
+        "permission",
+        "scope_level",
+        "chapter_ids",
+        "member_chapter_id",
+        "starts_at",
+        "ends_at",
+        "assigned_by",
+        "reason",
+        "revoked_at",
+        "revoked_by",
+        "revoked_reason",
+        "created_at"
+      ]
+    },
+    {
+      "kind": "view",
+      "name": "position_role_mappings_v",
+      "expectedColumns": [
+        "id",
+        "position_code",
+        "position_title_en",
+        "position_title_bg",
+        "role",
+        "scope_level",
+        "priority",
+        "active",
+        "notes",
+        "updated_at",
+        "updated_by",
+        "created_at"
+      ]
+    }
+  ]
+}

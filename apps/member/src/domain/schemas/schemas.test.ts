@@ -6,6 +6,8 @@ import {
   eventInputSchema,
   eventReadyIssues,
   ownProfileUpdateSchema,
+  phoneChangeConfirmSchema,
+  phoneChangeRequestSchema,
   positionMappingInputSchema,
   roleAssignmentInputSchema,
   scopeSchema,
@@ -130,9 +132,14 @@ describe('shared command schemas', () => {
       scope: { level: 'system' },
     });
     expect(parsed).toEqual({ bio: 'Hello' });
-    expect(issues(ownProfileUpdateSchema.safeParse({ phone: 'call me' }))).toEqual({
+    // The phone has its own verified flow: it is stripped here, never validated or kept.
+    expect(ownProfileUpdateSchema.parse({ phone: '+359 000 000 999' })).toEqual({});
+    expect(issues(phoneChangeRequestSchema.safeParse({ phone: 'call me' }))).toEqual({
       phone: 'messages.validation.phoneFormat',
     });
+    expect(phoneChangeRequestSchema.safeParse({ phone: '' }).success).toBe(false);
+    expect(phoneChangeConfirmSchema.safeParse({ code: '12345' }).success).toBe(false);
+    expect(phoneChangeConfirmSchema.parse({ code: ' 123456 ' })).toEqual({ code: '123456' });
   });
 
   it('rejects role scopes the role cannot have and special assignments to the approver', () => {

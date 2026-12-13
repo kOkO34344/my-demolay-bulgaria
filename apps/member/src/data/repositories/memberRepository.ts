@@ -8,6 +8,9 @@ import type {
   MemberStatusChangeInput,
   MemberSummary,
   OwnProfileUpdate,
+  PhoneChangeConfirmInput,
+  PhoneChangeRequestInput,
+  PhoneChangeTicket,
   Paginated,
   SendMessageInput,
 } from '@/domain';
@@ -18,21 +21,39 @@ export interface MemberRepository {
   getMe(): Promise<CurrentMember>;
 
   /**
-   * PATCH /api/v1/members/me — ONLY bio, avatar, phone and privacy settings. Chapter, imported
-   * position, role and scope are never editable by the member.
+   * PATCH /api/v1/members/me — ONLY bio, avatar and privacy settings. Chapter, imported position,
+   * role, scope and the phone number are never changed here (unknown keys are ignored).
    */
   updateOwnProfile(input: OwnProfileUpdate): Promise<CurrentMember>;
 
   /**
+   * POST /api/v1/members/me/phone-change — stores the new number as pending with a one-time code
+   * (valid 30 minutes, 5 attempts). The stored number is unchanged until it is confirmed. A new
+   * request replaces an open one. Audited without the number.
+   * @throws ValidationError for an invalid number.
+   */
+  requestPhoneChange(input: PhoneChangeRequestInput): Promise<PhoneChangeTicket>;
+
+  /**
+   * POST /api/v1/members/me/phone-change/confirm — replaces the number and sets `phoneVerifiedAt`.
+   * Audited without the number.
+   * @throws ValidationError on a wrong, expired or exhausted code, or when nothing is pending.
+   */
+  confirmPhoneChange(input: PhoneChangeConfirmInput): Promise<CurrentMember>;
+
+  /**
    * GET /api/v1/members?search=&chapter_id=&role=&status=&page=&page_size=
-   * Staff roster (chapter.directory.read or member.access.manage in scope). Results are filtered to
-   * the subject's scope. No contact data.
+   * Staff roster: requires `member.access.manage`; rows are limited to the chapters in that scope.
+   * No contact data and no username. `chapter.directory.read` and `role.read` do not open it.
+   * @throws ForbiddenError without `member.access.manage` anywhere.
    */
   list(query: MemberListQuery): Promise<Paginated<MemberSummary>>;
 
   /**
-   * GET /api/v1/members/{user_id} — staff view. `private` is null unless canViewMemberPrivateFields.
-   * @throws NotFoundError when out of scope.
+   * GET /api/v1/members/{user_id} — staff view (requires `member.access.manage` in the member's
+   * chapter, or the caller's own record). `private` is null unless canViewMemberPrivateFields, and
+   * `account.username` is null with it.
+   * @throws NotFoundError when out of scope or unreadable (never reveals that the person exists).
    */
   get(userId: ID): Promise<MemberDetail>;
 
@@ -40,20 +61,22 @@ export interface MemberRepository {
   directory(chapterId: ID): Promise<DirectoryEntry[]>;
 
   /**
-   * POST /api/v1/members/{user_id}/status — activate / suspend (member.access.manage in scope).
-   * @throws ForbiddenError('self_action') for your own account.
+   * POST /api/v1/members/{user_id}/status — change the account status (shared transition rule and
+   * `canChangeMemberStatus`; the reason, 5 to 300 characters, goes into the audit entry only).
+   * @throws ForbiddenError('self_action') for your own account, ('invalid_transition') for a move
+   *   outside the table, ('role_escalation') when the target outranks the caller.
    */
   setStatus(input: MemberStatusChangeInput): Promise<MemberDetail>;
 
   /**
-   * POST /api/v1/messages — privacy-preserving contact; neither party sees the other's email/phone.
-   * @throws ForbiddenError when the recipient does not accept messages.
+   * Disabled until Phase 3 (audit and adult-minor rules): always
+   * @throws ForbiddenError('messaging_disabled').
    */
   sendMessage(input: SendMessageInput): Promise<InAppMessageView>;
 
-  /** GET /api/v1/messages — inbound and outbound messages of the signed-in member, newest first. */
+  /** Disabled: always resolves to an empty list. */
   listMyMessages(): Promise<InAppMessageView[]>;
 
-  /** POST /api/v1/messages/{message_id}/read */
+  /** POST /api/v1/messages/{message_id}/read. Messaging is disabled, so no message exists to mark. */
   markMessageRead(messageId: ID): Promise<void>;
 }

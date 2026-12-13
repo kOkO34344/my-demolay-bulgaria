@@ -72,18 +72,13 @@ describe('directory projection', () => {
       position: { en: 'Master Councilor', bg: 'Главен съветник' },
       positionIsDemoData: true,
       isLeader: true,
-      canContact: true,
     });
   });
 
-  it('offers in-app contact only when allowed and never to yourself', () => {
-    expect(toDirectoryEntry(RECORD, { viewerUserId: 'u-s01', isLeader: false }).canContact).toBe(
-      false,
-    );
-    const noMessages = { ...RECORD, privacy: { showInDirectory: true, allowMessages: false } };
-    expect(
-      toDirectoryEntry(noMessages, { viewerUserId: 'u-member', isLeader: false }).canContact,
-    ).toBe(false);
+  it('has no in-app contact flag (messaging is disabled)', () => {
+    const entry = toDirectoryEntry(RECORD, { viewerUserId: 'u-s01', isLeader: false });
+    expect(entry).not.toHaveProperty('canContact');
+    expect(DIRECTORY_ENTRY_FIELDS).not.toContain('canContact');
   });
 
   it('handles members without an imported position', () => {
@@ -99,8 +94,12 @@ describe('directory projection', () => {
     expect(isListedInDirectory(RECORD, 'active')).toBe(true);
     expect(isListedInDirectory(RECORD, 'suspended')).toBe(false);
     expect(isListedInDirectory(RECORD, 'pending')).toBe(false);
+    expect(isListedInDirectory({ ...RECORD, memberType: 'parent' }, 'active')).toBe(false);
     expect(
-      isListedInDirectory({ privacy: { showInDirectory: false, allowMessages: true } }, 'active'),
+      isListedInDirectory(
+        { memberType: 'active', privacy: { showInDirectory: false, allowMessages: true } },
+        'active',
+      ),
     ).toBe(false);
   });
 

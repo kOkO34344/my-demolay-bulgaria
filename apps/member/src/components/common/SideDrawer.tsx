@@ -22,6 +22,8 @@ import {
 import { useIsDesktop } from '@/lib/hooks';
 import { cn } from '@/lib/utils';
 
+import { useReturnFocus } from './useReturnFocus';
+
 const SHEET_WIDTH = {
   md: 'sm:max-w-md',
   lg: 'sm:max-w-xl',
@@ -62,6 +64,7 @@ export function SideDrawer({
 }: SideDrawerProps) {
   const { t } = useTranslation();
   const isDesktop = useIsDesktop();
+  const returnFocus = useReturnFocus();
 
   if (isDesktop) {
     return (
@@ -69,6 +72,7 @@ export function SideDrawer({
         <SheetContent
           side="right"
           className={cn(SHEET_WIDTH[size], className)}
+          {...returnFocus}
           {...(description ? {} : { 'aria-describedby': undefined })}
         >
           <SheetHeader>
@@ -84,9 +88,12 @@ export function SideDrawer({
   }
 
   return (
-    <Drawer open={open} onOpenChange={onOpenChange}>
+    // autoFocus: vaul leaves focus on the page behind by default (see ResponsiveDialog).
+    // eslint-disable-next-line jsx-a11y/no-autofocus -- vaul's Root option: moves focus into the open modal sheet, as Radix dialogs do; not page-load autofocus
+    <Drawer open={open} onOpenChange={onOpenChange} autoFocus>
       <DrawerContent
         className={cn('h-[92dvh] max-h-[92dvh]', className)}
+        {...returnFocus}
         {...(description ? {} : { 'aria-describedby': undefined })}
       >
         <DrawerHeader className="relative border-b pr-14">

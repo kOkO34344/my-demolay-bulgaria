@@ -6,6 +6,7 @@ import { SEED_IDS } from '../seed';
 import { signInAs } from '../testing';
 
 import { createMockAuditRepository } from './auditRepository';
+import { createMockMemberRepository } from './memberRepository';
 import { createMockPostRepository } from './postRepository';
 
 const audit = createMockAuditRepository();
@@ -67,5 +68,18 @@ describe('audit repository — scope filtering', () => {
     expect(
       history.every((e) => e.actorId === 'u-officer' || e.entityId.includes('u-officer')),
     ).toBe(true);
+  });
+
+  it('member history is readable by those who manage the member, within their chapter', async () => {
+    const members = createMockMemberRepository();
+    signInAs('sysadmin');
+    await members.setStatus({ userId: 'u-p06', status: 'active', reason: 'Dues paid in full.' });
+    await members.setStatus({ userId: 'u-s07', status: 'suspended', reason: 'Dues unpaid.' });
+    signInAs('chapter_secretary');
+    const own = await audit.forEntity('member', 'u-s07');
+    expect(own.some((e) => e.action === 'member.status_changed')).toBe(true);
+    expect(await audit.forEntity('member', 'u-p06')).toEqual([]);
+    signInAs('active_member');
+    expect(await audit.forEntity('member', 'u-s07')).toEqual([]);
   });
 });

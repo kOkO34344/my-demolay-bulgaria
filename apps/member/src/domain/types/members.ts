@@ -1,5 +1,5 @@
 import type { MemberType, Role, RoleAssignment, SpecialAssignment, SubjectRole } from './access';
-import type { ID, ISODate, ISODateTime, LocalizedText, PageQuery } from './common';
+import type { ID, ISODate, ISODateTime, LocalizedText, PageQuery, PersonRef } from './common';
 import type { NotificationPreferences } from './notifications';
 import type { ImportedPosition } from './positions';
 
@@ -47,6 +47,11 @@ export interface PrivacySettings {
 export interface MemberPrivateFields {
   email: string;
   phone: string | null;
+  /**
+   * When the current phone number was confirmed with a one-time code. Records that never went
+   * through a change count as verified at `joinedAt`.
+   */
+  phoneVerifiedAt: ISODateTime | null;
   /** Mandatory for active members (minimum age 14; senior transition at 21). */
   birthDate: ISODate | null;
   address: string | null;
@@ -77,23 +82,55 @@ export interface MemberProfile {
   privacy: PrivacySettings;
 }
 
+/**
+ * A phone number waiting for its one-time code. The code itself is never part of the profile; it is
+ * returned once by `requestPhoneChange` (demo mode only).
+ */
+export interface PendingPhoneChange {
+  phone: string;
+  expiresAt: ISODateTime;
+  attemptsLeft: number;
+}
+
 /** The signed-in member's own profile, including their own restricted fields. */
 export interface CurrentMember extends MemberProfile {
   account: User;
   private: MemberPrivateFields;
+  /** A requested phone change that is not confirmed yet (the stored number stays unchanged). */
+  pendingPhone: PendingPhoneChange | null;
+  /** Parents: the linked members by name only (no contact data, no photo). Empty for others. */
+  linkedMembers: Array<Pick<PersonRef, 'id' | 'displayName'>>;
 }
 
-/** Fields a member may change on their own profile (everything else is read-only for them). */
+/**
+ * Fields a member may change on their own profile (everything else is read-only for them). The
+ * phone number is changed only through `requestPhoneChange` and `confirmPhoneChange`.
+ */
 export interface OwnProfileUpdate {
   bio?: string | null;
   avatarUrl?: string | null;
-  phone?: string | null;
   privacy?: Partial<PrivacySettings>;
+}
+
+export interface PhoneChangeRequestInput {
+  phone: string;
+}
+
+export interface PhoneChangeConfirmInput {
+  code: string;
+}
+
+/** Result of `requestPhoneChange`. `simulatedCode` is shown on screen in demo mode only (no SMS). */
+export interface PhoneChangeTicket {
+  phone: string;
+  expiresAt: ISODateTime;
+  attemptsLeft: number;
+  simulatedCode: string;
 }
 
 /**
  * Privacy-safe directory entry for ordinary members. Structurally cannot carry contact data:
- * name, photo, chapter, organizational position and whether in-app contact is allowed.
+ * name, photo, chapter and organizational position.
  */
 export interface DirectoryEntry {
   /** User id. */
@@ -106,14 +143,11 @@ export interface DirectoryEntry {
   positionIsDemoData: boolean;
   /** True for officers/advisors — computed server-side so the UI never inspects role names. */
   isLeader: boolean;
-  /** Recipient accepts in-app messages (and is not the viewer). */
-  canContact: boolean;
 }
 
 /** Row in staff member lists (Member Management / Administration / officer roster). No contact data. */
 export interface MemberSummary {
   userId: ID;
-  username: string;
   displayName: LocalizedText;
   avatarUrl: string | null;
   chapterId: ID;
@@ -128,10 +162,13 @@ export interface MemberSummary {
 
 /** Full staff view of a member. `private` is null unless the viewer may see restricted fields. */
 export interface MemberDetail extends MemberProfile {
-  account: User;
+  /** `username` is the login name: null unless `private` is present (decision: no usernames in rosters). */
+  account: Omit<User, 'username'> & { username: string | null };
   /** Active role assignments (ended terms excluded). */
   roleAssignments: RoleAssignment[];
   specialAssignments: SpecialAssignment[];
+  /** Parents: the linked members, by name only (never an editable DeM ID). */
+  linkedMembers: PersonRef[];
   private: MemberPrivateFields | null;
 }
 
@@ -146,6 +183,7 @@ export interface MemberListQuery extends PageQuery {
 
 export interface MemberStatusChangeInput {
   userId: ID;
-  status: AccountStatus;
+  /** Never `pending`: that status only arises from signup. */
+  status: Exclude<AccountStatus, 'pending'>;
   reason: string;
 }

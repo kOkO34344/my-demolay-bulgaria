@@ -1,0 +1,50 @@
+{
+  "chapter": {
+    "description": "Your chapter's details, leaders and the people who agreed to be listed.",
+    "switcher": {
+      "label": "Chapter",
+      "hint": "Choose which chapter to view."
+    },
+    "details": {
+      "title": "About the chapter",
+      "city": "City",
+      "founded": "Founded",
+      "schedule": "Meetings",
+      "venue": "Venue",
+      "address": "Address",
+      "notes": "Notes",
+      "fictional": "Demo data: this chapter and its details are fictional."
+    },
+    "leaders": {
+      "title": "Leaders",
+      "empty": "No leaders are listed for this chapter yet."
+    },
+    "directory": {
+      "title": "Directory",
+      "description": "Members who agreed to be listed. No contact details are shown.",
+      "searchLabel": "Search the directory",
+      "searchPlaceholder": "Search by name or position…",
+      "listedCount_one": "{{count}} person listed",
+      "listedCount_other": "{{count}} people listed",
+      "emptyTitle": "Nobody is listed yet",
+      "emptyDescription": "Members appear here when their account is active and they agreed to be listed in their privacy settings.",
+      "leaderBadge": "Leader",
+      "noPosition": "Member"
+    },
+    "summary": {
+      "title": "At a glance",
+      "members": "Members",
+      "leaders": "Leaders",
+      "upcomingEvents": "Upcoming events",
+      "totalAccounts": "All accounts",
+      "pendingApprovals": "Posts awaiting approval",
+      "postsLast30": "Posts in the last 30 days",
+      "lastActivity": "Last activity",
+      "openRoster": "Open roster",
+      "editChapter": "Edit chapter",
+      "viewEvents": "See events",
+      "viewNews": "See news"
+    },
+    "loadError": "The chapter could not be loaded."
+  }
+}

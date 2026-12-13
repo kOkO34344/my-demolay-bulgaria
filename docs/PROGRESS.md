@@ -27,10 +27,10 @@ Working rules (agreed 2026-11-30):
 | | |
 |---|---|
 | Last updated | 2026-12-13 |
-| Current milestones | **M2b** officer screens and **M2c** admin console: specs being written (planning run `wf_1cc3715f-dd1`). M2a and M3 are merged |
-| Branches | None open for milestones yet: `milestone/M2b-officer-screens` and `milestone/M2c-admin-console` are created when their specs are committed. Tracker worktree `.claude/worktrees/tracker` |
-| In flight | Planning run `wf_1cc3715f-dd1` (all agents Sonnet): 9 readers, then per spec a drafter, two critics, a reviser, a verifier and a fixer, then a cross-spec consistency check. Outputs in `.claude/plans/m2b-m2c/` (local only) |
-| Next | (1) Review both specs, commit each with its DECISIONS.md entry on its milestone branch, and open the spec PRs. (2) Build M2b, then M2c after M2b merges (owner decision 2026-12-13). (3) M4 spec, with the inputs listed in the 2026-12-13 entries below. (4) The owner's answers to M3's 54 open questions |
+| Current milestones | **M2b** officer screens and **M2c** admin console: specs written, in PR #34 for the owner's review. M2a and M3 are merged |
+| Branches | `docs/m2b-m2c-specs` (PR #34, worktree `.claude/worktrees/specs`). `milestone/M2b-officer-screens` is created from `main` after #34 merges; `milestone/M2c-admin-console` after M2b merges. Tracker worktree `.claude/worktrees/tracker` |
+| In flight | Waiting for the owner: **specs PR #34** and its questions (M2c Q1 "OK to replace sync" gates the import item; M2b Q1–Q2 the seven days' dates and Bulgarian names) |
+| Next | (1) After #34 merges: M2b.0 (verified facts, shared prerequisite edits, `M2B0_SHA`), then the M2b build (`build-milestone`, three stages, portBase 4700, DB slot 8). (2) M2c after M2b merges. (3) M4 spec, with the inputs listed in the 2026-12-13 entries below and in both specs. (4) The owner's answers to M3's 54 open questions and to the M2b and M2c questions |
 
 ## Architecture (decided 2026-11-30)
 
@@ -57,8 +57,8 @@ Working rules (agreed 2026-11-30):
 | M0 | Finish feed editor branch: fix 3 failing tests, content e2e spec, commit, PR | — | **Merged** 2026-11-30 | [#5](https://github.com/kOkO34344/my-demolay-bulgaria/pull/5) |
 | M1 | Foundation: monorepo, CI, branch protection, CSP/HSTS, env hardening, mock out of prod bundle, Sentry EU, CLAUDE.md + `.claude/` agents and workflows | M0 | **Merged** 2026-11-30 | [#6](https://github.com/kOkO34344/my-demolay-bulgaria/pull/6) |
 | M2a | Screens: profile (password change), notifications page and preferences, resources and rituals, My Chapter and directory, members roster | M1 | **Merged** 2026-12-13 (build `wf_5aba202d-e68`) | [#29](https://github.com/kOkO34344/my-demolay-bulgaria/pull/29) (spec part in [#27](https://github.com/kOkO34344/my-demolay-bulgaria/pull/27)) |
-| M2b | Screens: event editor, attendance sheet, seven obligatory days, officer workspace, helpdesk (domain, mock, screens), global search | M1 | **Spec in progress** (planning run `wf_1cc3715f-dd1`); built first | |
-| M2c | Admin console: roles and special assignments, audit log, chapters, translations, DI-export CSV import (replacing "sync") | M1 | **Spec in progress** (planning run `wf_1cc3715f-dd1`); built after M2b merges | |
+| M2b | Screens: event editor, attendance sheet, seven obligatory days, officer workspace, helpdesk (domain, mock, screens), global search | M1 | **Spec in review** ([milestones/M2b.md](milestones/M2b.md) in #34): 7 items, 3 stages, helpdesk DB item; built first | [#34](https://github.com/kOkO34344/my-demolay-bulgaria/pull/34) (spec) |
+| M2c | Admin console: roles and special assignments, audit log, chapters, translations, DI-export CSV import (replacing "sync") | M1 | **Spec in review** ([milestones/M2c.md](milestones/M2c.md) in #34): 8 items, 3 stages, no DB item; built after M2b merges | [#34](https://github.com/kOkO34344/my-demolay-bulgaria/pull/34) (spec) |
 | M3 | Supabase core: schema, generated grants, `can()`, RLS, RPCs, audit, storage, auth hooks, fixes for logic bugs 1–9, pgTAP and parity tests | M1 | **Merged** 2026-12-13 (build `wf_39a6e7b7-5c5`) | [#32](https://github.com/kOkO34344/my-demolay-bulgaria/pull/32) (spec in [#28](https://github.com/kOkO34344/my-demolay-bulgaria/pull/28)) |
 | M4 | Supabase repositories + edge functions (codes, email, ritual watermark), e2e on local Supabase, staging live | M2a–c, M3 | Not started | |
 | M5 | Public site (`apps/web`): sections, news from `public_posts`, chapters, programmes, charity, enquiry form with Turnstile, SEO | M1, M3 | Not started | |
@@ -173,6 +173,13 @@ Working rules (agreed 2026-11-30):
   - Per spec: a drafter (M2a.md structure), two critics (facts against the repo; buildability and product rules), a reviser, a verifier and a fixer.
   - Then a cross-spec consistency check and fixers.
   - Binding inputs: the ownership split (M2b: events editor, attendance, obligatory days, workspace, helpdesk incl. the answering queue, search; M2c: every `/admin/*` screen and the CSV import); the mock must match M3's database contract; helpdesk tables come with M2b (M3 deferred them).
+- **Result of `wf_1cc3715f-dd1`:** 24 of 24 agents, about 4.7 hours including one usage-limit wait (reset at 19:30); outputs in `.claude/plans/m2b-m2c/` (fact sheets, drafts, revisions).
+  - M2b: 7 items in 3 stages (event editor, helpdesk, search; attendance, obligatory days, helpdesk DB in band 70 on slot 8; workspace). Critics 24 findings (3 blockers, 13 major, 8 minor), all applied; the verifier left 4, fixed; cross-spec 4, fixed. 21 decisions, 17 questions.
+  - M2c: 8 items in 3 stages (audit, chapters, translations, registry import, admin lists, permissions; mappings; roles). No DB item. Critics 43 findings (3 blockers, 24 major, 16 minor), all applied; the verifier left 4, fixed; cross-spec 7, fixed. 25 decisions, 14 questions plus one cross-reference.
+  - Blockers the critics caught, for example: the helpdesk seed gate would have reset `dm.seeding` before the deferred audit triggers fired; `check-migrations --band 70` would have failed on M2b.0's band-00 reference migration (now `--base $M2B0_SHA`); the Bulgarian name of the Day of Comfort contradicted every seeded text.
+- **My review before committing:** removed the run's proposal to change the commit trailer in `build-milestone.js` (outside both milestones); M2c.0 now only verifies the custom-grants test helper that M2b.0 creates; reconciled M2c.0's `db:gen:check` step with "no grant change"; the `.0` decision bullets now say the entries are already appended.
+- **PR #34** (`docs/m2b-m2c-specs`, `e42be6d`): `docs/milestones/M2b.md`, `docs/milestones/M2c.md`, and the DECISIONS.md entries "2026-12-13: M2b Officer screens" and "2026-12-13: M2c Admin console". One docs PR for both, so the two DECISIONS.md appends do not conflict.
+
 
 ### 2026-12-13: M2a merged; M3 checklist done and PR #32 opened
 

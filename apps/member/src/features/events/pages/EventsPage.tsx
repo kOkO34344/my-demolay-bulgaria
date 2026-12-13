@@ -27,6 +27,7 @@ import { paths } from '@/lib/routes';
 
 import { AudienceInsightsPanel } from '../components/AudienceInsightsPanel';
 import { EventCard } from '../components/EventCard';
+import { ObligatoryDaysPanel } from '../components/obligatory/ObligatoryDaysPanel';
 
 type Tab = 'upcoming' | 'past' | 'drafts';
 
@@ -123,6 +124,7 @@ export default function EventsPage() {
       />
       <PageStack>
         <AudienceInsightsPanel />
+        {tab === 'upcoming' ? <ObligatoryDaysPanel /> : null}
         <div className="flex flex-col gap-3">
           <SegmentedFilter
             label={t('events.list.whenLabel')}
@@ -153,7 +155,7 @@ export default function EventsPage() {
                   label: t(labelKeys.audienceScope(value)),
                 })),
               ]}
-              triggerClassName="sm:w-44"
+              triggerClassName="min-w-0 sm:w-44"
             />
             <FilterSelect
               label={t('common.labels.category')}
@@ -166,7 +168,7 @@ export default function EventsPage() {
                   label: t(labelKeys.eventCategory(value)),
                 })),
               ]}
-              triggerClassName="sm:w-48"
+              triggerClassName="min-w-0 sm:w-48"
             />
           </div>
         </div>

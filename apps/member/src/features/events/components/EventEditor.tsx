@@ -93,10 +93,13 @@ export function EventEditor({
   event,
   chapters,
   defaultChapterId,
+  prefill,
 }: {
   event: EventView | null;
   chapters: Chapter[];
   defaultChapterId?: ID | null;
+  /** Create-mode defaults (the `?day=` obligatory day). */
+  prefill?: Partial<EventFormValues> | null;
 }) {
   const { t } = useTranslation();
   const { text } = useLocalized();
@@ -146,7 +149,7 @@ export function EventEditor({
     resolver,
     defaultValues: event
       ? eventToForm(event)
-      : emptyEventForm(defaultScope(scopes, defaultChapterId)),
+      : { ...emptyEventForm(defaultScope(scopes, defaultChapterId)), ...prefill },
   });
   const { isDirty, errors } = useFormState({ control: form.control });
   const values = useWatch({ control: form.control }) as EventFormValues;

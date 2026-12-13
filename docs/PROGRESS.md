@@ -26,11 +26,11 @@ Working rules (agreed 2026-11-30):
 
 | | |
 |---|---|
-| Last updated | 2026-12-12 |
-| Current milestones | **M2a** member screens (PR #29, waiting for the owner) and **M3** Supabase core (building) |
+| Last updated | 2026-12-13 |
+| Current milestones | **M2a** member screens (PR #29, waiting for the owner) and **M3** Supabase core (built green; orchestrator checklist next) |
 | Branches | `milestone/M2a-member-screens` (PR #29) and `milestone/M3-supabase-core` (PR #28, opened by the owner; it becomes the M3 PR once built). Integration worktrees `.claude/worktrees/milestone-M2a` and `.claude/worktrees/milestone-M3` |
-| In flight | **Paused by the owner (2026-12-12, late evening).** The M3 build `wf_39a6e7b7-5c5` was left running in that Claude session (stage 1, foundation, on slot 0). If the session was closed, the run stopped: see "Resuming" in the session log. Waiting for the owner: **M2a PR #29**, tracker PR #30, and #28 (better merged only once M3 is built, so it is the whole milestone and not only the spec) |
-| Next | (1) M3: after the run, the orchestrator checklist in its spec (slot-7 double reset and tests, `check:bundle`, the migration-edit check, the orchestrator review), then fill in #28's description. (2) After #29 merges: merge `main` into the M3 branch (DECISIONS.md append conflict expected). (3) M2b and M2c specs |
+| In flight | **Paused by the owner.** The M3 build `wf_39a6e7b7-5c5` finished green overnight; its result is on the local `milestone/M3-supabase-core` (`946956c`), **not pushed**, so #28 still shows only the spec. Waiting for the owner: **M2a PR #29** and tracker PR #30. Please do not merge #28 until the M3 checklist is done |
+| Next | (1) M3 orchestrator checklist (spec, "Orchestrator checklist" > After the workflow): slot-7 double reset and test, `check:bundle`, the migration-edit check, slots 0 and 1 side by side, the orchestrator review, and an extra look at the loosened `10_privileges` test 4. Then push and fill in #28's description. (2) After #29 merges: merge `main` into the M3 branch (DECISIONS.md append conflict expected). (3) M2b and M2c specs |
 
 ## Architecture (decided 2026-11-30)
 
@@ -59,7 +59,7 @@ Working rules (agreed 2026-11-30):
 | M2a | Screens: profile (password change), notifications page and preferences, resources and rituals, My Chapter and directory, members roster | M1 | **PR open** 2026-12-12: build `wf_5aba202d-e68` green, orchestrator checklist done | [#29](https://github.com/kOkO34344/my-demolay-bulgaria/pull/29) (spec part merged in [#27](https://github.com/kOkO34344/my-demolay-bulgaria/pull/27)) |
 | M2b | Screens: event editor, attendance sheet, seven obligatory days, officer workspace, helpdesk (domain, mock, screens), global search | M1 | Not started | |
 | M2c | Admin console: roles and special assignments, audit log, chapters, translations, DI-export CSV import (replacing "sync") | M1 | Not started | |
-| M3 | Supabase core: schema, generated grants, `can()`, RLS, RPCs, audit, storage, auth hooks, fixes for logic bugs 1–9, pgTAP and parity tests | M1 | **Building** (`wf_39a6e7b7-5c5`, started 2026-12-12); spec committed ([milestones/M3.md](milestones/M3.md)) | [#28](https://github.com/kOkO34344/my-demolay-bulgaria/pull/28) |
+| M3 | Supabase core: schema, generated grants, `can()`, RLS, RPCs, audit, storage, auth hooks, fixes for logic bugs 1–9, pgTAP and parity tests | M1 | **Built** (`wf_39a6e7b7-5c5`, green 2026-12-13); orchestrator checklist next, not pushed; spec committed ([milestones/M3.md](milestones/M3.md)) | [#28](https://github.com/kOkO34344/my-demolay-bulgaria/pull/28) |
 | M4 | Supabase repositories + edge functions (codes, email, ritual watermark), e2e on local Supabase, staging live | M2a–c, M3 | Not started | |
 | M5 | Public site (`apps/web`): sections, news from `public_posts`, chapters, programmes, charity, enquiry form with Turnstile, SEO | M1, M3 | Not started | |
 | M6 | Launch readiness (Phase 1 gate): GDPR export and erase, retention, backups, security scan, RLS attack run, data import, cutover, testers | M4, M5 | Not started | |
@@ -158,6 +158,27 @@ Working rules (agreed 2026-11-30):
 ---
 
 ## Session log
+
+### 2026-12-13: M3 build finished green (recorded only; the owner paused the session)
+
+**Run `wf_39a6e7b7-5c5`:** 25 agents, about 9.8 hours, including two usage-limit waits (resets at 2:50 and 7:50). Green; result on local `milestone/M3-supabase-core` at `946956c`, not pushed yet.
+- **Stage 1 (M3.0 foundation):** green after a limit wait. The re-run builder found the first attempt's uncommitted work in its worktree, audited it, kept it and finished it. 13 pgTAP files, 381 tests. Spike findings (for the PR description):
+  - CLI 3.4.0 honours `config.jsonc` and the seed glob runs in lexical order.
+  - The database-only stack has `auth.users`, `auth.sessions`, `auth.refresh_tokens`, `storage.objects` and pgTAP, so no `auth.users` fallback is needed.
+  - `supabase test db` runs every file in `tests/database`.
+  - Session-level `set dm.seeding` works as the seed gate.
+  - Three bugs found in its own migrations were fixed before the commit.
+  - Limits the builder reports: two slots side by side (acceptance 6) not exercised; the last-admin PT409 is unreachable through `set_member_status` (guarded earlier); there is no persona for the executive director or a second sysadmin, so synthetic rows are used; Storage DELETE is not tested as a persona; the immutability check was verified once by hand.
+- **Stage 2 (six domains):** M3.2, M3.4 and M3.5 were green in their worktrees. M3.1, M3.3 and M3.6 were red only on foundation pgTAP assertions that hard-code foundation-only lists. The stage-2 integration merged all six; it resolved `50_audit.sql` (count `>= 9` and guard triggers equal to the registry), changed `10_privileges.sql` test 4 from an exact set to a containment check (**to review**: it is looser) and regenerated `shapes.json`. Then pgTAP passed on slots 1 to 6 (52 files, 2410 tests each), and `db:concurrency` passed on slot 2.
+- **Stage 3 (M3.7 integration):** green; slot 7 had 56 files, 2718 tests.
+- **Review:** 7 lenses, 3 findings, all upheld:
+  - `set_member_status` replay raised `invalid_transition` instead of being idempotent;
+  - `onboarding_insights` k-suppression could be undone by differencing across scopes;
+  - the `statusChanged` notification put a raw English status code into both languages.
+
+  Fix round 1 applied all three. Final: the 8-slot chain passed (56 files, 2723 pgTAP tests on each slot), `db:shape` 68/68, `db:concurrency` passed, unit tests passed, e2e 12/12.
+- **To check next session:** the run reports 4 empty agent results. They are most likely the attempts that the usage limit cut short (5 agents were re-run), but confirm from the journal that each of the 7 review lenses returned a result.
+
 
 ### 2026-12-12 (evening): M2a built and its PR opened; M3 building
 

@@ -23,6 +23,7 @@ import type {
   MemberSummary,
   Notification,
   NotificationPreferences,
+  ObligatoryDayEvent,
   OnboardingStatus,
   BroadcastResult,
   Paginated,
@@ -151,6 +152,9 @@ export function createApiEventRepository(api: ApiClient): EventRepository {
     update: (id, input) => api.put<EventView>(`/events/${e(id)}`, input),
     publish: (id) => api.post<EventView>(`/events/${e(id)}/publish`),
     cancel: (id, reason) => api.post<EventView>(`/events/${e(id)}/cancel`, { reason }),
+    setImage: (id, image) => api.put<EventView>(`/events/${e(id)}/image`, image),
+    obligatoryDayEvents: (year) =>
+      api.get<ObligatoryDayEvent[]>('/events/obligatory-days', { year }),
     setParticipantVisibility: (id, participantVisibility) =>
       api.patch<EventView>(`/events/${e(id)}`, { participantVisibility }),
     setCapacity: (id, capacity) => api.patch<EventView>(`/events/${e(id)}`, { capacity }),

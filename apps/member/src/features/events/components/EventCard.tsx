@@ -38,10 +38,13 @@ export function EventCard({
   event,
   headingLevel = 2,
   showChapter = true,
+  to,
 }: {
   event: EventView;
   headingLevel?: 2 | 3;
   showChapter?: boolean;
+  /** Where the title links (default: the event detail). */
+  to?: string;
 }) {
   const { t } = useTranslation();
   const { pick, text } = useLocalized();
@@ -81,7 +84,7 @@ export function EventCard({
           className={cn('text-lg leading-snug', muted && 'text-muted-foreground')}
         >
           <Link
-            to={paths.eventDetail(event.id)}
+            to={to ?? paths.eventDetail(event.id)}
             className="outline-none after:absolute after:inset-0 after:rounded-lg after:content-['']"
           >
             {content.value?.title}

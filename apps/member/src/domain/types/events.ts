@@ -185,8 +185,14 @@ export interface EventInput {
   capacity: number | null;
   registrationDeadline: ISODateTime | null;
   participantVisibility: ParticipantVisibility;
+  /** Omit on update to keep the stored value. */
   obligatoryDay?: ObligatoryDayId | null;
-  imageUrl: string | null;
+}
+
+/** Set through `setImage`, after the event exists (the M3 `set_event_image` shape). */
+export interface EventImageInput {
+  /** JPEG, PNG or WebP data URL prepared in the browser. */
+  src: string;
 }
 
 /** Read model of the obligatory-day progress panel (no notes, location or participants). */

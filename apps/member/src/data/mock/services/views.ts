@@ -5,6 +5,7 @@ import {
   canEditAnnouncement,
   canViewEventNotes,
   canViewMemberPrivateFields,
+  eventTarget,
 } from '@/auth/policy';
 import { assignmentsFor, db, type MemberRecord } from '@/data/store';
 import { isOnPublicSite, publicMirrorState } from '@/domain/rules/announcements';
@@ -93,13 +94,24 @@ export function totalsForEvent(event: Pick<Event, 'id' | 'capacity'>): Participa
   );
 }
 
+/** The meeting link of an online event reaches organizers and people who replied going or maybe. */
+function mayReadEventUrl(event: Event, subject: Subject, myRsvp: EventView['myRsvp']): boolean {
+  return (
+    myRsvp === 'going' || myRsvp === 'maybe' || can(subject, 'event.update', eventTarget(event))
+  );
+}
+
 export function toEventView(event: Event, subject: Subject, now: Date = clock.now()): EventView {
+  const myRsvp = db.get('rsvps', `${event.id}:${subject.userId}`)?.status ?? null;
   return {
     ...event,
+    location: mayReadEventUrl(event, subject, myRsvp)
+      ? event.location
+      : { ...event.location, url: null },
     notes: canViewEventNotes(subject, event, now) ? event.notes : [],
     organizer: personRef(event.organizerId),
     chapterName: chapterName(event.chapterId),
-    myRsvp: db.get('rsvps', `${event.id}:${subject.userId}`)?.status ?? null,
+    myRsvp,
     totals: totalsForEvent(event),
   };
 }

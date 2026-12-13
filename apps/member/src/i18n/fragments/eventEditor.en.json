@@ -1,0 +1,117 @@
+{
+  "eventEditor": {
+    "workflowLabel": "Publishing steps",
+    "steps": {
+      "draft": "Draft",
+      "published": "Published"
+    },
+    "backToEvent": "Back to the event",
+    "cancelledReadOnly": "A cancelled event can't be changed. You can still read it.",
+    "contentHint": "Write the event in both languages. A draft needs a title in one language; publishing needs everything in both.",
+    "materialChange": "Going and maybe participants will be notified about the change.",
+    "needsApproval": "A Chairman or national officer publishes drafts. You can save this one as a draft.",
+    "obligatoryDayBadge": "Obligatory day: {{name}}",
+    "sections": {
+      "content": "Event text",
+      "when": "Date and time",
+      "where": "Online or in person",
+      "details": "Details",
+      "image": "Image"
+    },
+    "languages": {
+      "label": "Language",
+      "complete": "Complete",
+      "incomplete": "Incomplete"
+    },
+    "fields": {
+      "summaryHint": "One or two sentences that appear in lists.",
+      "descriptionHint": "Plain text. Leave a blank line between paragraphs.",
+      "target": "Organised by",
+      "obligatoryDay": "One of the seven obligatory days",
+      "obligatoryDayHint": "The tag counts this event toward your chapter's progress on that day.",
+      "obligatoryDayNone": "None"
+    },
+    "schedule": {
+      "hint": "Times are Sofia time. The end is set two hours after the start until you change it.",
+      "startDate": "Start date",
+      "startTime": "Start time",
+      "endDate": "End date",
+      "endTime": "End time",
+      "deadlineTitle": "Registration deadline",
+      "deadlineDate": "Deadline date",
+      "deadlineTime": "Deadline time",
+      "deadlineHint": "Leave empty for no deadline. Replies close when the event starts."
+    },
+    "location": {
+      "name": "Place name",
+      "address": "Address",
+      "online": "Online event",
+      "onlineHint": "Only organizers and people who replied going or maybe see the link.",
+      "url": "Meeting link",
+      "urlHint": "A web address that starts with https://."
+    },
+    "capacity": {
+      "legend": "Places",
+      "none": "No limit",
+      "limit": "Limit the number of places",
+      "number": "Number of places",
+      "goingHint_one": "{{count}} person is going now. The limit can't be lower.",
+      "goingHint_other": "{{count}} people are going now. The limit can't be lower."
+    },
+    "visibility": {
+      "legend": "Who sees who replied",
+      "hint": "Everyone who can see the event sees the totals. Parents never see who replied.",
+      "members": "All members see who replied",
+      "organizers": "Only organizers see who replied"
+    },
+    "image": {
+      "hint": "Optional. A JPEG, PNG or WebP up to 20 MB. It is a decoration, so it has no description.",
+      "consent": "Do not upload photos of members.",
+      "add": "Add an image",
+      "replace": "Replace the image",
+      "remove": "Remove the image",
+      "errors": {
+        "type": "{{name}} is not a JPEG, PNG or WebP image.",
+        "size": "{{name}} is too large.",
+        "decode": "{{name}} could not be read."
+      }
+    },
+    "actions": {
+      "label": "Event actions",
+      "newEvent": "New event",
+      "cancelEvent": "Cancel event",
+      "attendance": "Attendance"
+    },
+    "publishDialog": {
+      "title": "Publish this event?",
+      "description": "The audience is notified."
+    },
+    "cancelDialog": {
+      "title": "Cancel this event?",
+      "description": "This notifies everyone who replied going or maybe.",
+      "reason": "Reason for cancelling",
+      "keep": "Keep the event"
+    },
+    "toasts": {
+      "draftSaved": "Draft saved.",
+      "draftSavedNeedsApproval": "Draft saved. A Chairman or national officer publishes it.",
+      "saved": "Changes saved.",
+      "published": "Event published.",
+      "cancelled": "Event cancelled."
+    },
+    "errors": {
+      "imageStep": "The event was saved, but the image was not."
+    },
+    "notes": {
+      "label": "Organizer note",
+      "hint": "Visible to organizers and officers only. Up to 2000 characters.",
+      "add": "Add note",
+      "added": "Note added."
+    },
+    "list": {
+      "drafts": "Drafts",
+      "emptyDraftsTitle": "No drafts",
+      "emptyDraftsDescription": "Events you save as drafts appear here until they are published."
+    }
+  }
+}

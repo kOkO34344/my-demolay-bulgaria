@@ -57,6 +57,60 @@
     "position",
     "positionIsDemoData"
   ],
+  "EVENT_ATTENDANCE_SHEET_FIELDS": [
+    "chapterId",
+    "person",
+    "record",
+    "rsvp"
+  ],
+  "EVENT_NOTE_FIELDS": [
+    "authorId",
+    "body",
+    "createdAt",
+    "id"
+  ],
+  "EVENT_PARTICIPANT_FIELDS": [
+    "chapterId",
+    "person",
+    "respondedAt",
+    "status"
+  ],
+  "EVENT_TOTALS_FIELDS": [
+    "capacity",
+    "going",
+    "isFull",
+    "maybe",
+    "notGoing",
+    "spotsLeft"
+  ],
+  "EVENT_VIEW_FIELDS": [
+    "cancelledAt",
+    "cancelledReason",
+    "capacity",
+    "category",
+    "chapterId",
+    "chapterName",
+    "createdAt",
+    "createdBy",
+    "endsAt",
+    "id",
+    "imageUrl",
+    "location",
+    "myRsvp",
+    "notes",
+    "organizer",
+    "organizerId",
+    "participantVisibility",
+    "publishedAt",
+    "registrationDeadline",
+    "scope",
+    "startsAt",
+    "status",
+    "totals",
+    "translationStatus",
+    "translations",
+    "updatedAt"
+  ],
   "MEMBER_DETAIL_FIELDS": [
     "account",
     "avatarUrl",

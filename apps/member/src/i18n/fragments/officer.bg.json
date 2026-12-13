@@ -1,0 +1,60 @@
+{
+  "officer": {
+    "title": "Работен панел",
+    "description": "Какво изисква вниманието ви в {{chapter}}",
+    "descriptionGeneric": "Какво изисква вниманието ви",
+    "summary_one": "{{count}} нещо изисква вниманието ви",
+    "summary_other": "{{count}} неща изискват вниманието ви",
+    "caughtUp": "Всичко е свършено",
+    "noCards": {
+      "title": "Тук още няма какво да се покаже",
+      "description": "Достъпът ви не отваря нито една карта на работното място. Можете да започнете действие от връзките по-горе."
+    },
+    "quick": {
+      "label": "Бързи действия",
+      "newPost": "Нова публикация",
+      "newEvent": "Ново събитие",
+      "addDocument": "Добавяне на документ",
+      "invite": "Покани човек",
+      "roster": "Отвори списъка",
+      "helpdesk": "Опашка на помощния център"
+    },
+    "cards": {
+      "awaitingReview": "Чакат моя преглед",
+      "attendance": "Присъствия за отбелязване",
+      "draftEvents": "Чернови на събития за публикуване",
+      "myDraftEvents": "Моите чернови на събития",
+      "newAccounts": "Нови профили за потвърждение",
+      "resourcesReview": "Документи за преглед",
+      "invitations": "Чакащи покани",
+      "helpdesk": "Помощен център",
+      "myPosts": "Моите публикации",
+      "chapter": "Обителта накратко"
+    },
+    "card": {
+      "waiting_one": "{{count}} чака",
+      "waiting_other": "{{count}} чакат",
+      "empty": "Нищо не чака",
+      "seeAll": "Виж всички {{count}}",
+      "openQueue": "Отвори опашката"
+    },
+    "helpdesk": {
+      "open_one": "{{count}} отворен тикет",
+      "open_other": "{{count}} отворени тикета",
+      "answered_one": "{{count}} отговорен тикет",
+      "answered_other": "{{count}} отговорени тикета"
+    },
+    "reasons": {
+      "submittedForReview": "Подадена за ваш преглед",
+      "publicSignOff": "Чака публично одобрение",
+      "returned": "Върната за промени",
+      "draft": "Чернова",
+      "submitted": "Подадена, чака преглед",
+      "readyToPublish": "Готово за публикуване",
+      "attendance": "Присъствието не е отбелязано, {{date}}",
+      "verify": "Чака потвърждение",
+      "invitationPending": "Поканата чака",
+      "translationReview": "Преводът чака преглед"
+    }
+  }
+}

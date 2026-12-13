@@ -1,0 +1,76 @@
+{
+  "entries": [
+    {
+      "kind": "rpc",
+      "name": "get_ticket",
+      "persona": "u-member",
+      "sql": "select public.get_ticket(tests.uid('tk-member-login'))",
+      "contract": "helpdesk",
+      "schema": "ticketViewSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "get_ticket (answerer, audited read)",
+      "persona": "u-admin",
+      "sql": "select public.get_ticket(tests.uid('tk-parent-link'))",
+      "contract": "helpdesk",
+      "schema": "ticketViewSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "list_tickets (mine)",
+      "persona": "u-officer",
+      "sql": "select public.list_tickets('{\"scope\":\"mine\"}'::jsonb)",
+      "contract": "helpdesk",
+      "schema": "ticketListSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "list_tickets (queue)",
+      "persona": "u-admin",
+      "sql": "select public.list_tickets('{\"scope\":\"queue\"}'::jsonb)",
+      "contract": "helpdesk",
+      "schema": "ticketListSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "create_ticket",
+      "persona": "u-member",
+      "sql": "select public.create_ticket('{\"category\":\"other\",\"subject\":\"Shape check ticket\",\"body\":\"Created by the shape check.\"}'::jsonb)",
+      "contract": "helpdesk",
+      "schema": "ticketViewSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "reply_ticket",
+      "persona": "u-admin",
+      "sql": "select public.reply_ticket(tests.uid('tk-parent-link'), 'Shape check reply.')",
+      "contract": "helpdesk",
+      "schema": "ticketViewSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "close_ticket",
+      "persona": "u-admin",
+      "sql": "select public.close_ticket(tests.uid('tk-treasurer-event'))",
+      "contract": "helpdesk",
+      "schema": "ticketViewSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "reopen_ticket",
+      "persona": "u-officer",
+      "sql": "select public.reopen_ticket(tests.uid('tk-officer-export'))",
+      "contract": "helpdesk",
+      "schema": "ticketViewSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "queue_counts",
+      "persona": "u-admin",
+      "sql": "select public.queue_counts()",
+      "contract": "helpdesk",
+      "schema": "ticketQueueCountsSchema"
+    }
+  ]
+}

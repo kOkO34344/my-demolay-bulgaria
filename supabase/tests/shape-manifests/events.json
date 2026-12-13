@@ -79,6 +79,14 @@
       "sql": "select public.add_event_note('e2000000-0000-4000-8000-000000000002', 'Shape check note.')",
       "contract": "events",
       "schema": "eventNoteSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "obligatory_day_events",
+      "persona": "u-s12",
+      "sql": "select public.obligatory_day_events(2026)",
+      "contract": "events",
+      "schema": "obligatoryDayEventListSchema"
     }
   ]
 }

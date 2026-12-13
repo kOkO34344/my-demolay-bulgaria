@@ -650,20 +650,29 @@ describe('navigation visibility per persona', () => {
   const BASE = ['home', 'news', 'events', 'chapter', 'resources', 'notifications'];
 
   it.each<[DemoPersonaId, string[]]>([
-    ['active_member', [...BASE, 'profile']],
-    ['parent', ['home', 'news', 'events', 'resources', 'notifications', 'profile']],
+    ['active_member', [...BASE, 'helpdesk', 'profile']],
+    ['parent', ['home', 'news', 'events', 'resources', 'notifications', 'helpdesk', 'profile']],
     [
       'chapter_secretary',
-      [...BASE, 'officerWorkspace', 'content', 'members', 'invitations', 'profile'],
+      [...BASE, 'officerWorkspace', 'content', 'members', 'invitations', 'helpdesk', 'profile'],
     ],
     [
       'chapter_chairman',
-      [...BASE, 'officerWorkspace', 'content', 'members', 'invitations', 'profile'],
+      [...BASE, 'officerWorkspace', 'content', 'members', 'invitations', 'helpdesk', 'profile'],
     ],
-    ['chapter_treasurer', [...BASE, 'profile']],
+    ['chapter_treasurer', [...BASE, 'helpdesk', 'profile']],
     [
       'national_coordinator',
-      [...BASE, 'officerWorkspace', 'content', 'invitations', 'verification', 'profile'],
+      [
+        ...BASE,
+        'officerWorkspace',
+        'content',
+        'invitations',
+        'verification',
+        'helpdeskQueue',
+        'helpdesk',
+        'profile',
+      ],
     ],
     [
       'sysadmin',
@@ -674,7 +683,9 @@ describe('navigation visibility per persona', () => {
         'members',
         'invitations',
         'verification',
+        'helpdeskQueue',
         'admin',
+        'helpdesk',
         'profile',
       ],
     ],

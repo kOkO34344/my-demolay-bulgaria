@@ -16,6 +16,7 @@ export const SECTION_META: Record<NavSection, { labelKey: string; path: string }
   members: { labelKey: 'nav.memberManagement', path: ROUTE_PATTERNS.members },
   invitations: { labelKey: 'nav.invitations', path: ROUTE_PATTERNS.invitations },
   verification: { labelKey: 'nav.verification', path: ROUTE_PATTERNS.verification },
+  helpdesk: { labelKey: 'nav.helpdesk', path: ROUTE_PATTERNS.helpdesk },
   admin: { labelKey: 'nav.administration', path: ROUTE_PATTERNS.admin },
 };
 

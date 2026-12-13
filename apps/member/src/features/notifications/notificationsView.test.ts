@@ -29,6 +29,8 @@ describe('routeIdForPath', () => {
     expect(routeIdForPath('/admin/sync')).toBe('adminSync');
     expect(routeIdForPath('/events/x/edit')).toBe('eventEdit');
     expect(routeIdForPath('/content/x/edit')).toBe('contentEdit');
+    expect(routeIdForPath('/events/x/attendance')).toBe('eventAttendance');
+    expect(routeIdForPath('/helpdesk/queue')).toBe('helpdeskQueue');
     expect(routeIdForPath('/events/new')).toBe('eventCreate');
     expect(routeIdForPath('/events/ev-1')).toBe('eventDetail');
     expect(routeIdForPath('/members?member=u-s11')).toBe('members');

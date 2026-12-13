@@ -5,8 +5,10 @@ import {
   EllipsisIcon,
   FileTextIcon,
   FolderOpenIcon,
+  HeadsetIcon,
   HouseIcon,
   LandmarkIcon,
+  LifeBuoyIcon,
   MailPlusIcon,
   NewspaperIcon,
   Settings2Icon,
@@ -33,9 +35,19 @@ export const NAV_ICONS: Record<NavSection, LucideIcon> = {
   members: UsersIcon,
   invitations: MailPlusIcon,
   verification: UserRoundCheckIcon,
+  helpdesk: LifeBuoyIcon,
   admin: Settings2Icon,
 };
 
+/** Nav items whose id is not a NavSection but that need their own icon. */
+export const NAV_ITEM_ICONS: Partial<Record<'helpdeskQueue', LucideIcon>> = {
+  helpdeskQueue: HeadsetIcon,
+};
+
 export function navIconFor(id: string): LucideIcon {
-  return (NAV_ICONS as Record<string, LucideIcon | undefined>)[id] ?? EllipsisIcon;
+  return (
+    (NAV_ITEM_ICONS as Record<string, LucideIcon | undefined>)[id] ??
+    (NAV_ICONS as Record<string, LucideIcon | undefined>)[id] ??
+    EllipsisIcon
+  );
 }

@@ -58,7 +58,7 @@ describe('i18n keys emitted by migrations', () => {
   it('finds the keys the foundation emits', () => {
     const keys = [...emittedKeys().keys()];
     expect(keys).toContain('dbCore.errors.notFound');
-    expect(keys).toContain('dbCore.notifications.statusChanged');
+    expect(keys).toContain('dbCore.notifications.accountSuspended');
   });
 
   for (const locale of ['en', 'bg'] as const) {

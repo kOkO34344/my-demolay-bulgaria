@@ -154,6 +154,58 @@ begin
   return internal.onboarding_status_json(v_uid);
 end $$;
 
+-- Raw (unsuppressed) counts for a set of chapters; internal only.
+create function internal.onboarding_insights_raw(p_chapters uuid[]) returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select pg_catalog.jsonb_build_object(
+    'members', (select count(*) from public.members m
+                 where m.status = 'active' and m.member_type <> 'parent' and m.chapter_id = any (p_chapters)),
+    'respondents', (select count(*) from public.members m join public.onboarding_answers oa on oa.user_id = m.user_id
+                     where m.status = 'active' and m.member_type <> 'parent' and m.chapter_id = any (p_chapters) and oa.completed_at is not null),
+    'interests', (select pg_catalog.jsonb_object_agg(o, (select count(*) from public.members m join public.onboarding_answers oa on oa.user_id = m.user_id
+                     where m.status = 'active' and m.member_type <> 'parent' and m.chapter_id = any (p_chapters)
+                       and oa.completed_at is not null and o = any (oa.interests)))
+                    from unnest(internal.onboarding_interests()) o),
+    'availability', (select pg_catalog.jsonb_object_agg(o, (select count(*) from public.members m join public.onboarding_answers oa on oa.user_id = m.user_id
+                     where m.status = 'active' and m.member_type <> 'parent' and m.chapter_id = any (p_chapters)
+                       and oa.completed_at is not null and o = any (oa.availability)))
+                    from unnest(internal.onboarding_availability()) o),
+    'ageBands', (select pg_catalog.jsonb_object_agg(b, (select count(*) from public.members m join public.member_private mp on mp.user_id = m.user_id
+                     where m.status = 'active' and m.member_type <> 'parent' and m.chapter_id = any (p_chapters)
+                       and internal.age_band(mp.birth_date) = b))
+                  from unnest(array['14_17', '18_20', '21_29', '30_plus']) b),
+    'helpOffers', (select pg_catalog.jsonb_object_agg(o, (select count(*) from public.members m join public.onboarding_answers oa on oa.user_id = m.user_id
+                     where m.status = 'active' and m.chapter_id = any (p_chapters)
+                       and oa.completed_at is not null and o = any (oa.help_offers)))
+                    from unnest(internal.onboarding_help_offers()) o))
+$$;
+
+-- Adds the released (non-null) cells of p_b to p_a; a cell stays null only while no chapter released it.
+create function internal.insights_add(p_a jsonb, p_b jsonb) returns jsonb
+language plpgsql immutable set search_path = '' as $$
+declare
+  v_out jsonb := p_a;
+  v_group text;
+  v_cell record;
+  v_cur jsonb;
+begin
+  foreach v_group in array array['members', 'respondents'] loop
+    v_out := v_out || pg_catalog.jsonb_build_object(v_group, case
+      when p_a -> v_group = 'null'::jsonb and p_b -> v_group = 'null'::jsonb then null
+      else coalesce((p_a ->> v_group)::int, 0) + coalesce((p_b ->> v_group)::int, 0) end);
+  end loop;
+  foreach v_group in array array['interests', 'availability', 'ageBands', 'helpOffers'] loop
+    v_cur := coalesce(p_a -> v_group, '{}'::jsonb);
+    for v_cell in select e.key, e.value from pg_catalog.jsonb_each(p_b -> v_group) e loop
+      v_cur := v_cur || pg_catalog.jsonb_build_object(v_cell.key, case
+        when v_cur -> v_cell.key = 'null'::jsonb and v_cell.value = 'null'::jsonb then null
+        else coalesce((v_cur ->> v_cell.key)::int, 0) + coalesce((v_cell.value #>> '{}')::int, 0) end);
+    end loop;
+    v_out := v_out || pg_catalog.jsonb_build_object(v_group, v_cur);
+  end loop;
+  return v_out;
+end $$;
+
 -- ---------------------------------------------------------------------------------------------
 -- Audience insights: totals for planners, never individual answers. k = app.limit('INSIGHTS_MIN_GROUP')
 -- (a missing key raises, so suppression fails closed). Population = active non-parents; help offers
@@ -165,7 +217,10 @@ declare
   v_uid uuid := (select auth.uid());
   v_k int := app.limit('INSIGHTS_MIN_GROUP');
   v_chapters uuid[];
-  v_raw jsonb;
+  v_out jsonb;
+  v_one uuid;
+  v_part jsonb;
+  v_all_suppressed boolean := true;
 begin
   if v_uid is null then
     perform internal.raise_unauthorized();
@@ -188,36 +243,33 @@ begin
     v_chapters := array[p_chapter_id];
   end if;
 
-  select pg_catalog.jsonb_build_object(
-    'members', (select count(*) from public.members m
-                 where m.status = 'active' and m.member_type <> 'parent' and m.chapter_id = any (v_chapters)),
-    'respondents', (select count(*) from public.members m join public.onboarding_answers oa on oa.user_id = m.user_id
-                     where m.status = 'active' and m.member_type <> 'parent' and m.chapter_id = any (v_chapters) and oa.completed_at is not null),
-    'interests', (select pg_catalog.jsonb_object_agg(o, (select count(*) from public.members m join public.onboarding_answers oa on oa.user_id = m.user_id
-                     where m.status = 'active' and m.member_type <> 'parent' and m.chapter_id = any (v_chapters)
-                       and oa.completed_at is not null and o = any (oa.interests)))
-                    from unnest(internal.onboarding_interests()) o),
-    'availability', (select pg_catalog.jsonb_object_agg(o, (select count(*) from public.members m join public.onboarding_answers oa on oa.user_id = m.user_id
-                     where m.status = 'active' and m.member_type <> 'parent' and m.chapter_id = any (v_chapters)
-                       and oa.completed_at is not null and o = any (oa.availability)))
-                    from unnest(internal.onboarding_availability()) o),
-    'ageBands', (select pg_catalog.jsonb_object_agg(b, (select count(*) from public.members m join public.member_private mp on mp.user_id = m.user_id
-                     where m.status = 'active' and m.member_type <> 'parent' and m.chapter_id = any (v_chapters)
-                       and internal.age_band(mp.birth_date) = b))
-                  from unnest(array['14_17', '18_20', '21_29', '30_plus']) b),
-    'helpOffers', (select pg_catalog.jsonb_object_agg(o, (select count(*) from public.members m join public.onboarding_answers oa on oa.user_id = m.user_id
-                     where m.status = 'active' and m.chapter_id = any (v_chapters)
-                       and oa.completed_at is not null and o = any (oa.help_offers)))
-                    from unnest(internal.onboarding_help_offers()) o)) into v_raw;
+  if p_chapter_id is not null then
+    v_out := internal.suppress_insights(internal.onboarding_insights_raw(v_chapters), v_k);
+  else
+    -- No cross-scope differencing: the k rule is applied to each chapter on its own and only the
+    -- released cells are added up, so (all chapters) minus (one chapter) reveals nothing a
+    -- single-chapter call does not already show.
+    v_out := null;
+    foreach v_one in array v_chapters loop
+      v_part := internal.suppress_insights(internal.onboarding_insights_raw(array[v_one]), v_k);
+      v_all_suppressed := v_all_suppressed and (v_part ->> 'suppressed')::boolean;
+      v_out := case when v_out is null then v_part - 'suppressed' else internal.insights_add(v_out, v_part - 'suppressed') end;
+    end loop;
+    if v_out is null then
+      v_out := internal.suppress_insights(internal.onboarding_insights_raw(v_chapters), v_k);
+    else
+      v_out := v_out || pg_catalog.jsonb_build_object('suppressed', v_all_suppressed);
+    end if;
+  end if;
 
   return pg_catalog.jsonb_build_object('chapterId', p_chapter_id)
-      || internal.suppress_insights(v_raw, v_k)
+      || v_out
       || pg_catalog.jsonb_build_object('minGroupSize', v_k);
 end $$;
 
 revoke all on function internal.onboarding_interests(), internal.onboarding_availability(), internal.onboarding_help_offers(),
   internal.onboarding_type_help(text), internal.onboarding_questions(text), internal.onboarding_status_json(uuid),
-  internal.onboarding_normalise(text[], text[]) from public, anon, authenticated;
+  internal.onboarding_normalise(text[], text[]), internal.onboarding_insights_raw(uuid[]), internal.insights_add(jsonb, jsonb) from public, anon, authenticated;
 revoke all on function public.onboarding_mine(), public.onboarding_submit(text[], text[], text[]), public.onboarding_skip(),
   public.onboarding_insights(uuid) from public, anon;
 grant execute on function public.onboarding_mine(), public.onboarding_submit(text[], text[], text[]), public.onboarding_skip(),

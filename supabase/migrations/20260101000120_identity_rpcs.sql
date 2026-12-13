@@ -496,12 +496,15 @@ begin
   end if;
 
   -- state machine
+  -- (a replay skips the state checks: the change is already applied, so the retry only re-authorizes)
   v_system := internal.can_for(v_uid, 'system.manage', '{}', v_now);
-  if m.status = 'pending' or p_to = 'pending' or p_to = m.status then
-    perform internal.raise_forbidden('dbCore.errors.forbidden', 'invalid_transition');
-  end if;
-  if m.status = 'expelled' and not v_system then
-    perform internal.raise_forbidden('dbCore.errors.forbidden', 'permission_denied');
+  if not v_replay then
+    if m.status = 'pending' or p_to = 'pending' or p_to = m.status then
+      perform internal.raise_forbidden('dbCore.errors.forbidden', 'invalid_transition');
+    end if;
+    if m.status = 'expelled' and not v_system then
+      perform internal.raise_forbidden('dbCore.errors.forbidden', 'permission_denied');
+    end if;
   end if;
 
   -- rank guard: the target's highest open role must rank strictly below the caller's, unless the
@@ -523,8 +526,9 @@ begin
     v_name := internal.loc(m.display_name_en, m.display_name_bg);
     if v_lock then
       -- notify while the member is still active (non-active recipients are skipped)
-      perform internal.notify_users(array[p_user_id], 'account', 'dbCore.notifications.statusChanged',
-        pg_catalog.jsonb_build_object('status', p_to), null, v_uid);
+      perform internal.notify_users(array[p_user_id], 'account',
+        case p_to when 'expelled' then 'dbCore.notifications.accountExpelled' else 'dbCore.notifications.accountSuspended' end,
+        '{}', null, v_uid);
     end if;
     update public.members
        set status = p_to, status_reason = v_reason, status_changed_at = v_now, status_changed_by = v_uid
@@ -557,8 +561,8 @@ begin
       perform internal.run_member_lock_hooks(p_user_id);
     else
       perform internal.set_banned_until(p_user_id, null);
-      perform internal.notify_users(array[p_user_id], 'account', 'dbCore.notifications.statusChanged',
-        pg_catalog.jsonb_build_object('status', p_to), null, v_uid);
+      perform internal.notify_users(array[p_user_id], 'account', 'dbCore.notifications.accountReinstated',
+        '{}', null, v_uid);
     end if;
   end if;
   return internal.member_detail_json(p_user_id, v_uid, false);

@@ -31,7 +31,19 @@
       },
       "statusChanged": {
         "title": "Your account status changed",
-        "body": "Your account is now: {{status}}."
+        "body": "Your account status changed. Open the app for details."
+      },
+      "accountSuspended": {
+        "title": "Your account was suspended",
+        "body": "Your account was suspended. Contact your chapter officers for details."
+      },
+      "accountExpelled": {
+        "title": "Your account was expelled",
+        "body": "Your account was expelled. Contact the national officers for details."
+      },
+      "accountReinstated": {
+        "title": "Your account was reactivated",
+        "body": "Your account is active again."
       }
     }
   }

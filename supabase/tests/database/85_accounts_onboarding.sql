@@ -1,7 +1,7 @@
 -- Accounts (M3.5): the questionnaire (own answers) and the audience insights (bug 7: k rule,
 -- per-cell and complementary suppression, bands never merged).
 begin;
-select plan(51);
+select plan(52);
 select tests.set_now('2026-06-01T00:00:00Z');
 
 create function pg_temp.call(p text, q text) returns jsonb language sql as $$
@@ -83,7 +83,12 @@ select is(pg_temp.call('u-admin', 'public.onboarding_insights(''c0a00000-0000-40
 select is(pg_temp.numbers(pg_temp.call('u-admin', 'public.onboarding_insights(''c0a00000-0000-4000-8000-000000000003'')') - 'minGroupSize' - 'chapterId'), '{}'::int[], 'bug 7: every count of a suppressed population is null');
 select is(pg_temp.call('u-p01', 'public.onboarding_insights(''c0a00000-0000-4000-8000-000000000002'')') -> 'respondents', 'null'::jsonb, 'ch-2: respondents below k are null');
 select is(pg_temp.numbers(pg_temp.call('u-p01', 'public.onboarding_insights(''c0a00000-0000-4000-8000-000000000002'')') -> 'interests'), '{}'::int[], 'ch-2: with fewer than k respondents every answer count is null');
-select is(pg_temp.call('u-national-officer', 'public.onboarding_insights()') ->> 'members', '24', 'a national planner without a chapter sees the whole organisation');
+select is(pg_temp.call('u-national-officer', 'public.onboarding_insights()') ->> 'members',
+  (select sum((r ->> 'members')::int)::text from (select pg_temp.call('u-national-officer', format('public.onboarding_insights(%L)', c.id)) as r from public.chapters c) q where r ->> 'members' is not null),
+  'the all-chapters total adds up exactly the cells each chapter releases');
+select is((select count(*)::int from public.chapters c where pg_temp.call('u-national-officer', format('public.onboarding_insights(%L)', c.id)) -> 'members' = 'null'::jsonb) > 0
+          and (pg_temp.call('u-national-officer', 'public.onboarding_insights()') ->> 'members')::int < (select count(*)::int from public.members where status = 'active' and member_type <> 'parent'), true,
+  'a chapter below k contributes nothing to the all-chapters total, so scope differencing reveals nothing');
 
 -- the suppression function itself (the age bands are never merged: complementary suppression)
 select is(internal.suppress_insights('{"members":30,"respondents":20,"interests":{"a":9},"availability":{"b":9},"helpOffers":{"c":9},"ageBands":{"14_17":10,"18_20":4,"21_29":6,"30_plus":10}}', 5) -> 'ageBands',

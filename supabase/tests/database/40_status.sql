@@ -2,7 +2,7 @@
 -- sessions, ban, hooks) with their audit rows, zero grants for locked accounts, the access-token hook,
 -- the rank and self guards, and erase_pending_member.
 begin;
-select plan(75);
+select plan(79);
 
 select tests.set_now('2026-06-01T00:00:00Z');
 
@@ -65,7 +65,7 @@ $$;
 select is(pg_temp.set_status('u-officer', 'u-member', 'suspended') #>> '{account,status}', 'suspended', 'a secretary suspends an active member');
 select is((select count(*)::int from public.audit_log where action = 'member.status_changed' and subject_user_id = tests.uid('u-member')), 1, 'the change writes one member.status_changed row');
 select is((select to_status from public.member_status_events where user_id = tests.uid('u-member') order by at desc, id desc limit 1), 'suspended', 'the change is recorded in member_status_events');
-select ok(tests.notified(tests.uid('u-member'), 'dbCore.notifications.statusChanged'), 'the member is notified of the lock');
+select ok(tests.notified(tests.uid('u-member'), 'dbCore.notifications.accountSuspended'), 'the member is notified of the lock');
 select is(pg_temp.banned('u-member'), true, 'a locked auth user is banned');
 select is((select count(*)::int from internal.effective_grants_for(tests.uid('u-member'), internal.now())), 0, 'a suspended member holds no grants');
 select is(internal.can_for(tests.uid('u-member'), 'event.read', '{}', internal.now()), false, 'can() is false for a suspended member');
@@ -162,6 +162,12 @@ select is((select count(*)::int from public.members where user_id = tests.uid('u
         + (select count(*)::int from public.member_private where user_id = tests.uid('u-s11')) + (select count(*)::int from auth.users where id = tests.uid('u-s11')), 0, 'no member row, consent, private row or auth user is left');
 select is(internal.audit_verify(), null, 'the audit chain is still valid');
 select throws_ok($$ delete from public.members where user_id = tests.uid('u-member') $$, null, null, 'an active member cannot be hard-deleted');
+
+-- replay: a retry with the same (actor, request id) after the change was applied returns the member and writes nothing
+select is(tests.rows_as('u-admin', $q$ select public.set_member_status(tests.uid('x-test-natrep'), 'suspended', 'A valid reason', '5e1a0000-0000-4000-8000-000000000001') as r $q$) -> 0 -> 'r' #>> '{account,status}', 'suspended', 'replay setup: the first call suspends');
+select is(tests.rows_as('u-admin', $q$ select public.set_member_status(tests.uid('x-test-natrep'), 'suspended', 'A valid reason', '5e1a0000-0000-4000-8000-000000000001') as r $q$) -> 0 -> 'r' #>> '{account,status}', 'suspended', 'a replay returns the member instead of invalid_transition');
+select is((select count(*)::int from public.member_status_events where request_id = '5e1a0000-0000-4000-8000-000000000001'), 1, 'a replay writes no second status event');
+select is((select count(*)::int from public.audit_log where request_id = '5e1a0000-0000-4000-8000-000000000001' and action = 'member.status_changed'), 1, 'a replay writes no second audit row');
 
 select * from finish();
 rollback;

@@ -27,10 +27,10 @@ Working rules (agreed 2026-11-30):
 | | |
 |---|---|
 | Last updated | 2026-12-13 |
-| Current milestones | **M3** Supabase core (PR #32 open, all checks green locally and on CI). M2a is merged (#29) |
-| Branches | `milestone/M3-supabase-core` (PR #32; its first PR, #28, merged the spec and decisions only). Integration worktree `.claude/worktrees/milestone-M3`. `milestone/M2a-member-screens` is merged |
-| In flight | **M3 PR #32** is green on CI (`quality`, `e2e`, `bundle`, `db` and `db (slot copy fallback)`) and waits for the owner's review and merge. The orchestrator checklist is done (session log 2026-12-13, second entry) |
-| Next | (1) After #32 merges: one green `db` run on `main`, then add `db` to the required checks of ruleset 28409370; clean up the `wf_39a6e7b7-5c5-*` worktrees and `m3/*` branches. (2) M2b and M2c specs. (3) M4 spec, with these inputs: staging with real GoTrue; the new audit codes in `AUDIT_ACTIONS`; Supabase Auth's SMS code lifetime (30 minutes, proposed) and the mock's phone-change rules (decided 2026-12-13); `canChangeMemberStatus` without the national exception (M3 decision 14). (4) The owner's answers to M3's 54 open questions |
+| Current milestones | **M2b** officer screens and **M2c** admin console: specs being written (planning run `wf_1cc3715f-dd1`). M2a and M3 are merged |
+| Branches | None open for milestones yet: `milestone/M2b-officer-screens` and `milestone/M2c-admin-console` are created when their specs are committed. Tracker worktree `.claude/worktrees/tracker` |
+| In flight | Planning run `wf_1cc3715f-dd1` (all agents Sonnet): 9 readers, then per spec a drafter, two critics, a reviser, a verifier and a fixer, then a cross-spec consistency check. Outputs in `.claude/plans/m2b-m2c/` (local only) |
+| Next | (1) Review both specs, commit each with its DECISIONS.md entry on its milestone branch, and open the spec PRs. (2) Build M2b, then M2c after M2b merges (owner decision 2026-12-13). (3) M4 spec, with the inputs listed in the 2026-12-13 entries below. (4) The owner's answers to M3's 54 open questions |
 
 ## Architecture (decided 2026-11-30)
 
@@ -57,9 +57,9 @@ Working rules (agreed 2026-11-30):
 | M0 | Finish feed editor branch: fix 3 failing tests, content e2e spec, commit, PR | — | **Merged** 2026-11-30 | [#5](https://github.com/kOkO34344/my-demolay-bulgaria/pull/5) |
 | M1 | Foundation: monorepo, CI, branch protection, CSP/HSTS, env hardening, mock out of prod bundle, Sentry EU, CLAUDE.md + `.claude/` agents and workflows | M0 | **Merged** 2026-11-30 | [#6](https://github.com/kOkO34344/my-demolay-bulgaria/pull/6) |
 | M2a | Screens: profile (password change), notifications page and preferences, resources and rituals, My Chapter and directory, members roster | M1 | **Merged** 2026-12-13 (build `wf_5aba202d-e68`) | [#29](https://github.com/kOkO34344/my-demolay-bulgaria/pull/29) (spec part in [#27](https://github.com/kOkO34344/my-demolay-bulgaria/pull/27)) |
-| M2b | Screens: event editor, attendance sheet, seven obligatory days, officer workspace, helpdesk (domain, mock, screens), global search | M1 | Not started | |
-| M2c | Admin console: roles and special assignments, audit log, chapters, translations, DI-export CSV import (replacing "sync") | M1 | Not started | |
-| M3 | Supabase core: schema, generated grants, `can()`, RLS, RPCs, audit, storage, auth hooks, fixes for logic bugs 1–9, pgTAP and parity tests | M1 | **PR open** 2026-12-13: build `wf_39a6e7b7-5c5` green, orchestrator checklist done | [#32](https://github.com/kOkO34344/my-demolay-bulgaria/pull/32) (spec in [#28](https://github.com/kOkO34344/my-demolay-bulgaria/pull/28)) |
+| M2b | Screens: event editor, attendance sheet, seven obligatory days, officer workspace, helpdesk (domain, mock, screens), global search | M1 | **Spec in progress** (planning run `wf_1cc3715f-dd1`); built first | |
+| M2c | Admin console: roles and special assignments, audit log, chapters, translations, DI-export CSV import (replacing "sync") | M1 | **Spec in progress** (planning run `wf_1cc3715f-dd1`); built after M2b merges | |
+| M3 | Supabase core: schema, generated grants, `can()`, RLS, RPCs, audit, storage, auth hooks, fixes for logic bugs 1–9, pgTAP and parity tests | M1 | **Merged** 2026-12-13 (build `wf_39a6e7b7-5c5`) | [#32](https://github.com/kOkO34344/my-demolay-bulgaria/pull/32) (spec in [#28](https://github.com/kOkO34344/my-demolay-bulgaria/pull/28)) |
 | M4 | Supabase repositories + edge functions (codes, email, ritual watermark), e2e on local Supabase, staging live | M2a–c, M3 | Not started | |
 | M5 | Public site (`apps/web`): sections, news from `public_posts`, chapters, programmes, charity, enquiry form with Turnstile, SEO | M1, M3 | Not started | |
 | M6 | Launch readiness (Phase 1 gate): GDPR export and erase, retention, backups, security scan, RLS attack run, data import, cutover, testers | M4, M5 | Not started | |
@@ -84,12 +84,14 @@ Working rules (agreed 2026-11-30):
 - [x] Review and fix (workflow `wf_5919c521-252`, plus one orchestrator fix); PROGRESS.md updated; M1 PR opened
 - [x] Protect `main`: ruleset 28409370 (PR, 1 approval + code owner, owner may bypass only through a PR, no force push or deletion)
 - [x] Add the required checks `quality`, `e2e`, `bundle` to ruleset 28409370. **Done 2026-12-12** after the repo became public (GitHub Actions app 15368; branches need not be up to date with `main`).
+- [x] Add `db` to the required checks. **Done 2026-12-13** after its first green run on `main` (run 49113082028). `db.yml` runs on every pull request, with no path filter, so no PR can wait on a check that never starts.
 
 ## Done milestones
 
 - **M0** (PR #5, merged): post editor, approval queue, photos and public sign-off. 784/784 unit, 12/12 e2e.
 - **M1** (PR #6, merged): foundation. 810/810 unit, 12/12 e2e under the production CSP, `check:bundle` clean.
 - **M2a** (PR #29, merged 2026-12-13; spec in #27): member screens. 998/998 unit, 76/76 e2e, `check:bundle` clean.
+- **M3** (PR #32, merged 2026-12-13; spec in #28): Supabase core. 71 migrations, 56 pgTAP files with 2723 tests, `db` CI green on `main`.
 
 ## Known issues to fix (from the 2026-11-30 audit)
 
@@ -101,7 +103,7 @@ Working rules (agreed 2026-11-30):
 - [x] Seed data and plaintext demo passwords ship in every bundle. **Fixed in M1** for non-mock builds; CI's `bundle` job checks it.
 - [ ] The API layer (`src/data/api/*`) targets FastAPI REST rather than Supabase. It will be replaced in M4.
 
-**Logic bugs to fix in the real backend (M3/M4), not port:** (M3 PR #32 carries the database side of 1–9, each with pgTAP tests; tick them when it merges.)
+**Logic bugs to fix in the real backend (M3/M4), not port:** (M3, #32, merged 2026-12-13, fixed the database side of 1–9, each with pgTAP tests; the app side moves with M4.)
 1. [ ] Pre-approved invitations trust the DeM IDs the invitee types in, so a parent could link to any minor. Take the IDs from the invitation row, and enforce unique DeM IDs.
 2. [x] Rosters leak email addresses, because `username` is the email. **Fixed in the mock** (M2a, #29); the real fix is M3's.
 3. [x] Expelled accounts can sign in. **Fixed in the mock** (M2a, #29); the real fix is M3's.
@@ -159,6 +161,18 @@ Working rules (agreed 2026-11-30):
 ---
 
 ## Session log
+
+### 2026-12-13: M3 merged; `db` required; M2b and M2c specs started
+
+- The owner merged **#32** (M3 build) and **#33** (tracker).
+- **`db` is a required check** on `main` (ruleset 28409370 now requires `quality`, `e2e`, `bundle` and `db`), after `db` passed on `main` (run 49113082028; the earlier run on `6ef4186` was cancelled by the next push).
+- **Cleanup:** the 8 build worktrees `wf_39a6e7b7-5c5-*`, the `milestone-M2a` and `milestone-M3` integration worktrees, and the merged local branches (`m3/*`, `worktree-wf_39a6e7b7-5c5-*`, both milestone branches) are removed. Each was checked as merged into `origin/main` and free of uncommitted files first.
+- **Owner decisions (2026-12-13):** write the M2b and M2c specs with a planning workflow, as for M2a and M3; build **M2b first, then M2c** after M2b merges.
+- **Planning run `wf_1cc3715f-dd1` started** (all agents Sonnet; `caffeinate -is -w <claude pid>` keeps the Mac awake):
+  - 9 readers write verified fact sheets: event editor; attendance and the seven obligatory days; officer workspace; helpdesk and search; roles and special assignments; audit log and admin lists; chapters and translations; the DI-export import; shared conventions.
+  - Per spec: a drafter (M2a.md structure), two critics (facts against the repo; buildability and product rules), a reviser, a verifier and a fixer.
+  - Then a cross-spec consistency check and fixers.
+  - Binding inputs: the ownership split (M2b: events editor, attendance, obligatory days, workspace, helpdesk incl. the answering queue, search; M2c: every `/admin/*` screen and the CSV import); the mock must match M3's database contract; helpdesk tables come with M2b (M3 deferred them).
 
 ### 2026-12-13: M2a merged; M3 checklist done and PR #32 opened
 

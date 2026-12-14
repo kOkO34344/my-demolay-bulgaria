@@ -1,3 +1,4 @@
+import { NotImplementedError } from '@/data/errors';
 import type {
   AnnouncementView,
   AttendanceEntry,
@@ -205,6 +206,7 @@ export function createApiAuditRepository(api: ApiClient): AuditRepository {
     forEntity: (entityType, entityId) =>
       api.get<AuditLogEntryView[]>('/audit/entity', { entityType, entityId }),
     forMember: (userId) => api.get<AuditLogEntryView[]>(`/members/${e(userId)}/audit`),
+    exportEntries: () => Promise.reject(new NotImplementedError('audit.exportEntries')),
   };
 }
 

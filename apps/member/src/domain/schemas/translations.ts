@@ -2,24 +2,17 @@ import { z } from 'zod';
 
 import { LOCALES, TRANSLATABLE_ENTITY_TYPES } from '@/domain';
 import type { TranslatableEntityType } from '@/domain';
-import { TRANSLATION_FIELDS } from '@/domain/rules/translations';
+import { TRANSLATION_FIELDS, translationLimit } from '@/domain/rules/translations';
 
-import { LIMITS, idSchema, requiredText } from './common';
+import { idSchema, requiredText } from './common';
 
 /** Translation administration. */
-
-const FIELD_LIMITS: Record<string, number> = {
-  title: LIMITS.title,
-  summary: LIMITS.summary,
-  body: LIMITS.body,
-  description: LIMITS.body,
-};
 
 /** Fields of one language version, all required (the translation editor saves complete versions). */
 export function translationFieldsSchema(entityType: TranslatableEntityType) {
   const shape: Record<string, ReturnType<typeof requiredText>> = {};
   for (const field of TRANSLATION_FIELDS[entityType]) {
-    shape[field] = requiredText(FIELD_LIMITS[field] ?? LIMITS.description);
+    shape[field] = requiredText(translationLimit(entityType, field));
   }
   return z.object(shape);
 }

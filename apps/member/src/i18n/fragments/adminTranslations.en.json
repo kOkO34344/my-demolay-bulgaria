@@ -1,0 +1,75 @@
+{
+  "adminTranslations": {
+    "description": "Texts that exist in one language only, or that still need a second pair of eyes. Open an item to write or check one language, with the other one next to it.",
+    "count_one": "{{count}} item",
+    "count_other": "{{count}} items",
+    "search": {
+      "label": "Search translations by title",
+      "placeholder": "Search by title"
+    },
+    "filters": {
+      "label": "Filter translations",
+      "state": "State",
+      "type": "Item type",
+      "language": "Language",
+      "work": "Needs work",
+      "allStates": "All",
+      "allTypes": "All types",
+      "allLanguages": "Both languages"
+    },
+    "types": {
+      "announcement": "Announcement",
+      "event": "Event",
+      "resource": "Resource"
+    },
+    "table": {
+      "caption": "Translation queue",
+      "title": "Title",
+      "type": "Type",
+      "chapter": "Chapter",
+      "updated": "Last updated"
+    },
+    "empty": {
+      "title": "Nothing to translate",
+      "description": "Every announcement, event and resource has both languages reviewed."
+    },
+    "filteredEmpty": {
+      "title": "No items match",
+      "description": "Nothing matches these filters. Try a different search or clear the filters."
+    },
+    "fields": {
+      "title": "Title",
+      "summary": "Summary",
+      "body": "Text",
+      "description": "Description"
+    },
+    "editor": {
+      "title": "Translation",
+      "untitled": "Untitled item",
+      "description": "Edit one language and compare it with the other.",
+      "languageTabs": "Language to edit",
+      "referenceHeading": "{{language}} version (reference)",
+      "referenceLabel": "{{language}} version, read only",
+      "referenceEmpty": "No text in this language yet.",
+      "counter": "{{count}} of {{limit}} characters",
+      "selfReviewHelp": "Another reviewer has to check text that you edited. Ask a colleague who holds the review permission to mark this language as reviewed."
+    },
+    "actions": {
+      "save": "Save",
+      "saveAndReview": "Save and mark reviewed",
+      "markReviewed": "Mark reviewed",
+      "openOriginal": "Open original"
+    },
+    "toasts": {
+      "saved": "Translation saved. It now needs review.",
+      "savedReviewed": "Translation saved and marked as reviewed.",
+      "reviewed": "Marked as reviewed."
+    },
+    "discard": {
+      "title": "Discard your changes?",
+      "description": "The text you changed has not been saved.",
+      "confirm": "Discard changes",
+      "cancel": "Keep editing"
+    }
+  }
+}

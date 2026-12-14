@@ -21,6 +21,19 @@ export const TRANSLATION_FIELDS = {
   resource: ['title', 'description'],
 } as const satisfies Record<TranslatableEntityType, readonly string[]>;
 
+/** Longest allowed text per entity type and field (the database limits). */
+export const TRANSLATION_LIMITS = {
+  announcement: { title: 160, summary: 300, body: 20_000 },
+  event: { title: 160, summary: 300, description: 20_000 },
+  resource: { title: 160, description: 5_000 },
+} as const satisfies Record<TranslatableEntityType, Record<string, number>>;
+
+/** The character limit of a field of a translatable item. */
+export function translationLimit(entityType: TranslatableEntityType, field: string): number {
+  const limits: Record<string, number> = TRANSLATION_LIMITS[entityType];
+  return limits[field] ?? 160;
+}
+
 type TextRecord = Partial<Record<string, string>>;
 type TranslationsLike = Partial<Record<Locale, object>>;
 

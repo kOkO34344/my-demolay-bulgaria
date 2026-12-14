@@ -890,11 +890,12 @@ export function seedAuditLog(ctx: SeedContext, data: AuditSeedContext): AuditLog
     [-25, '13:00'],
     'u-admin',
     'translation.reviewed',
-    'translation',
-    'resource:res-photo-guidelines',
+    'resource',
+    'res-photo-guidelines',
     null,
     k('translationReviewedBg'),
     { title: resourceTitle('res-photo-guidelines') },
+    { entityType: 'resource', locale: 'bg', state: 'reviewed' },
   );
   res(
     [-21, '11:00'],

@@ -78,3 +78,4 @@ export {
   type DemoCredential,
 } from './demoCredentials';
 export * from './schemas';
+export { SPECIAL_ASSIGNABLE_PERMISSIONS, isSpecialAssignable } from './specialAssignments';

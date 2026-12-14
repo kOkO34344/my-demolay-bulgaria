@@ -1,4 +1,5 @@
 import {
+  can,
   canEditAnnouncement,
   canManageMember,
   canManageEvent,
@@ -6,18 +7,32 @@ import {
   canReadAuditFor,
   canViewEventNotes,
 } from '@/auth/policy';
+import { ForbiddenError, ValidationError } from '@/data/errors';
 import type { AuditRepository } from '@/data/repositories';
-import { db, mockCall, requireSubject } from '@/data/store';
-import type { AuditLogEntry, AuditLogEntryView, EntityType, ID, Subject } from '@/domain';
+import { appendAudit, assertCan, db, mockCall, requireSubject } from '@/data/store';
+import type {
+  AuditLogEntry,
+  AuditLogEntryView,
+  AuditQuery,
+  EntityType,
+  ID,
+  Subject,
+} from '@/domain';
 import { clock } from '@/lib/clock';
 
-import { displayNameOf, matchesSearch, messageTexts, paginate, personRef } from '../helpers';
+import { matchesSearch, msg, paginate, personRef } from '../helpers';
 
 /**
  * Audit log (read-only). Scope filtering: audit.read.chapter → entries of chapters in scope;
  * audit.read.national → everything. The audit trail of ONE entity is also shown to people who can
  * manage that entity (e.g. an officer editing their own announcement sees its history).
  */
+
+/** Same limits as the database functions (audit_list, audit_for_entity, audit_for_member, audit_export). */
+const DEFAULT_PAGE_SIZE = 25;
+const MAX_PAGE_SIZE = 100;
+const MAX_HISTORY = 500;
+const MAX_EXPORT = 5000;
 
 const toView = (entry: AuditLogEntry): AuditLogEntryView => ({
   ...entry,
@@ -59,33 +74,81 @@ function managesEntity(subject: Subject, entityType: EntityType, entityId: ID): 
   }
 }
 
+/** audit_list gate: audit.read.chapter anywhere or audit.read.national. */
+function assertAuditReader(subject: Subject): void {
+  if (!can(subject, 'audit.read.national') && !can(subject, 'audit.read.chapter'))
+    throw new ForbiddenError('permission_denied', 'audit.read.chapter');
+}
+
+function parseBound(field: 'from' | 'to', value: string | undefined): number | null {
+  if (value === undefined || value === '') return null;
+  const time = Date.parse(value);
+  if (Number.isNaN(time))
+    throw new ValidationError(
+      { [field]: 'comms.errors.invalidQuery' },
+      'comms.errors.invalidQuery',
+    );
+  return time;
+}
+
+/** The database matches the lowercased summary key plus the JSON of its params, nothing else. */
+function searchableText(entry: AuditLogEntry): string {
+  return entry.summary.kind === 'key'
+    ? `${entry.summary.key} ${JSON.stringify(entry.summary.params ?? {})}`
+    : JSON.stringify(entry.summary.text);
+}
+
+function filtered(subject: Subject, query: AuditQuery): AuditLogEntry[] {
+  const from = parseBound('from', query.from);
+  const to = parseBound('to', query.to);
+  return readable(subject).filter((e) => {
+    if (query.action) {
+      const matches = query.action.endsWith('.')
+        ? e.action.startsWith(query.action)
+        : e.action === query.action;
+      if (!matches) return false;
+    }
+    if (query.entityType && query.entityType !== 'all' && e.entityType !== query.entityType)
+      return false;
+    if (query.actorId && e.actorId !== query.actorId) return false;
+    if (query.chapterId !== undefined && e.chapterId !== query.chapterId) return false;
+    const at = Date.parse(e.at);
+    if (from !== null && at < from) return false;
+    if (to !== null && at > to) return false;
+    return matchesSearch(query.search, searchableText(e));
+  });
+}
+
 export function createMockAuditRepository(): AuditRepository {
   return {
     list: (query = {}) =>
       mockCall(() => {
         const subject = requireSubject();
-        const items = readable(subject).filter((e) => {
-          if (query.action) {
-            const matches = query.action.endsWith('.')
-              ? e.action.startsWith(query.action)
-              : e.action === query.action;
-            if (!matches) return false;
-          }
-          if (query.entityType && query.entityType !== 'all' && e.entityType !== query.entityType)
-            return false;
-          if (query.actorId && e.actorId !== query.actorId) return false;
-          if (query.chapterId !== undefined && e.chapterId !== query.chapterId) return false;
-          if (query.from && e.at < query.from) return false;
-          if (query.to && e.at > query.to) return false;
-          return matchesSearch(
-            query.search,
-            e.action,
-            e.entityId,
-            displayNameOf(e.actorId),
-            ...messageTexts(e.summary),
-          );
+        assertAuditReader(subject);
+        const items = filtered(subject, query);
+        const pageSize = Math.min(MAX_PAGE_SIZE, query.pageSize ?? DEFAULT_PAGE_SIZE);
+        return paginate(items.map(toView), query.page, pageSize);
+      }),
+
+    exportEntries: (query = {}) =>
+      mockCall((): AuditLogEntryView[] => {
+        const subject = requireSubject();
+        assertCan(subject, 'audit.read.national');
+        const entries = filtered(subject, query).slice(0, MAX_EXPORT).map(toView);
+        const filterKeys = Object.entries(query)
+          .filter(([key, value]) => value !== undefined && key !== 'page' && key !== 'pageSize')
+          .map(([key]) => key)
+          .sort()
+          .join(',');
+        appendAudit(subject, {
+          action: 'audit.exported',
+          entityType: 'audit',
+          entityId: '',
+          chapterId: null,
+          summary: msg('comms.audit.auditExported', { count: entries.length }),
+          metadata: { filterKeys, rowCount: entries.length },
         });
-        return paginate(items.map(toView), query.page, query.pageSize);
+        return entries;
       }),
 
     forEntity: (entityType, entityId) =>
@@ -97,6 +160,7 @@ export function createMockAuditRepository(): AuditRepository {
           .find('auditLog', (e) => e.entityType === entityType && e.entityId === entityId)
           .filter((e) => manages || canReadAuditFor(subject, e.chapterId, now))
           .sort(newestFirst)
+          .slice(0, MAX_HISTORY)
           .map(toView);
       }),
 
@@ -106,6 +170,7 @@ export function createMockAuditRepository(): AuditRepository {
           .filter(
             (e) => e.actorId === userId || e.entityId === userId || e.entityId === `ra-${userId}`,
           )
+          .slice(0, MAX_HISTORY)
           .map(toView),
       ),
   };

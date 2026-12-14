@@ -27,11 +27,11 @@ Working rules (agreed 2026-11-30):
 | | |
 |---|---|
 | Last updated | 2026-12-13 (owner answers built into the specs) |
-| Current milestones | **M2b** officer screens and **M2c** admin console: specs merged (#34), and the revision with the owner's answers is in **PR #36**. M2a and M3 are merged |
-| Branches | `docs/m2b-m2c-owner-answers` (PR #36, worktree `.claude/worktrees/specs`). `milestone/M2b-officer-screens` is created from `main` after #36 merges; `milestone/M2c-admin-console` after M2b merges. The tracker is on `docs/progress-tracker` in the main checkout |
+| Current milestones | **M2b** officer screens: **built, PR #40 open** for the owner's review. M2c starts after #40 merges |
+| Branches | `milestone/M2b-officer-screens` (worktree `.claude/worktrees/milestone-M2b`, from `main` `8c8edff`). The tracker is on `docs/progress-tracker` in the main checkout |
 | Launch target | **Phase 1 (M6) in February 2027** (owner, 2026-12-13); 50 to 150 users in year one. M2b, M2c, M4, M5 and M6 remain; the owed external items below are the main schedule risk |
-| In flight | Waiting for the owner to merge **PR #36** (the revised specs) and the tracker PR #37. The M2b and M2c questions are answered (2026-12-13); one new question, M2c Q15, has a default |
-| Next | (1) After #36 merges: M2b.0 (verified facts, shared prerequisite edits including the `helpdesk.answer` grants and the obligatory-day field, `M2B0_SHA`), then the M2b build (`build-milestone`, three stages, portBase 4700, DB slot 8). (2) M2c after M2b merges (M2c.0 adds the guard and import-grant edits; M2c.9 is a DB item on slot 8). (3) M4 spec, with the inputs listed in the 2026-12-13 entries below and in both specs. (4) The owner's answers to M3's 54 open questions (needed for M4) |
+| In flight | PR **#40** (M2b) waits for CI and the owner; the tracker PR |
+| Next | (1) The owner merges #40. (2) M2c: branch `milestone/M2c-admin-console` from `main`, M2c.0 (re-verify what M2b changed; route guards (l) and import grants (m); `M2C0_SHA`), then `build-milestone` with M2c.9 on slot 8. (3) M4 spec, with M3's open questions. (4) Launch target February 2027: start the external items now (provisioning, Resend DNS, SMS provider and DPA, privacy texts, DI export, named sysadmins) |
 
 ## Architecture (decided 2026-11-30)
 
@@ -58,7 +58,7 @@ Working rules (agreed 2026-11-30):
 | M0 | Finish feed editor branch: fix 3 failing tests, content e2e spec, commit, PR | — | **Merged** 2026-11-30 | [#5](https://github.com/kOkO34344/my-demolay-bulgaria/pull/5) |
 | M1 | Foundation: monorepo, CI, branch protection, CSP/HSTS, env hardening, mock out of prod bundle, Sentry EU, CLAUDE.md + `.claude/` agents and workflows | M0 | **Merged** 2026-11-30 | [#6](https://github.com/kOkO34344/my-demolay-bulgaria/pull/6) |
 | M2a | Screens: profile (password change), notifications page and preferences, resources and rituals, My Chapter and directory, members roster | M1 | **Merged** 2026-12-13 (build `wf_5aba202d-e68`) | [#29](https://github.com/kOkO34344/my-demolay-bulgaria/pull/29) (spec part in [#27](https://github.com/kOkO34344/my-demolay-bulgaria/pull/27)) |
-| M2b | Screens: event editor, attendance sheet, seven obligatory days, officer workspace, helpdesk (domain, mock, screens), global search | M1 | **Spec merged** ([milestones/M2b.md](milestones/M2b.md), #34); owner answers in #36: 7 items, 3 stages, DB item for the helpdesk and the obligatory-day tag; built first | [#34](https://github.com/kOkO34344/my-demolay-bulgaria/pull/34) (spec) |
+| M2b | Screens: event editor, attendance sheet, seven obligatory days, officer workspace, helpdesk (domain, mock, screens), global search | M1 | **PR open** 2026-12-14 (build `wf_b4f10504-c1e`, closing `wf_552041a0-5fd`). Spec [milestones/M2b.md](milestones/M2b.md) (#34, #36): 7 items, 3 stages, DB item for the helpdesk and the obligatory-day tag; built first | [#40](https://github.com/kOkO34344/my-demolay-bulgaria/pull/40) (spec in #34, #36) |
 | M2c | Admin console: roles and special assignments, audit log, chapters, translations, DI-export CSV import (replacing "sync") | M1 | **Spec merged** ([milestones/M2c.md](milestones/M2c.md), #34); owner answers in #36: 9 items, 3 stages, one DB item (M2c.9, the import apply gate); built after M2b merges | [#34](https://github.com/kOkO34344/my-demolay-bulgaria/pull/34) (spec) |
 | M3 | Supabase core: schema, generated grants, `can()`, RLS, RPCs, audit, storage, auth hooks, fixes for logic bugs 1–9, pgTAP and parity tests | M1 | **Merged** 2026-12-13 (build `wf_39a6e7b7-5c5`) | [#32](https://github.com/kOkO34344/my-demolay-bulgaria/pull/32) (spec in [#28](https://github.com/kOkO34344/my-demolay-bulgaria/pull/28)) |
 | M4 | Supabase repositories + edge functions (codes, email, ritual watermark), e2e on local Supabase, staging live | M2a–c, M3 | Not started | |
@@ -117,7 +117,7 @@ Working rules (agreed 2026-11-30):
 
 ## Blockers and owed items
 
-**To provision (build team; only DNS for demolay.bg exists today):**
+**To provision (only DNS for demolay.bg exists today). Decided 2026-12-14: the owner creates and pays for the accounts, with a step-by-step checklist from Claude; staging is needed by early January for M4:**
 - [ ] Supabase Pro org in Frankfurt, with staging and production projects
 - [ ] Vercel Pro team with two projects (`web`, `member`)
 - [ ] Resend sending domain on demolay.bg (DNS records)
@@ -151,7 +151,7 @@ Working rules (agreed 2026-11-30):
 **Owed by the product owner / Executive Director:**
 - [ ] Subdomain layout: demolay.bg + my.demolay.bg (recommended)
 - [x] OK to replace the "sync" engine with a CSV import of the DeMolay International export. **Decided 2026-12-13:** yes.
-- [ ] Signed privacy notice, terms and photo consent, with versions
+- [ ] Signed privacy notice, terms and photo consent, with versions. **2026-12-14: who writes them is not decided; the owner will discuss it later.** Blocks real signups (M6)
 - [ ] Retention windows (rejected accounts in the audit log, messages)
 - [ ] DeMolay International member export, and named holders of chapter and national offices
 - [ ] Crimson Pro Cyrillic fallback confirmation, and the jurisdictional logo
@@ -163,6 +163,40 @@ Working rules (agreed 2026-11-30):
 ---
 
 ## Session log
+
+### 2026-12-13 (evening): M2b started
+
+- The owner merged **#36** (specs with the owner's answers) and **#37** (tracker). `main` is `8c8edff`.
+- Created `milestone/M2b-officer-screens` from `main` and the worktree `.claude/worktrees/milestone-M2b`; `npm ci`; `caffeinate -is -w <claude pid>` running. Docker up (10 CPUs, 8 GB). `supabase/.remote-applied` does not exist (band-00 naming applies).
+- Removed the merged spec worktree and the local `docs/m2b-m2c-specs` and `docs/m2b-m2c-owner-answers` branches.
+- **Baseline on `8c8edff`: green.** typecheck, lint, format:check pass; unit **1013/1013** (73 files) and supabase **9/9**; e2e **76/76**; `check:bundle` clean; `db:gen:check` up to date.
+- **M2b.0 running as workflow `wf_5dff66e2-0df`** (all agents Sonnet): 5 read-only fact readers (routes, events, seed counts, search, DB) → 5 sequential edit agents, one commit each (grants with `db:gen` and a slot-8 DB run; routes, nav, i18n and audit vocabulary; obligatory-day groundwork, notification link and `SCHEMA_VERSION` 7; DB tooling; the `signInAsCustom` helper) → the facts written into the spec → full checks with the DB block on slot 8, plus an adversarial review of the M2b.0 diff with one refuter → at most 2 fix rounds.
+- **Paused by the usage limit** after the fact readers and the grants commit; resumed on 2026-12-14 from the workflow cache (the interrupted routes-and-nav edit was redone; its partial copy stays on local branch `wip/m2b0-routes-nav`, reference only).
+- **M2b.0 done, green** (`wf_5dff66e2-0df`, 15 agents, about 14 minutes after the resume, all Sonnet). Commits on `milestone/M2b-officer-screens`: `4a56f5c` grants (exec_director and nat_coord answer the helpdesk; nat_rep split off; one new band-00 reference migration `…000901`; generated pgTAP regenerated), `a378d5f` routes, nav and placeholder pages, `77ca61c` helpdesk audit actions, ticket entity type and labels, `8aa69c6` obligatory-day groundwork, `691a255` attendance reminder links and `SCHEMA_VERSION` 7, `3d4bbcd` DB tooling (band 70, seeds 95 and 96, tests 88), `45b3156` + `29671a0` the `signInAsCustom` helper and the `grants` render option, `f1652ad` verified facts and seed counts in the spec, `f935fb4` M3.md rows and the DECISIONS entry "2026-12-14: M2b.0 build".
+  - Checks on `29671a0`: typecheck, lint, format pass; unit **1022/1022** (75 files), supabase 9/9; e2e **76/76**; `check:bundle` clean; DB block on slot 8: pgTAP **56 files, 2723 tests, PASS**, `db:gen:check`, `db:shape`, `check-migrations --lint` ok.
+  - Facts that changed the spec: Help sits directly before Profile in the nav; the phone More page shows only the main and workspace groups, so **M2b.3 adds an account section** (DECISIONS 2026-12-14, item 2); the national officer and admin have 2 documents needing review and 4 posts awaiting review; ch-1 attendance sheets have 17 rows today (3 parents), 14 after the parent filter.
+  - Review: 1 finding (the special-assignments path of the helper untested), confirmed and fixed.
+- **`M2B0_SHA` = `f935fb41640ae4432f7b778556681300bb652627`**, substituted in the M2b.6 `extra` and `checks`.
+- **`build-milestone` running: `wf_b4f10504-c1e`** (three stages, portBase 4700, M2b.6 on slot 8 with `DM_SLOT_TAKEOVER=1` in its DB block, eight lenses, `maxFindingsPerLens` 3, all Sonnet). Slots were down before the run.
+- **Owner asked (2026-12-14):** add "Mark everyone not yet marked as absent" to the attendance sheet: in the M2b.4 spec and DECISIONS (`7028839`, before stage 2 started).
+- **Progress at the owner's check-in:** stage 1 built and integrated cleanly (unit 1251/1251, e2e 109 passed and 0 failed); in stage 2, M2b.5 was built (its tests green), and M2b.4 and M2b.6 were building. Watch item: `e2e/search.spec.ts:124` (desktop, Tab into the header search) failed in M2b.5's worktree and on the branch without its change, but passed at the stage-1 integration, so it is probably flaky.
+- **Orchestrator checklist addition (owner approved 2026-12-14): fix the ConfirmDialog submit bubbling.** `ConfirmDialog` renders a `<form>` in a portal, and React submit events bubble through the React tree to an enclosing form, so confirming Publish (and the other confirm dialogs) in `PostEditor` also runs its Save. Found by the M2b.1 builder, who guarded only the event editor. Fix: `event.stopPropagation()` in ConfirmDialog's `onSubmit`; a ConfirmDialog test (a dialog inside a form does not submit the outer form) and a PostEditor test (confirming Publish does not save). Do it after the workflow, in the milestone branch.
+- **Build `wf_b4f10504-c1e` finished green** (29 agents, about 5 hours including one usage-limit pause with 6 agents re-run; all Sonnet). HEAD `42d452c`.
+  - Stage 1 (M2b.1 event editor, M2b.2 helpdesk, M2b.3 search): all green; integrated with no conflicts: unit 1251/1251, e2e 109 passed.
+  - Stage 2 (M2b.4 attendance, M2b.5 obligatory days, M2b.6 DB): each red only on `e2e/search.spec.ts:124` (desktop Tab into the header search), which passed at every integration (likely flaky); integrated clean: unit 1341/1341, pgTAP **62 files, 2991 tests, PASS**, `db:shape` 78/78, `check-migrations --band 70` ok (7 added).
+  - Stage 3 (M2b.7 workspace): green; integrated: unit 1375/1375, e2e 184 passed, 8 skipped (single-project tests), 0 failed.
+  - Review: all 8 lenses returned (authorization, privacy-minors, i18n-brand, tests and sql-quality found nothing); 5 findings, all upheld; fix round 1 applied all 5: the attendance-gap hook also requires `canViewAttendance`; an empty sheet is not a gap; the attendance and editor save bars sit above the phone bottom nav (new e2e assertion); mock `eligibleAttendees` filters RSVP and record holders too; the audit `fields` string-vs-array difference recorded as an M4 input (DECISIONS "M2b review round 1"). Final: unit 1375/1375, e2e 184/8/0, DB block green.
+  - Notes to carry into the PR: SQL-vs-mock differences from M2b.6 are equivalent behaviour or M4 adapter concerns (list paging defaults, `{items,total}`, request-id replay, advisory lock on the ticket cap, avatar paths); spec counts the builders corrected (the coordinator manages 1 document needing review, not 2; ch-1 sheets have 14 rows after the parent filter).
+- **Closing workflow `wf_552041a0-5fd` running:** ConfirmDialog fix and the flaky search test (milestone worktree) in parallel with a viewport, theme, language and keyboard sweep (detached worktree `.claude/worktrees/m2b-sweep` at `42d452c`), then sweep fixes, final checks with the DB block and the migration-guard negatives, and an adversarial review of the closing diff.
+- **Closing workflow `wf_552041a0-5fd` finished green** (6 agents, about 22 minutes):
+  - **ConfirmDialog fix** `3f30fb7`: `stopPropagation` on its submit; 4 new tests fail without it (ConfirmDialog inside a form, by click and Enter; PostEditor confirm Publish does not save, as chairman and sysadmin). No other dialog renders a form inside another form.
+  - **Flaky search e2e** fixed in the test only: a race with route focus after sign-in and after the search submit. Desktop 40/40, the whole spec 5 times on both projects green.
+  - **Sweep:** 1,022 page loads (7 personas × 11 routes × 320/360/390/1280 light and dark, plus bg at 360 and 1280) and a keyboard pass of every new dialog and drawer on desktop and at 390 px. 5 issues, fixed in `31aeb6d`: the Bulgarian bulk-action label overflowed the attendance page at 360 px; focus sat under the attendance save bar; a long chapter name widened the organiser select (shared Select trigger); the editor language tabs overflowed in Bulgarian; 20 px links became 24 px. Two e2e tests were added. No console errors, h1 on every page, `lang` correct.
+  - **Final checks on `31aeb6d`:** unit **1379/1379**, e2e **188/8/0**, `check:bundle` clean, DB block **62 files, 2991 tests, PASS**, `db:shape` 78/78, `check-migrations --lint` ok (8 added); guard negatives: an edited applied migration fails and an unknown band fails. Adversarial review of the closing diff: no findings.
+- **Docs** `4b5fc30`: README (calendar, helpdesk, workspace and search rows; the coordinator answers the helpdesk), DECISIONS "2026-12-14: M2b build", spec file names of the obligatory-day pgTAP tests.
+- **PR #40 opened** (`milestone/M2b-officer-screens`, 30 commits, 213 files). The sweep worktree is removed. Next: CI on #40, the owner's review and merge; then M2c (branch from `main` after #40 merges).
+- **CI on #40: all green** (`quality`, `e2e` 7m44s, `bundle`, `db` 2m36s, `db (slot copy fallback)`); mergeable, waiting for the owner's approval.
+- **Owner answers (2026-12-14):** the owner sets up the production accounts with Claude's step-by-step help; who writes the legal texts is to be discussed later; the pilot starts with **national officers first** (an M6 input).
 
 ### 2026-12-13 (later): the owner's answers built into the M2b and M2c specs
 

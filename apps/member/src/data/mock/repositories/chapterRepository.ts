@@ -19,7 +19,7 @@ import { directoryEntryFor, listedCandidates } from '../services/views';
 
 function assertSlugFree(slug: string, exceptId: ID | null): void {
   if (db.find('chapters', (c) => c.slug === slug && c.id !== exceptId).length > 0) {
-    throw new ConflictError('messages.errors.slugTaken');
+    throw new ConflictError('dbCore.errors.slugTaken');
   }
 }
 
@@ -35,6 +35,12 @@ function changedFields(before: Chapter, after: ChapterInput): string {
     'imageUrl',
   ];
   return keys.filter((k) => JSON.stringify(before[k]) !== JSON.stringify(after[k])).join(',');
+}
+
+/** `chapter_list` order: English name, then id. */
+function compareChapters(a: Chapter, b: Chapter): number {
+  if (a.name.en !== b.name.en) return a.name.en < b.name.en ? -1 : 1;
+  return a.id.localeCompare(b.id, 'en', { numeric: true });
 }
 
 function nextChapterId(): ID {
@@ -71,9 +77,7 @@ export function createMockChapterRepository(): ChapterRepository {
     list: () =>
       mockCall((): Chapter[] => {
         requireSubject();
-        return db
-          .list('chapters')
-          .sort((a, b) => a.id.localeCompare(b.id, 'en', { numeric: true }));
+        return db.list('chapters').sort(compareChapters);
       }),
 
     get: (chapterId) =>
@@ -101,7 +105,7 @@ export function createMockChapterRepository(): ChapterRepository {
         return db
           .list('chapters')
           .filter((c) => can(subject, 'chapter.read', { chapterId: c.id }))
-          .sort((a, b) => a.id.localeCompare(b.id, 'en', { numeric: true }))
+          .sort(compareChapters)
           .map((chapter) => {
             const summary = summarizeChapter({ chapter, members, events, announcements, now });
             return canViewRoster(subject, chapter.id) ? summary : reduceChapterSummary(summary);
@@ -120,8 +124,8 @@ export function createMockChapterRepository(): ChapterRepository {
         const chapter: Chapter = {
           id: nextChapterId(),
           ...data,
-          // Chapters created in the prototype are demo data, never verified real chapters.
-          isFictional: true,
+          // The database leaves the default (false): a chapter created here is a real one.
+          isFictional: false,
           createdAt: now,
           updatedAt: now,
         };
@@ -142,10 +146,9 @@ export function createMockChapterRepository(): ChapterRepository {
     update: (chapterId, input) =>
       mockCall((): Chapter => {
         const subject = requireSubject();
+        // Chapter names are visible to every member, so existence is not secret (C4).
         const chapter = db.get('chapters', chapterId);
-        if (!chapter || !can(subject, 'chapter.read', { chapterId })) {
-          throw new NotFoundError('chapter', chapterId);
-        }
+        if (!chapter) throw new NotFoundError('chapter', chapterId);
         if (!canUpdateChapter(subject, chapterId)) {
           throw new ForbiddenError('permission_denied', 'chapter.update');
         }

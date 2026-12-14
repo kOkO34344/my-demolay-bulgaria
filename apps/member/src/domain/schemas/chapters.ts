@@ -10,7 +10,13 @@ import {
   optionalLocalizedTextSchema,
 } from './common';
 
-/** Chapter (Обител) create / update. Names, city and description are required in both languages. */
+/**
+ * Chapter (Обител) create / update. Names, city, meeting schedule and venue are required in both
+ * languages; the description is optional (the database coalesces it to an empty text).
+ */
+
+/** Description limit per language (the database column limit; not the shared `LIMITS.description`). */
+export const CHAPTER_DESCRIPTION_MAX = 2000;
 
 export const CHAPTER_SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -31,7 +37,7 @@ export const chapterInputSchema = z.object({
     .regex(CHAPTER_SLUG_PATTERN, { error: 'messages.validation.slugFormat' }),
   name: localizedTextSchema(LIMITS.name),
   city: localizedTextSchema(LIMITS.city),
-  description: localizedTextSchema(LIMITS.description),
+  description: optionalLocalizedTextSchema(CHAPTER_DESCRIPTION_MAX).default({ en: '', bg: '' }),
   foundedAt: isoDateSchema.nullable(),
   meeting: meetingInfoSchema,
   status: z.enum(CHAPTER_STATUSES, { error: 'validation.selectOption' }),

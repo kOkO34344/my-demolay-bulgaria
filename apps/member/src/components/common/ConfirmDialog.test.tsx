@@ -114,4 +114,40 @@ describe('ConfirmDialog', () => {
     expect(screen.getByRole('button', { name: 'Отказ' })).toBeInTheDocument();
     expect(screen.getByLabelText(/За потвърждение въведете/)).toBeInTheDocument();
   });
+
+  describe('inside another form', () => {
+    function renderNested() {
+      const outerSubmit = vi.fn((event: { preventDefault: () => void }) => event.preventDefault());
+      const onConfirm = vi.fn();
+      const view = renderWithProviders(
+        <form onSubmit={outerSubmit}>
+          <ConfirmDialog
+            trigger={<Button type="button">Open</Button>}
+            title="Publish?"
+            confirmLabel="Publish"
+            onConfirm={onConfirm}
+          />
+        </form>,
+        { persona: null },
+      );
+      return { ...view, outerSubmit, onConfirm };
+    }
+
+    it('does not submit the outer form when confirmed with a click', async () => {
+      const { user, outerSubmit, onConfirm } = renderNested();
+      await user.click(screen.getByRole('button', { name: 'Open' }));
+      await user.click(screen.getByRole('button', { name: 'Publish' }));
+      expect(onConfirm).toHaveBeenCalledTimes(1);
+      expect(outerSubmit).not.toHaveBeenCalled();
+    });
+
+    it('does not submit the outer form when confirmed with Enter', async () => {
+      const { user, outerSubmit, onConfirm } = renderNested();
+      await user.click(screen.getByRole('button', { name: 'Open' }));
+      screen.getByRole('button', { name: 'Publish' }).focus();
+      await user.keyboard('{Enter}');
+      expect(onConfirm).toHaveBeenCalledTimes(1);
+      expect(outerSubmit).not.toHaveBeenCalled();
+    });
+  });
 });

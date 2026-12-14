@@ -201,6 +201,9 @@ function ConfirmDialogBody({
         className="grid gap-4"
         onSubmit={(event) => {
           event.preventDefault();
+          // The dialog renders in a portal, but React events bubble through the React tree: without
+          // this, a ConfirmDialog placed inside another <form> would also submit that form.
+          event.stopPropagation();
           void handleConfirm();
         }}
       >

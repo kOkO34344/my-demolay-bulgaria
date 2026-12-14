@@ -26,11 +26,11 @@ Working rules (agreed 2026-11-30):
 
 | | |
 |---|---|
-| Last updated | 2026-12-14 (M2c started: branch, baseline, M2c.0) |
+| Last updated | 2026-12-14 evening (crash recovery: M2c build resumed as `wf_3268ec70-6e5`; search e2e fix PR #44) |
 | Current milestones | **M2c** admin console: **in progress** (M2c.0). **M2b merged** 2026-12-14 (#40, `710b8c9`) |
 | Branches | `milestone/M2c-admin-console` from `main` `59a3f93`, worktree `.claude/worktrees/milestone-M2c`. The M2b worktrees and `m2b/*` branches are removed. The tracker is on `docs/progress-tracker` in the main checkout |
 | Launch target | **Phase 1 (M6) in February 2027** (owner, 2026-12-13); 50 to 150 users in year one. M2c, M4, M5 and M6 remain; the owed external items below are the main schedule risk |
-| In flight | M2c build `wf_ccf0a655-039` (M2c.0 done, `M2C0_SHA` `e2010f3`); tracker PR #43 |
+| In flight | M2c build continuation `wf_3268ec70-6e5` (replaces the crashed `wf_ccf0a655-039`; `M2C0_SHA` `e2010f3`); search e2e fix PR #44; tracker PR #43 (its `e2e` is red until #44 merges) |
 | Next | (1) M2c: the build, then the orchestrator checklist (keyboard pass, viewport sweep, manual import pass, README, M4 hand-over) and the M2c PR. (2) M4 spec, with M3's open questions. (3) Launch target February 2027: start the external items now (provisioning, Resend DNS, SMS provider and DPA, privacy texts, DI export, named sysadmins) |
 
 ## Architecture (decided 2026-11-30)
@@ -168,6 +168,17 @@ Working rules (agreed 2026-11-30):
 ---
 
 ## Session log
+
+### 2026-12-14 (evening): crash recovery, M2c build resumed
+
+- **The previous session crashed at 18:07.** At that moment the seven M2c stage-1 builders were in their final checks, each running the full Vitest suite and some running e2e. They had resumed at 17:51 after a usage limit. The session was also running a repeated e2e run for the #43 fix and a background `/code-review`. The load average reached 56 on 10 cores, and every command ended with exit 137. No builder had committed, and the workflow run cannot be resumed from another session (its journal had no finished agent anyway).
+- **Nothing was lost.** The work of each builder is saved as a snapshot commit on its item branch: `m2c/audit` `cfcd212`, `m2c/chapters` `0583e9c`, `m2c/translations` `5f291b0`, `m2c/sync` `c52eab8`, `m2c/lists` `8c42dc3`, `m2c/permissions` `cc2be70`, `m2c/registry-db` `bd7745d` (about 13,800 lines added in total). No containers or servers were left running.
+- **#43's red `e2e` is a flaky test, not a conflict.** In `search.spec.ts`, the locator `searchbox /Search news/` also matched the News page's own filter box once the feed had rendered. The fix scopes it to the header's "Site search" landmark: **PR #44** (`feature/search-e2e-header-locator`, `c1c1fe4`). Locally: the search spec passed 40/40 over five repeats, and the full e2e suite gave 188 passed, 8 skipped, 0 failed. After #44 merges, the next push to the tracker branch reruns #43's checks against the new `main`.
+- **Continuation workflow `wf_3268ec70-6e5`** (an inline copy of `build-milestone` with resume support; all agents Sonnet):
+  - The seven stage-1 items are finished **in their existing worktrees**, at most 3 at a time. Vitest runs with `VITEST_MAX_WORKERS=3` and Playwright with `--workers=2`. Each finisher reviews its snapshot against the spec, finishes the item, runs the checks, then replaces the snapshot with one real commit on `e2010f3`.
+  - Then everything as `build-milestone` does it: integrate stage 1; M2c.7 (stage 2) and M2c.8 (stage 3) in fresh worktrees; the seven review lenses with two refuters each; up to 3 fix rounds. Ports, lenses and the M2c.9 `extra` and `checks` are unchanged.
+- **Follow-up to consider (outside M2c):** put the worker caps (`VITEST_MAX_WORKERS`, Playwright `--workers`) or a concurrency limit into `.claude/workflows/build-milestone.js`, so the next milestone with seven parallel builders can't overload the machine.
+
 
 ### 2026-12-14 (afternoon, later): M2c started
 

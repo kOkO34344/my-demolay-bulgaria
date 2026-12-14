@@ -46,7 +46,13 @@ import {
 } from './policy';
 import { COLUMNS, MATRIX, type Column, columnSubject, isNationalColumn } from './matrix';
 import { ROLE_DEFINITIONS } from './roles';
-import { ADMIN_TABS, canAccessRoute, visibleAdminTabs, visibleNavItems } from './routeAccess';
+import {
+  ADMIN_TABS,
+  ROUTE_ACCESS,
+  canAccessRoute,
+  visibleAdminTabs,
+  visibleNavItems,
+} from './routeAccess';
 import { chapterScope, NATIONAL_SCOPE, resolveGrantScope, scopeCovers } from './scope';
 
 const S = subjectsByPersona();
@@ -771,20 +777,22 @@ describe('navigation visibility per persona', () => {
   const tabSections = (subject: Subject) => visibleAdminTabs(subject, NOW).map((t) => t.section);
   const nationalRole = (role: Role) => buildSubject('advisor', [{ role, scope: NATIONAL_SCOPE }]);
 
-  it('Administration tabs: read-only roles for role.read holders, everything for the sysadmin', () => {
+  it('Administration tabs: read-only roles, translators and sync by permission, everything for the sysadmin', () => {
     expect(tabSections(S.sysadmin)).toEqual(ADMIN_TABS.map((t) => t.section));
-    for (const persona of ['chapter_chairman', 'national_coordinator'] as const)
-      expect(tabSections(S[persona])).toEqual(['roles']);
-    for (const role of ['exec_director', 'nat_rep', 'nat_sec'] as const)
-      expect(tabSections(nationalRole(role))).toContain('roles');
-    expect(tabSections(nationalRole('nat_rep'))).toEqual(['roles']);
+    expect(tabSections(S.national_coordinator)).toEqual(['roles', 'translations']);
+    expect(tabSections(nationalRole('nat_coord'))).toEqual(['roles', 'translations']);
+    expect(tabSections(nationalRole('nat_rep'))).toEqual(['roles', 'translations']);
     for (const role of ['exec_director', 'nat_sec'] as const) {
-      expect(tabSections(nationalRole(role))).toEqual(['roles', 'sync']);
+      expect(tabSections(nationalRole(role))).toEqual(['roles', 'translations', 'sync']);
       expect(canAccessRoute(nationalRole(role), 'adminSync', NOW)).toBe(true);
     }
+    // nat_mc holds translation.create (nationalOnly) but not role.read.
+    expect(tabSections(nationalRole('nat_mc'))).toEqual(['translations']);
+    expect(tabSections(S.chapter_chairman)).toEqual(['roles']);
     expect(canAccessRoute(nationalRole('nat_rep'), 'adminSync', NOW)).toBe(false);
     expect(canAccessRoute(nationalRole('nat_coord'), 'adminSync', NOW)).toBe(false);
     expect(canAccessRoute(S.chapter_chairman, 'adminSync', NOW)).toBe(false);
+    expect(canAccessRoute(S.chapter_chairman, 'adminTranslations', NOW)).toBe(false);
     for (const persona of [
       'chapter_secretary',
       'chapter_treasurer',
@@ -795,6 +803,52 @@ describe('navigation visibility per persona', () => {
     // Only the sysadmin may open the other sections.
     for (const persona of ['chapter_chairman', 'national_coordinator'] as const)
       expect(canAccessRoute(S[persona], 'adminChapters', NOW)).toBe(false);
+  });
+
+  it('a national translation.create special assignment opens Translations and /admin only', () => {
+    const grant = (scope: SpecialAssignment['scope']) =>
+      personaSubject('active_member', {
+        specialAssignments: [
+          specialAssignment({
+            permission: 'translation.create',
+            scope,
+            startsAt: '2026-10-01T00:00:00.000Z',
+            endsAt: '2027-03-01T00:00:00.000Z',
+          }),
+        ],
+      });
+    const national = grant(NATIONAL_SCOPE);
+    expect(tabSections(national)).toEqual(['translations']);
+    expect(canAccessRoute(national, 'admin', NOW)).toBe(true);
+    const chapter = grant({ level: 'chapter', chapterIds: ['ch-1'] });
+    expect(tabSections(chapter)).toEqual([]);
+    expect(canAccessRoute(chapter, 'admin', NOW)).toBe(false);
+  });
+
+  it('/admin opens exactly when a tab opens, for every persona and custom subject', () => {
+    const translator = personaSubject('active_member', {
+      specialAssignments: [
+        specialAssignment({
+          permission: 'translation.create',
+          scope: NATIONAL_SCOPE,
+          startsAt: '2026-10-01T00:00:00.000Z',
+          endsAt: '2027-03-01T00:00:00.000Z',
+        }),
+      ],
+    });
+    const subjects: Subject[] = [
+      ...Object.values(S),
+      translator,
+      ...ROLES.map((role) => nationalRole(role)),
+    ];
+    for (const subject of subjects)
+      expect(canAccessRoute(subject, 'admin', NOW)).toBe(visibleAdminTabs(subject, NOW).length > 0);
+  });
+
+  it('the admin rule lists exactly the Administration tab routes, none using anyRoute itself', () => {
+    expect([...(ROUTE_ACCESS.admin.anyRoute ?? [])]).toEqual(ADMIN_TABS.map((t) => t.routeId));
+    for (const id of ROUTE_ACCESS.admin.anyRoute ?? [])
+      expect(ROUTE_ACCESS[id].anyRoute).toBeUndefined();
   });
 });
 

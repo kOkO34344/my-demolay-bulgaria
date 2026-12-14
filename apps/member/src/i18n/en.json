@@ -875,7 +875,9 @@
     "message": "Message",
     "translation": "Translation",
     "invitation": "Invitation",
-    "ticket": "Helpdesk ticket"
+    "ticket": "Helpdesk ticket",
+    "audit": "Audit log",
+    "verification": "Verification"
   },
   "auditActions": {
     "auth": {
@@ -918,7 +920,11 @@
     },
     "member": {
       "status_changed": "Changed account status",
-      "profile_updated": "Updated profile"
+      "profile_updated": "Updated profile",
+      "private_viewed": "Viewed private details",
+      "phone_changed": "Changed phone number",
+      "email_changed": "Changed email address",
+      "consent_changed": "Changed consent"
     },
     "role": {
       "assigned": "Assigned role",
@@ -944,7 +950,13 @@
       "started": "Started synchronization",
       "completed": "Completed synchronization",
       "exception_resolved": "Resolved synchronization exception",
-      "exception_ignored": "Ignored synchronization exception"
+      "exception_ignored": "Ignored synchronization exception",
+      "validated": "Validated registry import",
+      "failed": "Registry import failed",
+      "discarded": "Discarded registry import"
+    },
+    "audit": {
+      "exported": "Exported the audit log"
     },
     "translation": {
       "updated": "Updated translation",
@@ -969,7 +981,8 @@
     "invitation": {
       "created": "Sent an invitation",
       "revoked": "Revoked an invitation",
-      "accepted": "Accepted an invitation"
+      "accepted": "Accepted an invitation",
+      "resent": "Resent invitation"
     }
   },
   "languages": {

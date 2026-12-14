@@ -24,6 +24,10 @@
       "importSucceeded": {
         "title": "Registry import finished",
         "body": "New: {{imported}} · Updated: {{updated}} · Open exceptions: {{exceptions}}"
+      },
+      "importWaiting": {
+        "title": "Registry import waiting to be applied",
+        "body": "Checked and ready for a system administrator · Rows: {{rows}} · Open exceptions: {{exceptions}}"
       }
     }
   }

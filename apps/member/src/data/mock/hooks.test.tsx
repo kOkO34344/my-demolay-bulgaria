@@ -5,22 +5,21 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { ConflictError } from '@/data/errors';
 import {
+  useAuditLog,
+  useCreateImport,
   useEvent,
   useEvents,
   useIntegrationStatus,
   useManagedPosts,
   usePublishPost,
   useRsvp,
-  useRunDemoSync,
   useSyncJobs,
   useTranslationTasks,
-  useUnreadNotificationCount,
   useUpdateTranslation,
 } from '@/data/hooks';
 import { createTestQueryClient } from '@/test/render';
 
 import { SEED_IDS } from './seed';
-import { cancelDemoSyncTimers, setDemoSyncDuration } from './sync/engine';
 import { signInAs } from './testing';
 
 /**
@@ -36,10 +35,7 @@ function setup(): { client: QueryClient; wrapper: (props: { children: ReactNode 
   return { client, wrapper };
 }
 
-afterEach(() => {
-  cancelDemoSyncTimers();
-  setDemoSyncDuration(null);
-});
+afterEach(() => {});
 
 describe('data hooks with the mock backend', () => {
   it('RSVP updates the event detail and the events list', async () => {
@@ -123,32 +119,27 @@ describe('data hooks with the mock backend', () => {
     );
   });
 
-  it('polling shows sync progress and refreshes status and the bell when the run finishes', async () => {
-    setDemoSyncDuration(400);
+  it('a registry import mutation refreshes the import history, the status and the audit log', async () => {
     signInAs('sysadmin');
     const { wrapper } = setup();
     const { result } = renderHook(
       () => ({
         jobs: useSyncJobs(),
         status: useIntegrationStatus(),
-        unread: useUnreadNotificationCount(),
-        run: useRunDemoSync(),
+        audit: useAuditLog(),
+        create: useCreateImport(),
       }),
       { wrapper },
     );
-    await waitFor(() => expect(result.current.unread.data).toBeDefined());
-    await waitFor(() => expect(result.current.status.data).toBeDefined());
-    const unreadBefore = result.current.unread.data ?? 0;
-    const openBefore = result.current.status.data?.openExceptionCount ?? 0;
-    act(() => result.current.run.mutate());
-    await waitFor(() => expect(result.current.jobs.data?.[0]?.id).toBe('sync-run-1'));
-    await waitFor(() => expect(result.current.jobs.data?.[0]?.stage).toBe('done'), {
-      timeout: 4_000,
-    });
-    // Refreshed by the hook layer when polling sees the run finish (no manual refetch).
-    await waitFor(() => expect(result.current.unread.data).toBe(unreadBefore + 1));
-    await waitFor(() =>
-      expect(result.current.status.data?.openExceptionCount).toBe(openBefore + 1),
+    await waitFor(() => expect(result.current.jobs.data).toBeDefined());
+    await waitFor(() => expect(result.current.audit.data).toBeDefined());
+    const before = result.current.jobs.data?.length ?? 0;
+    act(() =>
+      result.current.create.mutate({ filename: 'a.csv', sha256: 'a'.repeat(64), rowCount: 1 }),
     );
-  }, 10_000);
+    await waitFor(() => expect(result.current.jobs.data?.length).toBe(before + 1));
+    await waitFor(() => expect(result.current.status.data?.lastImportStatus).toBe('staging'));
+    // The audit list is a page of 25 and already full, so the newest entry shows the refresh.
+    await waitFor(() => expect(result.current.audit.data?.items[0]?.action).toBe('sync.started'));
+  });
 });

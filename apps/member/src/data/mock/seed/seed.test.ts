@@ -48,8 +48,8 @@ const COLLECTION_FOR: Partial<Record<EntityType, CollectionName>> = {
   role_assignment: 'roleAssignments',
   special_assignment: 'specialAssignments',
   position_mapping: 'positionMappings',
-  sync_job: 'syncJobs',
-  sync_exception: 'syncExceptions',
+  sync_job: 'registryImports',
+  sync_exception: 'registryExceptions',
   message: 'messages',
 };
 
@@ -146,10 +146,15 @@ describe('seed data', () => {
       expect(mine.some((n) => n.readAt !== null)).toBe(true);
     }
     expect(values(c.auditLog).length).toBeGreaterThanOrEqual(40);
-    expect(values(c.syncJobs).length).toBeGreaterThanOrEqual(6);
+    expect(values(c.registryImports)).toHaveLength(6);
     expect(
-      values(c.syncExceptions).filter((e) => e.status === 'open').length,
-    ).toBeGreaterThanOrEqual(5);
+      values(c.registryImports).some((i) =>
+        ['staging', 'validated', 'applying'].includes(i.status),
+      ),
+    ).toBe(false);
+    expect(values(c.registryExceptions).filter((e) => e.status === 'open')).toHaveLength(6);
+    expect(values(c.registryExceptions).filter((e) => e.status === 'resolved')).toHaveLength(2);
+    expect(values(c.registryExceptions).filter((e) => e.status === 'ignored')).toHaveLength(1);
     expect(values(c.messages).length).toBeGreaterThanOrEqual(4);
   });
 

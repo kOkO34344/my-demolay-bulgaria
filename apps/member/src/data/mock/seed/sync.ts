@@ -6,22 +6,36 @@ import type {
   SyncCounts,
   SyncError,
   SyncException,
-  SyncJob,
   SyncJobStatus,
-  SyncStage,
 } from '@/domain';
-import type { SyncResultRecord } from '@/data/store/schema';
+import { identityKey } from '@/domain/rules/registry';
+import type {
+  RegistryChapterCodeRecord,
+  RegistryImportRecord,
+  RegistryPersonRecord,
+  MemberRecord,
+  SyncResultRecord,
+} from '@/data/store/schema';
 
 import { at, lt, type SeedContext } from './context';
 import { POSITIONS, type PositionCode } from './positions';
 
 /**
- * Simulated synchronisation history with the "Demo member registry (simulated)": six past jobs
- * (succeeded, partial with errors, failed), their results and the exceptions queue (5 open,
- * 2 resolved, 1 ignored). No external system is ever contacted.
+ * Registry import history (fictional): six past imports of the DI export (five applied or failed,
+ * one discarded, none open), their results, the registry chapter codes and the exceptions queue
+ * (six open, two resolved, one ignored). No file content is kept: only names of fictional files.
  */
 
-export const SYNC_PROVIDER_LABEL = 'Demo member registry (simulated)';
+/** Registry chapter codes of the five seeded chapters (CH-07 and VT-01 are absent on purpose). */
+export const SEEDED_CHAPTER_CODES: Record<string, ID> = {
+  'CH-01': 'ch-1',
+  'CH-02': 'ch-2',
+  'CH-03': 'ch-3',
+  'CH-04': 'ch-4',
+  'CH-05': 'ch-5',
+};
+
+export const MOCK_REGISTRY_SALT = 'demo-registry-salt';
 
 const NAMES: Record<ID, LocalizedText> = {
   'u-s01': lt('Daniel Iliev', 'Даниел Илиев'),
@@ -49,12 +63,11 @@ function change(userId: ID, from: PositionCode | null, to: PositionCode | null):
 interface JobSeed {
   id: ID;
   status: SyncJobStatus;
-  trigger: SyncJob['trigger'];
-  triggeredBy: ID | null;
+  /** Fictional file name (no personal names, decision 5). */
+  filename: string;
+  rowCount: number;
   start: [number, string];
   durationSeconds: number;
-  stage: SyncStage;
-  progress: number;
   counts: SyncCounts;
   errors: SyncError[];
   positionChanges: PositionChange[];
@@ -66,13 +79,11 @@ const zero: SyncCounts = { imported: 0, updated: 0, unchanged: 0, deactivated: 0
 const JOBS: JobSeed[] = [
   {
     id: 'sync-001',
-    status: 'succeeded',
-    trigger: 'manual',
-    triggeredBy: 'u-admin',
+    filename: 'di-export-001.csv',
+    rowCount: 33,
+    status: 'applied',
     start: [-29, '10:00'],
     durationSeconds: 248,
-    stage: 'done',
-    progress: 100,
     counts: { imported: 33, updated: 0, unchanged: 0, deactivated: 0 },
     errors: [],
     positionChanges: [],
@@ -80,13 +91,11 @@ const JOBS: JobSeed[] = [
   },
   {
     id: 'sync-002',
-    status: 'partial',
-    trigger: 'scheduled',
-    triggeredBy: null,
+    filename: 'di-export-002.csv',
+    rowCount: 34,
+    status: 'applied',
     start: [-22, '03:00'],
     durationSeconds: 96,
-    stage: 'done',
-    progress: 100,
     counts: { imported: 0, updated: 2, unchanged: 31, deactivated: 0 },
     errors: [
       {
@@ -114,13 +123,11 @@ const JOBS: JobSeed[] = [
   },
   {
     id: 'sync-003',
-    status: 'succeeded',
-    trigger: 'scheduled',
-    triggeredBy: null,
+    filename: 'di-export-003.csv',
+    rowCount: 33,
+    status: 'applied',
     start: [-15, '03:00'],
     durationSeconds: 71,
-    stage: 'done',
-    progress: 100,
     counts: { imported: 0, updated: 0, unchanged: 33, deactivated: 0 },
     errors: [],
     positionChanges: [],
@@ -128,20 +135,19 @@ const JOBS: JobSeed[] = [
   },
   {
     id: 'sync-004',
+    filename: 'di-export-004.csv',
+    rowCount: 33,
     status: 'failed',
-    trigger: 'scheduled',
-    triggeredBy: null,
     start: [-8, '03:00'],
     durationSeconds: 31,
-    stage: 'connecting',
-    progress: 8,
     counts: zero,
     errors: [
       {
         externalRef: 'REGISTRY',
+        code: 'apply_failed',
         message: lt(
-          'The member registry did not respond within 30 seconds (simulated timeout). No changes were applied.',
-          'Регистърът на членовете не отговори в рамките на 30 секунди (симулирано изтичане на времето). Не са приложени промени.',
+          'The import could not be applied and nothing was changed. Upload the file again.',
+          'Импортът не можа да бъде приложен и нищо не е променено. Качете файла отново.',
         ),
       },
     ],
@@ -150,13 +156,11 @@ const JOBS: JobSeed[] = [
   },
   {
     id: 'sync-005',
-    status: 'succeeded',
-    trigger: 'manual',
-    triggeredBy: 'u-admin',
+    filename: 'di-export-005.csv',
+    rowCount: 33,
+    status: 'discarded',
     start: [-3, '14:20'],
     durationSeconds: 84,
-    stage: 'done',
-    progress: 100,
     counts: { imported: 0, updated: 3, unchanged: 30, deactivated: 0 },
     errors: [],
     positionChanges: [
@@ -177,13 +181,11 @@ const JOBS: JobSeed[] = [
   },
   {
     id: 'sync-006',
-    status: 'partial',
-    trigger: 'scheduled',
-    triggeredBy: null,
+    filename: 'di-export-006.csv',
+    rowCount: 34,
+    status: 'applied',
     start: [-1, '03:00'],
     durationSeconds: 102,
-    stage: 'done',
-    progress: 100,
     counts: { imported: 0, updated: 2, unchanged: 31, deactivated: 0 },
     errors: [
       {
@@ -221,26 +223,40 @@ export function seededJobFinishedAt(ctx: SeedContext, jobId: ID): string {
 }
 
 export interface SyncSeed {
-  jobs: SyncJob[];
+  imports: RegistryImportRecord[];
   results: SyncResultRecord[];
   exceptions: SyncException[];
 }
 
+/** A stable fictional "hash" for a seeded file (the real file is never kept). */
+const seededSha = (id: ID): string => {
+  const hex = Array.from(id)
+    .map((c) => c.charCodeAt(0).toString(16).padStart(2, '0'))
+    .join('');
+  return hex.padEnd(64, '0').slice(0, 64);
+};
+
 export function seedSync(ctx: SeedContext): SyncSeed {
-  const jobs: SyncJob[] = JOBS.map((j) => {
-    const startedAt = at(ctx, j.start[0], j.start[1]);
+  const imports: RegistryImportRecord[] = JOBS.map((j) => {
+    const uploadedAt = at(ctx, j.start[0], j.start[1]);
+    const finishedAt = new Date(Date.parse(uploadedAt) + j.durationSeconds * 1000).toISOString();
     return {
       id: j.id,
+      filename: j.filename,
+      sha256: seededSha(j.id),
       status: j.status,
-      trigger: j.trigger,
-      triggeredBy: j.triggeredBy,
-      startedAt,
-      finishedAt: new Date(Date.parse(startedAt) + j.durationSeconds * 1000).toISOString(),
-      progress: j.progress,
-      stage: j.stage,
+      rowCount: j.rowCount,
+      uploadedBy: 'u-admin',
+      uploadedAt,
+      appliedAt: j.status === 'applied' ? finishedAt : null,
+      counts: j.counts,
+      planHash: null,
+      purgeAt: null,
     };
   });
-  const results: SyncResultRecord[] = JOBS.map((j) => ({
+  const results: SyncResultRecord[] = JOBS.filter(
+    (j) => j.status === 'applied' || j.status === 'failed',
+  ).map((j) => ({
     id: j.id,
     jobId: j.id,
     counts: j.counts,
@@ -377,5 +393,68 @@ export function seedSync(ctx: SeedContext): SyncSeed {
     },
   ];
 
-  return { jobs, results, exceptions };
+  exceptions.splice(5, 0, {
+    id: 'exc-identity-mismatch',
+    jobId: 'sync-006',
+    kind: 'identity_mismatch',
+    externalRef: 'REG-10441',
+    details: lt(
+      'Registry record REG-10441 does not match the member record for its DeM ID (date of birth or surname differ). No role was changed.',
+      'Записът REG-10441 от регистъра не съвпада с данните на члена за неговия DeM ID (датата на раждане или фамилията се различават). Не е променена роля.',
+    ),
+    status: 'open',
+    resolution: null,
+    createdAt: created('sync-006', 1),
+  });
+
+  return { imports, results, exceptions };
+}
+
+/** Registry chapter codes (CH-01 to CH-05). */
+export function seedChapterCodes(ctx: SeedContext): RegistryChapterCodeRecord[] {
+  return Object.entries(SEEDED_CHAPTER_CODES).map(([code, chapterId]) => ({
+    id: code,
+    code,
+    chapterId,
+    createdAt: at(ctx, -30, '09:00'),
+  }));
+}
+
+/** Registry people: one per seeded member that has a DeM ID (the DI export as last applied). */
+export function seedRegistryPeople(
+  ctx: SeedContext,
+  members: readonly MemberRecord[],
+  salt: string = MOCK_REGISTRY_SALT,
+): RegistryPersonRecord[] {
+  const codeOfChapter = Object.fromEntries(
+    Object.entries(SEEDED_CHAPTER_CODES).map(([code, chapterId]) => [chapterId, code]),
+  );
+  const updatedAt = lastSeededSyncFinishedAt(ctx);
+  const people: RegistryPersonRecord[] = [];
+  for (const member of members) {
+    if (!member.demId || member.memberType === 'parent') continue;
+    const position = member.importedPosition;
+    people.push({
+      id: member.demId,
+      demId: member.demId,
+      externalRef: position?.externalId ?? `REG-${member.demId.replace(/\D/g, '')}`,
+      chapterCode: codeOfChapter[member.chapterId] ?? 'CH-01',
+      positionCode: position?.code ?? null,
+      positionTitleEn: position?.title.en ?? null,
+      positionTitleBg: position?.title.bg ?? null,
+      memberType:
+        member.memberType === 'senior' || member.memberType === 'advisor'
+          ? member.memberType
+          : 'active',
+      registryStatus: 'active',
+      identityKey: identityKey(
+        member.demId,
+        member.private.birthDate ?? '',
+        member.lastName.en,
+        salt,
+      ),
+      updatedAt,
+    });
+  }
+  return people.sort((a, b) => a.id.localeCompare(b.id));
 }

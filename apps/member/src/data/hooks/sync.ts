@@ -1,9 +1,11 @@
-import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { repositories } from '@/data/registry';
 import type {
+  CreateImportInput,
   ID,
   IntegrationStatus,
+  RegistryRowInput,
   ResolveSyncExceptionInput,
   SyncException,
   SyncExceptionQuery,
@@ -14,21 +16,6 @@ import type {
 import { queryKeys } from './queryKeys';
 import { invalidateDomains, type QueryOptions } from './utils';
 
-const POLL_MS = 700;
-const isActive = (job: SyncJob | undefined): boolean =>
-  job?.status === 'queued' || job?.status === 'running';
-
-/**
- * DATA agent (additive): a finished run changes roles, imported positions, exceptions, audit and
- * the admins' notifications, so refresh those caches when polling sees a job finish. The polled
- * job keys themselves are left alone (no refetch loop).
- */
-function refreshAfterSyncFinished(client: QueryClient): void {
-  void invalidateDomains(client, ['roles', 'members', 'notifications', 'audit', 'chapters']);
-  void client.invalidateQueries({ queryKey: queryKeys.sync.status() });
-  void client.invalidateQueries({ queryKey: [...queryKeys.sync.all, 'exceptions'] });
-}
-
 /** Key: sync.status() */
 export function useIntegrationStatus(options?: QueryOptions<IntegrationStatus>) {
   return useQuery({
@@ -38,37 +25,22 @@ export function useIntegrationStatus(options?: QueryOptions<IntegrationStatus>) 
   });
 }
 
-/** Sync history; polls while a job is running. Key: sync.jobs() */
+/** Import history (no polling: imports are not simulated any more). Key: sync.jobs() */
 export function useSyncJobs(options?: QueryOptions<SyncJob[]>) {
-  const client = useQueryClient();
   return useQuery({
     queryKey: queryKeys.sync.jobs(),
-    queryFn: async () => {
-      const previous = client.getQueryData<SyncJob[]>(queryKeys.sync.jobs());
-      const jobs = await repositories.sync.listJobs();
-      if (previous?.some(isActive) && !jobs.some(isActive)) refreshAfterSyncFinished(client);
-      return jobs;
-    },
-    refetchInterval: (query) => (query.state.data?.some(isActive) ? POLL_MS : false),
+    queryFn: () => repositories.sync.listJobs(),
     ...options,
   });
 }
 
-/** One job with result; polls until finished. Key: sync.job(jobId) */
+/** One import with its result and exceptions. Key: sync.job(jobId) */
 export function useSyncJob(jobId: ID | null | undefined, options?: QueryOptions<SyncJobDetail>) {
-  const client = useQueryClient();
   return useQuery({
     ...options,
     queryKey: queryKeys.sync.job(jobId ?? ''),
-    queryFn: async () => {
-      const key = queryKeys.sync.job(jobId ?? '');
-      const previous = client.getQueryData<SyncJobDetail>(key);
-      const detail = await repositories.sync.getJob(jobId ?? '');
-      if (isActive(previous?.job) && !isActive(detail.job)) refreshAfterSyncFinished(client);
-      return detail;
-    },
+    queryFn: () => repositories.sync.getJob(jobId ?? ''),
     enabled: !!jobId && (options?.enabled ?? true),
-    refetchInterval: (query) => (isActive(query.state.data?.job) ? POLL_MS : false),
   });
 }
 
@@ -84,12 +56,59 @@ export function useSyncExceptions(
   });
 }
 
-/** Starts a simulated sync; returns the queued job (poll it with useSyncJob). */
-export function useRunDemoSync() {
+/** Every import write refreshes the sync and audit caches. */
+export function useCreateImport() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: () => repositories.sync.runDemoSync(),
+    mutationFn: (input: CreateImportInput) => repositories.sync.createImport(input),
     onSuccess: () => invalidateDomains(client, ['sync', 'audit']),
+  });
+}
+
+export function useStageImportRows() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ importId, rows }: { importId: ID; rows: RegistryRowInput[] }) =>
+      repositories.sync.stageRows(importId, rows),
+    onSuccess: () => invalidateDomains(client, ['sync', 'audit']),
+  });
+}
+
+export function useValidateImport() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (importId: ID) => repositories.sync.validateImport(importId),
+    onSuccess: () => invalidateDomains(client, ['sync', 'audit', 'notifications']),
+  });
+}
+
+/** Applying changes roles, imported positions and notifications as well. */
+export function useApplyImport() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: ({ importId, planHash }: { importId: ID; planHash: string }) =>
+      repositories.sync.applyImport(importId, planHash),
+    onSuccess: () =>
+      invalidateDomains(client, ['sync', 'audit', 'roles', 'members', 'notifications', 'chapters']),
+  });
+}
+
+export function useDiscardImport() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (importId: ID) => repositories.sync.discardImport(importId),
+    onSuccess: () => invalidateDomains(client, ['sync', 'audit']),
+  });
+}
+
+/** Demo mode only: a fictional sample file (the repository method exists in the mock only). */
+export function useDemoSample() {
+  return useMutation({
+    mutationFn: () => {
+      const { sync } = repositories;
+      if (!sync.demoSample) throw new Error('demoSample is not available');
+      return sync.demoSample();
+    },
   });
 }
 
@@ -98,7 +117,7 @@ export function useResolveSyncException() {
   return useMutation({
     mutationFn: ({ id, input }: { id: ID; input: ResolveSyncExceptionInput }) =>
       repositories.sync.resolveException(id, input),
-    onSuccess: () => invalidateDomains(client, ['sync', 'roles', 'members', 'audit']),
+    onSuccess: () => invalidateDomains(client, ['sync', 'roles', 'members', 'audit', 'chapters']),
   });
 }
 

@@ -16,13 +16,15 @@ import type {
   ScopeLevel,
   SpecialAssignment,
   SyncException,
-  SyncJob,
   User,
 } from '@/domain';
 import type {
   CredentialRecord,
   MemberRecord,
   ReadReceipt,
+  RegistryChapterCodeRecord,
+  RegistryImportRecord,
+  RegistryPersonRecord,
   SyncResultRecord,
 } from '@/data/store/schema';
 
@@ -37,7 +39,13 @@ import { seedMessages, seedNotifications } from './notifications';
 import { seedPeople } from './people';
 import { seedPositionMappings } from './positions';
 import { seedResources } from './resources';
-import { lastSeededSyncFinishedAt, seedSync, seededJobFinishedAt } from './sync';
+import {
+  lastSeededSyncFinishedAt,
+  seedChapterCodes,
+  seedRegistryPeople,
+  seedSync,
+  seededJobFinishedAt,
+} from './sync';
 
 /**
  * All non-demo-account seed data (OWNED BY THE DATA TEAM). Pure function of the seed time.
@@ -60,9 +68,11 @@ export interface ContentSeed {
   notifications: Notification[];
   messages: InAppMessage[];
   auditLog: AuditLogEntry[];
-  syncJobs: SyncJob[];
-  syncResults: SyncResultRecord[];
-  syncExceptions: SyncException[];
+  registryImports: RegistryImportRecord[];
+  registryImportChanges: SyncResultRecord[];
+  registryExceptions: SyncException[];
+  registryChapterCodes: RegistryChapterCodeRecord[];
+  registryPeople: RegistryPersonRecord[];
 }
 
 export function seedContent(ctx: SeedContext): ContentSeed {
@@ -122,8 +132,10 @@ export function seedContent(ctx: SeedContext): ContentSeed {
       names,
       chapterNames,
     }),
-    syncJobs: sync.jobs,
-    syncResults: sync.results,
-    syncExceptions: sync.exceptions,
+    registryImports: sync.imports,
+    registryImportChanges: sync.results,
+    registryExceptions: sync.exceptions,
+    registryChapterCodes: seedChapterCodes(ctx),
+    registryPeople: seedRegistryPeople(ctx, allMembers),
   };
 }

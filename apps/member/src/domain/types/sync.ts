@@ -1,41 +1,40 @@
 import type { Role, Scope } from './access';
-import type { ID, ISODateTime, LocalizedText } from './common';
+import type { ID, ISODate, ISODateTime, LocalizedText, PersonRef } from './common';
 
 /**
- * Simulated synchronisation with the external member-data system:
- *   External member source → Imported organizational position → Position-to-role mapping
+ * Registry import: the member list exported from the DeMolay International database arrives as a CSV
+ * file that the browser checks and sends in batches. The server turns it into a plan, an
+ * administrator reviews it and applies it:
+ *   CSV export → staged rows → plan → registry people → Imported position → Position-to-role mapping
  *   → Application role → Permissions and scope
+ * An import never creates accounts, never edits members and never suspends anyone. The type names
+ * keep the `Sync*` prefix (decision 4).
  */
 
-export const SYNC_JOB_STATUSES = ['queued', 'running', 'succeeded', 'partial', 'failed'] as const;
+export const SYNC_JOB_STATUSES = [
+  'staging',
+  'validated',
+  'applying',
+  'applied',
+  'failed',
+  'discarded',
+] as const;
 export type SyncJobStatus = (typeof SYNC_JOB_STATUSES)[number];
 
-export const SYNC_STAGES = [
-  'queued',
-  'connecting',
-  'fetching',
-  'matching',
-  'mapping',
-  'applying',
-  'finalizing',
-  'done',
-] as const;
-export type SyncStage = (typeof SYNC_STAGES)[number];
-
-export const SYNC_TRIGGERS = ['manual', 'scheduled'] as const;
-export type SyncTrigger = (typeof SYNC_TRIGGERS)[number];
+/** Statuses of an import that has not finished yet (only one may exist at a time). */
+export const OPEN_SYNC_JOB_STATUSES = ['staging', 'validated', 'applying'] as const;
 
 export interface SyncJob {
   id: ID;
+  /** The only value taken from the file that is recorded (also in the audit log). */
+  filename: string;
   status: SyncJobStatus;
-  trigger: SyncTrigger;
-  /** null for scheduled jobs. */
-  triggeredBy: ID | null;
-  startedAt: ISODateTime;
-  finishedAt: ISODateTime | null;
-  /** 0–100 */
-  progress: number;
-  stage: SyncStage;
+  rowCount: number;
+  uploadedBy: PersonRef | null;
+  uploadedAt: ISODateTime;
+  appliedAt: ISODateTime | null;
+  /** Zeros until the first validation. */
+  counts: SyncCounts;
 }
 
 export interface SyncCounts {
@@ -47,6 +46,7 @@ export interface SyncCounts {
 
 export interface SyncError {
   externalRef: string;
+  code?: string;
   message: LocalizedText;
 }
 
@@ -81,6 +81,9 @@ export const SYNC_EXCEPTION_KINDS = [
   'duplicate_member',
   'unknown_chapter',
   'conflict',
+  'left_registry',
+  'missing_consent',
+  'identity_mismatch',
 ] as const;
 export type SyncExceptionKind = (typeof SYNC_EXCEPTION_KINDS)[number];
 
@@ -98,7 +101,8 @@ export const SYNC_RESOLUTION_ACTIONS = [
 export type SyncResolutionAction = (typeof SYNC_RESOLUTION_ACTIONS)[number];
 
 export interface SyncExceptionResolution {
-  action: SyncResolutionAction;
+  /** null for an ignored exception, as in the database. */
+  action: SyncResolutionAction | null;
   note: string;
   resolvedBy: ID;
   resolvedAt: ISODateTime;
@@ -107,9 +111,9 @@ export interface SyncExceptionResolution {
 
 export interface SyncException {
   id: ID;
-  jobId: ID;
+  jobId: ID | null;
   kind: SyncExceptionKind;
-  /** Reference in the external system, e.g. "REG-10432". */
+  /** Reference of the row in the registry export, e.g. "REG-10432". */
   externalRef: string;
   details: LocalizedText;
   status: SyncExceptionStatus;
@@ -123,14 +127,10 @@ export interface SyncJobDetail {
   exceptions: SyncException[];
 }
 
-/** Integration health. In the prototype `connected` is always false (no live system). */
+/** Registry import health (`registry_status`). */
 export interface IntegrationStatus {
-  connected: boolean;
-  mode: 'demo' | 'live';
-  providerLabel: string;
-  lastSyncAt: ISODateTime | null;
-  lastSyncStatus: SyncJobStatus | null;
-  nextScheduledAt: ISODateTime | null;
+  lastImportAt: ISODateTime | null;
+  lastImportStatus: SyncJobStatus | null;
   importedMemberCount: number;
   openExceptionCount: number;
 }
@@ -143,6 +143,62 @@ export interface SyncExceptionQuery {
 
 export interface ResolveSyncExceptionInput {
   action: SyncResolutionAction;
+  /** 1 to 1000 characters. */
   note: string;
+  /** Required for `map_position`. */
   mappingId?: ID | null;
+  /** Required for `assign_chapter`. */
+  chapterId?: ID | null;
+}
+
+export const REGISTRY_MEMBER_TYPES = ['active', 'senior', 'advisor'] as const;
+export type RegistryMemberType = (typeof REGISTRY_MEMBER_TYPES)[number];
+
+export const REGISTRY_STATUSES = ['active', 'left'] as const;
+export type RegistryStatus = (typeof REGISTRY_STATUSES)[number];
+
+/**
+ * One row of the registry export as the browser sends it. Names and the date of birth are used
+ * once, to compute the identity key, and are never stored. E-mail, phone and address are not part
+ * of the contract.
+ */
+export interface RegistryRowInput {
+  rowNo: number;
+  externalRef: string;
+  demId: string;
+  firstName: string;
+  lastName: string;
+  birthDate: ISODate;
+  chapterCode: string;
+  positionCode?: string | null;
+  positionTitleEn?: string | null;
+  positionTitleBg?: string | null;
+  memberType: RegistryMemberType;
+  parentalConsentDate?: ISODate | null;
+  registryStatus: RegistryStatus;
+}
+
+export interface CreateImportInput {
+  filename: string;
+  /** Lowercase SHA-256 of the file bytes (64 hex characters). */
+  sha256: string;
+  rowCount: number;
+}
+
+/** What the server planned for one staged row. */
+export const REGISTRY_PLAN_ACTIONS = ['import', 'update', 'unchanged', 'left', 'skip'] as const;
+export type RegistryPlanAction = (typeof REGISTRY_PLAN_ACTIONS)[number];
+
+export interface ValidateImportResult {
+  importId: ID;
+  /** Hash of the plan; `applyImport` needs it so that a changed mapping or chapter code is noticed. */
+  planHash: string;
+  counts: SyncCounts;
+  exceptionCount: number;
+}
+
+/** Registry import prototype: sample file offered in demo mode only. */
+export interface DemoSample {
+  filename: string;
+  csv: string;
 }

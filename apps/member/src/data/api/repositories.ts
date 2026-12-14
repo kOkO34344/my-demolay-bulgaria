@@ -18,6 +18,7 @@ import type {
   InAppMessageView,
   InvitationPreview,
   InvitationView,
+  ID,
   IntegrationStatus,
   MappingPreview,
   MemberDetail,
@@ -46,6 +47,8 @@ import type {
   SpecialAssignment,
   SyncException,
   SyncJob,
+  SyncResult,
+  ValidateImportResult,
   SyncJobDetail,
   TranslationTask,
   TranslationTaskPage,
@@ -245,7 +248,14 @@ export function createApiSyncRepository(api: ApiClient): SyncRepository {
     getStatus: () => api.get<IntegrationStatus>('/integration/status'),
     listJobs: () => api.get<SyncJob[]>('/integration/sync-jobs'),
     getJob: (id) => api.get<SyncJobDetail>(`/integration/sync-jobs/${e(id)}`),
-    runDemoSync: () => api.post<SyncJob>('/integration/sync-jobs'),
+    createImport: (input) => api.post<ID>('/registry/imports', input),
+    stageRows: (importId, rows) =>
+      api.post<number>(`/registry/imports/${e(importId)}/rows`, { rows }),
+    validateImport: (importId) =>
+      api.post<ValidateImportResult>(`/registry/imports/${e(importId)}/validate`),
+    applyImport: (importId, planHash) =>
+      api.post<SyncResult>(`/registry/imports/${e(importId)}/apply`, { planHash }),
+    discardImport: (importId) => api.post<void>(`/registry/imports/${e(importId)}/discard`),
     listExceptions: (query) => api.get<SyncException[]>('/integration/exceptions', query),
     resolveException: (id, input) =>
       api.post<SyncException>(`/integration/exceptions/${e(id)}/resolve`, input),

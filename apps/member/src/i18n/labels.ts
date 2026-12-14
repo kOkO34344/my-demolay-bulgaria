@@ -25,7 +25,6 @@ import type {
   SyncExceptionKind,
   SyncExceptionStatus,
   SyncJobStatus,
-  SyncStage,
   TranslationState,
 } from '@/domain';
 
@@ -60,7 +59,6 @@ export const labelKeys = {
   accountStatus: (status: AccountStatus) => `accountStatus.${status}`,
   notificationCategory: (category: NotificationCategory) => `notificationCategories.${category}`,
   syncStatus: (status: SyncJobStatus) => `syncStatus.${status}`,
-  syncStage: (stage: SyncStage) => `syncStage.${stage}`,
   syncExceptionKind: (kind: SyncExceptionKind) => `syncExceptionKind.${kind}`,
   syncExceptionStatus: (status: SyncExceptionStatus) => `syncExceptionStatus.${status}`,
   syncResolutionAction: (

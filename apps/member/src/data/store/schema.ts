@@ -20,8 +20,12 @@ import type {
   SignupInput,
   SignupRequest,
   SpecialAssignment,
+  RegistryMemberType,
+  RegistryPlanAction,
+  RegistryStatus,
+  SyncCounts,
   SyncException,
-  SyncJob,
+  SyncJobStatus,
   SyncResult,
   TicketMessage,
   TicketSummary,
@@ -69,9 +73,76 @@ export interface ReadReceipt {
   readAt: ISODateTime;
 }
 
+/** The stored result of an import (position and role changes; filled when applied or failed). */
 export interface SyncResultRecord extends SyncResult {
   /** = jobId */
   id: ID;
+}
+
+/** An import as stored (the file itself is never kept: only its hash and the staged plan rows). */
+export interface RegistryImportRecord {
+  id: ID;
+  filename: string;
+  sha256: string;
+  status: SyncJobStatus;
+  rowCount: number;
+  uploadedBy: ID | null;
+  uploadedAt: ISODateTime;
+  appliedAt: ISODateTime | null;
+  counts: SyncCounts;
+  /** Hash of the plan at the last validation. */
+  planHash: string | null;
+  /** Staged rows are purged after this time (30 days after applying; not modelled). */
+  purgeAt: ISODateTime | null;
+}
+
+/**
+ * A staged row. NO names and NO birth dates: they are reduced to `identityKey` when the rows are
+ * staged. The DeM ID appears only here and in `registryPeople`.
+ */
+export interface RegistryImportRowRecord {
+  /** `${importId}:${rowNo}` */
+  id: ID;
+  importId: ID;
+  rowNo: number;
+  externalRef: string;
+  demId: string;
+  chapterCode: string;
+  positionCode: string | null;
+  positionTitleEn: string | null;
+  positionTitleBg: string | null;
+  memberType: RegistryMemberType;
+  registryStatus: RegistryStatus;
+  isAdult: boolean;
+  parentalConsentDate: string | null;
+  identityKey: string;
+  planAction: RegistryPlanAction | null;
+  matchedUserId: ID | null;
+}
+
+/** The registry's view of a person (what the last applied import said). */
+export interface RegistryPersonRecord {
+  /** = demId */
+  id: ID;
+  demId: string;
+  externalRef: string;
+  chapterCode: string;
+  positionCode: string | null;
+  positionTitleEn: string | null;
+  positionTitleBg: string | null;
+  memberType: RegistryMemberType;
+  registryStatus: RegistryStatus;
+  identityKey: string;
+  updatedAt: ISODateTime;
+}
+
+/** Registry chapter code → chapter (a code that is not here makes a row "unknown chapter"). */
+export interface RegistryChapterCodeRecord {
+  /** = code */
+  id: string;
+  code: string;
+  chapterId: ID;
+  createdAt: ISODateTime;
 }
 
 /** A helpdesk ticket as stored: the requester is an id, the summary fields are derived. */
@@ -97,9 +168,12 @@ export interface DatabaseCollections {
   notifications: Record<ID, Notification>;
   messages: Record<ID, InAppMessage>;
   auditLog: Record<ID, AuditLogEntry>;
-  syncJobs: Record<ID, SyncJob>;
-  syncResults: Record<ID, SyncResultRecord>;
-  syncExceptions: Record<ID, SyncException>;
+  registryImports: Record<ID, RegistryImportRecord>;
+  registryImportRows: Record<ID, RegistryImportRowRecord>;
+  registryPeople: Record<ID, RegistryPersonRecord>;
+  registryChapterCodes: Record<string, RegistryChapterCodeRecord>;
+  registryExceptions: Record<ID, SyncException>;
+  registryImportChanges: Record<ID, SyncResultRecord>;
   signupRequests: Record<ID, SignupRequest>;
   invitations: Record<ID, Invitation>;
   onboarding: Record<ID, OnboardingRecord>;
@@ -127,9 +201,12 @@ export const COLLECTION_NAMES: CollectionName[] = [
   'notifications',
   'messages',
   'auditLog',
-  'syncJobs',
-  'syncResults',
-  'syncExceptions',
+  'registryImports',
+  'registryImportRows',
+  'registryPeople',
+  'registryChapterCodes',
+  'registryExceptions',
+  'registryImportChanges',
   'signupRequests',
   'invitations',
   'onboarding',
@@ -165,11 +242,6 @@ export interface SignupDraftRecord {
   failedAttempts: number;
 }
 
-export interface IntegrationConfig {
-  providerLabel: string;
-  nextScheduledAt: ISODateTime | null;
-}
-
 /** Singleton values (not collections). */
 export interface DatabaseMeta {
   session: SessionRecord | null;
@@ -178,7 +250,8 @@ export interface DatabaseMeta {
   passwordResets: Record<string, PasswordResetRecord>;
   /** Keyed by signup id. */
   signupDrafts: Record<string, SignupDraftRecord>;
-  integration: IntegrationConfig;
+  /** Salt of the mock identity key (see `identityKey`); never written to the audit log. */
+  registrySalt: string;
   /** ISO time the data was seeded (seeds may compute relative dates from it). */
   seededAt: ISODateTime;
 }
@@ -206,9 +279,12 @@ export function emptyCollections(): DatabaseCollections {
     notifications: {},
     messages: {},
     auditLog: {},
-    syncJobs: {},
-    syncResults: {},
-    syncExceptions: {},
+    registryImports: {},
+    registryImportRows: {},
+    registryPeople: {},
+    registryChapterCodes: {},
+    registryExceptions: {},
+    registryImportChanges: {},
     signupRequests: {},
     invitations: {},
     onboarding: {},
@@ -223,7 +299,7 @@ export function defaultMeta(seededAt: ISODateTime): DatabaseMeta {
     authThrottle: { failedAttempts: 0, lockedUntil: null },
     passwordResets: {},
     signupDrafts: {},
-    integration: { providerLabel: 'Demo member registry', nextScheduledAt: null },
+    registrySalt: 'mock-registry-salt',
     seededAt,
   };
 }

@@ -1,0 +1,106 @@
+{
+  "adminLists": {
+    "national": "National",
+    "filteredEmpty": "Nothing matches these filters. Try a different search or clear the filters.",
+    "filters": {
+      "allChapters": "All chapters"
+    },
+    "table": {
+      "chapter": "Chapter",
+      "status": "Status"
+    },
+    "members": {
+      "description": "People of every chapter. Open a row to see the account, roles and history.",
+      "pendingVerification": "Pending verification ({{count}})",
+      "count_one": "{{count}} member",
+      "count_other": "{{count}} members",
+      "summary": {
+        "label": "Members by status",
+        "all": "All"
+      },
+      "search": {
+        "label": "Search members by name or position",
+        "placeholder": "Search by name or position"
+      },
+      "filters": {
+        "label": "Filter members",
+        "allStatuses": "All statuses",
+        "allTypes": "All types"
+      },
+      "table": {
+        "caption": "Members of all chapters",
+        "name": "Name",
+        "memberType": "Member type",
+        "role": "Role",
+        "lastSignIn": "Last sign-in",
+        "joined": "Joined"
+      },
+      "empty": {
+        "title": "No members yet",
+        "description": "People appear here once they have joined a chapter."
+      }
+    },
+    "content": {
+      "description": "Posts of every chapter and status. Open a title to edit it.",
+      "open": "Open content management",
+      "count_one": "{{count}} post",
+      "count_other": "{{count}} posts",
+      "search": {
+        "label": "Search posts",
+        "placeholder": "Search by title or text"
+      },
+      "filters": {
+        "label": "Filter posts",
+        "allStatuses": "All statuses",
+        "allScopes": "All audiences"
+      },
+      "table": {
+        "caption": "Posts of all chapters",
+        "title": "Title",
+        "audience": "Audience",
+        "author": "Author",
+        "updated": "Updated"
+      },
+      "empty": {
+        "title": "No posts yet",
+        "description": "Posts appear here once someone writes one."
+      }
+    },
+    "events": {
+      "description": "Events of every chapter, drafts and cancelled events included.",
+      "count_one": "{{count}} event",
+      "count_other": "{{count}} events",
+      "untitled": "Untitled event",
+      "edit": "Edit",
+      "editAria": "Edit {{title}}",
+      "rsvpUnlimited": "{{going}} going",
+      "rsvpCapacity": "{{going}} of {{capacity}} going",
+      "when": {
+        "all": "All dates",
+        "upcoming": "Upcoming",
+        "past": "Past"
+      },
+      "search": {
+        "label": "Search events",
+        "placeholder": "Search by title or place"
+      },
+      "filters": {
+        "label": "Filter events",
+        "when": "When",
+        "allStatuses": "All statuses"
+      },
+      "table": {
+        "caption": "Events of all chapters",
+        "title": "Title",
+        "date": "Date",
+        "category": "Category",
+        "rsvp": "RSVPs",
+        "actions": "Actions"
+      },
+      "empty": {
+        "title": "No events yet",
+        "description": "Events appear here once someone creates one."
+      }
+    }
+  }
+}

@@ -63,6 +63,15 @@ export const labelKeys = {
   syncStage: (stage: SyncStage) => `syncStage.${stage}`,
   syncExceptionKind: (kind: SyncExceptionKind) => `syncExceptionKind.${kind}`,
   syncExceptionStatus: (status: SyncExceptionStatus) => `syncExceptionStatus.${status}`,
+  syncResolutionAction: (
+    action:
+      | 'map_position'
+      | 'merge_records'
+      | 'assign_chapter'
+      | 'accept_external'
+      | 'keep_local'
+      | 'manual',
+  ) => `syncResolutionAction.${action}`,
   translationState: (state: TranslationState) => `translationState.${state}`,
   entityType: (type: EntityType) => `entityTypes.${type}`,
   auditAction: (action: AuditAction) => `auditActions.${action}`,

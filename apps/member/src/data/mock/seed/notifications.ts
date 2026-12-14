@@ -139,7 +139,7 @@ export function seedMessages(ctx: SeedContext): InAppMessage[] {
       30,
       28,
       'National Inspector mapping',
-      'The National Inspector position from the registry has no mapping yet. Could you check the exception before the next sync?',
+      'The National Inspector position from the registry has no mapping yet. Could you check the exception before the next registry import?',
     ),
   ];
 }

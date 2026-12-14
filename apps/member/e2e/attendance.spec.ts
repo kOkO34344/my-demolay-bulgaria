@@ -143,6 +143,9 @@ test.describe('attendance sheet', () => {
       expect(radioBox).not.toBeNull();
       expect(barBox).not.toBeNull();
       expect(radioBox!.y + radioBox!.height).toBeLessThanOrEqual(barBox!.y + 1);
+      const navBox = await page.locator('[data-slot="mobile-bottom-nav"]').boundingBox();
+      expect(navBox).not.toBeNull();
+      expect(barBox!.y + barBox!.height).toBeLessThanOrEqual(navBox!.y + 1);
       await noHorizontalScroll(page);
       expect(problems).toEqual([]);
     });

@@ -24,5 +24,9 @@ export function isAttendanceGap(
   entries: readonly Pick<AttendanceEntry, 'record'>[],
   now: Date,
 ): boolean {
-  return isInAttendanceGapWindow(event, now) && entries.every((entry) => entry.record === null);
+  return (
+    isInAttendanceGapWindow(event, now) &&
+    entries.length > 0 &&
+    entries.every((entry) => entry.record === null)
+  );
 }

@@ -37,8 +37,8 @@ describe('isAttendanceGap', () => {
     expect(isAttendanceGap({ ...published(5), status: 'draft' }, unmarked, NOW)).toBe(false);
   });
 
-  it('is not a gap when any row is recorded, and an empty sheet is a gap', () => {
+  it('is not a gap when any row is recorded, and an empty sheet is not a gap (nobody to record)', () => {
     expect(isAttendanceGap(published(5), [...unmarked, marked], NOW)).toBe(false);
-    expect(isAttendanceGap(published(5), [], NOW)).toBe(true);
+    expect(isAttendanceGap(published(5), [], NOW)).toBe(false);
   });
 });

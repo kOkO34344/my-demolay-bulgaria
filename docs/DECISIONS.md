@@ -303,3 +303,10 @@ Choices made while doing the M2b.0 prerequisite edits; open to correction by the
 ## 2026-12-14: Attendance sheet: mark the rest absent
 
 Decided by the product owner (2026-12-14). Chapters take attendance on a paper list today, so the M2b attendance sheet gets a button "Mark everyone not yet marked as absent". An officer marks the people on the paper list and then fills every remaining row in one step. It applies to the whole sheet, including rows hidden by the name filter. It saves nothing until Save, and "Discard changes" undoes it. Excused absences are still set one by one.
+
+## 2026-12-14: M2b review round 1
+
+Open to correction by the product owner.
+
+1. **M4 input: audit `fields` shape.** The mock writes `metadata.fields` of `event.updated` (and `setImage`) as a comma-joined string (for example `title,schedule`); `update_event` writes a JSON array. The M4 adapter and any audit consumer must expect an array.
+2. **Attendance sheet eligibility** now applies one predicate to every source in the mock: the member exists, the user is active and the member type is active, senior or advisor (as `internal.event_eligible_attendees`). An empty sheet is not an attendance gap.

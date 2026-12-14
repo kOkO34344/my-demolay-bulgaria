@@ -516,7 +516,7 @@ export function EventEditor({
         <div
           role="group"
           aria-label={t('common.labels.actions')}
-          className="sticky bottom-0 z-10 -mx-4 flex flex-wrap items-center gap-2 border-t bg-background/95 px-4 py-3 backdrop-blur supports-[backdrop-filter]:bg-background/80 md:mx-0 md:px-0"
+          className="sticky bottom-[calc(3.5625rem+env(safe-area-inset-bottom))] z-10 -mx-4 flex flex-wrap items-center gap-2 border-t bg-background/95 px-4 py-3 backdrop-blur supports-[backdrop-filter]:bg-background/80 md:bottom-0 md:mx-0 md:px-0"
         >
           {canSaveDraft ? (
             <Button type="submit" variant="outline" disabled={working}>

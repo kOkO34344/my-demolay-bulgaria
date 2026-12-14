@@ -214,18 +214,19 @@ const ATTENDEE_MEMBER_TYPES: ReadonlySet<string> = new Set(['active', 'senior', 
 function eligibleAttendees(event: Event): ID[] {
   const ids = new Set<ID>();
   if (event.chapterId) {
-    const activeIds = new Set(db.find('users', (u) => u.status === 'active').map((u) => u.id));
-    db.find(
-      'members',
-      (m) =>
-        m.chapterId === event.chapterId &&
-        activeIds.has(m.userId) &&
-        ATTENDEE_MEMBER_TYPES.has(m.memberType),
-    ).forEach((m) => ids.add(m.userId));
+    db.find('members', (m) => m.chapterId === event.chapterId).forEach((m) => ids.add(m.userId));
   }
   rsvpsOf(event.id).forEach((r) => ids.add(r.userId));
   db.find('attendance', (a) => a.eventId === event.id).forEach((a) => ids.add(a.userId));
-  return [...ids].filter((id) => !!db.get('members', id));
+  // The same predicate for every source (internal.event_eligible_attendees).
+  return [...ids].filter((id) => {
+    const member = db.get('members', id);
+    return (
+      !!member &&
+      ATTENDEE_MEMBER_TYPES.has(member.memberType) &&
+      db.get('users', id)?.status === 'active'
+    );
+  });
 }
 
 function attendanceSheet(event: Event): AttendanceEntry[] {

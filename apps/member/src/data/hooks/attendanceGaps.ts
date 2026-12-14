@@ -14,7 +14,7 @@ import { queryKeys } from './queryKeys';
  * no record yet, newest first, at most ATTENDANCE_GAP_LIMIT (the cap is applied after the gap
  * filter). Composed from `list` and `listAttendance`; the sheet queries share the keys of
  * `useAttendance`, so each sheet is fetched once per cache window.
- * Queries only events that pass `canManageAttendance`, so it never meets a ForbiddenError.
+ * Queries only events that pass `canViewAttendance` and `canManageAttendance`, so it never meets a ForbiddenError.
  */
 export function useAttendanceGaps(options?: { enabled?: boolean }): {
   data: EventView[] | undefined;
@@ -26,7 +26,10 @@ export function useAttendanceGaps(options?: { enabled?: boolean }): {
   const events = useEvents({ when: 'past' }, { enabled });
   const now = clock.now();
   const candidates = (events.data ?? []).filter(
-    (event) => isInAttendanceGapWindow(event, now) && policy.canManageAttendance(event),
+    (event) =>
+      isInAttendanceGapWindow(event, now) &&
+      policy.canViewAttendance(event) &&
+      policy.canManageAttendance(event),
   );
 
   return useQueries({

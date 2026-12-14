@@ -22,14 +22,14 @@ describe('attendance: eligibility and sheets', () => {
     expect(sheet.every((row) => row.record === null)).toBe(true);
   });
 
-  it('excludes inactive members and includes an RSVP-only person', async () => {
+  it('excludes inactive members and parents, even with an RSVP', async () => {
     signInAs('chapter_secretary');
     const before = await events.listAttendance(PARENTS_EVENING);
     const target = before.find((row) => row.rsvp === null)!.person.id;
     db.update('users', target, (u) => ({ ...u, status: 'suspended' }));
     const after = await events.listAttendance(PARENTS_EVENING);
     expect(after.map((row) => row.person.id)).not.toContain(target);
-    // An RSVP brings a person onto the sheet even without a chapter match.
+    // An RSVP from a parent does not bring them onto the sheet (same predicate as the roster).
     db.upsert('rsvps', {
       id: 'rsvp-test',
       eventId: PARENTS_EVENING,
@@ -38,7 +38,7 @@ describe('attendance: eligibility and sheets', () => {
       respondedAt: '2026-01-01T00:00:00.000Z',
     } as never);
     const withRsvp = await events.listAttendance(PARENTS_EVENING);
-    expect(withRsvp.find((row) => row.person.id === 'u-par1')?.rsvp).toBe('going');
+    expect(withRsvp.map((row) => row.person.id)).not.toContain('u-par1');
   });
 
   it('a national event lists only RSVP and record holders (8 rows, 7 recorded)', async () => {

@@ -117,7 +117,7 @@ Working rules (agreed 2026-11-30):
 
 ## Blockers and owed items
 
-**To provision (build team; only DNS for demolay.bg exists today):**
+**To provision (only DNS for demolay.bg exists today). Decided 2026-12-14: the owner creates and pays for the accounts, with a step-by-step checklist from Claude; staging is needed by early January for M4:**
 - [ ] Supabase Pro org in Frankfurt, with staging and production projects
 - [ ] Vercel Pro team with two projects (`web`, `member`)
 - [ ] Resend sending domain on demolay.bg (DNS records)
@@ -151,7 +151,7 @@ Working rules (agreed 2026-11-30):
 **Owed by the product owner / Executive Director:**
 - [ ] Subdomain layout: demolay.bg + my.demolay.bg (recommended)
 - [x] OK to replace the "sync" engine with a CSV import of the DeMolay International export. **Decided 2026-12-13:** yes.
-- [ ] Signed privacy notice, terms and photo consent, with versions
+- [ ] Signed privacy notice, terms and photo consent, with versions. **2026-12-14: who writes them is not decided; the owner will discuss it later.** Blocks real signups (M6)
 - [ ] Retention windows (rejected accounts in the audit log, messages)
 - [ ] DeMolay International member export, and named holders of chapter and national offices
 - [ ] Crimson Pro Cyrillic fallback confirmation, and the jurisdictional logo
@@ -195,6 +195,8 @@ Working rules (agreed 2026-11-30):
   - **Final checks on `31aeb6d`:** unit **1379/1379**, e2e **188/8/0**, `check:bundle` clean, DB block **62 files, 2991 tests, PASS**, `db:shape` 78/78, `check-migrations --lint` ok (8 added); guard negatives: an edited applied migration fails and an unknown band fails. Adversarial review of the closing diff: no findings.
 - **Docs** `4b5fc30`: README (calendar, helpdesk, workspace and search rows; the coordinator answers the helpdesk), DECISIONS "2026-12-14: M2b build", spec file names of the obligatory-day pgTAP tests.
 - **PR #40 opened** (`milestone/M2b-officer-screens`, 30 commits, 213 files). The sweep worktree is removed. Next: CI on #40, the owner's review and merge; then M2c (branch from `main` after #40 merges).
+- **CI on #40: all green** (`quality`, `e2e` 7m44s, `bundle`, `db` 2m36s, `db (slot copy fallback)`); mergeable, waiting for the owner's approval.
+- **Owner answers (2026-12-14):** the owner sets up the production accounts with Claude's step-by-step help; who writes the legal texts is to be discussed later; the pilot starts with **national officers first** (an M6 input).
 
 ### 2026-12-13 (later): the owner's answers built into the M2b and M2c specs
 

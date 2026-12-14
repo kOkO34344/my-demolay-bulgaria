@@ -16,11 +16,19 @@ import {
   type ForbiddenReason,
 } from '@/data/errors';
 import type { RoleRepository } from '@/data/repositories';
-import { appendAudit, assertCan, assignmentsFor, db, mockCall, requireSubject } from '@/data/store';
+import {
+  appendAudit,
+  assertCan,
+  assignmentsFor,
+  db,
+  mockCall,
+  requireSubject,
+  type RegistryPersonRecord,
+} from '@/data/store';
 import {
   findMappingForPosition,
   manualAssignmentId,
-  previewPositionMapping,
+  scopeForMapping,
 } from '@/domain/rules/mappings';
 import {
   positionMappingInputSchema,
@@ -33,6 +41,7 @@ import type {
   ID,
   ImportedPositionSummary,
   MappingPreview,
+  PositionLevel,
   PositionRoleMapping,
   RoleAssignment,
   Scope,
@@ -43,10 +52,13 @@ import { clock } from '@/lib/clock';
 import { createId } from '@/lib/ids';
 import { paths } from '@/lib/routes';
 
+import { auditRoleChange } from '../registry/apply';
 import { mappingIdFor } from '../seed/demoAccounts';
+import { positionDefinition } from '../seed/positions';
 import { chapterName, msg, validateInput } from '../helpers';
 import { dateText, permissionLabel, roleLabel, scopeLabel } from '../services/labels';
 import { notifyUsers } from '../services/notify';
+import { applyRegistryRole } from '../services/roles';
 
 /**
  * Roles, special (time-boxed) permissions and position-to-role mappings — emulated FastAPI
@@ -92,15 +104,16 @@ function auditMapping(
     entityType: 'position_mapping',
     entityId: mapping.id,
     chapterId: null,
-    summary: msg(`messages.audit.${key}`, {
-      position: mapping.positionTitle,
-      role: roleLabel(mapping.role),
-    }),
+    summary: msg(
+      `messages.audit.${key}`,
+      action === 'mapping.deleted'
+        ? { position: mapping.positionCode }
+        : { position: mapping.positionCode, role: mapping.role ?? '' },
+    ),
     metadata: {
       positionCode: mapping.positionCode,
       role: mapping.role,
       scopeLevel: mapping.scopeLevel,
-      priority: mapping.priority,
       active: mapping.active,
     },
   });
@@ -117,7 +130,37 @@ function assertNoDuplicateMapping(
     'positionMappings',
     (m) => m.active && m.positionCode === code && m.priority === priority && m.id !== exceptId,
   );
-  if (clash.length > 0) throw new ConflictError('messages.errors.mappingDuplicate');
+  if (clash.length > 0) throw new ConflictError('admin.errors.mappingDuplicate');
+}
+
+function assertManagesMappings(subject: Subject): void {
+  if (!canManageMappings(subject)) {
+    throw new ForbiddenError('permission_denied', 'role.mapping.manage');
+  }
+}
+
+const POSITION_CODE_RE = /^[A-Z][A-Z0-9_]{1,63}$/;
+
+interface RegistryHolder {
+  person: RegistryPersonRecord;
+  /** The chapter the registry chapter code stands for (null when the code is unknown). */
+  chapterId: ID | null;
+}
+
+/** Active registry people (what the last applied import said), in chapters the caller may read. */
+function visibleRegistryHolders(subject: Subject): RegistryHolder[] {
+  const holders: RegistryHolder[] = [];
+  for (const person of db.list('registryPeople')) {
+    if (person.registryStatus !== 'active' || !person.positionCode) continue;
+    const chapterId = db.get('registryChapterCodes', person.chapterCode)?.chapterId ?? null;
+    if (!chapterId || !can(subject, 'role.read', { chapterId })) continue;
+    holders.push({ person, chapterId });
+  }
+  return holders.sort((a, b) => a.person.demId.localeCompare(b.person.demId));
+}
+
+function positionLevelOf(code: string): PositionLevel {
+  return positionDefinition(code)?.level ?? (code.startsWith('NAT_') ? 'national' : 'chapter');
 }
 
 function newMappingId(code: string): ID {
@@ -438,8 +481,7 @@ export function createMockRoleRepository(): RoleRepository {
     createMapping: (input) =>
       mockCall((): PositionRoleMapping => {
         const subject = requireSubject();
-        if (!canManageMappings(subject))
-          throw new ForbiddenError('permission_denied', 'role.mapping.manage');
+        assertManagesMappings(subject);
         const data = validateInput(positionMappingInputSchema, input);
         assertNoDuplicateMapping(data.positionCode, data.priority, data.active, null);
         const mapping: PositionRoleMapping = {
@@ -458,11 +500,9 @@ export function createMockRoleRepository(): RoleRepository {
     updateMapping: (id, input) =>
       mockCall((): PositionRoleMapping => {
         const subject = requireSubject();
-        assertCan(subject, 'role.read');
+        assertManagesMappings(subject);
         const existing = db.get('positionMappings', id);
         if (!existing) throw new NotFoundError('position_mapping', id);
-        if (!canManageMappings(subject))
-          throw new ForbiddenError('permission_denied', 'role.mapping.manage');
         const data = validateInput(positionMappingInputSchema, input);
         assertNoDuplicateMapping(data.positionCode, data.priority, data.active, id);
         const mapping: PositionRoleMapping = {
@@ -481,13 +521,12 @@ export function createMockRoleRepository(): RoleRepository {
     deleteMapping: (id) =>
       mockCall(() => {
         const subject = requireSubject();
-        assertCan(subject, 'role.read');
+        assertManagesMappings(subject);
         const existing = db.get('positionMappings', id);
         if (!existing) throw new NotFoundError('position_mapping', id);
-        if (!canManageMappings(subject))
-          throw new ForbiddenError('permission_denied', 'role.mapping.manage');
-        if (db.count('roleAssignments', (a) => a.source === 'mapping' && a.mappingId === id) > 0) {
-          throw new ConflictError('messages.errors.mappingInUse');
+        // Any role assignment that refers to the mapping blocks the delete, ended ones too.
+        if (db.count('roleAssignments', (a) => a.mappingId === id) > 0) {
+          throw new ConflictError('admin.errors.mappingInUse');
         }
         db.transaction(() => {
           db.remove('positionMappings', id);
@@ -500,15 +539,28 @@ export function createMockRoleRepository(): RoleRepository {
         const subject = requireSubject();
         assertCan(subject, 'role.read');
         const code = positionCode.trim().toUpperCase();
-        const holders = db
-          .find('members', (m) => m.importedPosition?.code === code)
-          .map((m) => ({ chapterId: m.chapterId, position: m.importedPosition }));
-        return previewPositionMapping(
-          code,
-          db.list('positionMappings'),
-          holders,
-          subject.homeChapterId,
+        const holders = visibleRegistryHolders(subject).filter(
+          (h) => h.person.positionCode === code,
         );
+        const matched = findMappingForPosition(code, db.list('positionMappings'));
+        const example = holders[0];
+        let exampleScope: Scope | null = null;
+        if (matched?.role) {
+          exampleScope =
+            matched.scopeLevel === 'chapter' || matched.scopeLevel === 'multi_chapter'
+              ? example?.chapterId
+                ? { level: matched.scopeLevel, chapterIds: [example.chapterId] }
+                : null
+              : scopeForMapping(matched.scopeLevel, null, subject.homeChapterId);
+        }
+        return {
+          positionCode: code,
+          matchedMapping: matched,
+          role: matched?.role ?? null,
+          scopeLevel: matched?.role ? matched.scopeLevel : null,
+          exampleScope,
+          affectedMemberCount: holders.length,
+        };
       }),
 
     listImportedPositions: () =>
@@ -516,26 +568,74 @@ export function createMockRoleRepository(): RoleRepository {
         const subject = requireSubject();
         assertCan(subject, 'role.read');
         const mappings = db.list('positionMappings');
+        const visible = visibleRegistryHolders(subject);
         const byCode = new Map<string, ImportedPositionSummary>();
-        for (const member of db.list('members')) {
-          const position = member.importedPosition;
-          if (!position || !can(subject, 'role.read', { chapterId: member.chapterId })) continue;
-          const existing = byCode.get(position.code);
-          if (existing) {
-            existing.memberCount += 1;
-            continue;
-          }
-          byCode.set(position.code, {
-            code: position.code,
-            title: position.title,
-            level: position.level,
-            memberCount: 1,
-            mappingId: findMappingForPosition(position.code, mappings)?.id ?? null,
+        // Every code of an active registry person is listed, also when the caller sees no holder.
+        for (const person of db.list('registryPeople')) {
+          const code = person.positionCode;
+          if (person.registryStatus !== 'active' || !code || byCode.has(code)) continue;
+          const definition = positionDefinition(code);
+          byCode.set(code, {
+            code,
+            title: {
+              en: person.positionTitleEn ?? definition?.title.en ?? code,
+              bg: person.positionTitleBg ?? definition?.title.bg ?? code,
+            },
+            level: positionLevelOf(code),
+            memberCount: 0,
+            mappingId: findMappingForPosition(code, mappings)?.id ?? null,
           });
         }
-        return [...byCode.values()].sort(
-          (a, b) => a.level.localeCompare(b.level) || a.code.localeCompare(b.code),
-        );
+        for (const { person } of visible) {
+          const entry = person.positionCode ? byCode.get(person.positionCode) : undefined;
+          if (!entry) continue;
+          entry.memberCount += 1;
+          if (positionLevelOf(entry.code) === 'chapter') entry.level = 'chapter';
+        }
+        return [...byCode.values()].sort((a, b) => a.code.localeCompare(b.code));
+      }),
+
+    reapplyMappings: (positionCode) =>
+      mockCall((): { changed: number } => {
+        const subject = requireSubject();
+        assertManagesMappings(subject);
+        if (!can(subject, 'integration.manage')) {
+          throw new ForbiddenError('permission_denied', 'integration.manage');
+        }
+        let code: string | null = null;
+        if (positionCode !== undefined) {
+          code = positionCode.trim().toUpperCase();
+          if (!POSITION_CODE_RE.test(code)) {
+            throw new ValidationError({ positionCode: 'messages.validation.positionCodeFormat' });
+          }
+        }
+        const at = clock.nowIso();
+        let changed = 0;
+        db.transaction(() => {
+          const people = db
+            .list('registryPeople')
+            .filter((person) => code === null || person.positionCode === code)
+            .sort((a, b) => a.demId.localeCompare(b.demId));
+          for (const person of people) {
+            const member = db.find('members', (m) => m.demId === person.demId)[0];
+            if (!member) continue;
+            const { change } = applyRegistryRole(member.userId, { at, actor: subject });
+            if (!change) continue;
+            changed += 1;
+            auditRoleChange(subject, change);
+            notifyUsers([change.userId], {
+              category: 'chapter',
+              title: msg('messages.notifications.roleChanged.title'),
+              body: msg('messages.notifications.roleChanged.body', {
+                role: roleLabel(change.toRole),
+                scope: change.scope ? scopeLabel(change.scope, chapterName) : '',
+              }),
+              link: null,
+              actorId: subject.userId,
+            });
+          }
+        });
+        return { changed };
       }),
   };
 }

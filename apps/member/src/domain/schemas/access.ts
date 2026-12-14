@@ -81,8 +81,13 @@ export const positionMappingInputSchema = z
       .regex(POSITION_CODE_PATTERN, { error: 'messages.validation.positionCodeFormat' }),
     positionTitle: localizedTextSchema(LIMITS.title),
     /** null = the office carries no application role. */
-    role: roleSchema.nullable(),
-    scopeLevel: scopeLevelSchema,
+    role: roleSchema
+      .refine((role) => role !== 'sysadmin', { error: 'dbCore.errors.invalidInput' })
+      .nullable(),
+    /** One of the four non-self levels, also for "no role" (the database requires a level). */
+    scopeLevel: scopeLevelSchema.refine((level) => level !== 'self', {
+      error: 'validation.selectOption',
+    }),
     priority: z
       .number({ error: 'validation.invalidNumber' })
       .int({ error: 'validation.invalidNumber' })
@@ -99,7 +104,7 @@ export const positionMappingInputSchema = z
       ctx.addIssue({
         code: 'custom',
         path: ['scopeLevel'],
-        message: 'messages.validation.scopeNotAllowedForRole',
+        message: 'dbCore.errors.invalidScope',
       });
     }
   });

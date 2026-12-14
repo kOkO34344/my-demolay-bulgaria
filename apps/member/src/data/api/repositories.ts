@@ -240,6 +240,7 @@ export function createApiRoleRepository(api: ApiClient): RoleRepository {
     previewMapping: (positionCode) =>
       api.get<MappingPreview>('/position-mappings/preview', { positionCode }),
     listImportedPositions: () => api.get<ImportedPositionSummary[]>('/positions'),
+    reapplyMappings: () => Promise.reject(new NotImplementedError('roles.reapplyMappings')),
   };
 }
 

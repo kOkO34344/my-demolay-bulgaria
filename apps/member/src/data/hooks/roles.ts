@@ -113,3 +113,6 @@ export const useUpdateMapping = () =>
   );
 export const useDeleteMapping = () =>
   useRoleCommand((id: ID) => repositories.roles.deleteMapping(id));
+/** Re-applies the mappings to the registry (every holder, or one position code). */
+export const useReapplyMappings = () =>
+  useRoleCommand((positionCode?: string) => repositories.roles.reapplyMappings(positionCode));

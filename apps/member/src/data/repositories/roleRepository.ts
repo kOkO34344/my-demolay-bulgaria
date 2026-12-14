@@ -56,9 +56,25 @@ export interface RoleRepository {
   /** DELETE /api/v1/position-mappings/{id} */
   deleteMapping(id: ID): Promise<void>;
 
-  /** GET /api/v1/position-mappings/preview?position_code= — evaluates rules without applying them. */
+  /**
+   * GET /api/v1/position-mappings/preview?position_code= — evaluates rules without applying them.
+   * Counts active registry people in the chapters the caller may read (`role.read`).
+   */
   previewMapping(positionCode: string): Promise<MappingPreview>;
 
-  /** GET /api/v1/positions — distinct imported positions with member counts and mapping status. */
+  /**
+   * GET /api/v1/positions — every position code in the registry (also one with no visible holder),
+   * ordered by code, with the holders the caller may see and the mapping that applies.
+   */
   listImportedPositions(): Promise<ImportedPositionSummary[]>;
+
+  /**
+   * POST /api/v1/position-mappings/reapply { position_code? } (`reapply_position_mappings`).
+   * Recomputes the position-derived role of every registry person with a matching member, through
+   * the identity-checked path; manual roles are never touched. Each change is audited and the
+   * member is notified.
+   * @throws ForbiddenError without both `role.mapping.manage` and `integration.manage`,
+   *   ValidationError for a malformed position code.
+   */
+  reapplyMappings(positionCode?: string): Promise<{ changed: number }>;
 }

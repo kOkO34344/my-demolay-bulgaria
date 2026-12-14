@@ -183,6 +183,19 @@ describe('shared command schemas', () => {
       notes: '',
     });
     expect(parsed.positionCode).toBe('CH_TREASURER');
+    expect(
+      issues(
+        positionMappingInputSchema.safeParse({
+          ...parsed,
+          role: 'sysadmin',
+          scopeLevel: 'system',
+          priority: 1001,
+        }),
+      ),
+    ).toEqual({
+      role: 'dbCore.errors.invalidInput',
+      priority: 'validation.tooBig|{"count":1000}',
+    });
     expect(issues(translationFieldsSchema('event').safeParse({ title: 'x', summary: '' }))).toEqual(
       {
         summary: 'validation.required',

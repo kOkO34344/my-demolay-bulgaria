@@ -385,6 +385,19 @@ describe('registry import: exceptions', () => {
   });
 });
 
+describe('registry import: map_position gate order', () => {
+  it('refuses a caller without system.manage before it reads the exception state', async () => {
+    signInAs('sysadmin');
+    await sync.resolveException('exc-deacon-unmapped', { action: 'manual', note: 'Closed first.' });
+    signInAsCustom({ roles: [{ role: 'exec_director', scope: NATIONAL_SCOPE }] });
+    for (const id of ['exc-deacon-unmapped', 'exc-identity-mismatch']) {
+      await expect(
+        sync.resolveException(id, { action: 'map_position', note: 'Map it', mappingId: 'x' }),
+      ).rejects.toMatchObject({ reason: 'permission_denied' });
+    }
+  });
+});
+
 describe('registry import: nothing from the file leaks', () => {
   it('keeps names, birth dates and DeM IDs out of storage, audit, notifications and query keys', async () => {
     const csv = await sampleCsv();

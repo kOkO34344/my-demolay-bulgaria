@@ -1,6 +1,6 @@
 import { db } from '@/data/store';
 import type { DemoSample } from '@/domain';
-import { csvCell } from '@/domain/rules/csvRead';
+import { toCsv } from '@/domain/rules/csvWrite';
 import { isRegistryAdult } from '@/domain/rules/registry';
 import { clock } from '@/lib/clock';
 
@@ -154,9 +154,6 @@ export function buildDemoSample(): DemoSample {
     ),
   );
 
-  const csv = [
-    SAMPLE_HEADER.join(','),
-    ...rows.map((r) => r.map((c) => csvCell(c)).join(',')),
-  ].join('\r\n');
+  const csv = toCsv([[...SAMPLE_HEADER], ...rows.map((r) => [...r])]);
   return { filename: 'di-export-sample.csv', csv: `${csv}\r\n` };
 }

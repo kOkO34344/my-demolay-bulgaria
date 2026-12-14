@@ -188,7 +188,11 @@ export function ImportUploader({ canManage, onBusyChange, onValidated }: ImportU
             ) : null}
 
             {check ? (
-              <div className="flex flex-col gap-3" data-testid="registry-file-summary">
+              <div
+                className="flex flex-col gap-3"
+                data-testid="registry-file-summary"
+                role={check.problems.length > 0 ? 'alert' : 'status'}
+              >
                 <dl className="grid gap-3 text-sm sm:grid-cols-3">
                   <div>
                     <dt className="text-muted-foreground">{t('registryImport.upload.file')}</dt>
@@ -228,8 +232,13 @@ export function ImportUploader({ canManage, onBusyChange, onValidated }: ImportU
                 ) : null}
                 {check.problems.length > 0 ? (
                   <div className="flex flex-col gap-2">
-                    <p className="text-sm font-medium">{t('registryImport.problems.heading')}</p>
-                    <ul className="flex list-disc flex-col gap-1 pl-5 text-sm">
+                    <p id="registry-problems-heading" className="text-sm font-medium">
+                      {t('registryImport.problems.heading')}
+                    </p>
+                    <ul
+                      aria-labelledby="registry-problems-heading"
+                      className="flex list-disc flex-col gap-1 pl-5 text-sm"
+                    >
                       {shown.map((problem, index) => {
                         const reason = t(`registryImport.problems.codes.${problem.code}`);
                         return (
@@ -256,7 +265,7 @@ export function ImportUploader({ canManage, onBusyChange, onValidated }: ImportU
             ) : null}
 
             {busy && phase !== 'checking' ? (
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-2" role="status">
                 <p className="text-sm">
                   {phase === 'staging'
                     ? t('registryImport.upload.staging', {

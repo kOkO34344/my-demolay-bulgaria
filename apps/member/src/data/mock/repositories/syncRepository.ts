@@ -330,8 +330,10 @@ export function createMockSyncRepository(): SyncRepository {
       mockCall((): SyncException => {
         const subject = requireSubject();
         assertCan(subject, 'integration.manage');
-        const exception = openException(id);
         const data = validateInput(resolveSyncExceptionSchema, input);
+        // resolve_registry_exception gates map_position right after validating the action.
+        if (data.action === 'map_position') assertCan(subject, 'system.manage');
+        const exception = openException(id);
         // The database refuses only this one combination; the other narrowing is display only.
         if (
           exception.kind === 'identity_mismatch' &&
@@ -339,7 +341,6 @@ export function createMockSyncRepository(): SyncRepository {
         ) {
           throw new ValidationError({ action: 'validation.selectOption' });
         }
-        if (data.action === 'map_position') assertCan(subject, 'system.manage');
 
         const people = db.find('registryPeople', (p) => p.externalRef === exception.externalRef);
         if (data.action === 'map_position') {
@@ -396,12 +397,15 @@ export function createMockSyncRepository(): SyncRepository {
               createdAt: now,
             });
             appendAudit(subject, {
-              action: 'chapter.updated',
-              entityType: 'chapter',
-              entityId: data.chapterId,
+              action: 'sync.exception_resolved',
+              entityType: 'sync_exception',
+              entityId: chapterCode,
               chapterId: data.chapterId,
-              summary: msg('registryImport.audit.chapterCodeLinked', { code: chapterCode }),
-              metadata: { code: chapterCode },
+              summary: msg('messages.audit.exceptionResolved', {
+                ref: exception.externalRef,
+                note: data.note,
+              }),
+              metadata: { exceptionId: id, chapterCode, chapterId: data.chapterId },
             });
           }
           appendAudit(subject, {

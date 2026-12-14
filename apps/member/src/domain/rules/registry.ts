@@ -65,9 +65,10 @@ function normalizeName(value: string): string {
 
 /**
  * Stand-in for the identity key. Production computes SHA-256 over the same normalised inputs
- * (M3 decision 18); the mock uses a deterministic 53-bit hash keyed with a salt that only the
- * store holds, so a stored key cannot be reversed by trying birth dates. Never put the salt in the
- * audit log.
+ * (M3 decision 18); the mock stays synchronous and uses a deterministic 64-bit non-cryptographic
+ * hash with a constant demo salt. That is NOT safe against offline guessing of birth dates, so it
+ * only ever sees fictional data (see DECISIONS.md, "M2c review round 1"). Never put the salt in
+ * the audit log.
  */
 export function identityKey(
   demId: string,

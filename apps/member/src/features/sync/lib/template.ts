@@ -1,4 +1,4 @@
-import { csvCell } from '@/domain/rules/csvRead';
+import { toCsv } from '@/domain/rules/csvWrite';
 
 /** Columns of the registry file, in the order of the template. */
 export const REGISTRY_COLUMNS = [
@@ -51,9 +51,5 @@ const EXAMPLES: string[][] = [
 ];
 
 export function buildTemplateCsv(): string {
-  const lines = [
-    REGISTRY_COLUMNS.join(','),
-    ...EXAMPLES.map((row) => row.map((c) => csvCell(c)).join(',')),
-  ];
-  return `${lines.join('\r\n')}\r\n`;
+  return `${toCsv([[...REGISTRY_COLUMNS], ...EXAMPLES.map((row) => [...row])])}\r\n`;
 }

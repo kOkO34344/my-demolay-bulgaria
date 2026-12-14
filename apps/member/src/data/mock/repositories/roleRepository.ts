@@ -339,19 +339,23 @@ export function createMockRoleRepository(): RoleRepository {
         }
         // A role from a position mapping changes with the position or the mapping, not by hand.
         if (assignment.source === 'mapping') throw new ForbiddenError('invalid_transition');
-        if (isLastAdministrator(assignment)) throw new ConflictError('dbCore.errors.lastAdmin');
         const check = checkAssignRole(subject, assignment.role, assignment.scope, {
           userId: assignment.userId,
           currentRoles: assignmentsFor(assignment.userId)
             .filter((a) => a.id !== assignment.id)
             .map((a) => a.role),
         });
+        // Same order as end_role: only a self-assignment denial reports lastAdmin ahead of the denial.
+        if (check.reason === 'self_assignment' && isLastAdministrator(assignment)) {
+          throw new ConflictError('dbCore.errors.lastAdmin');
+        }
         if (!check.allowed) {
           throw new ForbiddenError(
             DENIAL_REASON[check.reason ?? 'missing_permission'],
             'role.assign',
           );
         }
+        if (isLastAdministrator(assignment)) throw new ConflictError('dbCore.errors.lastAdmin');
         const member = db.require('members', assignment.userId, 'member');
         const ended: RoleAssignment = { ...assignment, endedAt: clock.nowIso() };
         db.transaction(() => {

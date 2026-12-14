@@ -147,6 +147,14 @@ describe('removeRole (S4)', () => {
     expect(error).toMatchObject({ reasonKey: 'dbCore.errors.lastAdmin' });
   });
 
+  it('refuses a read-only caller before it reports the last administrator', async () => {
+    signInAs('national_coordinator');
+    await expect(
+      roles.removeRole({ assignmentId: 'ra-u-admin-sysadmin', reason: 'Not mine to end.' }),
+    ).rejects.toBeInstanceOf(ForbiddenError);
+    expect(db.get('roleAssignments', 'ra-u-admin-sysadmin')?.endedAt).toBeNull();
+  });
+
   it('checks the reason first', async () => {
     signInAs('sysadmin');
     await expect(

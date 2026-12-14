@@ -83,8 +83,16 @@ export class ForbiddenError extends AppError {
   readonly status = 403;
   readonly reason: ForbiddenReason;
   readonly permission: Permission | undefined;
-  constructor(reason: ForbiddenReason = 'permission_denied', permission?: Permission) {
-    super(`Forbidden: ${reason}${permission ? ` (${permission})` : ''}`, FORBIDDEN_KEYS[reason]);
+  constructor(
+    reason: ForbiddenReason = 'permission_denied',
+    permission?: Permission,
+    /** A more specific user-facing key than the generic one of the reason. */
+    messageKey?: string,
+  ) {
+    super(
+      `Forbidden: ${reason}${permission ? ` (${permission})` : ''}`,
+      messageKey ?? FORBIDDEN_KEYS[reason],
+    );
     this.name = 'ForbiddenError';
     this.reason = reason;
     this.permission = permission;

@@ -47,6 +47,7 @@ import type {
   SyncJob,
   SyncJobDetail,
   TranslationTask,
+  TranslationTaskPage,
   VerificationDecisionResult,
   VerificationRequestView,
 } from '@/domain';
@@ -253,7 +254,7 @@ export function createApiSyncRepository(api: ApiClient): SyncRepository {
 
 export function createApiTranslationRepository(api: ApiClient): TranslationRepository {
   return {
-    listTasks: (query) => api.get<TranslationTask[]>('/translations/tasks', query),
+    listTasks: (query) => api.get<TranslationTaskPage>('/translations/tasks', query),
     updateTranslation: (input) =>
       api.put<TranslationTask>(
         `/translations/${e(input.entityType)}/${e(input.entityId)}/${e(input.locale)}`,

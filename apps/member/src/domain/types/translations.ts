@@ -25,7 +25,18 @@ export interface TranslationTaskQuery {
   state?: TranslationState | 'all';
   entityType?: TranslatableEntityType | 'all';
   locale?: Locale | 'all';
+  /** Trimmed, at most 160 characters. */
   search?: string;
+  /** 1 to 100, default 50. */
+  limit?: number;
+  /** 0 or more, default 0. */
+  offset?: number;
+}
+
+/** One page of the translation queue; `total` counts every match, not just this page. */
+export interface TranslationTaskPage {
+  items: TranslationTask[];
+  total: number;
 }
 
 /** Field values for one language of one item (title/summary/body or title/summary/description …). */

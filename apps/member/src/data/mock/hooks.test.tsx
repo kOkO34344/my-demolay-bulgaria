@@ -108,7 +108,7 @@ describe('data hooks with the mock backend', () => {
       { wrapper },
     );
     await waitFor(() =>
-      expect(result.current.missing.data?.map((t) => t.entityId)).toContain(entityId),
+      expect(result.current.missing.data?.items.map((t) => t.entityId)).toContain(entityId),
     );
     act(() =>
       result.current.update.mutate({
@@ -119,7 +119,7 @@ describe('data hooks with the mock backend', () => {
       }),
     );
     await waitFor(() =>
-      expect(result.current.missing.data?.map((t) => t.entityId)).not.toContain(entityId),
+      expect(result.current.missing.data?.items.map((t) => t.entityId)).not.toContain(entityId),
     );
   });
 

@@ -310,3 +310,16 @@ Open to correction by the product owner.
 
 1. **M4 input: audit `fields` shape.** The mock writes `metadata.fields` of `event.updated` (and `setImage`) as a comma-joined string (for example `title,schedule`); `update_event` writes a JSON array. The M4 adapter and any audit consumer must expect an array.
 2. **Attendance sheet eligibility** now applies one predicate to every source in the mock: the member exists, the user is active and the member type is active, senior or advisor (as `internal.event_eligible_attendees`). An empty sheet is not an attendance gap.
+
+## 2026-12-14: M2b build
+
+Choices the M2b builders made where the spec was silent or the code disagreed; open to correction by the product owner.
+
+1. **Helpdesk notifications** that the spec left open: when a staff member reopens someone else's closed ticket, the requester is notified (`reopened`, linked to their ticket); when requesters close their own ticket, nobody is notified. The SQL follows the mock.
+2. **Helpdesk limits** (5 open or answered tickets per person, 50 messages per ticket) live in the helpdesk domain rules and in SQL; in SQL, creating and reopening a ticket take a lock per requester, so two simultaneous requests cannot exceed the cap.
+3. **Search:** the header search field is not shown on `/search`, which has its own form (two search landmarks would collide). The results pages fetch full lists and show five per group, so the "See all N" counts are exact.
+4. **Workspace counts follow the policy, not the translation queue:** the National Coordinator's "documents needing review" is 1, because their document rights are national only; the administrator sees 2. Own drafts count toward "needs your attention".
+5. **Attendance:** the sheet's parents filter gives 14 rows on the seeded ch-1 events; an event with an empty sheet is not an attendance gap; the attendance-gap card also requires the right to read the sheet.
+6. **Database item names:** the obligatory-day pgTAP files are `88_event_days_tag.sql` and `88_event_days_read.sql` (the migration guard's pattern needs a suffix).
+7. **Confirm dialogs no longer submit an enclosing form** (`ConfirmDialog` stops its submit event). Before this, confirming Publish in the post editor also ran Save. The product owner approved the fix (2026-12-14).
+8. **SQL versus mock, left for the M4 adapter:** list RPCs return `{items, total}` with a default page of 50 (the mock returns all rows); request-id replay exists only in SQL; avatar URLs in person references come from storage paths in SQL; SQL reports all invalid fields in one error. None changes behaviour a screen relies on.

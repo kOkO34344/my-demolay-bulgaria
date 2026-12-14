@@ -238,7 +238,7 @@ describe('role repository — position mappings', () => {
       roles.createMapping({ ...deaconMapping, positionCode: 'CH_SECRETARY', priority: 100 }),
     ).rejects.toBeInstanceOf(ConflictError);
     await expect(roles.deleteMapping('map-ch-secretary')).rejects.toMatchObject({
-      reasonKey: 'messages.errors.mappingInUse',
+      reasonKey: 'admin.errors.mappingInUse',
     });
     const invalid = await roles
       .createMapping({ ...deaconMapping, positionCode: '1-bad code' })

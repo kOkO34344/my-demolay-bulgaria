@@ -1,0 +1,155 @@
+{
+  "accessRoles": {
+    "title": "Roles",
+    "description": "Who holds which role, and the time-limited special permissions. Roles from a position follow the registry; manual roles are set here.",
+    "readOnly": "You can see role holders in your scope. A system administrator changes roles.",
+    "tabs": {
+      "label": "Roles sections",
+      "assignments": "Role assignments",
+      "special": "Special permissions"
+    },
+    "search": {
+      "label": "Search by member name",
+      "placeholder": "Search by member name…"
+    },
+    "filters": {
+      "role": "Role",
+      "chapter": "Chapter",
+      "state": "State",
+      "allRoles": "All roles",
+      "allChapters": "All chapters",
+      "allStates": "All states",
+      "showEnded": "Show ended roles",
+      "showInactive": "Show expired and revoked",
+      "userNotice": "Showing the roles of one person only.",
+      "clearUser": "Show everyone"
+    },
+    "resultCount": {
+      "assignments_one": "{{count}} role assignment",
+      "assignments_other": "{{count}} role assignments",
+      "special_one": "{{count}} special permission",
+      "special_other": "{{count}} special permissions"
+    },
+    "caption": {
+      "assignments": "Role assignments with member, role, scope, source and start date",
+      "special": "Special permissions with member, permission, scope, state and dates"
+    },
+    "columns": {
+      "member": "Member",
+      "role": "Role",
+      "scope": "Scope",
+      "source": "Source",
+      "since": "Since",
+      "assignedBy": "Assigned by",
+      "reason": "Reason",
+      "ended": "Ended",
+      "actions": "Actions",
+      "permission": "Permission",
+      "state": "State",
+      "from": "From",
+      "until": "Until"
+    },
+    "row": {
+      "byImport": "Registry import",
+      "unknownPerson": "Name not available",
+      "open": "Still held",
+      "end": "End role",
+      "endLabel": "End the role {{role}} of {{name}}",
+      "revoke": "Revoke",
+      "revokeLabel": "Revoke {{permission}} of {{name}}",
+      "fromPosition": "Comes from the position {{title}}. Change the position or the mapping.",
+      "fromPositionUnknown": "Comes from a position. Change the position or the mapping.",
+      "showMore": "Show more",
+      "showLess": "Show less"
+    },
+    "empty": {
+      "assignmentsTitle": "No roles to show",
+      "assignmentsDescription": "Nobody holds a role in your scope yet.",
+      "specialTitle": "No special permissions",
+      "specialDescription": "No special permission is active or scheduled in your scope."
+    },
+    "assign": {
+      "open": "Assign role",
+      "title": "Assign a role",
+      "description": "Add a role to a member. The member is notified and the change is written to the audit log.",
+      "save": "Assign role",
+      "saving": "Assigning…"
+    },
+    "end": {
+      "title": "End this role",
+      "description": "The role stops working now. The history is kept.",
+      "notes": "The member is notified. Roles that come from a position cannot be ended here.",
+      "confirm": "End role",
+      "pending": "Ending…"
+    },
+    "special": {
+      "open": "Grant special permission",
+      "title": "Grant a special permission",
+      "description": "Give a member one extra permission for a limited time, at most 180 days.",
+      "approverNote": "The approver is recorded in the audit log only. It is not shown on this screen or in the audit drawer.",
+      "save": "Grant permission",
+      "saving": "Granting…"
+    },
+    "revoke": {
+      "title": "Revoke this permission",
+      "description": "The permission stops working at once.",
+      "notes": "The member is notified.",
+      "confirm": "Revoke permission",
+      "pending": "Revoking…"
+    },
+    "form": {
+      "member": "Member",
+      "memberHint": "Search by name. Only active members who are not parents are listed.",
+      "role": "Role",
+      "scope": "Scope",
+      "chapter": "Chapter",
+      "chapters": "Chapters",
+      "chaptersHint": "Choose at least two chapters.",
+      "permission": "Permission",
+      "window": "Time window",
+      "windowHint": "The permission works from the start to the end, in Sofia time. At most {{max}} days.",
+      "startDate": "Start date",
+      "startTime": "Start time",
+      "endDate": "End date",
+      "endTime": "End time",
+      "presets": "End after:",
+      "presetDays_one": "{{count}} day",
+      "presetDays_other": "{{count}} days",
+      "windowLength_one": "{{count}} day in total",
+      "windowLength_other": "{{count}} days in total",
+      "approver": "Approver",
+      "approverHint": "An active advisor or senior who is not the member and not you.",
+      "reason": "Reason",
+      "reasonWarning": "Use 5 to 500 characters. Do not include health, family or other personal details, and do not name minors.",
+      "reasonCount": "{{count}} of {{max}} characters"
+    },
+    "picker": {
+      "placeholder": "Type a name…",
+      "none": "No member matches.",
+      "count_one": "{{count}} member found",
+      "count_other": "{{count}} members found",
+      "change": "Change the member {{name}}",
+      "changeShort": "Change",
+      "resultsFor": "{{field}}: matching members"
+    },
+    "denial": {
+      "missing_permission": "You do not have the right to assign roles.",
+      "self_assignment": "You cannot change your own roles.",
+      "scope_not_allowed_for_role": "This role cannot be held at that scope.",
+      "scope_not_covered": "This scope is outside the area you may manage.",
+      "escalation": "This role would give more access than you have yourself.",
+      "target_outranks": "This member already holds a role that ranks as high as yours or higher.",
+      "special": "You cannot grant this permission at this scope or to this member."
+    },
+    "errors": {
+      "roleAlreadyHeld": "This person already holds this role. End it first to change the scope.",
+      "durationTooLong": "The permission may last at most 180 days."
+    },
+    "toasts": {
+      "assigned": "Role assigned",
+      "ended": "Role ended",
+      "granted": "Special permission granted",
+      "revoked": "Special permission revoked"
+    }
+  }
+}

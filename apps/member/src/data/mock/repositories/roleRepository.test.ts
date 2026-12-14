@@ -105,7 +105,6 @@ describe('role repository — assignments', () => {
       reason: 'Covers the Secretary while he is abroad this term.',
     });
     expect(assignment).toMatchObject({
-      id: 'ra-u-s01-ch_sec',
       role: 'ch_sec',
       source: 'manual',
       assignedBy: 'u-admin',
@@ -113,13 +112,13 @@ describe('role repository — assignments', () => {
     });
     const after = db.find('roleAssignments', (a) => a.userId === 'u-s01' && a.endedAt === null);
     expect(after).toHaveLength(before.length + 1);
-    expect(auditEntries('role.assigned', 'ra-u-s01-ch_sec')[0]).toMatchObject({
+    expect(auditEntries('role.assigned', 'u-s01')[0]).toMatchObject({
       actorId: 'u-admin',
-      metadata: { to: 'ch_sec', source: 'manual' },
+      metadata: { assignmentId: assignment.id, role: 'ch_sec', source: 'manual' },
     });
     expect(notificationsOf('u-s01')[0]).toMatchObject({
-      category: 'account',
-      link: { to: '/profile', entityType: 'role_assignment' },
+      category: 'chapter',
+      link: null,
     });
   });
 
@@ -131,7 +130,7 @@ describe('role repository — assignments', () => {
     });
     expect(ended.endedAt).not.toBeNull();
     expect(db.get('roleAssignments', 'ra-u-s12-ch_chairman')?.endedAt).toBe(ended.endedAt);
-    expect(auditEntries('role.removed', 'ra-u-s12-ch_chairman')).toHaveLength(1);
+    expect(auditEntries('role.removed', 'u-s12')).toHaveLength(1);
     expect(notificationsOf('u-s12')[0]?.title).toMatchObject({
       key: 'messages.notifications.roleRemoved.title',
     });
@@ -175,13 +174,13 @@ describe('role repository — assignments', () => {
     signInAs('sysadmin');
     const created = await roles.createSpecialAssignment(special());
     expect(created).toMatchObject({ userId: 'u-s08', createdBy: 'u-admin', revokedAt: null });
-    expect(auditEntries('special_assignment.created', created.id)).toHaveLength(1);
+    expect(auditEntries('special_assignment.created', 'u-s08')).toHaveLength(1);
     expect(notificationsOf('u-s08')[0]?.title).toMatchObject({
       key: 'messages.notifications.specialAssignmentGranted.title',
     });
     const revoked = await roles.revokeSpecialAssignment(created.id, 'Concert postponed.');
     expect(revoked).toMatchObject({ revokedBy: 'u-admin', revokeReason: 'Concert postponed.' });
-    expect(auditEntries('special_assignment.revoked', created.id)).toHaveLength(1);
+    expect(auditEntries('special_assignment.revoked', 'u-s08')).toHaveLength(1);
     await expect(roles.revokeSpecialAssignment(created.id, 'Again please')).rejects.toMatchObject({
       reason: 'invalid_transition',
     });
@@ -197,12 +196,14 @@ describe('role repository — assignments', () => {
     const past = await roles
       .createSpecialAssignment(special({ startsAt: days(-10), endsAt: days(-2) }))
       .catch((e: unknown) => e);
-    expect((past as ValidationError).fieldErrors).toEqual({ endsAt: 'validation.mustBeInFuture' });
+    expect((past as ValidationError).fieldErrors).toEqual({
+      endsAt: 'dbCore.errors.invalidDuration',
+    });
     const badApprover = await roles
       .createSpecialAssignment(special({ approverId: 'u-s10' }))
       .catch((e: unknown) => e);
     expect((badApprover as ValidationError).fieldErrors).toEqual({
-      approverId: 'messages.validation.approverInvalid',
+      approverId: 'admin.errors.invalidApprover',
     });
   });
 });

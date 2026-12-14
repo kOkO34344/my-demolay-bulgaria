@@ -26,12 +26,12 @@ Working rules (agreed 2026-11-30):
 
 | | |
 |---|---|
-| Last updated | 2026-12-14 (M2b merged; Dependabot #39 rebased) |
-| Current milestones | **M2c** admin console: next, spec merged. **M2b merged** 2026-12-14 (#40, `710b8c9`) |
-| Branches | No milestone branch in progress. The merged M2b worktree (`.claude/worktrees/milestone-M2b`) and its `m2b/*` item branches are still on disk, to be removed before M2c. The tracker is on `docs/progress-tracker` in the main checkout |
+| Last updated | 2026-12-14 (M2c started: branch, baseline, M2c.0) |
+| Current milestones | **M2c** admin console: **in progress** (M2c.0). **M2b merged** 2026-12-14 (#40, `710b8c9`) |
+| Branches | `milestone/M2c-admin-console` from `main` `59a3f93`, worktree `.claude/worktrees/milestone-M2c`. The M2b worktrees and `m2b/*` branches are removed. The tracker is on `docs/progress-tracker` in the main checkout |
 | Launch target | **Phase 1 (M6) in February 2027** (owner, 2026-12-13); 50 to 150 users in year one. M2c, M4, M5 and M6 remain; the owed external items below are the main schedule risk |
-| In flight | Dependabot PR **#39** (vite-node 6), rebased onto `main` and waiting for the owner; the tracker PR |
-| Next | (1) The owner merges #39. (2) M2c: branch `milestone/M2c-admin-console` from `main`, M2c.0 (re-verify what M2b changed; route guards (l) and import grants (m); `M2C0_SHA`), then `build-milestone` with M2c.9 on slot 8. (3) M4 spec, with M3's open questions. (4) Launch target February 2027: start the external items now (provisioning, Resend DNS, SMS provider and DPA, privacy texts, DI export, named sysadmins) |
+| In flight | M2c baseline, then M2c.0 (re-verify, shared edits, guards (l), grants (m)); the tracker PR |
+| Next | (1) M2c: M2c.0 (re-verify what M2b changed; route guards (l) and import grants (m); `M2C0_SHA`), then `build-milestone` with M2c.9 on slot 8. (2) M4 spec, with M3's open questions. (3) Launch target February 2027: start the external items now (provisioning, Resend DNS, SMS provider and DPA, privacy texts, DI export, named sysadmins) |
 
 ## Architecture (decided 2026-11-30)
 
@@ -59,7 +59,7 @@ Working rules (agreed 2026-11-30):
 | M1 | Foundation: monorepo, CI, branch protection, CSP/HSTS, env hardening, mock out of prod bundle, Sentry EU, CLAUDE.md + `.claude/` agents and workflows | M0 | **Merged** 2026-11-30 | [#6](https://github.com/kOkO34344/my-demolay-bulgaria/pull/6) |
 | M2a | Screens: profile (password change), notifications page and preferences, resources and rituals, My Chapter and directory, members roster | M1 | **Merged** 2026-12-13 (build `wf_5aba202d-e68`) | [#29](https://github.com/kOkO34344/my-demolay-bulgaria/pull/29) (spec part in [#27](https://github.com/kOkO34344/my-demolay-bulgaria/pull/27)) |
 | M2b | Screens: event editor, attendance sheet, seven obligatory days, officer workspace, helpdesk (domain, mock, screens), global search | M1 | **Merged** 2026-12-14 (`710b8c9`) (build `wf_b4f10504-c1e`, closing `wf_552041a0-5fd`). Spec [milestones/M2b.md](milestones/M2b.md) (#34, #36): 7 items, 3 stages, DB item for the helpdesk and the obligatory-day tag; built first | [#40](https://github.com/kOkO34344/my-demolay-bulgaria/pull/40) (spec in #34, #36) |
-| M2c | Admin console: roles and special assignments, audit log, chapters, translations, DI-export CSV import (replacing "sync") | M1 | **Spec merged** ([milestones/M2c.md](milestones/M2c.md), #34); owner answers in #36: 9 items, 3 stages, one DB item (M2c.9, the import apply gate); next | [#34](https://github.com/kOkO34344/my-demolay-bulgaria/pull/34) (spec) |
+| M2c | Admin console: roles and special assignments, audit log, chapters, translations, DI-export CSV import (replacing "sync") | M1 | **Spec merged** ([milestones/M2c.md](milestones/M2c.md), #34); owner answers in #36: 9 items, 3 stages, one DB item (M2c.9, the import apply gate); **in progress** 2026-12-14 | [#34](https://github.com/kOkO34344/my-demolay-bulgaria/pull/34) (spec) |
 | M3 | Supabase core: schema, generated grants, `can()`, RLS, RPCs, audit, storage, auth hooks, fixes for logic bugs 1–9, pgTAP and parity tests | M1 | **Merged** 2026-12-13 (build `wf_39a6e7b7-5c5`) | [#32](https://github.com/kOkO34344/my-demolay-bulgaria/pull/32) (spec in [#28](https://github.com/kOkO34344/my-demolay-bulgaria/pull/28)) |
 | M4 | Supabase repositories + edge functions (codes, email, ritual watermark), e2e on local Supabase, staging live | M2a–c, M3 | Not started | |
 | M5 | Public site (`apps/web`): sections, news from `public_posts`, chapters, programmes, charity, enquiry form with Turnstile, SEO | M1, M3 | Not started | |
@@ -130,7 +130,7 @@ Working rules (agreed 2026-11-30):
 
 **Dependabot PRs (2026-12-14):**
 - [x] #38 minor-and-patch group (20 updates), **merged by the owner** (`ad24ff9`).
-- [ ] #39 `vite-node` 6 (supabase workspace: `db:gen`, `db:gen:check`, `db:shape`). Its lockfile conflicted after #38 and #40 merged; Dependabot rebased it onto `main` (`00600dc`). The diff is `supabase/package.json` and the lockfile: vite-node 6 uses the root Vite 8, so its private Vite 7 copy and the `esbuild` it needed go (nothing in the repo imports esbuild; Vite 8 lists it as an optional peer). Checked locally on `main`: `db:gen:check` up to date, supabase typecheck, lint and 9/9 tests, format:check. **CI green on `00600dc`** (`quality`, `e2e`, `bundle`, `db`, `db (slot copy fallback)`); mergeable, waiting for the owner's approval.
+- [x] #39 `vite-node` 6, **merged by the owner** 2026-12-14 (`668ae2b`) (supabase workspace: `db:gen`, `db:gen:check`, `db:shape`). Its lockfile conflicted after #38 and #40 merged; Dependabot rebased it onto `main` (`00600dc`). The diff is `supabase/package.json` and the lockfile: vite-node 6 uses the root Vite 8, so its private Vite 7 copy and the `esbuild` it needed go (nothing in the repo imports esbuild; Vite 8 lists it as an optional peer). Checked locally on `main`: `db:gen:check` up to date, supabase typecheck, lint and 9/9 tests, format:check. **CI green on `00600dc`** (`quality`, `e2e`, `bundle`, `db`, `db (slot copy fallback)`); mergeable, waiting for the owner's approval.
 
 **Dependabot PRs (opened 2026-12-07, all green on CI; reviewed 2026-12-12):**
 - [x] #20 minor-and-patch group, **merged by the owner** (`ed38c14`). Includes Playwright 1.65.2: run `npm run e2e:install` locally.
@@ -168,6 +168,14 @@ Working rules (agreed 2026-11-30):
 ---
 
 ## Session log
+
+### 2026-12-14 (afternoon, later): M2c started
+
+- The owner merged **#39** (vite-node 6, `668ae2b`) and **#42** (tracker). `main` is `59a3f93`.
+- Removed the merged M2b worktree, the seven item worktrees and their branches (all merged into `main`, all clean). Kept `wip/m2b0-routes-nav` (reference only, never merged).
+- Created `milestone/M2c-admin-console` from `main` (`59a3f93`, upstream unset) and the worktree `.claude/worktrees/milestone-M2c`; `caffeinate -is -w <claude pid>` running. `supabase/.remote-applied` does not exist.
+- **Baseline on `59a3f93`: green.** typecheck, lint, format:check pass; unit **1379/1379** (107 files) and supabase **9/9**; e2e **188 passed, 8 skipped, 0 failed**; `check:bundle` clean; `db:gen:check` up to date. The first e2e run failed 194 tests at launch because #38's Playwright bump needed a new browser: `npm run e2e:install` fixed it (every machine needs it once).
+- **M2c.0 running as workflow `wf_6621f678-f5b`** (all agents Sonnet): 5 read-only fact readers (routes and pins, vocabulary and holders, data layer and file APIs, seed counts, DB pins) → 4 sequential edit agents (audit vocabulary, registry wording and `lastAdmin`; translation schema split, `SCHEMA_VERSION` 9 with `BASELINE_SCHEMA_VERSION` 7, `auth/index.ts` exports; import grants with `db:gen`, band 80 tooling and a slot-8 DB run; the three widened admin route rules with their pins) → the facts written into the spec and the DECISIONS check → full checks with the DB block on slot 8, plus an adversarial review with one refuter → at most 2 fix rounds.
 
 ### 2026-12-14 (afternoon): M2b merged; #39's conflict fixed
 

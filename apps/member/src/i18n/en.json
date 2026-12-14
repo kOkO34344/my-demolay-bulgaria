@@ -817,26 +817,12 @@
     "weekly": "Weekly"
   },
   "syncStatus": {
-    "queued": "Queued",
-    "running": "Running",
-    "succeeded": "Succeeded",
-    "partial": "Partly succeeded",
     "failed": "Failed",
     "staging": "Preparing",
     "validated": "Validated",
     "applying": "Applying",
     "applied": "Applied",
     "discarded": "Discarded"
-  },
-  "syncStage": {
-    "queued": "Waiting to start",
-    "connecting": "Connecting to the member registry",
-    "fetching": "Fetching member records",
-    "matching": "Matching members",
-    "mapping": "Applying position mappings",
-    "applying": "Updating roles and access",
-    "finalizing": "Finishing up",
-    "done": "Done"
   },
   "syncExceptionKind": {
     "unmapped_position": "Unmapped position",

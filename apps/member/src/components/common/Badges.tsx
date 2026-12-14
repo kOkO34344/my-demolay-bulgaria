@@ -21,7 +21,6 @@ import {
   SendIcon,
   ServerIcon,
   ShieldIcon,
-  TriangleAlertIcon,
   UserIcon,
   UsersIcon,
   type LucideIcon,
@@ -107,11 +106,12 @@ function statusStyle(input: StatusBadgeInput): StatusStyle {
     }
     case 'sync': {
       const map: Record<SyncJobStatus, Omit<StatusStyle, 'labelKey'>> = {
-        queued: { variant: 'neutral', icon: ClockIcon },
-        running: { variant: 'info', icon: RefreshCwIcon },
-        succeeded: { variant: 'success', icon: CircleCheckIcon },
-        partial: { variant: 'warning', icon: TriangleAlertIcon },
+        staging: { variant: 'neutral', icon: ClockIcon },
+        validated: { variant: 'info', icon: CircleCheckIcon },
+        applying: { variant: 'info', icon: RefreshCwIcon },
+        applied: { variant: 'success', icon: CircleCheckIcon },
         failed: { variant: 'destructive', icon: CircleXIcon },
+        discarded: { variant: 'neutral', icon: BanIcon },
       };
       return { ...map[input.status], labelKey: labelKeys.syncStatus(input.status) };
     }

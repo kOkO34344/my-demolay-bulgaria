@@ -13,7 +13,7 @@ import { ago, at, type SeedContext } from './context';
 import { seedDemoAccounts } from './demoAccounts';
 import { seedHelpdesk } from './helpdesk';
 import { seedOnboarding } from './onboarding';
-import { SYNC_PROVIDER_LABEL, lastSeededSyncFinishedAt, seededJobFinishedAt } from './sync';
+import { MOCK_REGISTRY_SALT, lastSeededSyncFinishedAt, seededJobFinishedAt } from './sync';
 
 /**
  * Builds the initial mock database. Composition order: content seed first, then chapters and the
@@ -75,7 +75,7 @@ export function buildSeedState(now: Date): DatabaseState {
     const user = collections.users[userId];
     if (user) user.lastLoginAt = ago(ctx, { hours: extra.lastLoginHoursAgo });
   }
-  // Role changes recorded in the synchronisation history.
+  // Role changes recorded in the registry import history.
   const nikola = collections.roleAssignments['ra-u-s03'];
   if (nikola) nikola.assignedAt = seededJobFinishedAt(ctx, 'sync-005');
   const petko = collections.roleAssignments['ra-u-b03'];
@@ -133,7 +133,7 @@ export function buildSeedState(now: Date): DatabaseState {
   put('ticketMessages', helpdesk.messages);
 
   const meta = defaultMeta(now.toISOString());
-  meta.integration = { providerLabel: SYNC_PROVIDER_LABEL, nextScheduledAt: at(ctx, 1, '03:00') };
+  meta.registrySalt = MOCK_REGISTRY_SALT;
   return { collections, meta };
 }
 

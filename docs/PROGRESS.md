@@ -26,12 +26,12 @@ Working rules (agreed 2026-11-30):
 
 | | |
 |---|---|
-| Last updated | 2026-12-14 evening (M2c stage 1 integrated, green; stage 2 building) |
+| Last updated | 2026-12-14 night (M2c build `wf_3268ec70-6e5` finished green; orchestrator checklist next) |
 | Current milestones | **M2c** admin console: **in progress** (M2c.0). **M2b merged** 2026-12-14 (#40, `710b8c9`) |
 | Branches | `milestone/M2c-admin-console` from `main` `59a3f93` (with `main` `4e5de8c` merged in, `dc710fe`), worktree `.claude/worktrees/milestone-M2c`. The M2b worktrees and `m2b/*` branches are removed. The tracker is on `docs/progress-tracker` in the main checkout |
 | Launch target | **Phase 1 (M6) in February 2027** (owner, 2026-12-13); 50 to 150 users in year one. M2c, M4, M5 and M6 remain; the owed external items below are the main schedule risk |
-| In flight | M2c build continuation `wf_3268ec70-6e5` (replaces the crashed `wf_ccf0a655-039`; `M2C0_SHA` `e2010f3`). #43 and #44 merged; `main` is `4e5de8c` |
-| Next | (1) M2c: the build, then the orchestrator checklist (keyboard pass, viewport sweep, manual import pass, README, M4 hand-over) and the M2c PR. (2) M4 spec, with M3's open questions. (3) Launch target February 2027: start the external items now (provisioning, Resend DNS, SMS provider and DPA, privacy texts, DI export, named sysadmins) |
+| In flight | Nothing running. M2c build finished green, HEAD `a3e8445` on `milestone/M2c-admin-console` (not pushed) |
+| Next | (1) M2c: the orchestrator checklist (keyboard pass, viewport sweep, manual import pass, README, M4 hand-over) and the M2c PR. (2) M4 spec, with M3's open questions. (3) Launch target February 2027: start the external items now (provisioning, Resend DNS, SMS provider and DPA, privacy texts, DI export, named sysadmins) |
 
 ## Architecture (decided 2026-11-30)
 
@@ -183,6 +183,13 @@ Working rules (agreed 2026-11-30):
   - Fixes the finishers made: the translation editor jumped to the other language after a save, so "Mark reviewed" could review the wrong one (it now stays on the current language); the import page swapped the uploader for its "upload did not finish" card while rows were still being sent; the Progress bar had no `aria-valuenow` (one line in `components/ui/progress.tsx`, outside M2c.4's file list); the permissions matrix widened the page to 2462 px; table captions repeated their headings; overflow at 320 px. They also added the missing `admin-audit.spec.ts`. In `members.spec.ts`, one test now picks a chapter by name, because chapters now sort by English name (mock fix C6).
   - **Integration** (`bdbb8fb`, merges only, no conflicts, no fix commit): typecheck, lint, format:check pass; unit **1691/1691** (135 files), supabase 9/9; DB slot 8 **63 files, 3075 tests, PASS**, `db:gen:check`, `db:shape` 78/78, `check-migrations --band 80 --lint` ok (1 added), parity 9/9; e2e **240 passed, 8 skipped, 0 failed**.
   - Next in the run: M2c.7 (mappings), its integration, M2c.8 (roles), its integration, the seven review lenses, then up to three fix rounds.
+- **Build `wf_3268ec70-6e5` finished green** (34 agents, about 4.7 hours including one usage-limit pause until 22:50; all Sonnet). HEAD **`a3e8445`**.
+  - Stage 2, M2c.7 position mappings (`f7b8448`): green; integrated `ec34eaf`: unit 1738/1738, e2e 248 passed, 8 skipped, 0 failed. Notes: an extra `DeleteMappingDialog.tsx`; component tests live in the page and form tests; long role badges overflowed the phone cards (fixed).
+  - Stage 3, M2c.8 roles and special assignments (`89d4cb3`): green; integrated `136e0bb`: unit 1800/1800, e2e 290 passed, 8 skipped, 0 failed (new `admin-roles.spec.ts`, `m2c-links.spec.ts`). Notes: "ended by" and the ended reason are derived from the `role.removed` audit entry (no store change, no `SCHEMA_VERSION` bump); the six API role stubs throw `NotImplementedError`; extra helper files in its folder.
+  - **Review:** all 7 lenses returned; correctness, i18n-brand and sql-quality found nothing. 7 findings, all upheld: the mock's `map_position` gate ran after the exception lookup (error order differed from SQL); `removeRole` reported `lastAdmin` before the permission check (two findings); the `assign_chapter` second audit row had a different shape; the import check result, problem list and progress were not announced; the template and sample CSVs skipped the formula prefix; the mock identity key is a 64-bit hash with a fixed salt.
+  - **Fix round 1** (`a3e8445`): applied all but one; the identity-key finding was partly declined (the mock is synchronous, and a random salt would change the seeded keys the parity tests pin). The limitation is written in the code and in DECISIONS.md "2026-12-14: M2c review round 1", and the M3 contract now asks for HMAC-SHA-256 with a server-side pepper. **For the owner to read.**
+  - **Final checks on `a3e8445`:** typecheck, lint, format:check pass; unit **1802/1802** (142 files), supabase 9/9; DB slot 8: two resets, pgTAP **63 files, 3075 tests, PASS**, `db:gen:check`, `db:shape` 78/78, `check-migrations` ok, parity 9/9; e2e **290 passed, 8 skipped, 0 failed**.
+- **Next: the orchestrator checklist** (M2c.md, "Done after the workflow"): the full check line plus `check:bundle` and the DB block with plain `--lint` on the merged tree; the keyboard pass and viewport sweep of the eight screens; the manual import pass (sample, malformed file, email column, 2 MB, `sessionStorage` scan); README; the M4 hand-over of the mock contract; DECISIONS and the owner questions; then the M2c PR. Afterwards remove the `wf_ccf0a655-039-*` worktrees (locked) and the `m2c/*` and `worktree-wf_ccf0a655-039-*` branches.
 - **Follow-up to consider (outside M2c):** put the worker caps (`VITEST_MAX_WORKERS`, Playwright `--workers`) or a concurrency limit into `.claude/workflows/build-milestone.js`, so the next milestone with seven parallel builders can't overload the machine.
 
 

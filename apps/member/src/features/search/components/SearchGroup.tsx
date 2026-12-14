@@ -64,7 +64,7 @@ export function SearchGroup({
           <ul className="divide-y overflow-hidden rounded-lg border bg-card">{children}</ul>
           <Link
             to={seeAll.to}
-            className="w-fit rounded-sm text-sm font-medium text-primary underline underline-offset-4 focus-ring"
+            className="inline-flex min-h-6 w-fit items-center rounded-sm text-sm font-medium text-primary underline underline-offset-4 focus-ring"
           >
             {seeAll.label}
           </Link>

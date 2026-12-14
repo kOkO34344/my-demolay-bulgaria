@@ -75,7 +75,7 @@ export function WorkspaceCard({
         ready && count > 0 ? (
           <Link
             to={footer.to}
-            className="inline-flex items-center rounded-sm text-sm font-bold text-primary underline-offset-4 focus-ring hover:underline pointer-coarse:min-h-11"
+            className="inline-flex min-h-6 items-center rounded-sm text-sm font-bold text-primary underline-offset-4 focus-ring hover:underline pointer-coarse:min-h-11"
           >
             {footer.label}
           </Link>

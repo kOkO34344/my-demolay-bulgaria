@@ -45,7 +45,7 @@ export function AttendanceRow({
               htmlFor={id}
               className="flex min-h-11 min-w-11 cursor-pointer items-center gap-2 rounded-md border px-3 text-sm has-[:disabled]:cursor-not-allowed has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-primary/10"
             >
-              <RadioGroupItem id={id} value={option} />
+              <RadioGroupItem id={id} value={option} className="scroll-mb-40" />
               {t(labelKeys.attendance(option))}
             </label>
           );

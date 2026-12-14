@@ -151,3 +151,21 @@ test.describe('attendance sheet', () => {
     });
   }
 });
+
+test('in Bulgarian at 360 px the sheet does not scroll sideways and a focused radio is not under the save bar', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await signIn(page, ADVISOR);
+  await page.goto('/more');
+  await page.getByRole('radio', { name: /Български/ }).click();
+  await page.goto(PARENTS_EVENING);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await noHorizontalScroll(page);
+  const bar = page.getByRole('group').last();
+  const radio = page.getByRole('radio').nth(12);
+  await radio.focus();
+  const focus = await radio.evaluate((el) => el.getBoundingClientRect().bottom);
+  const barTop = await bar.evaluate((el) => el.getBoundingClientRect().top);
+  expect(focus).toBeLessThanOrEqual(barTop + 1);
+});

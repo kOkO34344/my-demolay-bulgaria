@@ -377,13 +377,20 @@ export function EventEditor({
         <Section title={t('eventEditor.sections.content')} headingLevel={2}>
           <p className="text-sm text-muted-foreground">{t('eventEditor.contentHint')}</p>
           <Tabs value={language} onValueChange={(value) => setLanguage(value as Locale)}>
-            <TabsList aria-label={t('eventEditor.languages.label')}>
+            <TabsList
+              aria-label={t('eventEditor.languages.label')}
+              className="h-auto! max-w-full flex-wrap justify-start"
+            >
               {LOCALES.map((locale) => {
                 const complete = isComplete(locale) && !hasErrors(locale);
                 const Icon = complete ? CheckCircle2Icon : CircleDashedIcon;
                 const state = event?.translationStatus[locale];
                 return (
-                  <TabsTrigger key={locale} value={locale} className="gap-1.5">
+                  <TabsTrigger
+                    key={locale}
+                    value={locale}
+                    className="h-auto! min-h-8 min-w-0 flex-wrap gap-x-1.5 whitespace-normal"
+                  >
                     <Icon
                       aria-hidden="true"
                       className={cn(

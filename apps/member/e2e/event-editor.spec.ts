@@ -241,3 +241,19 @@ for (const width of [390, 320]) {
     expect(problems).toEqual([]);
   });
 }
+
+test('the event form does not scroll sideways in Bulgarian at 360 px', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto('/login');
+  await page.getByLabel('Username').fill('advisor.demo');
+  await page.getByRole('textbox', { name: 'Password' }).fill('Demo!Advisor2026');
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.goto('/more');
+  await page.getByRole('radio', { name: /Български/ }).click();
+  await page.goto('/events/ev-ch1-installation/edit');
+  await expect(page.getByRole('tablist')).toBeVisible();
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+});

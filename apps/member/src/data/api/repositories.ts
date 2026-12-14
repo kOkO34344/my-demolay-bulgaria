@@ -23,6 +23,7 @@ import type {
   MemberSummary,
   Notification,
   NotificationPreferences,
+  ObligatoryDayEvent,
   OnboardingStatus,
   BroadcastResult,
   Paginated,
@@ -38,6 +39,9 @@ import type {
   SignupOptions,
   SignupResult,
   SignupTicket,
+  TicketQueueCounts,
+  TicketSummary,
+  TicketView,
   SpecialAssignment,
   SyncException,
   SyncJob,
@@ -52,6 +56,7 @@ import type {
   AuthRepository,
   ChapterRepository,
   EventRepository,
+  HelpdeskRepository,
   InvitationRepository,
   MemberRepository,
   NotificationRepository,
@@ -151,6 +156,9 @@ export function createApiEventRepository(api: ApiClient): EventRepository {
     update: (id, input) => api.put<EventView>(`/events/${e(id)}`, input),
     publish: (id) => api.post<EventView>(`/events/${e(id)}/publish`),
     cancel: (id, reason) => api.post<EventView>(`/events/${e(id)}/cancel`, { reason }),
+    setImage: (id, image) => api.put<EventView>(`/events/${e(id)}/image`, image),
+    obligatoryDayEvents: (year) =>
+      api.get<ObligatoryDayEvent[]>('/events/obligatory-days', { year }),
     setParticipantVisibility: (id, participantVisibility) =>
       api.patch<EventView>(`/events/${e(id)}`, { participantVisibility }),
     setCapacity: (id, capacity) => api.patch<EventView>(`/events/${e(id)}`, { capacity }),
@@ -303,6 +311,26 @@ export function createApiOnboardingRepository(api: ApiClient): OnboardingReposit
   };
 }
 
+export function createApiHelpdeskRepository(api: ApiClient): HelpdeskRepository {
+  return {
+    list: (query) =>
+      api.get<TicketSummary[]>('/helpdesk/tickets', {
+        scope: query.scope,
+        status: query.status,
+        category: query.category,
+        q: query.search,
+        limit: query.limit,
+        offset: query.offset,
+      }),
+    get: (id) => api.get<TicketView>(`/helpdesk/tickets/${e(id)}`),
+    create: (input) => api.post<TicketView>('/helpdesk/tickets', input),
+    reply: (id, input) => api.post<TicketView>(`/helpdesk/tickets/${e(id)}/reply`, input),
+    close: (id) => api.post<TicketView>(`/helpdesk/tickets/${e(id)}/close`),
+    reopen: (id) => api.post<TicketView>(`/helpdesk/tickets/${e(id)}/reopen`),
+    queueCounts: () => api.get<TicketQueueCounts>('/helpdesk/queue/counts'),
+  };
+}
+
 export function createApiRepositories(api: ApiClient): Repositories {
   return {
     auth: createApiAuthRepository(api),
@@ -320,5 +348,6 @@ export function createApiRepositories(api: ApiClient): Repositories {
     verifications: createApiVerificationRepository(api),
     invitations: createApiInvitationRepository(api),
     onboarding: createApiOnboardingRepository(api),
+    helpdesk: createApiHelpdeskRepository(api),
   };
 }

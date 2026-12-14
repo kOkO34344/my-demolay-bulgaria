@@ -147,6 +147,9 @@ describe('route table helpers', () => {
     expect(matchAppRoute('/events/new').id).toBe('eventCreate');
     expect(matchAppRoute('/events/e-1').id).toBe('eventDetail');
     expect(matchAppRoute('/events/e-1/attendance').id).toBe('eventAttendance');
+    expect(matchAppRoute('/helpdesk').id).toBe('helpdesk');
+    expect(matchAppRoute('/helpdesk/queue').id).toBe('helpdeskQueue');
+    expect(matchAppRoute('/search').id).toBe('search');
     expect(matchAppRoute('/admin/roles').id).toBe('adminRoles');
     expect(matchAppRoute('/nowhere').id).toBe('notFound');
   });

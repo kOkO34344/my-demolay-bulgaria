@@ -1,0 +1,60 @@
+{
+  "officer": {
+    "title": "Officer Workspace",
+    "description": "What needs your attention in {{chapter}}",
+    "descriptionGeneric": "What needs your attention",
+    "summary_one": "{{count}} thing needs your attention",
+    "summary_other": "{{count}} things need your attention",
+    "caughtUp": "You are all caught up",
+    "noCards": {
+      "title": "Nothing to show here yet",
+      "description": "Your access does not open any workspace card. You can still start an action from the links above."
+    },
+    "quick": {
+      "label": "Quick actions",
+      "newPost": "New post",
+      "newEvent": "New event",
+      "addDocument": "Add a document",
+      "invite": "Invite someone",
+      "roster": "Open roster",
+      "helpdesk": "Helpdesk queue"
+    },
+    "cards": {
+      "awaitingReview": "Awaiting my review",
+      "attendance": "Attendance to record",
+      "draftEvents": "Draft events to publish",
+      "myDraftEvents": "My draft events",
+      "newAccounts": "New accounts to verify",
+      "resourcesReview": "Documents needing review",
+      "invitations": "Invitations pending",
+      "helpdesk": "Helpdesk",
+      "myPosts": "My posts",
+      "chapter": "Chapter at a glance"
+    },
+    "card": {
+      "waiting_one": "{{count}} waiting",
+      "waiting_other": "{{count}} waiting",
+      "empty": "Nothing waiting",
+      "seeAll": "See all {{count}}",
+      "openQueue": "Open the queue"
+    },
+    "helpdesk": {
+      "open_one": "{{count}} open ticket",
+      "open_other": "{{count}} open tickets",
+      "answered_one": "{{count}} answered ticket",
+      "answered_other": "{{count}} answered tickets"
+    },
+    "reasons": {
+      "submittedForReview": "Submitted for your review",
+      "publicSignOff": "Needs public sign-off",
+      "returned": "Returned for changes",
+      "draft": "Draft",
+      "submitted": "Submitted, waiting for review",
+      "readyToPublish": "Ready to publish",
+      "attendance": "Attendance not recorded, {{date}}",
+      "verify": "Waiting for verification",
+      "invitationPending": "Invitation pending",
+      "translationReview": "Translation needs review"
+    }
+  }
+}

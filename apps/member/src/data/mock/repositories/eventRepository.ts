@@ -1,12 +1,10 @@
 import {
   can,
-  canCancelEvent,
   canCreateEvent,
-  canManageAttendance,
-  canManageEvent,
-  canPublishEvent,
+  canPublishNewEvent,
   canViewAttendance,
   canViewEvent,
+  eventTarget,
 } from '@/auth/policy';
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@/data/errors';
 import type { EventRepository } from '@/data/repositories';
@@ -29,6 +27,7 @@ import {
   cancelEventSchema,
   capacitySchema,
   eventCreateSchema,
+  eventImageSchema,
   eventInputSchema,
   eventNoteSchema,
   eventReadyIssues,
@@ -47,11 +46,12 @@ import {
   type EventView,
   type ID,
   type MessageParam,
+  type ObligatoryDayEvent,
   type Participant,
   type RSVP,
   type Subject,
 } from '@/domain';
-import { toSofiaMonthKey } from '@/i18n/format';
+import { toSofiaDateKey, toSofiaMonthKey } from '@/i18n/format';
 import { vmsg } from '@/i18n/validation';
 import { clock } from '@/lib/clock';
 import { createId } from '@/lib/ids';
@@ -84,6 +84,49 @@ function rsvpsOf(eventId: ID): RSVP[] {
   return db.find('rsvps', (r) => r.eventId === eventId);
 }
 
+/** `event.update` on the event's scope (the UI predicate `canManageEvent` also folds in "not cancelled"). */
+function mayUpdate(subject: Subject, event: Event): boolean {
+  return can(subject, 'event.update', eventTarget(event));
+}
+
+/** Wrong-state commands are conflicts (`PT409`), raised after the permission check. */
+function assertNotCancelled(event: Event): void {
+  if (event.status === 'cancelled') throw new ConflictError('eventsDb.errors.invalidTransition');
+}
+
+function invalidTransition(): never {
+  throw new ConflictError('eventsDb.errors.invalidTransition');
+}
+
+/** What changed between two versions of an event, by M3 field group. */
+function changedFields(before: Event, after: Event): { fields: string[]; material: boolean } {
+  const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+  const t = (e: Event, key: 'title' | 'summary' | 'description') => [
+    e.translations.en?.[key] ?? '',
+    e.translations.bg?.[key] ?? '',
+  ];
+  const timing = !same([before.startsAt, before.endsAt], [after.startsAt, after.endsAt]);
+  const deadline = before.registrationDeadline !== after.registrationDeadline;
+  const location = !same(before.location, after.location);
+  const scope = before.scope !== after.scope || before.chapterId !== after.chapterId;
+  const fields = [
+    ...(!same(t(before, 'title'), t(after, 'title')) ? ['title'] : []),
+    ...(!same(t(before, 'summary'), t(after, 'summary')) ? ['summary'] : []),
+    ...(!same(t(before, 'description'), t(after, 'description')) ? ['description'] : []),
+    ...(before.category !== after.category ? ['category'] : []),
+    ...(timing ? ['schedule'] : []),
+    ...(deadline ? ['registrationDeadline'] : []),
+    ...(location ? ['location'] : []),
+    ...(scope ? ['scope'] : []),
+    ...(before.capacity !== after.capacity ? ['capacity'] : []),
+    ...(before.participantVisibility !== after.participantVisibility
+      ? ['participantVisibility']
+      : []),
+    ...(before.obligatoryDay !== after.obligatoryDay ? ['obligatoryDay'] : []),
+  ];
+  return { fields, material: timing || deadline || location || scope };
+}
+
 function assertChapterExists(chapterId: ID | null): void {
   if (chapterId && !db.get('chapters', chapterId)) {
     throw new ValidationError({ chapterId: 'messages.validation.unknownChapter' });
@@ -97,6 +140,7 @@ function auditEvent(
   key: string,
   params: Record<string, MessageParam> = {},
   metadata: Record<string, AuditMetadataValue> = {},
+  includeStatus = true,
 ): void {
   appendAudit(subject, {
     action,
@@ -107,7 +151,7 @@ function auditEvent(
       title: titleWithFallback(event.translations),
       ...params,
     }),
-    metadata: { status: event.status, ...metadata },
+    metadata: includeStatus ? { status: event.status, ...metadata } : metadata,
   });
 }
 
@@ -164,17 +208,25 @@ function assertReadyToPublish(event: Pick<Event, 'translations' | 'location'>): 
   assertNoFieldErrors(eventReadyIssues(event));
 }
 
+/** Member types on the chapter roster fallback of an attendance sheet (parents are excluded). */
+const ATTENDEE_MEMBER_TYPES: ReadonlySet<string> = new Set(['active', 'senior', 'advisor']);
+
 function eligibleAttendees(event: Event): ID[] {
   const ids = new Set<ID>();
   if (event.chapterId) {
-    const activeIds = new Set(db.find('users', (u) => u.status === 'active').map((u) => u.id));
-    db.find('members', (m) => m.chapterId === event.chapterId && activeIds.has(m.userId)).forEach(
-      (m) => ids.add(m.userId),
-    );
+    db.find('members', (m) => m.chapterId === event.chapterId).forEach((m) => ids.add(m.userId));
   }
   rsvpsOf(event.id).forEach((r) => ids.add(r.userId));
   db.find('attendance', (a) => a.eventId === event.id).forEach((a) => ids.add(a.userId));
-  return [...ids].filter((id) => !!db.get('members', id));
+  // The same predicate for every source (internal.event_eligible_attendees).
+  return [...ids].filter((id) => {
+    const member = db.get('members', id);
+    return (
+      !!member &&
+      ATTENDEE_MEMBER_TYPES.has(member.memberType) &&
+      db.get('users', id)?.status === 'active'
+    );
+  });
 }
 
 function attendanceSheet(event: Event): AttendanceEntry[] {
@@ -303,7 +355,6 @@ export function createMockEventRepository(): EventRepository {
               e.translations.bg?.title,
               e.translations.en?.summary,
               e.translations.bg?.summary,
-              e.location.name,
             ),
           )
           .sort((a, b) =>
@@ -327,6 +378,9 @@ export function createMockEventRepository(): EventRepository {
         assertChapterExists(data.chapterId);
         if (!canCreateEvent(subject, { scope: data.scope, chapterId: data.chapterId })) {
           throw new ForbiddenError('permission_denied', 'event.create');
+        }
+        if (data.publish && !canPublishNewEvent(subject, data)) {
+          throw new ForbiddenError('permission_denied', 'event.approve');
         }
         const translations = translationsOf(data);
         if (data.publish) assertReadyToPublish({ translations, location: data.location });
@@ -355,11 +409,12 @@ export function createMockEventRepository(): EventRepository {
           capacity: data.capacity,
           registrationDeadline: data.registrationDeadline,
           participantVisibility: data.participantVisibility,
+          obligatoryDay: data.obligatoryDay ?? null,
           notes: [],
           cancelledReason: null,
           cancelledAt: null,
           publishedAt: data.publish ? now : null,
-          imageUrl: data.imageUrl,
+          imageUrl: null,
           createdBy: subject.userId,
           createdAt: now,
           updatedAt: now,
@@ -379,14 +434,21 @@ export function createMockEventRepository(): EventRepository {
       mockCall((): EventView => {
         const subject = requireSubject();
         const event = visibleEvent(subject, eventId);
-        if (event.status === 'cancelled') throw new ForbiddenError('invalid_transition');
-        if (!canManageEvent(subject, event))
+        if (!mayUpdate(subject, event))
           throw new ForbiddenError('permission_denied', 'event.update');
+        assertNotCancelled(event);
         const data = validateInput(eventInputSchema, input);
         assertChapterExists(data.chapterId);
         const moved = data.scope !== event.scope || data.chapterId !== event.chapterId;
         if (moved && !canCreateEvent(subject, { scope: data.scope, chapterId: data.chapterId })) {
           throw new ForbiddenError('permission_denied', 'event.create');
+        }
+        if (
+          moved &&
+          (event.notes.length > 0 ||
+            db.find('attendance', (a) => a.eventId === event.id).length > 0)
+        ) {
+          throw new ConflictError('eventsDb.errors.moveBlocked');
         }
         const translations = translationsOf(data);
         if (event.status === 'published')
@@ -419,12 +481,21 @@ export function createMockEventRepository(): EventRepository {
           capacity: data.capacity,
           registrationDeadline: data.registrationDeadline,
           participantVisibility: data.participantVisibility,
-          imageUrl: data.imageUrl,
+          obligatoryDay:
+            data.obligatoryDay === undefined ? event.obligatoryDay : data.obligatoryDay,
           updatedAt: clock.nowIso(),
         };
+        const change = changedFields(event, updated);
         db.transaction(() => {
           db.upsert('events', updated);
-          auditEvent(subject, 'event.updated', updated, 'eventUpdated');
+          auditEvent(
+            subject,
+            'event.updated',
+            updated,
+            'eventUpdated',
+            {},
+            { fields: change.fields.join(',') },
+          );
           if (updated.capacity !== event.capacity) {
             auditEvent(
               subject,
@@ -440,7 +511,7 @@ export function createMockEventRepository(): EventRepository {
               visibility: participantVisibilityLabel(updated.participantVisibility),
             });
           }
-          if (updated.status === 'published') {
+          if (updated.status === 'published' && change.material) {
             notifyUsers(interestedIn(updated.id), {
               category: 'events',
               title: msg('messages.notifications.eventUpdated.title', {
@@ -459,9 +530,9 @@ export function createMockEventRepository(): EventRepository {
       mockCall((): EventView => {
         const subject = requireSubject();
         const event = visibleEvent(subject, eventId);
-        if (event.status !== 'draft') throw new ForbiddenError('invalid_transition');
-        if (!canPublishEvent(subject, event))
+        if (!can(subject, 'event.approve', eventTarget(event)))
           throw new ForbiddenError('permission_denied', 'event.approve');
+        if (event.status !== 'draft') invalidTransition();
         assertReadyToPublish(event);
         const now = clock.nowIso();
         const published: Event = {
@@ -482,9 +553,9 @@ export function createMockEventRepository(): EventRepository {
       mockCall((): EventView => {
         const subject = requireSubject();
         const event = visibleEvent(subject, eventId);
-        if (event.status !== 'published') throw new ForbiddenError('invalid_transition');
-        if (!canCancelEvent(subject, event))
+        if (!can(subject, 'event.cancel', eventTarget(event)))
           throw new ForbiddenError('permission_denied', 'event.cancel');
+        if (event.status !== 'published') invalidTransition();
         const data = validateInput(cancelEventSchema, { reason });
         const now = clock.nowIso();
         const cancelled: Event = {
@@ -516,8 +587,9 @@ export function createMockEventRepository(): EventRepository {
       mockCall((): EventView => {
         const subject = requireSubject();
         const event = visibleEvent(subject, eventId);
-        if (!canManageEvent(subject, event))
+        if (!mayUpdate(subject, event))
           throw new ForbiddenError('permission_denied', 'event.update');
+        assertNotCancelled(event);
         const value = validateInput(
           z.enum(PARTICIPANT_VISIBILITIES, { error: 'validation.selectOption' }),
           visibility,
@@ -541,8 +613,9 @@ export function createMockEventRepository(): EventRepository {
       mockCall((): EventView => {
         const subject = requireSubject();
         const event = visibleEvent(subject, eventId);
-        if (!canManageEvent(subject, event))
+        if (!mayUpdate(subject, event))
           throw new ForbiddenError('permission_denied', 'event.update');
+        assertNotCancelled(event);
         const value = validateInput(z.object({ capacity: capacitySchema }), { capacity }).capacity;
         const going = countGoing(rsvpsOf(event.id));
         if (value !== null && value < going) {
@@ -647,17 +720,20 @@ export function createMockEventRepository(): EventRepository {
       mockCall((): AttendanceEntry[] => {
         const subject = requireSubject();
         const event = visibleEvent(subject, eventId);
-        if (event.status !== 'published') throw new ForbiddenError('invalid_transition');
-        if (!canManageAttendance(subject, event)) {
+        if (!can(subject, 'attendance.manage', eventTarget(event))) {
           throw new ForbiddenError('permission_denied', 'attendance.manage');
         }
+        if (event.status !== 'published') invalidTransition();
         if (!canRecordAttendanceAt(event, clock.now())) {
           throw new ConflictError('messages.errors.attendanceNotStarted');
         }
         const data = validateInput(attendanceRecordsSchema, records);
         const eligible = new Set(eligibleAttendees(event));
         if (data.some((r) => !eligible.has(r.userId))) {
-          throw new ValidationError({}, 'messages.errors.attendanceNotEligible');
+          throw new ValidationError(
+            { records: 'messages.errors.attendanceNotEligible' },
+            'messages.errors.attendanceNotEligible',
+          );
         }
         const recordedAt = clock.nowIso();
         db.transaction(() => {
@@ -681,19 +757,66 @@ export function createMockEventRepository(): EventRepository {
             {
               count: data.length,
               present: data.filter((r) => r.status === 'present').length,
+              absent: data.filter((r) => r.status === 'absent').length,
+              excused: data.filter((r) => r.status === 'excused').length,
             },
+            false,
           );
         });
         return attendanceSheet(event);
+      }),
+
+    setImage: (eventId, image) =>
+      mockCall((): EventView => {
+        const subject = requireSubject();
+        const event = visibleEvent(subject, eventId);
+        if (!mayUpdate(subject, event))
+          throw new ForbiddenError('permission_denied', 'event.update');
+        assertNotCancelled(event);
+        const src = image === null ? null : validateInput(eventImageSchema, image).src;
+        const updated: Event = { ...event, imageUrl: src, updatedAt: clock.nowIso() };
+        db.transaction(() => {
+          db.upsert('events', updated);
+          auditEvent(subject, 'event.updated', updated, 'eventUpdated', {}, { fields: 'image' });
+        });
+        return toEventView(updated, subject);
+      }),
+
+    obligatoryDayEvents: (year) =>
+      mockCall((): ObligatoryDayEvent[] => {
+        const subject = requireSubject();
+        if (!Number.isInteger(year) || year < 2000 || year > 2100) {
+          throw new ValidationError({ year: 'validation.invalid' });
+        }
+        const now = clock.now();
+        return db
+          .list('events')
+          .filter((e) => canViewEvent(subject, e, now))
+          .filter((e) => e.status === 'published' && e.obligatoryDay !== null)
+          .filter((e) => Number(toSofiaDateKey(e.startsAt).slice(0, 4)) === year)
+          .sort((a, b) => a.startsAt.localeCompare(b.startsAt))
+          .map((e): ObligatoryDayEvent => {
+            const en = e.translations.en?.title ?? e.translations.bg?.title ?? '';
+            const bg = e.translations.bg?.title ?? e.translations.en?.title ?? '';
+            return {
+              eventId: e.id,
+              chapterId: e.chapterId,
+              scope: e.scope,
+              day: e.obligatoryDay as NonNullable<Event['obligatoryDay']>,
+              title: { en, bg },
+              startsAt: e.startsAt,
+              endsAt: e.endsAt,
+            };
+          });
       }),
 
     addNote: (eventId, body) =>
       mockCall((): EventNote => {
         const subject = requireSubject();
         const event = visibleEvent(subject, eventId);
-        if (!canManageEvent(subject, event)) {
+        if (!mayUpdate(subject, event))
           throw new ForbiddenError('permission_denied', 'event.update');
-        }
+        assertNotCancelled(event);
         const data = validateInput(eventNoteSchema, { body });
         const note: EventNote = {
           id: createId('note'),
@@ -715,7 +838,7 @@ export function createMockEventRepository(): EventRepository {
       mockCall((): CalendarExport => {
         const subject = requireSubject();
         const event = visibleEvent(subject, eventId);
-        if (event.status === 'draft') throw new ForbiddenError('invalid_transition');
+        if (event.status === 'draft') invalidTransition();
         return buildCalendar(event);
       }),
   };

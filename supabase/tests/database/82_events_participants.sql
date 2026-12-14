@@ -82,7 +82,7 @@ select ok(not exists (select 1 from jsonb_array_elements(tests.rows_as('u-s12', 
 
 -- exact keys
 select is(tests.keys(pg_temp.get('u-s12', 2)), array['cancelledAt', 'cancelledReason', 'capacity', 'category', 'chapterId', 'chapterName', 'createdAt', 'createdBy', 'endsAt',
-  'id', 'imageUrl', 'location', 'myRsvp', 'notes', 'organizer', 'organizerId', 'participantVisibility', 'publishedAt', 'registrationDeadline', 'scope', 'startsAt', 'status',
+  'id', 'imageUrl', 'location', 'myRsvp', 'notes', 'obligatoryDay', 'organizer', 'organizerId', 'participantVisibility', 'publishedAt', 'registrationDeadline', 'scope', 'startsAt', 'status',
   'totals', 'translations', 'translationStatus', 'updatedAt'], 'get_event has exactly the EventView keys');
 select is(tests.keys(tests.rows_as('u-member', $q$ select public.list_events('{}') as l $q$) -> 0 -> 'l' -> 'items' -> 0),
   tests.keys(pg_temp.get('u-s12', 2)), 'list_events items have the same keys as get_event');

@@ -79,8 +79,9 @@ export const MATRIX: MatrixRow[] = [
     cells: ['Y', '', '', '', '', '', '', '', '', '', '', '', '', ''] },
   { capability: 'Raise a helpdesk ticket', permissions: ['helpdesk.create'], target: 'self',
     cells: ['Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y'] },
+  // Deviation from the imported matrix (docs/DECISIONS.md, decision 22): exec_director and nat_coord answer too.
   { capability: 'Answer helpdesk tickets', permissions: ['helpdesk.answer'], target: 'chapter',
-    cells: ['Y', '', '', '', '', '', '', '', '', '', '', '', '', ''] },
+    cells: ['Y', 'Y', '', '', 'Y', '', '', '', '', '', '', '', '', ''] },
 ];
 
 export const columnSubject = (column: Column): Subject =>

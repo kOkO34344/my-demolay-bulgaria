@@ -332,6 +332,9 @@
     "chapterShort": "Обител",
     "resources": "Ресурси",
     "notifications": "Известия",
+    "helpdesk": "Помощ",
+    "helpdeskQueue": "Заявки към помощния център",
+    "search": "Търсене",
     "profile": "Профил",
     "settings": "Настройки",
     "more": "Още",
@@ -784,6 +787,15 @@
     "members": "Видими за членовете",
     "organizers": "Само за организаторите и ръководството"
   },
+  "obligatoryDayNames": {
+    "frank_land": "Ден в памет на Франк С. Ленд",
+    "comfort": "Ден на комфорта",
+    "patriots": "Ден на патриотите",
+    "devotional": "Ден на предаността",
+    "educational": "Ден на образованието",
+    "parents": "Ден на родителите",
+    "government": "Ден на моето правителство"
+  },
   "accountStatus": {
     "active": "Активен",
     "suspended": "Временно спрян",
@@ -862,7 +874,8 @@
     "notification": "Известие",
     "message": "Лично съобщение",
     "translation": "Превод",
-    "invitation": "Покана"
+    "invitation": "Покана",
+    "ticket": "Заявка към помощния център"
   },
   "auditActions": {
     "auth": {
@@ -936,6 +949,13 @@
     "translation": {
       "updated": "Обновен превод",
       "reviewed": "Прегледан превод"
+    },
+    "helpdesk": {
+      "ticket_created": "Изпратена заявка към помощния център",
+      "ticket_replied": "Отговор по заявка към помощния център",
+      "ticket_closed": "Затворена заявка към помощния център",
+      "ticket_reopened": "Отворена отново заявка към помощния център",
+      "ticket_viewed": "Прегледана чужда заявка към помощния център"
     },
     "demo": {
       "role_switched": "Сменена демо роля",

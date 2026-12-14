@@ -91,6 +91,18 @@ describe('seed data', () => {
     expect(buildSeedState(NOW)).toEqual(state);
   });
 
+  it('seeds four helpdesk tickets and nothing that touches notifications or the audit log', () => {
+    expect(values(c.tickets)).toHaveLength(4);
+    expect(values(c.ticketMessages)).toHaveLength(7);
+    expect(
+      values(c.tickets)
+        .map((ticket) => ticket.status)
+        .sort(),
+    ).toEqual(['answered', 'closed', 'open', 'open']);
+    expect(values(c.notifications).filter((n) => n.link?.entityType === 'ticket')).toEqual([]);
+    expect(values(c.auditLog).filter((e) => e.entityType === 'ticket')).toEqual([]);
+  });
+
   it('meets the documented minimums', () => {
     expect(values(c.chapters)).toHaveLength(5);
     expect(values(c.members).length).toBeGreaterThanOrEqual(26);

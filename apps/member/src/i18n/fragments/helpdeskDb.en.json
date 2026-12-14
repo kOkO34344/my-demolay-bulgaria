@@ -1,0 +1,38 @@
+{
+  "helpdeskDb": {
+    "errors": {
+      "tooManyOpen": "You already have 5 tickets waiting. Close one before raising or reopening another.",
+      "invalidTransition": "This ticket can't be changed in its current state.",
+      "threadFull": "This conversation has reached its limit of 50 messages. Close the ticket and raise a new one."
+    },
+    "audit": {
+      "created": "A helpdesk ticket was raised.",
+      "replied": "A helpdesk ticket was answered or followed up.",
+      "closed": "A helpdesk ticket was closed.",
+      "reopened": "A helpdesk ticket was reopened.",
+      "viewed": "Another person's helpdesk ticket was read."
+    },
+    "notifications": {
+      "newTicket": {
+        "title": "A new helpdesk ticket is waiting",
+        "body": "Open the queue to read and answer it."
+      },
+      "staffReplied": {
+        "title": "Your helpdesk ticket has an answer",
+        "body": "Open the ticket to read it and reply."
+      },
+      "requesterReplied": {
+        "title": "A helpdesk ticket has a new message",
+        "body": "Open the queue to read and answer it."
+      },
+      "closed": {
+        "title": "Your helpdesk ticket was closed",
+        "body": "You can reopen it from the ticket if you still need help."
+      },
+      "reopened": {
+        "title": "A helpdesk ticket was reopened",
+        "body": "Open the ticket to read it."
+      }
+    }
+  }
+}

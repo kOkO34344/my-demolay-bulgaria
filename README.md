@@ -23,7 +23,7 @@ Phase 1 (identity and content). "Backend" is the mock repository layer in `src/d
 | Roles and permissions | Done: member types plus national and chapter roles (zero or more per person), enforced in `src/auth` and pinned to the matrix by `src/auth/policy.test.ts` | Navigation and route guards; role administration screens not yet |
 | Home | n/a | Done: greeting, key dates, latest news |
 | Feed with approval flow | Done: draft → submitted → published, audiences national, Europe, chapter and several chapters, photos, public news page request with adult sign-off for authors under 18 | Done: feed (with a Europe filter), post page with photos, `/content` (to review, my posts, all posts) and the editor at `/content/new` and `/content/<id>/edit` |
-| Calendar | Done: events with RSVP and attendance | Reading and RSVP done (list, event, add to calendar). Editor and attendance sheet not yet |
+| Calendar | Done: events with RSVP, attendance (active members only, parents never), the obligatory-day tag and its yearly progress read | Done: list with drafts tab, event, add to calendar, the editor at `/events/new` and `/events/<id>/edit`, the attendance sheet at `/events/<id>/attendance` (mark the rest absent), and the seven obligatory days with each chapter's progress and a national overview |
 | Documents and rituals | Done: resources by category, with rituals restricted (national uploaders only), atomic download count, ritual downloads audited | Done: `/resources` (library by category, filters in the URL, add, edit, archive and restore for uploaders) |
 | Member directory and chapter pages | Done: staff-only roster, directory without contact details, reduced chapter summaries for members | Done: `/chapter` (My Chapter, leaders, directory, chapter switcher for national roles) and `/members` (roster, member drawer, audited status changes) |
 | Administration console and audit log | Done | Not yet |
@@ -31,7 +31,9 @@ Phase 1 (identity and content). "Backend" is the mock repository layer in `src/d
 | Signup, verification queue, consent capture | Done: email and phone codes (simulated), consents with version and time, automatic checks, approve or reject with audit | Done: `/signup` and `/verification` |
 | Invitations by administrators and officers | Done: link instead of email code, pre-approved when the inviter may approve accounts | Done: `/invitations` and `/invite/<token>` |
 | Onboarding questionnaire | Done: questions by member type, age band from date of birth, totals for planners | Done: `/onboarding` after first sign-in, Home reminder, audience panel on Events for planners |
-| Helpdesk | Not yet. Permission exists | Not yet |
+| Helpdesk | Done: tickets with a thread, five open per person, audited staff reads, no ticket text in notifications or the audit log; database tables and RPCs in `supabase/` | Done: `/helpdesk` for everyone and `/helpdesk/queue` for the system administrators, the Executive Director and the National Coordinator |
+| Officer workspace | n/a (built on the existing reads) | Done: `/workspace`, cards gated by permission (review, drafts, attendance to record, accounts, invitations, documents, helpdesk) |
+| Global search | n/a (composed from the existing reads) | Done: `/search` from the header and the More page: news, events, documents, and people (the roster for staff who may open it, otherwise the directory) |
 | Public website | Not yet. Separate project scope; see DECISIONS.md 2026-09-22 | Not yet |
 
 Pages that are not built yet show a "being built" placeholder.
@@ -108,7 +110,7 @@ Demo mode (`VITE_DEMO_MODE=true`, the default) shows sign-in cards on the login 
 | `officer.demo` | `Demo!Officer2026` | Chapter Secretary, Sofia |
 | `advisor.demo` | `Demo!Advisor2026` | Chapter Chairman, Sofia |
 | `treasurer.demo` | `Demo!Treasurer2026` | Chapter Treasurer, Sofia |
-| `national.officer.demo` | `Demo!National2026` | National Coordinator |
+| `national.officer.demo` | `Demo!National2026` | National Coordinator (also answers helpdesk tickets) |
 | `admin.demo` | `Demo!Admin2026` | National Representative and system administrator |
 
 The role switcher lets any signed-in demo account act as one of these personas.

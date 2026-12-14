@@ -23,6 +23,8 @@ import type {
   SyncException,
   SyncJob,
   SyncResult,
+  TicketMessage,
+  TicketSummary,
   User,
 } from '@/domain';
 
@@ -30,7 +32,7 @@ import type {
  * Bump whenever the seed data or record shapes change: stale sessionStorage snapshots with a
  * different version are discarded and re-seeded on next load.
  */
-export const SCHEMA_VERSION = 6;
+export const SCHEMA_VERSION = 7;
 
 /** Server-side member record (public profile + restricted fields). Never returned to the UI as-is. */
 export interface MemberRecord extends MemberProfile {
@@ -72,6 +74,11 @@ export interface SyncResultRecord extends SyncResult {
   id: ID;
 }
 
+/** A helpdesk ticket as stored: the requester is an id, the summary fields are derived. */
+export type TicketRecord = Omit<TicketSummary, 'requester' | 'messageCount' | 'lastSide'> & {
+  requesterId: ID;
+};
+
 /** Every collection: records keyed by id. */
 export interface DatabaseCollections {
   users: Record<ID, User>;
@@ -96,6 +103,8 @@ export interface DatabaseCollections {
   signupRequests: Record<ID, SignupRequest>;
   invitations: Record<ID, Invitation>;
   onboarding: Record<ID, OnboardingRecord>;
+  tickets: Record<ID, TicketRecord>;
+  ticketMessages: Record<ID, TicketMessage>;
 }
 
 export type CollectionName = keyof DatabaseCollections;
@@ -124,6 +133,8 @@ export const COLLECTION_NAMES: CollectionName[] = [
   'signupRequests',
   'invitations',
   'onboarding',
+  'tickets',
+  'ticketMessages',
 ];
 
 export interface SessionRecord {
@@ -201,6 +212,8 @@ export function emptyCollections(): DatabaseCollections {
     signupRequests: {},
     invitations: {},
     onboarding: {},
+    tickets: {},
+    ticketMessages: {},
   };
 }
 

@@ -5,10 +5,12 @@ import type {
   AttendanceEntry,
   AttendanceInput,
   EventCreateInput,
+  EventImageInput,
   EventInput,
   EventListQuery,
   EventView,
   ID,
+  ObligatoryDayEvent,
   Participant,
   ParticipantTotals,
   ParticipantVisibility,
@@ -88,6 +90,15 @@ export function useAttendance(
   });
 }
 
+/** Obligatory-day events of a Sofia calendar year. Key: events.obligatoryDayEvents(year) */
+export function useObligatoryDayEvents(year: number, options?: QueryOptions<ObligatoryDayEvent[]>) {
+  return useQuery({
+    queryKey: queryKeys.events.obligatoryDayEvents(year),
+    queryFn: () => repositories.events.obligatoryDayEvents(year),
+    ...options,
+  });
+}
+
 function onEventChanged(client: QueryClient, event: EventView): Promise<void> {
   client.setQueryData(queryKeys.events.detail(event.id), event);
   return invalidateDomains(client, [
@@ -115,6 +126,10 @@ export const usePublishEvent = () =>
 export const useCancelEvent = () =>
   useEventCommand(({ eventId, reason }: { eventId: ID; reason: string }) =>
     repositories.events.cancel(eventId, reason),
+  );
+export const useSetEventImage = () =>
+  useEventCommand(({ eventId, image }: { eventId: ID; image: EventImageInput | null }) =>
+    repositories.events.setImage(eventId, image),
   );
 export const useSetParticipantVisibility = () =>
   useEventCommand(({ eventId, visibility }: { eventId: ID; visibility: ParticipantVisibility }) =>
@@ -158,7 +173,7 @@ export function useRecordAttendance() {
       repositories.events.recordAttendance(eventId, records),
     onSuccess: (entries, { eventId }) => {
       client.setQueryData(queryKeys.events.attendance(eventId), entries);
-      return invalidateDomains(client, ['audit']);
+      return invalidateDomains(client, ['events', 'notifications', 'audit']);
     },
   });
 }

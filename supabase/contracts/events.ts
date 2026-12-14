@@ -26,6 +26,7 @@ export const EVENT_VIEW_FIELDS = [
   'organizerId',
   'capacity',
   'participantVisibility',
+  'obligatoryDay',
   'notes',
   'cancelledReason',
   'cancelledAt',
@@ -49,6 +50,15 @@ export const EVENT_TOTALS_FIELDS = [
 ] as const;
 export const EVENT_PARTICIPANT_FIELDS = ['person', 'chapterId', 'status', 'respondedAt'] as const;
 export const EVENT_ATTENDANCE_SHEET_FIELDS = ['person', 'chapterId', 'rsvp', 'record'] as const;
+export const OBLIGATORY_DAY_EVENT_FIELDS = [
+  'eventId',
+  'chapterId',
+  'scope',
+  'day',
+  'title',
+  'startsAt',
+  'endsAt',
+] as const;
 export const EVENT_NOTE_FIELDS = ['id', 'authorId', 'body', 'createdAt'] as const;
 
 const id = z.string().regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
@@ -61,6 +71,15 @@ const translationText = z.strictObject({
 });
 const translationStatus = z.enum(['missing', 'needs_review', 'reviewed']);
 const rsvpStatus = z.enum(['going', 'maybe', 'not_going']);
+const obligatoryDay = z.enum([
+  'frank_land',
+  'comfort',
+  'patriots',
+  'devotional',
+  'educational',
+  'parents',
+  'government',
+]);
 
 export const eventTotalsSchema = z.strictObject({
   going: z.number().int(),
@@ -110,6 +129,7 @@ export const eventViewSchema = z.strictObject({
   organizerId: id,
   capacity: z.number().int().nullable(),
   participantVisibility: z.enum(['members', 'organizers']),
+  obligatoryDay: obligatoryDay.nullable(),
   notes: z.array(eventNoteSchema),
   cancelledReason: z.string().nullable(),
   cancelledAt: isoDateTime.nullable(),
@@ -152,4 +172,18 @@ export const eventAttendanceRowSchema = z.strictObject({
       recordedAt: isoDateTime,
     })
     .nullable(),
+});
+
+/** `obligatory_day_events(p_year)`: `{ items }` of the app's `ObligatoryDayEvent` (the adapter unwraps it). */
+export const obligatoryDayEventSchema = z.strictObject({
+  eventId: id,
+  chapterId: id.nullable(),
+  scope: z.enum(['national', 'chapter']),
+  day: obligatoryDay,
+  title: localized,
+  startsAt: isoDateTime,
+  endsAt: isoDateTime,
+});
+export const obligatoryDayEventListSchema = z.strictObject({
+  items: z.array(obligatoryDayEventSchema),
 });

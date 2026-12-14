@@ -26,6 +26,7 @@ import {
   canManageMember,
   canPayFor,
   canPublishEvent,
+  canPublishNewEvent,
   canRsvp,
   canVerifyAccount,
   canViewAnnouncement,
@@ -529,6 +530,7 @@ function event(overrides: Partial<Event> = {}): Event {
     capacity: 30,
     registrationDeadline: null,
     participantVisibility: 'organizers',
+    obligatoryDay: null,
     notes: [],
     cancelledReason: null,
     cancelledAt: null,
@@ -562,6 +564,28 @@ describe('events', () => {
     expect(canRsvp(S.active_member, event({ chapterId: 'ch-4' }), NOW)).toBe(false);
     expect(canRsvp(S.active_member, event({ scope: 'national', chapterId: null }), NOW)).toBe(true);
     expect(canRsvp(S.parent, event(), NOW)).toBe(false);
+  });
+});
+
+describe('canPublishNewEvent (publishing straight from the editor)', () => {
+  const chapter = { scope: 'chapter', chapterId: 'ch-1' } as const;
+  const national = { scope: 'national', chapterId: null } as const;
+
+  it('the Chairman publishes chapter events but not national ones', () => {
+    expect(canPublishNewEvent(S.chapter_chairman, chapter, NOW)).toBe(true);
+    expect(canPublishNewEvent(S.chapter_chairman, national, NOW)).toBe(false);
+  });
+
+  it('the Master Councillor and the Secretary cannot publish', () => {
+    expect(canPublishNewEvent(roleSubject('ch_mc'), chapter, NOW)).toBe(false);
+    expect(canPublishNewEvent(S.chapter_secretary, chapter, NOW)).toBe(false);
+  });
+
+  it('the national coordinator and the system administrator publish anywhere', () => {
+    for (const subject of [S.national_coordinator, S.sysadmin]) {
+      expect(canPublishNewEvent(subject, national, NOW)).toBe(true);
+      expect(canPublishNewEvent(subject, chapter, NOW)).toBe(true);
+    }
   });
 });
 
@@ -650,20 +674,29 @@ describe('navigation visibility per persona', () => {
   const BASE = ['home', 'news', 'events', 'chapter', 'resources', 'notifications'];
 
   it.each<[DemoPersonaId, string[]]>([
-    ['active_member', [...BASE, 'profile']],
-    ['parent', ['home', 'news', 'events', 'resources', 'notifications', 'profile']],
+    ['active_member', [...BASE, 'helpdesk', 'profile']],
+    ['parent', ['home', 'news', 'events', 'resources', 'notifications', 'helpdesk', 'profile']],
     [
       'chapter_secretary',
-      [...BASE, 'officerWorkspace', 'content', 'members', 'invitations', 'profile'],
+      [...BASE, 'officerWorkspace', 'content', 'members', 'invitations', 'helpdesk', 'profile'],
     ],
     [
       'chapter_chairman',
-      [...BASE, 'officerWorkspace', 'content', 'members', 'invitations', 'profile'],
+      [...BASE, 'officerWorkspace', 'content', 'members', 'invitations', 'helpdesk', 'profile'],
     ],
-    ['chapter_treasurer', [...BASE, 'profile']],
+    ['chapter_treasurer', [...BASE, 'helpdesk', 'profile']],
     [
       'national_coordinator',
-      [...BASE, 'officerWorkspace', 'content', 'invitations', 'verification', 'profile'],
+      [
+        ...BASE,
+        'officerWorkspace',
+        'content',
+        'invitations',
+        'verification',
+        'helpdeskQueue',
+        'helpdesk',
+        'profile',
+      ],
     ],
     [
       'sysadmin',
@@ -674,7 +707,9 @@ describe('navigation visibility per persona', () => {
         'members',
         'invitations',
         'verification',
+        'helpdeskQueue',
         'admin',
+        'helpdesk',
         'profile',
       ],
     ],

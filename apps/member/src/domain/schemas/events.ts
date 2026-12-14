@@ -4,6 +4,7 @@ import {
   ATTENDANCE_STATUSES,
   EVENT_CATEGORIES,
   EVENT_SCOPES,
+  OBLIGATORY_DAY_IDS,
   PARTICIPANT_VISIBILITIES,
   RSVP_STATUSES,
 } from '@/domain';
@@ -13,7 +14,6 @@ import { vmsg } from '@/i18n/validation';
 import {
   LIMITS,
   idSchema,
-  imageUrlSchema,
   isoDateTimeSchema,
   optionalLocalizedTextSchema,
   optionalText,
@@ -74,7 +74,10 @@ const eventFields = {
   capacity: capacitySchema,
   registrationDeadline: isoDateTimeSchema.nullable(),
   participantVisibility: z.enum(PARTICIPANT_VISIBILITIES, { error: 'validation.selectOption' }),
-  imageUrl: imageUrlSchema.nullable(),
+  obligatoryDay: z
+    .enum(OBLIGATORY_DAY_IDS, { error: 'validation.selectOption' })
+    .nullable()
+    .optional(),
 };
 
 interface EventShape {
@@ -128,6 +131,15 @@ export const eventCreateSchema = z
   .object({ ...eventFields, publish: z.boolean() })
   .superRefine(checkEvent)
   .transform(normalizeEventScope);
+
+/** Decorative event image: a JPEG, PNG or WebP data URL up to the photo limit. */
+export const eventImageSchema = z.object({
+  src: z
+    .string()
+    .trim()
+    .max(LIMITS.photoSrc, { error: 'validation.invalidFormat' })
+    .regex(/^data:image\/(png|jpe?g|webp);base64,/, { error: 'validation.invalidFormat' }),
+});
 
 export type EventInputValues = z.infer<typeof eventInputSchema>;
 

@@ -61,6 +61,8 @@ export function bindPolicy(subject: Subject | null) {
     // events
     canCreateEvent: (target?: { scope: Event['scope']; chapterId: ID | null }) =>
       policy.canCreateEvent(subject, target),
+    canPublishNewEvent: (target: { scope: Event['scope']; chapterId: ID | null }) =>
+      policy.canPublishNewEvent(subject, target),
     canViewEvent: (event: EventLike) => policy.canViewEvent(subject, event),
     canManageEvent: (event: EventLike) => policy.canManageEvent(subject, event),
     canPublishEvent: (event: EventLike) => policy.canPublishEvent(subject, event),

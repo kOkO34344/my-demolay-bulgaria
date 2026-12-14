@@ -30,12 +30,16 @@ export const ROUTE_PATTERNS = {
   eventCreate: '/events/new',
   eventDetail: '/events/:eventId',
   eventEdit: '/events/:eventId/edit',
+  eventAttendance: '/events/:eventId/attendance',
   chapter: '/chapter',
   resources: '/resources',
   notifications: '/notifications',
   profile: '/profile',
   onboarding: '/onboarding',
   more: '/more',
+  helpdesk: '/helpdesk',
+  helpdeskQueue: '/helpdesk/queue',
+  search: '/search',
   officerWorkspace: '/workspace',
   content: '/content',
   contentCreate: '/content/new',
@@ -77,11 +81,12 @@ export const paths = {
   home: () => ROUTE_PATTERNS.home,
   news: (query?: { feed?: string; q?: string }) => withQuery(ROUTE_PATTERNS.news, query),
   newsDetail: (postId: string) => `/news/${enc(postId)}`,
-  events: (query?: { tab?: 'upcoming' | 'past'; scope?: string; q?: string }) =>
+  events: (query?: { tab?: 'upcoming' | 'past' | 'drafts'; scope?: string; q?: string }) =>
     withQuery(ROUTE_PATTERNS.events, query),
-  eventCreate: () => ROUTE_PATTERNS.eventCreate,
+  eventCreate: (query?: { day?: string }) => withQuery(ROUTE_PATTERNS.eventCreate, query),
   eventDetail: (eventId: string) => `/events/${enc(eventId)}`,
   eventEdit: (eventId: string) => `/events/${enc(eventId)}/edit`,
+  eventAttendance: (eventId: string) => `/events/${enc(eventId)}/attendance`,
   chapter: () => ROUTE_PATTERNS.chapter,
   resources: (query?: { category?: string; q?: string }) =>
     withQuery(ROUTE_PATTERNS.resources, query),
@@ -89,13 +94,18 @@ export const paths = {
   profile: (section?: string) =>
     section ? `${ROUTE_PATTERNS.profile}#${section}` : ROUTE_PATTERNS.profile,
   more: () => ROUTE_PATTERNS.more,
+  helpdesk: (query?: { ticket?: string }) => withQuery(ROUTE_PATTERNS.helpdesk, query),
+  helpdeskQueue: (query?: { ticket?: string; status?: 'open' | 'answered' | 'closed' | 'all' }) =>
+    withQuery(ROUTE_PATTERNS.helpdeskQueue, query),
+  search: (query?: { q?: string }) => withQuery(ROUTE_PATTERNS.search, query),
   onboarding: (redirectTo?: string) =>
     withQuery(ROUTE_PATTERNS.onboarding, { redirect: redirectTo }),
   officerWorkspace: () => ROUTE_PATTERNS.officerWorkspace,
-  content: (query?: { status?: string }) => withQuery(ROUTE_PATTERNS.content, query),
+  content: (query?: { tab?: 'review' | 'mine' | 'all'; status?: string }) =>
+    withQuery(ROUTE_PATTERNS.content, query),
   contentCreate: () => ROUTE_PATTERNS.contentCreate,
   contentEdit: (postId: string) => `/content/${enc(postId)}/edit`,
-  members: (query?: { member?: string }) => withQuery(ROUTE_PATTERNS.members, query),
+  members: (query?: { member?: string; q?: string }) => withQuery(ROUTE_PATTERNS.members, query),
   /** Member Management with the profile drawer open. */
   memberDetail: (userId: string) => withQuery(ROUTE_PATTERNS.members, { member: userId }),
   verification: () => ROUTE_PATTERNS.verification,

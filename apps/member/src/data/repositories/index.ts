@@ -2,6 +2,7 @@ import type { AuditRepository } from './auditRepository';
 import type { AuthRepository } from './authRepository';
 import type { ChapterRepository } from './chapterRepository';
 import type { EventRepository } from './eventRepository';
+import type { HelpdeskRepository } from './helpdeskRepository';
 import type { InvitationRepository } from './invitationRepository';
 import type { MemberRepository } from './memberRepository';
 import type { NotificationRepository } from './notificationRepository';
@@ -19,6 +20,7 @@ export type {
   AuthRepository,
   ChapterRepository,
   EventRepository,
+  HelpdeskRepository,
   InvitationRepository,
   MemberRepository,
   NotificationRepository,
@@ -49,4 +51,5 @@ export interface Repositories {
   verifications: VerificationRepository;
   invitations: InvitationRepository;
   onboarding: OnboardingRepository;
+  helpdesk: HelpdeskRepository;
 }

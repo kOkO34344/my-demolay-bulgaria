@@ -12,6 +12,7 @@ import type {
   RoleAssignmentQuery,
   SpecialAssignmentQuery,
   SyncExceptionQuery,
+  TicketListQuery,
   TranslationTaskQuery,
 } from '@/domain';
 
@@ -57,6 +58,9 @@ export const queryKeys = {
     participants: (eventId: ID) => [...root, 'events', 'participants', eventId] as const,
     totals: (eventId: ID) => [...root, 'events', 'totals', eventId] as const,
     attendance: (eventId: ID) => [...root, 'events', 'attendance', eventId] as const,
+    attendanceGaps: () => [...root, 'events', 'attendanceGaps'] as const,
+    obligatoryDayEvents: (year: number) =>
+      [...root, 'events', 'obligatoryDayEvents', year] as const,
   },
   resources: {
     all: [...root, 'resources'] as const,
@@ -115,6 +119,13 @@ export const queryKeys = {
     all: [...root, 'onboarding'] as const,
     mine: () => [...root, 'onboarding', 'mine'] as const,
     insights: (query: AudienceInsightsQuery) => [...root, 'onboarding', 'insights', query] as const,
+  },
+  helpdesk: {
+    all: [...root, 'helpdesk'] as const,
+    lists: () => [...root, 'helpdesk', 'list'] as const,
+    list: (query: TicketListQuery) => [...root, 'helpdesk', 'list', query] as const,
+    detail: (ticketId: ID) => [...root, 'helpdesk', 'detail', ticketId] as const,
+    queueCounts: () => [...root, 'helpdesk', 'queueCounts'] as const,
   },
 } as const;
 

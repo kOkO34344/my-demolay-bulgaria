@@ -83,6 +83,22 @@ describe('AppLayout navigation', () => {
     );
   });
 
+  it('marks only the Helpdesk queue (not Help) as current on /helpdesk/queue', () => {
+    renderLayout('sysadmin', { route: '/helpdesk/queue' });
+    const current = within(sidebarNav())
+      .getAllByRole('link')
+      .filter((link) => link.getAttribute('aria-current') === 'page');
+    expect(current.map((link) => link.textContent?.trim())).toEqual(['Helpdesk queue']);
+  });
+
+  it('marks only Help as current on /helpdesk', () => {
+    renderLayout('sysadmin', { route: '/helpdesk' });
+    const current = within(sidebarNav())
+      .getAllByRole('link')
+      .filter((link) => link.getAttribute('aria-current') === 'page');
+    expect(current.map((link) => link.textContent?.trim())).toEqual(['Help']);
+  });
+
   it('mobile bottom bar: Home, News, Events, Chapter, More', () => {
     renderLayout('active_member');
     const bottom = screen.getByRole('navigation', { name: 'Primary' });

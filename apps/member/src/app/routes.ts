@@ -15,19 +15,12 @@ import { ROUTE_PATTERNS, type RouteId } from '@/lib/routes';
 
 /** Routes that exist only in the shell table (not in the core `RouteId` union). */
 export const SHELL_ROUTE_PATTERNS = {
-  /** Attendance recording for one event (events agent). */
-  eventAttendance: '/events/:eventId/attendance',
   /** Alias kept for the orchestrator's route list: redirects to `paths.officerWorkspace()`. */
   officerAlias: '/officer',
 } as const;
 
 export type ShellRouteId = keyof typeof SHELL_ROUTE_PATTERNS;
 export type AppRouteId = RouteId | ShellRouteId | 'notFound';
-
-/** Link builders for shell-only routes (core builders live in `paths` from '@/lib/routes'). */
-export const shellPaths = {
-  eventAttendance: (eventId: string) => `/events/${encodeURIComponent(eventId)}/attendance`,
-} as const;
 
 /** Nav item that is highlighted / shown in the header for a route. */
 export type NavSection =
@@ -44,6 +37,7 @@ export type NavSection =
   | 'members'
   | 'invitations'
   | 'verification'
+  | 'helpdesk'
   | 'admin';
 
 export type FeatureOwner =
@@ -61,6 +55,8 @@ export type FeatureOwner =
   | 'members'
   | 'invitations'
   | 'verification'
+  | 'helpdesk'
+  | 'search'
   | 'admin'
   | 'access'
   | 'sync';
@@ -173,14 +169,14 @@ export const APP_ROUTES: readonly AppRouteDefinition[] = [
   },
   {
     id: 'eventAttendance',
-    path: SHELL_ROUTE_PATTERNS.eventAttendance,
+    path: P.eventAttendance,
     titleKey: 'shell.routes.eventAttendance',
     section: 'events',
     owner: 'events',
     file: 'src/features/events/pages/EventAttendancePage.tsx',
     load: () => import('@/features/events/pages/EventAttendancePage'),
     skeleton: 'table',
-    access: { anyOf: ['attendance.read', 'attendance.manage'] },
+    access: { routeId: 'eventAttendance' },
   },
   {
     id: 'chapter',
@@ -324,6 +320,39 @@ export const APP_ROUTES: readonly AppRouteDefinition[] = [
     load: () => import('@/features/verification/pages/VerificationQueuePage'),
     skeleton: 'list',
     access: { routeId: 'verification' },
+  },
+  {
+    id: 'helpdesk',
+    path: P.helpdesk,
+    titleKey: 'nav.helpdesk',
+    section: 'helpdesk',
+    owner: 'helpdesk',
+    file: 'src/features/helpdesk/pages/HelpdeskPage.tsx',
+    load: () => import('@/features/helpdesk/pages/HelpdeskPage'),
+    skeleton: 'list',
+    access: { routeId: 'helpdesk' },
+  },
+  {
+    id: 'helpdeskQueue',
+    path: P.helpdeskQueue,
+    titleKey: 'nav.helpdeskQueue',
+    section: 'helpdesk',
+    owner: 'helpdesk',
+    file: 'src/features/helpdesk/pages/HelpdeskQueuePage.tsx',
+    load: () => import('@/features/helpdesk/pages/HelpdeskQueuePage'),
+    skeleton: 'list',
+    access: { routeId: 'helpdeskQueue' },
+  },
+  {
+    id: 'search',
+    path: P.search,
+    titleKey: 'nav.search',
+    section: null,
+    owner: 'search',
+    file: 'src/features/search/pages/SearchPage.tsx',
+    load: () => import('@/features/search/pages/SearchPage'),
+    skeleton: 'list',
+    access: { routeId: 'search' },
   },
   {
     id: 'admin',

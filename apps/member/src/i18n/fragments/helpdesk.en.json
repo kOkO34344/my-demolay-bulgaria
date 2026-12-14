@@ -1,0 +1,105 @@
+{
+  "helpdesk": {
+    "description": "Ask the helpdesk about the platform and follow your questions here.",
+    "newTicket": "New ticket",
+    "openQueue": "Open the queue",
+    "notice": {
+      "title": "What the helpdesk can help with",
+      "safety": "The helpdesk answers questions about the platform. For urgent concerns about a person's safety, contact your chapter advisors.",
+      "privacy": "Do not write passwords or other people's personal details."
+    },
+    "status": {
+      "open": "Open",
+      "answered": "Answered",
+      "closed": "Closed"
+    },
+    "statusFilter": {
+      "label": "Show tickets",
+      "all": "All"
+    },
+    "categories": {
+      "account": "My account or sign-in",
+      "data": "My personal data",
+      "event": "An event",
+      "content": "News or documents",
+      "technical": "Something is broken",
+      "other": "Something else"
+    },
+    "table": {
+      "caption": "Your helpdesk tickets",
+      "subject": "Subject",
+      "category": "Category",
+      "status": "Status",
+      "activity": "Last activity",
+      "requester": "From",
+      "chapter": "Chapter",
+      "waitingSince": "Waiting since"
+    },
+    "yourTurn": "Answered, your turn",
+    "empty": {
+      "title": "You have not asked for help yet",
+      "description": "When something is unclear or broken, raise a ticket and the helpdesk will answer here."
+    },
+    "filteredEmpty": {
+      "title": "No tickets match",
+      "description": "Try another status or clear the filters."
+    },
+    "new": {
+      "title": "New ticket",
+      "description": "Describe what you need. The helpdesk answers here, in this page.",
+      "category": "What is it about?",
+      "categoryPlaceholder": "Choose a category",
+      "subject": "Subject",
+      "body": "Message",
+      "submit": "Send ticket",
+      "created": "Your ticket was sent.",
+      "counter": "{{count}} of {{max}} characters"
+    },
+    "drawer": {
+      "title": "Helpdesk ticket",
+      "description": "The conversation about this ticket.",
+      "thread": "Messages",
+      "you": "You",
+      "helpdesk": "Helpdesk",
+      "category": "Category",
+      "requester": "From",
+      "chapter": "Chapter",
+      "other": "Helpdesk",
+      "notFoundTitle": "Ticket not found",
+      "notFoundDescription": "This ticket does not exist or is not yours to read."
+    },
+    "reply": {
+      "label": "Your reply",
+      "labelStaff": "Reply as the helpdesk",
+      "submit": "Send reply",
+      "sent": "Your reply was sent.",
+      "closedNotice": "This ticket is closed. Reopen it to reply.",
+      "ownTicket": "Someone else on the helpdesk must answer your own ticket. You can still close or reopen it.",
+      "threadFull": "This conversation has reached its limit of 50 messages. Close the ticket and raise a new one."
+    },
+    "actions": {
+      "close": "Close ticket",
+      "reopen": "Reopen ticket",
+      "closeTitle": "Close this ticket?",
+      "closeDescription": "Nobody can reply to a closed ticket until it is reopened.",
+      "closed": "The ticket was closed.",
+      "reopened": "The ticket was reopened."
+    },
+    "queue": {
+      "description": "Tickets waiting for the helpdesk, the longest-waiting first.",
+      "counts": "{{open}} open, {{answered}} answered",
+      "backToHelp": "My tickets",
+      "filters": "Filter the queue",
+      "searchLabel": "Search tickets",
+      "searchPlaceholder": "Search subject and messages",
+      "category": "Category",
+      "allCategories": "All categories",
+      "results_one": "{{count}} ticket",
+      "results_other": "{{count}} tickets",
+      "empty": {
+        "title": "The queue is empty",
+        "description": "No tickets here. New ones will appear as members raise them."
+      }
+    }
+  }
+}

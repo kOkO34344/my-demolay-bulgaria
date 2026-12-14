@@ -428,6 +428,15 @@ export function canPublishEvent(
   return event.status === 'draft' && can(subject, 'event.approve', eventTarget(event), now);
 }
 
+/** Publishing a new event straight from the form needs approval on the chosen target. */
+export function canPublishNewEvent(
+  subject: Subject | null | undefined,
+  target: { scope: Event['scope']; chapterId: ID | null },
+  now: Date = clock.now(),
+): boolean {
+  return can(subject, 'event.approve', eventTarget(target), now);
+}
+
 export function canCancelEvent(
   subject: Subject | null | undefined,
   event: EventLike,

@@ -132,6 +132,7 @@
     "location",
     "myRsvp",
     "notes",
+    "obligatoryDay",
     "organizer",
     "organizerId",
     "participantVisibility",
@@ -143,6 +144,49 @@
     "totals",
     "translationStatus",
     "translations",
+    "updatedAt"
+  ],
+  "HELPDESK_LIST_FIELDS": [
+    "items",
+    "total"
+  ],
+  "HELPDESK_MESSAGE_FIELDS": [
+    "authorId",
+    "body",
+    "createdAt",
+    "id",
+    "side",
+    "ticketId"
+  ],
+  "HELPDESK_QUEUE_COUNTS_FIELDS": [
+    "answered",
+    "open"
+  ],
+  "HELPDESK_TICKET_SUMMARY_FIELDS": [
+    "category",
+    "chapterId",
+    "closedAt",
+    "createdAt",
+    "id",
+    "lastSide",
+    "messageCount",
+    "requester",
+    "status",
+    "subject",
+    "updatedAt"
+  ],
+  "HELPDESK_TICKET_VIEW_FIELDS": [
+    "category",
+    "chapterId",
+    "closedAt",
+    "createdAt",
+    "id",
+    "lastSide",
+    "messageCount",
+    "messages",
+    "requester",
+    "status",
+    "subject",
     "updatedAt"
   ],
   "IMPORTED_POSITION_FIELDS": [
@@ -213,6 +257,15 @@
   "NOTIFICATION_PREFERENCES_FIELDS": [
     "categories",
     "digest"
+  ],
+  "OBLIGATORY_DAY_EVENT_FIELDS": [
+    "chapterId",
+    "day",
+    "endsAt",
+    "eventId",
+    "scope",
+    "startsAt",
+    "title"
   ],
   "PAGED_FIELDS": [
     "items",

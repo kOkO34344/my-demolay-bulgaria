@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@/data/errors';
 import { db } from '@/data/store';
-import type { EventCreateInput } from '@/domain';
-import { clock } from '@/lib/clock';
+import type { EventCreateInput, EventInput, EventView } from '@/domain';
+import { clock, setClock } from '@/lib/clock';
 
 import { SEED_IDS } from '../seed';
 import { auditEntries, notificationsOf, signInAs, signInAsUser } from '../testing';
@@ -46,10 +46,24 @@ const newEvent = (overrides: Partial<EventCreateInput> = {}): EventCreateInput =
   capacity: 20,
   registrationDeadline: inDays(8),
   participantVisibility: 'members',
-  imageUrl: null,
   publish: true,
   ...overrides,
 });
+
+function inputOf(view: EventView): EventInput {
+  return {
+    translations: view.translations,
+    scope: view.scope,
+    chapterId: view.chapterId,
+    category: view.category,
+    startsAt: view.startsAt,
+    endsAt: view.endsAt,
+    location: view.location,
+    capacity: view.capacity,
+    registrationDeadline: view.registrationDeadline,
+    participantVisibility: view.participantVisibility,
+  };
+}
 
 const conflictKey = async (promise: Promise<unknown>) => {
   const error = await promise.catch((e: unknown) => e);
@@ -201,30 +215,27 @@ describe('event repository — organizer commands', () => {
       key: 'messages.notifications.eventCancelled.title',
     });
     expect(auditEntries('event.cancelled', E.memberGoing)).toHaveLength(1);
-    await expect(events.cancel(E.memberGoing, 'again')).rejects.toMatchObject({
-      reason: 'invalid_transition',
-    });
+    expect(await conflictKey(events.cancel(E.memberGoing, 'again'))).toBe(
+      'eventsDb.errors.invalidTransition',
+    );
   });
 
-  it('updates notify interested members and audit capacity/visibility changes', async () => {
+  it('a material update notifies interested members and audits capacity/visibility changes', async () => {
     signInAs('chapter_chairman');
     const current = await events.get(E.memberGoing);
     const before = notificationsOf('u-member').length;
     await events.update(E.memberGoing, {
-      translations: current.translations,
-      scope: current.scope,
-      chapterId: current.chapterId,
-      category: current.category,
-      startsAt: current.startsAt,
-      endsAt: current.endsAt,
-      location: current.location,
+      ...inputOf(current),
+      startsAt: new Date(Date.parse(current.startsAt) + 3_600_000).toISOString(),
+      endsAt: new Date(Date.parse(current.endsAt) + 3_600_000).toISOString(),
       capacity: 30,
-      registrationDeadline: current.registrationDeadline,
       participantVisibility: 'organizers',
-      imageUrl: current.imageUrl,
     });
     expect(notificationsOf('u-member')).toHaveLength(before + 1);
     expect(auditEntries('event.updated', E.memberGoing)).toHaveLength(1);
+    expect(auditEntries('event.updated', E.memberGoing)[0]?.metadata.fields).toBe(
+      'schedule,capacity,participantVisibility',
+    );
     expect(auditEntries('event.capacity_changed', E.memberGoing)).toHaveLength(1);
     expect(auditEntries('event.visibility_changed', E.memberGoing)).toHaveLength(1);
   });
@@ -313,5 +324,215 @@ describe('event repository — organizer commands', () => {
     expect(ics.content).toContain('BEGIN:VCALENDAR');
     expect(ics.content).toMatch(/SUMMARY:.+/);
     expect(ics.content).toContain('END:VCALENDAR');
+  });
+});
+
+describe('event repository: M3 alignment (M2b.1)', () => {
+  it('create_event with publish needs event.approve: a Master Councillor is refused and nothing is written', async () => {
+    signInAsUser('u-s01');
+    const before = db.list('events').length;
+    await expect(events.create(newEvent({ publish: true }))).rejects.toMatchObject({
+      permission: 'event.approve',
+    });
+    expect(db.list('events')).toHaveLength(before);
+    expect((await events.create(newEvent({ publish: false }))).status).toBe('draft');
+  });
+
+  it('wrong-state commands are conflicts after the permission check (PT409)', async () => {
+    signInAs('chapter_chairman');
+    const key = 'eventsDb.errors.invalidTransition';
+    expect(await conflictKey(events.publish(E.memberGoing))).toBe(key);
+    expect(await conflictKey(events.cancel(E.draft, 'Rain'))).toBe(key);
+    await events.cancel(E.memberGoing, 'Rain');
+    expect(
+      await conflictKey(events.update(E.memberGoing, inputOf(await events.get(E.memberGoing)))),
+    ).toBe(key);
+    expect(await conflictKey(events.setCapacity(E.memberGoing, 30))).toBe(key);
+    expect(await conflictKey(events.setParticipantVisibility(E.memberGoing, 'members'))).toBe(key);
+    expect(await conflictKey(events.addNote(E.memberGoing, 'Late note'))).toBe(key);
+    expect(await conflictKey(events.setImage(E.memberGoing, null))).toBe(key);
+    signInAs('chapter_secretary');
+    // Permission is checked before state: a caller without event.update gets 403, not 409.
+    await expect(events.addNote(E.memberGoing, 'x')).rejects.toBeInstanceOf(ForbiddenError);
+    await expect(events.publish(E.memberGoing)).rejects.toMatchObject({
+      permission: 'event.approve',
+    });
+  });
+
+  it('setImage stores a validated data URL, removes it with null, and is audited without notifying', async () => {
+    signInAs('chapter_chairman');
+    const png = 'data:image/png;base64,iVBORw0KGgo=';
+    const notificationsBefore = notificationsOf('u-member').length;
+    const view = await events.setImage(E.memberGoing, { src: png });
+    expect(view.imageUrl).toBe(png);
+    expect(auditEntries('event.updated', E.memberGoing)[0]?.metadata.fields).toBe('image');
+    expect((await events.setImage(E.memberGoing, null)).imageUrl).toBeNull();
+    expect(notificationsOf('u-member')).toHaveLength(notificationsBefore);
+    await expect(
+      events.setImage(E.memberGoing, { src: 'https://x.test/a.png' }),
+    ).rejects.toBeInstanceOf(ValidationError);
+    signInAs('active_member');
+    await expect(events.setImage(E.memberGoing, null)).rejects.toMatchObject({
+      permission: 'event.update',
+    });
+  });
+
+  it('moving an event with organizer notes to another chapter is refused (moveBlocked)', async () => {
+    signInAs('sysadmin');
+    const current = await events.get(E.memberGoing);
+    expect(current.notes.length).toBeGreaterThan(0);
+    expect(
+      await conflictKey(events.update(E.memberGoing, { ...inputOf(current), chapterId: 'ch-2' })),
+    ).toBe('eventsDb.errors.moveBlocked');
+    const free = await events.get(E.draft);
+    expect(free.notes).toHaveLength(0);
+    expect((await events.update(E.draft, { ...inputOf(free), chapterId: 'ch-2' })).chapterId).toBe(
+      'ch-2',
+    );
+  });
+
+  it('only a material change notifies going and maybe repliers', async () => {
+    signInAs('chapter_chairman');
+    const current = await events.get(E.memberGoing);
+    const before = notificationsOf('u-member').length;
+    await events.update(E.memberGoing, {
+      ...inputOf(current),
+      translations: {
+        ...current.translations,
+        en: { ...current.translations.en!, title: 'Renamed' },
+      },
+      capacity: 40,
+    });
+    expect(notificationsOf('u-member')).toHaveLength(before);
+    expect(auditEntries('event.updated', E.memberGoing)[0]?.metadata.fields).toBe('title,capacity');
+    await events.update(E.memberGoing, {
+      ...inputOf(current),
+      location: { ...current.location, name: { en: 'New hall', bg: 'Нова зала' } },
+    });
+    expect(notificationsOf('u-member')).toHaveLength(before + 1);
+  });
+
+  it('the meeting link reaches organizers and people who replied going or maybe, nobody else', async () => {
+    signInAs('chapter_chairman');
+    const draft = await events.create(
+      newEvent({
+        publish: true,
+        location: {
+          name: { en: 'Online', bg: 'Онлайн' },
+          address: { en: '', bg: '' },
+          online: true,
+          url: 'https://meet.example.org/a',
+        },
+      }),
+    );
+    expect((await events.get(draft.id)).location.url).toBe('https://meet.example.org/a');
+    signInAs('active_member');
+    expect((await events.get(draft.id)).location.url).toBeNull();
+    await events.rsvp(draft.id, 'maybe');
+    expect((await events.get(draft.id)).location.url).toBe('https://meet.example.org/a');
+    await events.rsvp(draft.id, 'not_going');
+    expect((await events.get(draft.id)).location.url).toBeNull();
+  });
+
+  it('search covers titles and summaries only, not the location name', async () => {
+    signInAs('chapter_chairman');
+    const created = await events.create(
+      newEvent({
+        location: {
+          name: { en: 'Zzyzx Pavilion', bg: 'Павилион Зизикс' },
+          address: { en: '', bg: '' },
+          online: false,
+          url: null,
+        },
+      }),
+    );
+    expect(await events.list({ when: 'all', search: 'Zzyzx' })).toEqual([]);
+    expect((await events.list({ when: 'all', search: 'настолните' })).map((e) => e.id)).toContain(
+      created.id,
+    );
+  });
+});
+
+describe('event repository: obligatory days (M2b.1)', () => {
+  it('create and update accept one day or null; unknown values are a field error; update keeps the value', async () => {
+    signInAs('chapter_chairman');
+    const created = await events.create(newEvent({ obligatoryDay: 'educational' }));
+    expect(created.obligatoryDay).toBe('educational');
+    const kept = await events.update(created.id, inputOf(created));
+    expect(kept.obligatoryDay).toBe('educational');
+    const cleared = await events.update(created.id, { ...inputOf(created), obligatoryDay: null });
+    expect(cleared.obligatoryDay).toBeNull();
+    expect(auditEntries('event.updated', created.id).map((a) => a.metadata.fields)).toContain(
+      'obligatoryDay',
+    );
+    const error = await events
+      .create(newEvent({ obligatoryDay: 'nope' as never }))
+      .catch((e: unknown) => e);
+    expect((error as ValidationError).fieldErrors.obligatoryDay).toBe('validation.selectOption');
+  });
+
+  it('a tag change notifies nobody', async () => {
+    signInAs('chapter_chairman');
+    const current = await events.get(E.memberGoing);
+    const before = notificationsOf('u-member').length;
+    await events.update(E.memberGoing, { ...inputOf(current), obligatoryDay: 'parents' });
+    expect(notificationsOf('u-member')).toHaveLength(before);
+  });
+
+  it('obligatoryDayEvents returns published, tagged events of the Sofia year, earliest first', async () => {
+    setClock(new Date('2026-06-15T09:00:00Z'));
+    signInAs('active_member');
+    const rows = await events.obligatoryDayEvents(2026);
+    expect(rows.map((r) => r.eventId)).toEqual(
+      expect.arrayContaining(
+        [E.almostFull, E.pastWithoutAttendance, 'ev-ch2-past-wreath'].filter(
+          (id) => id !== 'ev-ch2-past-wreath',
+        ),
+      ),
+    );
+    expect(rows.map((r) => r.startsAt)).toEqual([...rows.map((r) => r.startsAt)].sort());
+    expect(rows.every((r) => r.day)).toBe(true);
+    expect(rows.some((r) => r.eventId === 'ev-ch2-past-wreath')).toBe(false);
+    signInAs('national_coordinator');
+    expect(
+      (await events.obligatoryDayEvents(2026)).some((r) => r.eventId === 'ev-ch2-past-wreath'),
+    ).toBe(true);
+  });
+
+  it('excludes drafts and cancelled events and respects Sofia year boundaries', async () => {
+    signInAs('chapter_chairman');
+    const inSofia = async (startsAt: string, year: number) => {
+      const created = await events.create(
+        newEvent({
+          obligatoryDay: 'patriots',
+          startsAt,
+          endsAt: new Date(Date.parse(startsAt) + 3_600_000).toISOString(),
+          registrationDeadline: null,
+        }),
+      );
+      return (await events.obligatoryDayEvents(year)).some((r) => r.eventId === created.id);
+    };
+    // 2027-01-01 00:00 Sofia (UTC+2) is 2026-12-31 22:00Z; 2026-12-31 23:59 Sofia is 21:59Z.
+    expect(await inSofia('2026-12-31T22:00:00.000Z', 2027)).toBe(true);
+    expect(await inSofia('2026-12-31T22:00:00.000Z', 2026)).toBe(false);
+    expect(await inSofia('2026-12-31T21:59:00.000Z', 2026)).toBe(true);
+    const draft = await events.create(newEvent({ obligatoryDay: 'patriots', publish: false }));
+    const year = Number(draft.startsAt.slice(0, 4));
+    expect((await events.obligatoryDayEvents(year)).some((r) => r.eventId === draft.id)).toBe(
+      false,
+    );
+    const cancelled = await events.create(newEvent({ obligatoryDay: 'patriots' }));
+    await events.cancel(cancelled.id, 'Rain');
+    expect((await events.obligatoryDayEvents(year)).some((r) => r.eventId === cancelled.id)).toBe(
+      false,
+    );
+  });
+
+  it('rejects a year outside 2000 to 2100', async () => {
+    signInAs('active_member');
+    await expect(events.obligatoryDayEvents(1999)).rejects.toMatchObject({
+      fieldErrors: { year: 'validation.invalid' },
+    });
+    await expect(events.obligatoryDayEvents(2101)).rejects.toBeInstanceOf(ValidationError);
   });
 });

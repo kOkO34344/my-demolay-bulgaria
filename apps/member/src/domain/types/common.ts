@@ -87,6 +87,7 @@ export const ENTITY_TYPES = [
   'notification',
   'message',
   'translation',
+  'ticket',
 ] as const;
 export type EntityType = (typeof ENTITY_TYPES)[number];
 

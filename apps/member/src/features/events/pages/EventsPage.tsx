@@ -1,8 +1,9 @@
-import { CalendarIcon, SearchXIcon } from 'lucide-react';
+import { CalendarIcon, PlusIcon, SearchXIcon } from 'lucide-react';
 import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 
+import { usePolicy } from '@/auth';
 import { EmptyState } from '@/components/common/EmptyState';
 import { ErrorState } from '@/components/common/ErrorState';
 import { FilterSelect } from '@/components/common/FilterSelect';
@@ -22,11 +23,13 @@ import {
 } from '@/domain';
 import { labelKeys } from '@/i18n/labels';
 import { toSofiaMonthKey, useFormatters } from '@/i18n/public';
+import { paths } from '@/lib/routes';
 
 import { AudienceInsightsPanel } from '../components/AudienceInsightsPanel';
 import { EventCard } from '../components/EventCard';
+import { ObligatoryDaysPanel } from '../components/obligatory/ObligatoryDaysPanel';
 
-type Tab = 'upcoming' | 'past';
+type Tab = 'upcoming' | 'past' | 'drafts';
 
 function oneOf<T extends string>(values: readonly T[], raw: string | null, fallback: T): T {
   return (values as readonly string[]).includes(raw ?? '') ? (raw as T) : fallback;
@@ -52,7 +55,13 @@ export default function EventsPage() {
   const { t } = useTranslation();
   const { monthYear } = useFormatters();
   const [params, setParams] = useSearchParams();
-  const tab = oneOf<Tab>(['upcoming', 'past'], params.get('tab'), 'upcoming');
+  const policy = usePolicy();
+  const canSeeDrafts = policy.can('event.update');
+  const tab = oneOf<Tab>(
+    canSeeDrafts ? ['upcoming', 'past', 'drafts'] : ['upcoming', 'past'],
+    params.get('tab'),
+    'upcoming',
+  );
   const scope = oneOf<EventScope | 'all'>(['all', ...EVENT_SCOPES], params.get('scope'), 'all');
   const category = oneOf<EventCategory | 'all'>(
     ['all', ...EVENT_CATEGORIES],
@@ -76,21 +85,46 @@ export default function EventsPage() {
     [setParams],
   );
 
-  const query = useEvents({ when: tab, scope, category, search: search || undefined });
+  const query = useEvents(
+    tab === 'drafts'
+      ? {
+          when: 'all',
+          status: 'draft',
+          includeUnpublished: true,
+          scope,
+          category,
+          search: search || undefined,
+        }
+      : { when: tab, scope, category, search: search || undefined },
+  );
   const events = query.data;
   const groups = useMemo(() => groupByMonth(events ?? []), [events]);
   const filtered = scope !== 'all' || category !== 'all' || search !== '';
 
   const clearFilters = () =>
-    setParams(tab === 'past' ? new URLSearchParams({ tab }) : new URLSearchParams(), {
+    setParams(tab !== 'upcoming' ? new URLSearchParams({ tab }) : new URLSearchParams(), {
       replace: true,
     });
 
   return (
     <>
-      <PageHeader title={t('nav.events')} description={t('events.list.description')} />
+      <PageHeader
+        title={t('nav.events')}
+        description={t('events.list.description')}
+        actions={
+          policy.canAccessRoute('eventCreate') ? (
+            <Button asChild>
+              <Link to={paths.eventCreate()}>
+                <PlusIcon aria-hidden="true" />
+                {t('eventEditor.actions.newEvent')}
+              </Link>
+            </Button>
+          ) : null
+        }
+      />
       <PageStack>
         <AudienceInsightsPanel />
+        {tab === 'upcoming' ? <ObligatoryDaysPanel /> : null}
         <div className="flex flex-col gap-3">
           <SegmentedFilter
             label={t('events.list.whenLabel')}
@@ -99,6 +133,7 @@ export default function EventsPage() {
             options={[
               { value: 'upcoming', label: t('events.list.upcoming') },
               { value: 'past', label: t('events.list.past') },
+              ...(canSeeDrafts ? [{ value: 'drafts', label: t('eventEditor.list.drafts') }] : []),
             ]}
           />
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-end">
@@ -120,7 +155,7 @@ export default function EventsPage() {
                   label: t(labelKeys.audienceScope(value)),
                 })),
               ]}
-              triggerClassName="sm:w-44"
+              triggerClassName="min-w-0 sm:w-44"
             />
             <FilterSelect
               label={t('common.labels.category')}
@@ -133,7 +168,7 @@ export default function EventsPage() {
                   label: t(labelKeys.eventCategory(value)),
                 })),
               ]}
-              triggerClassName="sm:w-48"
+              triggerClassName="min-w-0 sm:w-48"
             />
           </div>
         </div>
@@ -171,11 +206,19 @@ export default function EventsPage() {
             <EmptyState
               variant="card"
               icon={CalendarIcon}
-              title={tab === 'past' ? t('events.list.emptyPastTitle') : t('events.list.emptyTitle')}
+              title={
+                tab === 'drafts'
+                  ? t('eventEditor.list.emptyDraftsTitle')
+                  : tab === 'past'
+                    ? t('events.list.emptyPastTitle')
+                    : t('events.list.emptyTitle')
+              }
               description={
-                tab === 'past'
-                  ? t('events.list.emptyPastDescription')
-                  : t('events.list.emptyDescription')
+                tab === 'drafts'
+                  ? t('eventEditor.list.emptyDraftsDescription')
+                  : tab === 'past'
+                    ? t('events.list.emptyPastDescription')
+                    : t('events.list.emptyDescription')
               }
             />
           )
@@ -192,7 +235,17 @@ export default function EventsPage() {
                 <ul className="flex flex-col gap-3">
                   {group.events.map((event) => (
                     <li key={event.id}>
-                      <EventCard event={event} headingLevel={3} />
+                      <EventCard
+                        event={event}
+                        headingLevel={3}
+                        to={
+                          tab === 'drafts' &&
+                          policy.canManageEvent(event) &&
+                          policy.canAccessRoute('eventEdit')
+                            ? paths.eventEdit(event.id)
+                            : undefined
+                        }
+                      />
                     </li>
                   ))}
                 </ul>

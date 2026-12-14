@@ -1,6 +1,7 @@
 import { toast } from 'sonner';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { repositories } from '@/data/registry';
 import { db } from '@/data/store';
 import type { DemoPersonaId } from '@/domain';
 import type * as Images from '@/lib/images';
@@ -274,6 +275,27 @@ describe('AnnouncementEditorPage', () => {
       '/news/ann-ch1-submitted-comfort',
     );
   });
+
+  it.each<DemoPersonaId>(['chapter_chairman', 'sysadmin'])(
+    'publishes without also saving the form when %s confirms Publish',
+    async (persona) => {
+      const update = vi.spyOn(repositories.posts, 'update');
+      const publish = vi.spyOn(repositories.posts, 'publish');
+      const { user } = renderEditor('/content/ann-ch1-submitted-comfort/edit', persona);
+      await user.click(
+        await within(await screen.findByRole('group', { name: 'Actions' })).findByRole('button', {
+          name: 'Publish',
+        }),
+      );
+      const dialog = await screen.findByRole('alertdialog', { name: 'Publish this post?' });
+      await user.click(within(dialog).getByRole('button', { name: 'Publish' }));
+
+      expect(await screen.findByText('Post published.')).toBeInTheDocument();
+      expect(publish).toHaveBeenCalledTimes(1);
+      expect(update).not.toHaveBeenCalled();
+      expect(screen.queryByText('Changes saved.')).not.toBeInTheDocument();
+    },
+  );
 
   it('requires a note to return a submission to its author', async () => {
     const { user } = renderEditor('/content/ann-ch1-submitted-library/edit', 'chapter_chairman');

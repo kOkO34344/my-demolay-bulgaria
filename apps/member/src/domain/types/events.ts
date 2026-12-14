@@ -23,6 +23,18 @@ export type EventCategory = (typeof EVENT_CATEGORIES)[number];
 export const PARTICIPANT_VISIBILITIES = ['members', 'organizers'] as const;
 export type ParticipantVisibility = (typeof PARTICIPANT_VISIBILITIES)[number];
 
+/** The seven DeMolay obligatory days; a chapter tags one of its events with a day. */
+export const OBLIGATORY_DAY_IDS = [
+  'frank_land',
+  'comfort',
+  'patriots',
+  'devotional',
+  'educational',
+  'parents',
+  'government',
+] as const;
+export type ObligatoryDayId = (typeof OBLIGATORY_DAY_IDS)[number];
+
 export const RSVP_STATUSES = ['going', 'maybe', 'not_going'] as const;
 export type RsvpStatus = (typeof RSVP_STATUSES)[number];
 
@@ -74,6 +86,8 @@ export interface Event {
   /** null = RSVP open until the event starts. */
   registrationDeadline: ISODateTime | null;
   participantVisibility: ParticipantVisibility;
+  /** The obligatory day this event marks, or null. */
+  obligatoryDay: ObligatoryDayId | null;
   notes: EventNote[];
   cancelledReason: string | null;
   cancelledAt: ISODateTime | null;
@@ -171,7 +185,25 @@ export interface EventInput {
   capacity: number | null;
   registrationDeadline: ISODateTime | null;
   participantVisibility: ParticipantVisibility;
-  imageUrl: string | null;
+  /** Omit on update to keep the stored value. */
+  obligatoryDay?: ObligatoryDayId | null;
+}
+
+/** Set through `setImage`, after the event exists (the M3 `set_event_image` shape). */
+export interface EventImageInput {
+  /** JPEG, PNG or WebP data URL prepared in the browser. */
+  src: string;
+}
+
+/** Read model of the obligatory-day progress panel (no notes, location or participants). */
+export interface ObligatoryDayEvent {
+  eventId: ID;
+  chapterId: ID | null;
+  scope: EventScope;
+  day: ObligatoryDayId;
+  title: LocalizedText;
+  startsAt: ISODateTime;
+  endsAt: ISODateTime;
 }
 
 /** Create payload: `publish: true` publishes immediately when the subject may do so. */

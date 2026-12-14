@@ -290,3 +290,36 @@ Answers from the product owner (2026-12-13); open to correction by the product o
 2. **Scale: 50 to 150 users in the first year** (members, parents and advisors together). Admin screens page at 25 rows and need no bulk tools beyond the registry import; the Supabase and Vercel plans are sized for this.
 3. **System administrators are not named yet.** At least two are recommended: the database refuses to lock or demote the last administrator, and only a system administrator applies a registry import (M2c decision 26).
 4. **Every account has its own email and phone** (M3 open question 10). Parents and children rarely share contact details, so Supabase Auth's unique email and phone rules stand; no shared phone is stored outside `auth.users`.
+
+## 2026-12-14: M2b.0 build
+
+Choices made while doing the M2b.0 prerequisite edits; open to correction by the product owner.
+
+1. **Help sits directly before Profile in the navigation.** `NAV_ITEMS` order: home, news, events, chapter, resources, notifications, officerWorkspace, content, members, invitations, verification, helpdeskQueue, admin, helpdesk, profile, more. The sidebar groups items by their group, so Help shows in the account group.
+2. **The phone More page gets an account section** (built by M2b.3, which owns `MorePage.tsx`). Today the More page renders only the main and workspace groups, so Help (account group) would never appear on phones. The alternative, moving Help to the main group, was not chosen because the account group is where members look for personal help and settings.
+3. **Test helper:** `signInAsCustom` leaves a kind of row (roles or special assignments) as seeded when that option is omitted, and `roles: []` gives a subject with no roles; custom roles are stored as manual assignments.
+4. **Seed tags:** the mock event seed carries the obligatory day as an optional `day` field on the seed spec. Only the three events named in the spec are tagged.
+
+## 2026-12-14: Attendance sheet: mark the rest absent
+
+Decided by the product owner (2026-12-14). Chapters take attendance on a paper list today, so the M2b attendance sheet gets a button "Mark everyone not yet marked as absent". An officer marks the people on the paper list and then fills every remaining row in one step. It applies to the whole sheet, including rows hidden by the name filter. It saves nothing until Save, and "Discard changes" undoes it. Excused absences are still set one by one.
+
+## 2026-12-14: M2b review round 1
+
+Open to correction by the product owner.
+
+1. **M4 input: audit `fields` shape.** The mock writes `metadata.fields` of `event.updated` (and `setImage`) as a comma-joined string (for example `title,schedule`); `update_event` writes a JSON array. The M4 adapter and any audit consumer must expect an array.
+2. **Attendance sheet eligibility** now applies one predicate to every source in the mock: the member exists, the user is active and the member type is active, senior or advisor (as `internal.event_eligible_attendees`). An empty sheet is not an attendance gap.
+
+## 2026-12-14: M2b build
+
+Choices the M2b builders made where the spec was silent or the code disagreed; open to correction by the product owner.
+
+1. **Helpdesk notifications** that the spec left open: when a staff member reopens someone else's closed ticket, the requester is notified (`reopened`, linked to their ticket); when requesters close their own ticket, nobody is notified. The SQL follows the mock.
+2. **Helpdesk limits** (5 open or answered tickets per person, 50 messages per ticket) live in the helpdesk domain rules and in SQL; in SQL, creating and reopening a ticket take a lock per requester, so two simultaneous requests cannot exceed the cap.
+3. **Search:** the header search field is not shown on `/search`, which has its own form (two search landmarks would collide). The results pages fetch full lists and show five per group, so the "See all N" counts are exact.
+4. **Workspace counts follow the policy, not the translation queue:** the National Coordinator's "documents needing review" is 1, because their document rights are national only; the administrator sees 2. Own drafts count toward "needs your attention".
+5. **Attendance:** the sheet's parents filter gives 14 rows on the seeded ch-1 events; an event with an empty sheet is not an attendance gap; the attendance-gap card also requires the right to read the sheet.
+6. **Database item names:** the obligatory-day pgTAP files are `88_event_days_tag.sql` and `88_event_days_read.sql` (the migration guard's pattern needs a suffix).
+7. **Confirm dialogs no longer submit an enclosing form** (`ConfirmDialog` stops its submit event). Before this, confirming Publish in the post editor also ran Save. The product owner approved the fix (2026-12-14).
+8. **SQL versus mock, left for the M4 adapter:** list RPCs return `{items, total}` with a default page of 50 (the mock returns all rows); request-id replay exists only in SQL; avatar URLs in person references come from storage paths in SQL; SQL reports all invalid fields in one error. None changes behaviour a screen relies on.

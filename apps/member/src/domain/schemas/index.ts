@@ -14,3 +14,4 @@ export * from './chapters';
 export * from './access';
 export * from './members';
 export * from './sync';
+export * from './helpdesk';

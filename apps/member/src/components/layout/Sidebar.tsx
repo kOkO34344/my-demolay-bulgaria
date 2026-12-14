@@ -60,17 +60,19 @@ function SidebarNavLink({
   badge,
   badgeLabel,
   isRail,
+  end,
 }: {
   item: NavItem;
   label: string;
   badge?: number;
   badgeLabel?: string;
   isRail: boolean;
+  end: boolean;
 }) {
   return (
     <li>
       <RailTooltip label={label} enabled={isRail}>
-        <NavLink to={item.path} end={item.id === 'home'} className={ITEM_CLASS}>
+        <NavLink to={item.path} end={end} className={ITEM_CLASS}>
           <span className="relative flex">
             <NavIcon id={item.id} className="size-5 shrink-0 lg:size-[1.125rem]" />
             {badge ? (
@@ -164,6 +166,10 @@ export function Sidebar() {
                     item={item}
                     label={t(item.labelKey)}
                     isRail={isRail}
+                    end={
+                      item.id === 'home' ||
+                      items.some((other) => other.path.startsWith(`${item.path}/`))
+                    }
                     badge={item.id === 'notifications' ? unread : undefined}
                     badgeLabel={
                       item.id === 'notifications' && unread > 0

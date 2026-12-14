@@ -1,7 +1,7 @@
 -- Admin registry import: create, stage, validate, apply, discard, the exception resolution, the reads
--- and the purge. Only the system administrator (integration.manage / integration.read) may use any of
--- it; every other persona gets PT403 (or zero rows). The seed holds one open (validated) import, two
--- closed ones and five open exceptions; the lifecycle below discards the open one first.
+-- and the purge. The system administrator, the Executive Director and the National Secretary hold
+-- integration.manage / integration.read (national scope); every other persona gets PT403 (or zero rows).
+-- The seed holds one open (validated) import, two closed ones and five open exceptions; the lifecycle below discards the open one first.
 begin;
 select plan(98);
 
@@ -44,7 +44,7 @@ select ok(tests.throws_code('anon', $$ select public.registry_import_create('a.c
 select ok(tests.throws_code('anon', $$ select * from public.registry_imports $$, '42501'), 'anon cannot read registry_imports');
 select is(pg_temp.hint('u-s12', $$ select public.registry_status() $$), 'permission_denied', 'a chapter chairman cannot read the registry status');
 select is(pg_temp.hint('u-national-officer', $$ select public.list_registry_imports() $$), 'permission_denied', 'a national coordinator cannot list imports');
-select is(pg_temp.hint('x-nat-officer', $$ select public.list_registry_exceptions() $$), 'permission_denied', 'a national secretary cannot list exceptions');
+select is(jsonb_typeof(pg_temp.call('x-nat-officer', $$ public.list_registry_exceptions() $$)), 'array', 'a national secretary can list exceptions');
 select is(pg_temp.hint('u-officer', format($$ select public.registry_import_create('a.csv', %L, 1) $$, repeat('a', 64))), 'permission_denied', 'a chapter secretary cannot create an import');
 select is(pg_temp.hint('u-s12', format($$ select public.registry_import_apply(gen_random_uuid(), %L) $$, repeat('a', 64))), 'permission_denied', 'a chapter chairman cannot apply an import');
 select is(pg_temp.hint('u-s12', $$ select public.registry_import_discard(gen_random_uuid()) $$), 'permission_denied', 'a chapter chairman cannot discard an import');
@@ -54,7 +54,7 @@ select ok(tests.throws_code('x-locked-suspended', $$ select public.registry_stat
 select is(tests.rows_as('u-s12', $$ select id from public.registry_imports $$), '[]'::jsonb, 'a chapter chairman reads no import row');
 select is(tests.rows_as('u-national-officer', $$ select id from public.registry_exceptions $$), '[]'::jsonb, 'a national coordinator reads no exception row');
 select is(tests.rows_as('u-s12', $$ select dem_id from public.registry_people $$), '[]'::jsonb, 'a chapter chairman reads no registry person');
-select is(tests.rows_as('x-nat-officer', $$ select code from public.registry_chapter_codes $$), '[]'::jsonb, 'a national secretary reads no chapter code');
+select ok(jsonb_array_length(tests.rows_as('x-nat-officer', $$ select code from public.registry_chapter_codes $$)) > 0, 'a national secretary reads the chapter codes');
 select is(jsonb_array_length(tests.rows_as('u-admin', $$ select id from public.registry_imports $$)), 3, 'the administrator reads the three seeded imports');
 select ok(tests.throws_code('u-admin', $$ select * from public.registry_import_rows $$, '42501'), 'registry_import_rows is unreadable even for the administrator');
 select ok(tests.throws_code('u-admin', $$ insert into public.registry_imports (filename, file_sha256) values ('x.csv', repeat('a', 64)) $$, '42501'), 'a direct insert into registry_imports is refused');

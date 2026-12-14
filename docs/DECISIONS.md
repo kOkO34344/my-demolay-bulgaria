@@ -323,3 +323,15 @@ Choices the M2b builders made where the spec was silent or the code disagreed; o
 6. **Database item names:** the obligatory-day pgTAP files are `88_event_days_tag.sql` and `88_event_days_read.sql` (the migration guard's pattern needs a suffix).
 7. **Confirm dialogs no longer submit an enclosing form** (`ConfirmDialog` stops its submit event). Before this, confirming Publish in the post editor also ran Save. The product owner approved the fix (2026-12-14).
 8. **SQL versus mock, left for the M4 adapter:** list RPCs return `{items, total}` with a default page of 50 (the mock returns all rows); request-id replay exists only in SQL; avatar URLs in person references come from storage paths in SQL; SQL reports all invalid fields in one error. None changes behaviour a screen relies on.
+
+## 2026-12-14: M2c.0 build
+
+Choices made while doing the M2c.0 prerequisite edits; open to correction by the product owner. The "2026-12-13: M2c" entry was checked against the spec's "Decisions this milestone records": all 28 numbered decisions match.
+
+1. **Baseline constant:** `BASELINE_SCHEMA_VERSION = 7` lives in `apps/member/src/test/baselines.ts`, and `SCHEMA_VERSION` is 9 after M2c.0.
+2. **No File or crypto polyfill:** `File.arrayBuffer()`, `File.text()` and `crypto.subtle.digest` work natively in the test environment, so `src/test/setup.ts` is unchanged.
+3. **`labelKeys.syncResolutionAction`** takes an inline union of the six action codes, because no `SyncResolutionAction` type exists yet; M2c.4 swaps in the real type.
+4. **Extra seeded texts reworded** for the registry import: the seeded notification "before the next sync?" and the mapping note "Created to resolve a registry exception." (no test pinned either).
+5. **Translation schemas** moved to `domain/schemas/translations.ts`; the barrel that changes is `domain/schemas/index.ts`.
+6. **Band-80 row in `docs/milestones/M3.md`** folds the slot and the pgTAP name into the Owner cell, because the band table has two columns.
+7. **Guards:** the M2b links spec got a small redirect map for `/admin`, and `policy.test.ts` derives the sysadmin tab count from `ADMIN_TABS.length`. The `sync` tab for the Executive Director and the National Secretary appears only once edit (m) grants `integration.read`, so its pin is made there.

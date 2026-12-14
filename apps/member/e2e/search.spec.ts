@@ -23,6 +23,14 @@ async function signIn(page: Page, username: string, password: string) {
   await expect(page).toHaveURL(/\/$/);
 }
 
+/**
+ * The header's search field. The News page has its own "Search news" filter box, so a page-wide
+ * name match finds two fields once the feed has rendered; scope to the header's search landmark.
+ */
+function headerSearchbox(page: Page) {
+  return page.getByRole('search', { name: 'Site search' }).getByRole('searchbox');
+}
+
 async function noHorizontalScroll(page: Page) {
   const fits = () =>
     page.evaluate(
@@ -128,7 +136,7 @@ test('keyboard: the header field is reachable by Tab, Enter submits, result link
   test.skip(isMobile, 'keyboard path of the header');
   const problems = collectConsoleProblems(page);
   await signIn(page, ...MEMBER);
-  const field = page.getByRole('searchbox', { name: /Search news/ });
+  const field = headerSearchbox(page);
   // After sign-in the app moves focus to the page heading once the (lazy) home page has rendered.
   // That jump would land in the middle of a Tab sequence already under way and skip the header, so
   // wait for it, then start the sequence at the top of the page: the skip link is the first stop.
@@ -162,15 +170,15 @@ test('layout: no horizontal scroll at 390, 320 and 768 px, and the header split 
   await page.setViewportSize({ width: 768, height: 900 });
   const open = page.getByRole('button', { name: 'Open search' });
   await expect(open).toBeVisible();
-  await expect(page.getByRole('searchbox')).toHaveCount(0);
+  await expect(headerSearchbox(page)).toHaveCount(0);
   await open.click();
-  await expect(page.getByRole('searchbox', { name: /Search news/ })).toBeFocused();
+  await expect(headerSearchbox(page)).toBeFocused();
   await noHorizontalScroll(page);
   await page.keyboard.press('Escape');
   await expect(open).toBeFocused();
 
   await page.setViewportSize({ width: 1280, height: 900 });
-  await expect(page.getByRole('searchbox', { name: /Search news/ })).toBeVisible();
+  await expect(headerSearchbox(page)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Open search' })).toHaveCount(0);
   await noHorizontalScroll(page);
 

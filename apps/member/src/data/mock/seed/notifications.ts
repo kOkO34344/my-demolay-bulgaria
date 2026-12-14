@@ -585,7 +585,7 @@ export function seedNotifications(ctx: SeedContext, data: NotificationSeedContex
         category: 'approvals',
         title: key('specialAssignmentNotice.title', { name: names.momchil }),
         body: key('specialAssignmentNotice.body', {
-          permission: permissionLabel('notification.send.national'),
+          permission: permissionLabel('post.create'),
           end: dateText(at(ctx, 40, '23:59')),
         }),
         link: link(paths.adminSection('permissions'), 'special_assignment', 'sa-conference-comms'),

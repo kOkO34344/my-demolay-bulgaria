@@ -11,6 +11,7 @@ import {
   type DatabaseState,
 } from '@/data/store';
 import { specialAssignmentState } from '@/auth/policy';
+import { isSpecialAssignable } from '@/auth/specialAssignments';
 import { incompleteLocales } from '@/domain/rules/translations';
 import {
   EVENT_CATEGORIES,
@@ -123,7 +124,11 @@ describe('seed data', () => {
     }
     expect(values(c.positionMappings).some((m) => !m.active)).toBe(true);
     const states = values(c.specialAssignments).map((s) => specialAssignmentState(s, NOW));
-    expect(states).toEqual(expect.arrayContaining(['active', 'expired', 'scheduled']));
+    expect(states).toEqual(expect.arrayContaining(['active', 'expired', 'scheduled', 'revoked']));
+    // Every seeded special assignment could exist in the database (allowlist of ten).
+    for (const sa of values(c.specialAssignments)) {
+      expect(isSpecialAssignable(sa.permission), sa.id).toBe(true);
+    }
     const posts = values(c.announcements);
     expect(posts.length).toBeGreaterThanOrEqual(18);
     expect(

@@ -7,12 +7,12 @@ import type {
   MappingPreview,
   PositionMappingInput,
   PositionRoleMapping,
-  RoleAssignment,
+  RoleAssignmentView,
   RoleAssignmentInput,
   RoleRemovalInput,
   RoleAssignmentQuery,
   RoleDefinition,
-  SpecialAssignment,
+  SpecialAssignmentView,
   SpecialAssignmentInput,
   SpecialAssignmentQuery,
 } from '@/domain';
@@ -33,7 +33,7 @@ export function useRoleDefinitions(options?: QueryOptions<RoleDefinition[]>) {
 /** Key: roles.assignments(query) */
 export function useRoleAssignments(
   query: RoleAssignmentQuery = {},
-  options?: QueryOptions<RoleAssignment[]>,
+  options?: QueryOptions<RoleAssignmentView[]>,
 ) {
   return useQuery({
     queryKey: queryKeys.roles.assignments(query),
@@ -45,7 +45,7 @@ export function useRoleAssignments(
 /** Key: roles.specialAssignments(query) */
 export function useSpecialAssignments(
   query: SpecialAssignmentQuery = {},
-  options?: QueryOptions<SpecialAssignment[]>,
+  options?: QueryOptions<SpecialAssignmentView[]>,
 ) {
   return useQuery({
     queryKey: queryKeys.roles.specialAssignments(query),

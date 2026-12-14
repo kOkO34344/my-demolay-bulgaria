@@ -432,7 +432,7 @@ export function seedAuditLog(ctx: SeedContext, data: AuditSeedContext): AuditLog
     k('specialAssignmentCreated'),
     {
       name: name('u-p02'),
-      permission: permissionLabel('post.publish'),
+      permission: permissionLabel('post.submit'),
       end: lt('the end of the advisor’s absence', 'връщането на съветника'),
     },
   );
@@ -446,8 +446,8 @@ export function seedAuditLog(ctx: SeedContext, data: AuditSeedContext): AuditLog
     k('specialAssignmentRevoked'),
     {
       name: name('u-p02'),
-      permission: permissionLabel('post.publish'),
-      reason: 'Granted by mistake — publishing stays with the Chapter Chairman.',
+      permission: permissionLabel('post.submit'),
+      reason: 'Granted by mistake — the Chapter Chairman handles the summer camp updates.',
     },
   );
   add(
@@ -474,7 +474,7 @@ export function seedAuditLog(ctx: SeedContext, data: AuditSeedContext): AuditLog
     k('specialAssignmentCreated'),
     {
       name: name('u-b01'),
-      permission: permissionLabel('notification.send.national'),
+      permission: permissionLabel('post.create'),
       end: lt('the end of the conference', 'края на конференцията'),
     },
   );

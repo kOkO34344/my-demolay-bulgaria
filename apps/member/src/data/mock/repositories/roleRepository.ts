@@ -7,7 +7,9 @@ import {
   specialAssignmentState,
   type AssignRoleDenial,
 } from '@/auth/policy';
-import { listRoleDefinitions } from '@/auth/roles';
+import { PERMISSION_CATALOGUE } from '@/auth/permissions';
+import { ROLE_DEFINITIONS, listRoleDefinitions } from '@/auth/roles';
+import { isSpecialAssignable } from '@/auth/specialAssignments';
 import {
   ConflictError,
   ForbiddenError,
@@ -25,11 +27,7 @@ import {
   requireSubject,
   type RegistryPersonRecord,
 } from '@/data/store';
-import {
-  findMappingForPosition,
-  manualAssignmentId,
-  scopeForMapping,
-} from '@/domain/rules/mappings';
+import { findMappingForPosition, scopeForMapping } from '@/domain/rules/mappings';
 import {
   positionMappingInputSchema,
   revokeSpecialAssignmentSchema,
@@ -43,19 +41,22 @@ import type {
   MappingPreview,
   PositionLevel,
   PositionRoleMapping,
+  Role,
   RoleAssignment,
+  RoleAssignmentView,
   Scope,
   SpecialAssignment,
+  SpecialAssignmentView,
   Subject,
 } from '@/domain';
+import { PERMISSIONS } from '@/domain';
 import { clock } from '@/lib/clock';
 import { createId } from '@/lib/ids';
-import { paths } from '@/lib/routes';
 
 import { auditRoleChange } from '../registry/apply';
 import { mappingIdFor } from '../seed/demoAccounts';
 import { positionDefinition } from '../seed/positions';
-import { chapterName, msg, validateInput } from '../helpers';
+import { chapterName, msg, personRef, validateInput } from '../helpers';
 import { dateText, permissionLabel, roleLabel, scopeLabel } from '../services/labels';
 import { notifyUsers } from '../services/notify';
 import { applyRegistryRole } from '../services/roles';
@@ -80,6 +81,43 @@ function memberInRoleScope(subject: Subject, userId: ID): boolean {
   if (!member) return false;
   const target = { chapterId: member.chapterId };
   return can(subject, 'role.read', target) || can(subject, 'member.access.manage', target);
+}
+
+/** Who ended each role and why, read back from the audit entry the end wrote. */
+function endedDetails(): Map<ID, { actorId: ID | null; reason: string | null }> {
+  const out = new Map<ID, { actorId: ID | null; reason: string | null }>();
+  for (const entry of db.find('auditLog', (e) => e.action === 'role.removed')) {
+    const assignmentId = entry.metadata.assignmentId;
+    if (typeof assignmentId !== 'string') continue;
+    const params = entry.summary.kind === 'key' ? entry.summary.params : undefined;
+    const reason = params?.reason;
+    out.set(assignmentId, {
+      actorId: entry.actorId,
+      reason: typeof reason === 'string' ? reason : null,
+    });
+  }
+  return out;
+}
+
+function grantsAdministration(role: Role): boolean {
+  return ROLE_DEFINITIONS[role].grants.some(
+    (g) =>
+      g.permission === 'system.manage' || (g.permission === 'role.assign' && g.scope === 'system'),
+  );
+}
+
+/** True when no other active account holds a role that administers the system. */
+function isLastAdministrator(assignment: RoleAssignment): boolean {
+  if (!grantsAdministration(assignment.role)) return false;
+  return !db
+    .list('roleAssignments')
+    .some(
+      (a) =>
+        a.id !== assignment.id &&
+        a.endedAt === null &&
+        grantsAdministration(a.role) &&
+        db.get('users', a.userId)?.status === 'active',
+    );
 }
 
 function assertScopeChaptersExist(scope: Scope, field: string): void {
@@ -180,30 +218,49 @@ export function createMockRoleRepository(): RoleRepository {
       }),
 
     listAssignments: (query = {}) =>
-      mockCall((): RoleAssignment[] => {
+      mockCall((): RoleAssignmentView[] => {
         const subject = requireSubject();
         assertCan(subject, 'role.read');
+        const ended = query.includeEnded ? endedDetails() : null;
         return db
           .list('roleAssignments')
           .filter((a) => {
             const member = db.get('members', a.userId);
-            if (!member || !can(subject, 'role.read', { chapterId: member.chapterId }))
-              return false;
-            if (a.endedAt !== null) return false;
+            if (!member) return false;
+            const own = a.userId === subject.userId;
+            if (!own && !can(subject, 'role.read', { chapterId: member.chapterId })) return false;
+            if (a.endedAt !== null && !query.includeEnded) return false;
+            if (query.userId && a.userId !== query.userId) return false;
             if (query.role && query.role !== 'all' && a.role !== query.role) return false;
             if (query.chapterId && member.chapterId !== query.chapterId) return false;
             return true;
           })
-          .sort((a, b) => b.assignedAt.localeCompare(a.assignedAt));
+          .sort((a, b) => b.assignedAt.localeCompare(a.assignedAt) || a.id.localeCompare(b.id))
+          .map((a): RoleAssignmentView => {
+            const detail = ended?.get(a.id);
+            return {
+              ...a,
+              member: personRef(a.userId),
+              memberChapterId: db.get('members', a.userId)?.chapterId ?? null,
+              endedBy: a.endedAt !== null && detail?.actorId ? personRef(detail.actorId) : null,
+              endedReason: a.endedAt !== null ? (detail?.reason ?? null) : null,
+            };
+          });
       }),
 
     assignRole: (input) =>
       mockCall((): RoleAssignment => {
         const subject = requireSubject();
         const data = validateInput(roleAssignmentInputSchema, input);
-        if (!memberInRoleScope(subject, data.userId))
-          throw new NotFoundError('member', data.userId);
         assertScopeChaptersExist(data.scope, 'scope.chapterIds');
+        const member = db.get('members', data.userId);
+        if (!member || !memberInRoleScope(subject, data.userId)) {
+          throw new NotFoundError('member', data.userId);
+        }
+        // Only an active, non-parent account takes a role (as `assign_role`).
+        if (db.get('users', data.userId)?.status !== 'active' || member.memberType === 'parent') {
+          throw new ForbiddenError('invalid_transition');
+        }
         const current = assignmentsFor(data.userId);
         const check = checkAssignRole(subject, data.role, data.scope, {
           userId: data.userId,
@@ -215,16 +272,17 @@ export function createMockRoleRepository(): RoleRepository {
             'role.assign',
           );
         }
-        const member = db.require('members', data.userId, 'member');
-        // Adds a role (a person holds zero or more); re-assigning the same role replaces its scope.
-        const previous = current.find((a) => a.role === data.role) ?? null;
+        // One open manual row per role; a mapping row of the same role may stand beside it.
+        if (current.some((a) => a.role === data.role && a.source === 'manual')) {
+          throw new ConflictError('admin.errors.roleAlreadyHeld');
+        }
         const assignment: RoleAssignment = {
-          id: previous?.id ?? manualAssignmentId(data.userId, data.role),
+          id: createId('ra'),
           userId: data.userId,
           role: data.role,
           scope: data.scope,
-          source: previous?.source ?? 'manual',
-          mappingId: previous?.mappingId ?? null,
+          source: 'manual',
+          mappingId: null,
           assignedBy: subject.userId,
           assignedAt: clock.nowIso(),
           reason: data.reason,
@@ -235,7 +293,7 @@ export function createMockRoleRepository(): RoleRepository {
           appendAudit(subject, {
             action: 'role.assigned',
             entityType: 'role_assignment',
-            entityId: assignment.id,
+            entityId: data.userId,
             chapterId: member.chapterId,
             summary: msg('messages.audit.roleAssigned', {
               name: member.displayName,
@@ -244,21 +302,23 @@ export function createMockRoleRepository(): RoleRepository {
               reason: data.reason,
             }),
             metadata: {
-              userId: data.userId,
-              from: previous?.scope.level ?? null,
-              to: data.role,
+              assignmentId: assignment.id,
+              role: data.role,
               scopeLevel: data.scope.level,
               source: 'manual',
+              ...(data.scope.chapterIds?.length
+                ? { chapterIds: data.scope.chapterIds.join(',') }
+                : {}),
             },
           });
           notifyUsers([data.userId], {
-            category: 'account',
+            category: 'chapter',
             title: msg('messages.notifications.roleChanged.title'),
             body: msg('messages.notifications.roleChanged.body', {
               role: roleLabel(data.role),
               scope: scopeLabel(data.scope, chapterName),
             }),
-            link: { to: paths.profile(), entityType: 'role_assignment', entityId: assignment.id },
+            link: null,
             actorId: subject.userId,
           });
         });
@@ -277,6 +337,9 @@ export function createMockRoleRepository(): RoleRepository {
         ) {
           throw new NotFoundError('role_assignment', data.assignmentId);
         }
+        // A role from a position mapping changes with the position or the mapping, not by hand.
+        if (assignment.source === 'mapping') throw new ForbiddenError('invalid_transition');
+        if (isLastAdministrator(assignment)) throw new ConflictError('dbCore.errors.lastAdmin');
         const check = checkAssignRole(subject, assignment.role, assignment.scope, {
           userId: assignment.userId,
           currentRoles: assignmentsFor(assignment.userId)
@@ -296,7 +359,7 @@ export function createMockRoleRepository(): RoleRepository {
           appendAudit(subject, {
             action: 'role.removed',
             entityType: 'role_assignment',
-            entityId: assignment.id,
+            entityId: assignment.userId,
             chapterId: member.chapterId,
             summary: msg('messages.audit.roleRemoved', {
               name: member.displayName,
@@ -305,19 +368,23 @@ export function createMockRoleRepository(): RoleRepository {
               reason: data.reason,
             }),
             metadata: {
-              userId: assignment.userId,
+              assignmentId: assignment.id,
               role: assignment.role,
+              scopeLevel: assignment.scope.level,
               source: assignment.source,
+              ...(assignment.scope.chapterIds?.length
+                ? { chapterIds: assignment.scope.chapterIds.join(',') }
+                : {}),
             },
           });
           notifyUsers([assignment.userId], {
-            category: 'account',
+            category: 'chapter',
             title: msg('messages.notifications.roleRemoved.title'),
             body: msg('messages.notifications.roleRemoved.body', {
               role: roleLabel(assignment.role),
               scope: scopeLabel(assignment.scope, chapterName),
             }),
-            link: { to: paths.profile(), entityType: 'role_assignment', entityId: assignment.id },
+            link: null,
             actorId: subject.userId,
           });
         });
@@ -325,7 +392,7 @@ export function createMockRoleRepository(): RoleRepository {
       }),
 
     listSpecialAssignments: (query = {}) =>
-      mockCall((): SpecialAssignment[] => {
+      mockCall((): SpecialAssignmentView[] => {
         const subject = requireSubject();
         assertCan(subject, 'role.read');
         const now = clock.now();
@@ -338,30 +405,56 @@ export function createMockRoleRepository(): RoleRepository {
             const state = specialAssignmentState(sa, now);
             return state === 'active' || state === 'scheduled';
           })
-          .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+          .sort((a, b) => b.createdAt.localeCompare(a.createdAt) || a.id.localeCompare(b.id))
+          .map((sa): SpecialAssignmentView => ({
+            ...sa,
+            member: personRef(sa.userId),
+            memberChapterId: db.get('members', sa.userId)?.chapterId ?? null,
+            state: specialAssignmentState(sa, now),
+          }));
       }),
 
     createSpecialAssignment: (input) =>
       mockCall((): SpecialAssignment => {
         const subject = requireSubject();
+        // Order as `create_special_assignment`: the reason, then the allowlist, then the rest.
+        validateInput(revokeSpecialAssignmentSchema, { reason: input.reason });
+        if (PERMISSIONS.includes(input.permission) && !isSpecialAssignable(input.permission)) {
+          throw new ForbiddenError('permission_denied', input.permission);
+        }
         const data = validateInput(specialAssignmentInputSchema, input);
-        if (!memberInRoleScope(subject, data.userId))
-          throw new NotFoundError('member', data.userId);
+        if (
+          !PERMISSION_CATALOGUE[data.permission].scopeLevels.includes(data.scope.level) ||
+          (data.scope.level === 'multi_chapter' && (data.scope.chapterIds?.length ?? 0) < 2)
+        ) {
+          throw new ValidationError({ scope: 'dbCore.errors.invalidScope' });
+        }
         assertScopeChaptersExist(data.scope, 'scope.chapterIds');
-        const approver = db.get('users', data.approverId);
-        if (!approver || approver.status !== 'active' || !db.get('members', data.approverId)) {
-          throw new ValidationError({ approverId: 'messages.validation.approverInvalid' });
-        }
         if (Date.parse(data.endsAt) <= clock.now().getTime()) {
-          throw new ValidationError({ endsAt: 'validation.mustBeInFuture' });
+          throw new ValidationError({ endsAt: 'dbCore.errors.invalidDuration' });
         }
+        const member = db.get('members', data.userId);
+        if (!member || !memberInRoleScope(subject, data.userId)) {
+          throw new NotFoundError('member', data.userId);
+        }
+        if (db.get('users', data.userId)?.status !== 'active') {
+          throw new NotFoundError('member', data.userId);
+        }
+        if (member.memberType === 'parent') throw new ForbiddenError('invalid_transition');
+        if (data.userId === subject.userId)
+          throw new ForbiddenError('self_action', data.permission);
         if (!canCreateSpecialAssignment(subject, data.permission, data.scope, data.userId)) {
-          throw new ForbiddenError(
-            data.userId === subject.userId ? 'self_action' : 'role_escalation',
-            data.permission,
-          );
+          throw new ForbiddenError('permission_denied', data.permission);
         }
-        const member = db.require('members', data.userId, 'member');
+        const approver = db.get('users', data.approverId);
+        if (
+          !approver ||
+          approver.status !== 'active' ||
+          !db.get('members', data.approverId) ||
+          data.approverId === subject.userId
+        ) {
+          throw new ValidationError({ approverId: 'admin.errors.invalidApprover' });
+        }
         const assignment: SpecialAssignment = {
           id: createId('sa'),
           userId: data.userId,
@@ -382,7 +475,7 @@ export function createMockRoleRepository(): RoleRepository {
           appendAudit(subject, {
             action: 'special_assignment.created',
             entityType: 'special_assignment',
-            entityId: assignment.id,
+            entityId: data.userId,
             chapterId: member.chapterId,
             summary: msg('messages.audit.specialAssignmentCreated', {
               name: member.displayName,
@@ -390,27 +483,21 @@ export function createMockRoleRepository(): RoleRepository {
               end: dateText(data.endsAt),
             }),
             metadata: {
-              userId: data.userId,
+              assignmentId: assignment.id,
               permission: data.permission,
               scopeLevel: data.scope.level,
               approverId: data.approverId,
-              startsAt: data.startsAt,
-              endsAt: data.endsAt,
             },
           });
           notifyUsers([data.userId], {
-            category: 'account',
+            category: 'chapter',
             title: msg('messages.notifications.specialAssignmentGranted.title'),
             body: msg('messages.notifications.specialAssignmentGranted.body', {
               permission: permissionLabel(data.permission),
               start: dateText(data.startsAt),
               end: dateText(data.endsAt),
             }),
-            link: {
-              to: paths.profile(),
-              entityType: 'special_assignment',
-              entityId: assignment.id,
-            },
+            link: null,
             actorId: subject.userId,
           });
         });
@@ -420,6 +507,7 @@ export function createMockRoleRepository(): RoleRepository {
     revokeSpecialAssignment: (id, reason) =>
       mockCall((): SpecialAssignment => {
         const subject = requireSubject();
+        const data = validateInput(revokeSpecialAssignmentSchema, { reason });
         const assignment = db.get('specialAssignments', id);
         if (!assignment || !memberInRoleScope(subject, assignment.userId)) {
           throw new NotFoundError('special_assignment', id);
@@ -428,7 +516,6 @@ export function createMockRoleRepository(): RoleRepository {
         if (!canRevokeSpecialAssignment(subject, assignment)) {
           throw new ForbiddenError('permission_denied', 'role.assign');
         }
-        const data = validateInput(revokeSpecialAssignmentSchema, { reason });
         const revoked: SpecialAssignment = {
           ...assignment,
           revokedAt: clock.nowIso(),
@@ -441,23 +528,23 @@ export function createMockRoleRepository(): RoleRepository {
           appendAudit(subject, {
             action: 'special_assignment.revoked',
             entityType: 'special_assignment',
-            entityId: id,
+            entityId: assignment.userId,
             chapterId: member.chapterId,
             summary: msg('messages.audit.specialAssignmentRevoked', {
               name: member.displayName,
               permission: permissionLabel(assignment.permission),
               reason: data.reason,
             }),
-            metadata: { userId: assignment.userId, permission: assignment.permission },
+            metadata: { assignmentId: assignment.id, permission: assignment.permission },
           });
           notifyUsers([assignment.userId], {
-            category: 'account',
+            category: 'chapter',
             title: msg('messages.notifications.specialAssignmentRevoked.title'),
             body: msg('messages.notifications.specialAssignmentRevoked.body', {
               permission: permissionLabel(assignment.permission),
               reason: data.reason,
             }),
-            link: { to: paths.profile(), entityType: 'special_assignment', entityId: id },
+            link: null,
             actorId: subject.userId,
           });
         });

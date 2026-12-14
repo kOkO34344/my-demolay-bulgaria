@@ -34,7 +34,6 @@ import type {
   PasswordResetTicket,
   PositionRoleMapping,
   ResourceView,
-  RoleAssignment,
   RoleDefinition,
   RSVP,
   Session,
@@ -44,7 +43,6 @@ import type {
   TicketQueueCounts,
   TicketSummary,
   TicketView,
-  SpecialAssignment,
   SyncException,
   SyncJob,
   SyncResult,
@@ -217,21 +215,15 @@ export function createApiAuditRepository(api: ApiClient): AuditRepository {
 export function createApiRoleRepository(api: ApiClient): RoleRepository {
   return {
     listRoleDefinitions: () => api.get<RoleDefinition[]>('/roles'),
-    listAssignments: (query) => api.get<RoleAssignment[]>('/role-assignments', query),
-    assignRole: (input) =>
-      api.post<RoleAssignment>(`/members/${e(input.userId)}/roles`, {
-        role: input.role,
-        scope: input.scope,
-        reason: input.reason,
-      }),
-    removeRole: (input) =>
-      api.post<RoleAssignment>(`/role-assignments/${e(input.assignmentId)}/end`, {
-        reason: input.reason,
-      }),
-    listSpecialAssignments: (query) => api.get<SpecialAssignment[]>('/special-assignments', query),
-    createSpecialAssignment: (input) => api.post<SpecialAssignment>('/special-assignments', input),
-    revokeSpecialAssignment: (id, reason) =>
-      api.post<SpecialAssignment>(`/special-assignments/${e(id)}/revoke`, { reason }),
+    listAssignments: () => Promise.reject(new NotImplementedError('roles.listAssignments')),
+    assignRole: () => Promise.reject(new NotImplementedError('roles.assignRole')),
+    removeRole: () => Promise.reject(new NotImplementedError('roles.removeRole')),
+    listSpecialAssignments: () =>
+      Promise.reject(new NotImplementedError('roles.listSpecialAssignments')),
+    createSpecialAssignment: () =>
+      Promise.reject(new NotImplementedError('roles.createSpecialAssignment')),
+    revokeSpecialAssignment: () =>
+      Promise.reject(new NotImplementedError('roles.revokeSpecialAssignment')),
     listMappings: () => api.get<PositionRoleMapping[]>('/position-mappings'),
     createMapping: (input) => api.post<PositionRoleMapping>('/position-mappings', input),
     updateMapping: (id, input) =>

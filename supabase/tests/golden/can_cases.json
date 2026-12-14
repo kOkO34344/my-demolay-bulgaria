@@ -18063,13 +18063,13 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1111111111111111111111",
       "permission": "integration.read",
       "subject": "role:exec_director"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1111111111111111111111",
       "permission": "integration.manage",
       "subject": "role:exec_director"
     },
@@ -18651,13 +18651,13 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1111111111111111111111",
       "permission": "integration.read",
       "subject": "role:nat_sec"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1111111111111111111111",
       "permission": "integration.manage",
       "subject": "role:nat_sec"
     },
@@ -25707,13 +25707,13 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "integration.read",
       "subject": "odd:nat_sec-chapter"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "integration.manage",
       "subject": "odd:nat_sec-chapter"
     },
@@ -32503,8 +32503,8 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 47,
-      "md5": "488df9be1594aa6fe294662d948e1b69",
+      "count": 49,
+      "md5": "7d51427f597cfe0db550ed002c3a001c",
       "subject": "role:exec_director"
     },
     {
@@ -32515,8 +32515,8 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 44,
-      "md5": "4785ab3bb0bb460d8d4cc6d81b0a770c",
+      "count": 46,
+      "md5": "6ed2ea82ff5f449cac687c0a646f4e18",
       "subject": "role:nat_sec"
     },
     {
@@ -32659,8 +32659,8 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 44,
-      "md5": "5fd98480e22e836e60943c854c032871",
+      "count": 46,
+      "md5": "6d33c70b6dc924ed300ff5a706be7ead",
       "subject": "odd:nat_sec-chapter"
     },
     {

@@ -129,6 +129,11 @@ test('keyboard: the header field is reachable by Tab, Enter submits, result link
   const problems = collectConsoleProblems(page);
   await signIn(page, ...MEMBER);
   const field = page.getByRole('searchbox', { name: /Search news/ });
+  // After sign-in the app moves focus to the page heading once the (lazy) home page has rendered.
+  // That jump would land in the middle of a Tab sequence already under way and skip the header, so
+  // wait for it, then start the sequence at the top of the page: the skip link is the first stop.
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+  await page.getByRole('link', { name: 'Skip to main content' }).focus();
   for (let i = 0; i < 40; i += 1) {
     await page.keyboard.press('Tab');
     if (await field.evaluate((el) => el === document.activeElement)) break;
@@ -137,6 +142,8 @@ test('keyboard: the header field is reachable by Tab, Enter submits, result link
   await page.keyboard.type('welcome');
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/search\?q=welcome$/);
+  // Route focus moves to the new page heading asynchronously; focusing the link first would lose.
+  await expect(page.getByRole('heading', { level: 1, name: 'Search' })).toBeFocused();
   const link = page.getByRole('link', { name: 'Installation of officers: save the date' });
   await link.focus();
   await expect(link).toBeFocused();

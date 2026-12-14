@@ -15,7 +15,13 @@ import { PERMISSIONS, ROLES } from '@/domain';
 import { PERMISSION_CATALOGUE } from './permissions';
 import { SPECIAL_ASSIGNABLE_PERMISSIONS } from './specialAssignments';
 import { bindPolicy } from './boundPolicy';
-import { buildSubject, personaSubject, roleSubject, subjectsByPersona } from '@/test/subjects';
+import {
+  buildSubject,
+  defaultScope,
+  personaSubject,
+  roleSubject,
+  subjectsByPersona,
+} from '@/test/subjects';
 
 import {
   allowedAnnouncementTransitions,
@@ -772,6 +778,13 @@ describe('navigation visibility per persona', () => {
     for (const role of ['exec_director', 'nat_rep', 'nat_sec'] as const)
       expect(tabSections(nationalRole(role))).toContain('roles');
     expect(tabSections(nationalRole('nat_rep'))).toEqual(['roles']);
+    for (const role of ['exec_director', 'nat_sec'] as const) {
+      expect(tabSections(nationalRole(role))).toEqual(['roles', 'sync']);
+      expect(canAccessRoute(nationalRole(role), 'adminSync', NOW)).toBe(true);
+    }
+    expect(canAccessRoute(nationalRole('nat_rep'), 'adminSync', NOW)).toBe(false);
+    expect(canAccessRoute(nationalRole('nat_coord'), 'adminSync', NOW)).toBe(false);
+    expect(canAccessRoute(S.chapter_chairman, 'adminSync', NOW)).toBe(false);
     for (const persona of [
       'chapter_secretary',
       'chapter_treasurer',
@@ -782,6 +795,24 @@ describe('navigation visibility per persona', () => {
     // Only the sysadmin may open the other sections.
     for (const persona of ['chapter_chairman', 'national_coordinator'] as const)
       expect(canAccessRoute(S[persona], 'adminChapters', NOW)).toBe(false);
+  });
+});
+
+describe('integration.* holders', () => {
+  it('only the sysadmin, the executive director and the national secretary hold them nationally', () => {
+    for (const permission of ['integration.read', 'integration.manage'] as const) {
+      const holders = ROLES.filter((role) =>
+        effectivePermissions(
+          buildSubject('advisor', [{ role, scope: defaultScope(role) }]),
+          NOW,
+        ).some(
+          (g) =>
+            g.permission === permission &&
+            (g.scope.level === 'national' || g.scope.level === 'system'),
+        ),
+      );
+      expect([...holders].sort()).toEqual(['exec_director', 'nat_sec', 'sysadmin']);
+    }
   });
 });
 

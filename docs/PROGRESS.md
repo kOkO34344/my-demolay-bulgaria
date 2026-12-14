@@ -26,7 +26,7 @@ Working rules (agreed 2026-11-30):
 
 | | |
 |---|---|
-| Last updated | 2026-12-14 evening (crash recovery: M2c build resumed as `wf_3268ec70-6e5`; search e2e fix PR #44) |
+| Last updated | 2026-12-14 evening (M2c stage 1 integrated, green; stage 2 building) |
 | Current milestones | **M2c** admin console: **in progress** (M2c.0). **M2b merged** 2026-12-14 (#40, `710b8c9`) |
 | Branches | `milestone/M2c-admin-console` from `main` `59a3f93` (with `main` `4e5de8c` merged in, `dc710fe`), worktree `.claude/worktrees/milestone-M2c`. The M2b worktrees and `m2b/*` branches are removed. The tracker is on `docs/progress-tracker` in the main checkout |
 | Launch target | **Phase 1 (M6) in February 2027** (owner, 2026-12-13); 50 to 150 users in year one. M2c, M4, M5 and M6 remain; the owed external items below are the main schedule risk |
@@ -179,6 +179,10 @@ Working rules (agreed 2026-11-30):
   - Then everything as `build-milestone` does it: integrate stage 1; M2c.7 (stage 2) and M2c.8 (stage 3) in fresh worktrees; the seven review lenses with two refuters each; up to 3 fix rounds. Ports, lenses and the M2c.9 `extra` and `checks` are unchanged.
 - **The owner merged #43 (tracker) and #44 (search e2e fix).** `main` is `4e5de8c`. Removed the `fix-search-e2e` worktree and the `feature/search-e2e-header-locator` branch, local and remote.
 - **Merged `main` into `milestone/M2c-admin-console`** (`dc710fe`), so the integration and fix rounds run with the fixed search spec. `main` brought only `search.spec.ts` and `docs/PROGRESS.md`, which no M2c branch touches. This was done before the stage-1 integration started; the finishers reset onto `e2010f3` in their own worktrees and are unaffected.
+- **Stage 1 finished and integrated, green** (19:05). All seven finishers replaced their snapshots with one real commit each: `m2c/audit` `08fd363`, `m2c/chapters` `c1b4600`, `m2c/translations` `92157ca`, `m2c/sync` `d0081d4`, `m2c/lists` `9e70557`, `m2c/permissions` `aa566d5`, `m2c/registry-db` `d3c804e`. The earlier unit-test failures were overload timeouts and did not come back under the caps.
+  - Fixes the finishers made: the translation editor jumped to the other language after a save, so "Mark reviewed" could review the wrong one (it now stays on the current language); the import page swapped the uploader for its "upload did not finish" card while rows were still being sent; the Progress bar had no `aria-valuenow` (one line in `components/ui/progress.tsx`, outside M2c.4's file list); the permissions matrix widened the page to 2462 px; table captions repeated their headings; overflow at 320 px. They also added the missing `admin-audit.spec.ts`. In `members.spec.ts`, one test now picks a chapter by name, because chapters now sort by English name (mock fix C6).
+  - **Integration** (`bdbb8fb`, merges only, no conflicts, no fix commit): typecheck, lint, format:check pass; unit **1691/1691** (135 files), supabase 9/9; DB slot 8 **63 files, 3075 tests, PASS**, `db:gen:check`, `db:shape` 78/78, `check-migrations --band 80 --lint` ok (1 added), parity 9/9; e2e **240 passed, 8 skipped, 0 failed**.
+  - Next in the run: M2c.7 (mappings), its integration, M2c.8 (roles), its integration, the seven review lenses, then up to three fix rounds.
 - **Follow-up to consider (outside M2c):** put the worker caps (`VITEST_MAX_WORKERS`, Playwright `--workers`) or a concurrency limit into `.claude/workflows/build-milestone.js`, so the next milestone with seven parallel builders can't overload the machine.
 
 

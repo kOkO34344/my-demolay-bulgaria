@@ -97,7 +97,44 @@ describe('route guards', () => {
   });
 
   it('guards each Administration section', async () => {
+    // The chairman may read Roles, so the layout opens, but not the registry import.
     renderApp('/admin/sync', 'chapter_chairman');
+    expect(
+      await screen.findByRole(
+        'heading',
+        { level: 1, name: "You don't have access to this page" },
+        PAGE_LOAD,
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Roles' })).toBeInTheDocument();
+  });
+
+  it('keeps the other Administration sections closed to read-only role readers', async () => {
+    renderApp('/admin/chapters', 'national_coordinator');
+    expect(
+      await screen.findByRole(
+        'heading',
+        { level: 1, name: "You don't have access to this page" },
+        PAGE_LOAD,
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Chapters' })).not.toBeInTheDocument();
+  });
+
+  it.each(['chapter_chairman', 'national_coordinator'] as const)(
+    'opens /admin at Roles for %s (role.read only)',
+    async (persona) => {
+      const { router } = renderApp('/admin', persona);
+      await waitFor(() => expect(router.state.location.pathname).toBe('/admin/roles'), PAGE_LOAD);
+      expect(
+        await screen.findByRole('heading', { level: 1, name: 'Administration' }, PAGE_LOAD),
+      ).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'Roles' })).toHaveAttribute('aria-current', 'page');
+    },
+  );
+
+  it('denies /admin to officers without role.read', async () => {
+    renderApp('/admin', 'chapter_secretary');
     expect(
       await screen.findByRole(
         'heading',

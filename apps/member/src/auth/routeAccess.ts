@@ -52,17 +52,17 @@ export const ROUTE_ACCESS: Record<RouteId, RouteAccessRule> = {
   members: { allOf: ['member.access.manage'] },
   verification: { allOf: ['account.verify'] },
   invitations: { anyOf: ['member.access.manage', 'account.verify'] },
-  admin: { allOf: ['system.manage'] },
+  admin: { anyOf: ['system.manage', 'role.read', 'integration.read'] },
   adminMembers: { allOf: ['system.manage', 'member.access.manage'] },
   adminChapters: { allOf: ['system.manage', 'chapter.update'] },
   adminContent: { allOf: ['system.manage', 'post.publish'] },
   adminEvents: { allOf: ['system.manage', 'event.update'] },
-  adminRoles: { allOf: ['system.manage', 'role.read'] },
+  adminRoles: { allOf: ['role.read'] },
   adminPermissions: { allOf: ['system.manage', 'role.read'] },
   adminMappings: { allOf: ['system.manage', 'role.mapping.manage'] },
   adminTranslations: { allOf: ['system.manage', 'translation.review'] },
   adminAudit: { allOf: ['system.manage', 'audit.read.national'] },
-  adminSync: { allOf: ['system.manage', 'integration.read'] },
+  adminSync: { allOf: ['integration.read'] },
 };
 
 /** Route-level check (object-level checks still happen inside pages via policy helpers). */

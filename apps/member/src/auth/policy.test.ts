@@ -40,8 +40,8 @@ import {
 } from './policy';
 import { COLUMNS, MATRIX, type Column, columnSubject, isNationalColumn } from './matrix';
 import { ROLE_DEFINITIONS } from './roles';
-import { canAccessRoute, visibleAdminTabs, visibleNavItems } from './routeAccess';
-import { chapterScope, resolveGrantScope, scopeCovers } from './scope';
+import { ADMIN_TABS, canAccessRoute, visibleAdminTabs, visibleNavItems } from './routeAccess';
+import { chapterScope, NATIONAL_SCOPE, resolveGrantScope, scopeCovers } from './scope';
 
 const S = subjectsByPersona();
 const NOW = new Date('2026-10-12T09:00:00.000Z');
@@ -682,7 +682,16 @@ describe('navigation visibility per persona', () => {
     ],
     [
       'chapter_chairman',
-      [...BASE, 'officerWorkspace', 'content', 'members', 'invitations', 'helpdesk', 'profile'],
+      [
+        ...BASE,
+        'officerWorkspace',
+        'content',
+        'members',
+        'invitations',
+        'admin',
+        'helpdesk',
+        'profile',
+      ],
     ],
     ['chapter_treasurer', [...BASE, 'helpdesk', 'profile']],
     [
@@ -694,6 +703,7 @@ describe('navigation visibility per persona', () => {
         'invitations',
         'verification',
         'helpdeskQueue',
+        'admin',
         'helpdesk',
         'profile',
       ],
@@ -747,8 +757,31 @@ describe('navigation visibility per persona', () => {
     expect(canAccessRoute(null, 'signup', NOW)).toBe(true);
     expect(canAccessRoute(null, 'login', NOW)).toBe(true);
     expect(canAccessRoute(null, 'home', NOW)).toBe(false);
-    expect(visibleAdminTabs(S.sysadmin, NOW)).toHaveLength(10);
-    expect(visibleAdminTabs(S.national_coordinator, NOW)).toHaveLength(0);
+    expect(visibleAdminTabs(S.sysadmin, NOW)).toHaveLength(ADMIN_TABS.length);
+    expect(canAccessRoute(S.chapter_chairman, 'admin', NOW)).toBe(true);
+    expect(canAccessRoute(S.chapter_secretary, 'admin', NOW)).toBe(false);
+  });
+
+  const tabSections = (subject: Subject) => visibleAdminTabs(subject, NOW).map((t) => t.section);
+  const nationalRole = (role: Role) => buildSubject('advisor', [{ role, scope: NATIONAL_SCOPE }]);
+
+  it('Administration tabs: read-only roles for role.read holders, everything for the sysadmin', () => {
+    expect(tabSections(S.sysadmin)).toEqual(ADMIN_TABS.map((t) => t.section));
+    for (const persona of ['chapter_chairman', 'national_coordinator'] as const)
+      expect(tabSections(S[persona])).toEqual(['roles']);
+    for (const role of ['exec_director', 'nat_rep', 'nat_sec'] as const)
+      expect(tabSections(nationalRole(role))).toContain('roles');
+    expect(tabSections(nationalRole('nat_rep'))).toEqual(['roles']);
+    for (const persona of [
+      'chapter_secretary',
+      'chapter_treasurer',
+      'active_member',
+      'parent',
+    ] as const)
+      expect(visibleAdminTabs(S[persona], NOW)).toHaveLength(0);
+    // Only the sysadmin may open the other sections.
+    for (const persona of ['chapter_chairman', 'national_coordinator'] as const)
+      expect(canAccessRoute(S[persona], 'adminChapters', NOW)).toBe(false);
   });
 });
 

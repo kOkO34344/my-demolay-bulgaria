@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
  * M2a cross-screen links (orchestrator spec): for every demo persona, open one seeded notification
  * link of each kind and check that it lands on a real screen. Before M2a, /notifications, /profile,
  * /profile#security, /resources?q=, /members?member= and /chapter were dead links or placeholders.
- * Admin links still land on placeholders until M2c; they must at least render without errors.
+ * Admin links still land on placeholders (advisor.demo and national.officer.demo open /admin/roles) until M2c; they must at least render without errors.
  */
 
 const PERSONAS = [

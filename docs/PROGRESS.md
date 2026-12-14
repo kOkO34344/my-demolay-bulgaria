@@ -28,9 +28,9 @@ Working rules (agreed 2026-11-30):
 |---|---|
 | Last updated | 2026-12-14 evening (crash recovery: M2c build resumed as `wf_3268ec70-6e5`; search e2e fix PR #44) |
 | Current milestones | **M2c** admin console: **in progress** (M2c.0). **M2b merged** 2026-12-14 (#40, `710b8c9`) |
-| Branches | `milestone/M2c-admin-console` from `main` `59a3f93`, worktree `.claude/worktrees/milestone-M2c`. The M2b worktrees and `m2b/*` branches are removed. The tracker is on `docs/progress-tracker` in the main checkout |
+| Branches | `milestone/M2c-admin-console` from `main` `59a3f93` (with `main` `4e5de8c` merged in, `dc710fe`), worktree `.claude/worktrees/milestone-M2c`. The M2b worktrees and `m2b/*` branches are removed. The tracker is on `docs/progress-tracker` in the main checkout |
 | Launch target | **Phase 1 (M6) in February 2027** (owner, 2026-12-13); 50 to 150 users in year one. M2c, M4, M5 and M6 remain; the owed external items below are the main schedule risk |
-| In flight | M2c build continuation `wf_3268ec70-6e5` (replaces the crashed `wf_ccf0a655-039`; `M2C0_SHA` `e2010f3`); search e2e fix PR #44; tracker PR #43 (its `e2e` is red until #44 merges) |
+| In flight | M2c build continuation `wf_3268ec70-6e5` (replaces the crashed `wf_ccf0a655-039`; `M2C0_SHA` `e2010f3`). #43 and #44 merged; `main` is `4e5de8c` |
 | Next | (1) M2c: the build, then the orchestrator checklist (keyboard pass, viewport sweep, manual import pass, README, M4 hand-over) and the M2c PR. (2) M4 spec, with M3's open questions. (3) Launch target February 2027: start the external items now (provisioning, Resend DNS, SMS provider and DPA, privacy texts, DI export, named sysadmins) |
 
 ## Architecture (decided 2026-11-30)
@@ -177,6 +177,8 @@ Working rules (agreed 2026-11-30):
 - **Continuation workflow `wf_3268ec70-6e5`** (an inline copy of `build-milestone` with resume support; all agents Sonnet):
   - The seven stage-1 items are finished **in their existing worktrees**, at most 3 at a time. Vitest runs with `VITEST_MAX_WORKERS=3` and Playwright with `--workers=2`. Each finisher reviews its snapshot against the spec, finishes the item, runs the checks, then replaces the snapshot with one real commit on `e2010f3`.
   - Then everything as `build-milestone` does it: integrate stage 1; M2c.7 (stage 2) and M2c.8 (stage 3) in fresh worktrees; the seven review lenses with two refuters each; up to 3 fix rounds. Ports, lenses and the M2c.9 `extra` and `checks` are unchanged.
+- **The owner merged #43 (tracker) and #44 (search e2e fix).** `main` is `4e5de8c`. Removed the `fix-search-e2e` worktree and the `feature/search-e2e-header-locator` branch, local and remote.
+- **Merged `main` into `milestone/M2c-admin-console`** (`dc710fe`), so the integration and fix rounds run with the fixed search spec. `main` brought only `search.spec.ts` and `docs/PROGRESS.md`, which no M2c branch touches. This was done before the stage-1 integration started; the finishers reset onto `e2010f3` in their own worktrees and are unaffected.
 - **Follow-up to consider (outside M2c):** put the worker caps (`VITEST_MAX_WORKERS`, Playwright `--workers`) or a concurrency limit into `.claude/workflows/build-milestone.js`, so the next milestone with seven parallel builders can't overload the machine.
 
 

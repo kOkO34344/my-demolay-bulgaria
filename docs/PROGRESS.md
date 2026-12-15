@@ -26,11 +26,11 @@ Working rules (agreed 2026-11-30):
 
 | | |
 |---|---|
-| Last updated | 2026-12-15 (M2c orchestrator checklist done, two keyboard fixes; **M2c PR #47 opened**) |
-| Current milestones | **M2c** admin console: **PR [#47](https://github.com/kOkO34344/my-demolay-bulgaria/pull/47) open**, waiting for CI and the owner's review. **M2b merged** 2026-12-14 (#40, `710b8c9`) |
-| Branches | `milestone/M2c-admin-console` from `main` `59a3f93` (with `main` `4e5de8c` merged in, `dc710fe`), worktree `.claude/worktrees/milestone-M2c`. The M2b worktrees and `m2b/*` branches are removed. The tracker is on `docs/progress-tracker` in the main checkout |
+| Last updated | 2026-12-15 (**M2c merged** (#47); M4 spec started) |
+| Current milestones | **M4** Supabase repositories, edge functions, staging: **spec being written**. **M2c merged** 2026-12-15 (#47, `31c2a03`) |
+| Branches | No milestone branch open. The M2c worktrees and the `m2c/*`, `worktree-wf_*` and milestone branches are removed (local and remote). The tracker is on `docs/progress-tracker` in the main checkout |
 | Launch target | **Phase 1 (M6) in February 2027** (owner, 2026-12-13); 50 to 150 users in year one. M2c, M4, M5 and M6 remain; the owed external items below are the main schedule risk |
-| In flight | Nothing running. `milestone/M2c-admin-console` at `72cf647` (PR #47): **CI all green**, mergeable, waiting for the owner's approval |
+| In flight | M4 spec: scoping questions to the owner (process, split, email and SMS) |
 | Next | (1) CI on #47 and the owner's review and merge; after the merge remove the M2c worktrees and the `m2c/*` and `worktree-wf_*` branches. (2) M4 spec, with M3's open questions and the M2c M4 inputs (DECISIONS "2026-12-15: M2c build"). (3) Launch target February 2027: start the external items now (provisioning, Resend DNS, SMS provider and DPA, privacy texts, DI export, named sysadmins) |
 
 ## Architecture (decided 2026-11-30)
@@ -59,7 +59,7 @@ Working rules (agreed 2026-11-30):
 | M1 | Foundation: monorepo, CI, branch protection, CSP/HSTS, env hardening, mock out of prod bundle, Sentry EU, CLAUDE.md + `.claude/` agents and workflows | M0 | **Merged** 2026-11-30 | [#6](https://github.com/kOkO34344/my-demolay-bulgaria/pull/6) |
 | M2a | Screens: profile (password change), notifications page and preferences, resources and rituals, My Chapter and directory, members roster | M1 | **Merged** 2026-12-13 (build `wf_5aba202d-e68`) | [#29](https://github.com/kOkO34344/my-demolay-bulgaria/pull/29) (spec part in [#27](https://github.com/kOkO34344/my-demolay-bulgaria/pull/27)) |
 | M2b | Screens: event editor, attendance sheet, seven obligatory days, officer workspace, helpdesk (domain, mock, screens), global search | M1 | **Merged** 2026-12-14 (`710b8c9`) (build `wf_b4f10504-c1e`, closing `wf_552041a0-5fd`). Spec [milestones/M2b.md](milestones/M2b.md) (#34, #36): 7 items, 3 stages, DB item for the helpdesk and the obligatory-day tag; built first | [#40](https://github.com/kOkO34344/my-demolay-bulgaria/pull/40) (spec in #34, #36) |
-| M2c | Admin console: roles and special assignments, audit log, chapters, translations, DI-export CSV import (replacing "sync") | M1 | **Spec merged** ([milestones/M2c.md](milestones/M2c.md), #34); owner answers in #36: 9 items, 3 stages, one DB item (M2c.9, the import apply gate); built 2026-12-14 (`wf_3268ec70-6e5`); **PR open** 2026-12-15 | [#47](https://github.com/kOkO34344/my-demolay-bulgaria/pull/47) (spec in [#34](https://github.com/kOkO34344/my-demolay-bulgaria/pull/34), #36) |
+| M2c | Admin console: roles and special assignments, audit log, chapters, translations, DI-export CSV import (replacing "sync") | M1 | **Spec merged** ([milestones/M2c.md](milestones/M2c.md), #34); owner answers in #36: 9 items, 3 stages, one DB item (M2c.9, the import apply gate); built 2026-12-14 (`wf_3268ec70-6e5`); **Merged** 2026-12-15 (`31c2a03`) | [#47](https://github.com/kOkO34344/my-demolay-bulgaria/pull/47) (spec in [#34](https://github.com/kOkO34344/my-demolay-bulgaria/pull/34), #36) |
 | M3 | Supabase core: schema, generated grants, `can()`, RLS, RPCs, audit, storage, auth hooks, fixes for logic bugs 1–9, pgTAP and parity tests | M1 | **Merged** 2026-12-13 (build `wf_39a6e7b7-5c5`) | [#32](https://github.com/kOkO34344/my-demolay-bulgaria/pull/32) (spec in [#28](https://github.com/kOkO34344/my-demolay-bulgaria/pull/28)) |
 | M4 | Supabase repositories + edge functions (codes, email, ritual watermark), e2e on local Supabase, staging live | M2a–c, M3 | Not started | |
 | M5 | Public site (`apps/web`): sections, news from `public_posts`, chapters, programmes, charity, enquiry form with Turnstile, SEO | M1, M3 | Not started | |
@@ -94,6 +94,7 @@ Working rules (agreed 2026-11-30):
 - **M2a** (PR #29, merged 2026-12-13; spec in #27): member screens. 998/998 unit, 76/76 e2e, `check:bundle` clean.
 - **M3** (PR #32, merged 2026-12-13; spec in #28): Supabase core. 71 migrations, 56 pgTAP files with 2723 tests, `db` CI green on `main`.
 - **M2b** (PR #40, merged 2026-12-14; spec in #34, #36): officer screens. 1379/1379 unit plus 9/9 supabase, e2e 188 passed (8 skipped, 0 failed), 62 pgTAP files with 2991 tests, `check:bundle` clean.
+- **M2c** (PR #47, merged 2026-12-15; spec in #34, #36): admin console. 1806/1806 unit plus 9/9 supabase, e2e 290 passed (8 skipped, 0 failed), 63 pgTAP files with 3075 tests, `check:bundle` clean.
 
 ## Known issues to fix (from the 2026-11-30 audit)
 
@@ -168,6 +169,12 @@ Working rules (agreed 2026-11-30):
 ---
 
 ## Session log
+
+### 2026-12-15 (later): M2c merged; M4 spec started
+
+- The owner merged **#47** (M2c, `31c2a03`). Removed the ten M2c worktrees (each clean) and the `m2c/*`, `worktree-wf_*` and `milestone/M2c-admin-console` branches, local and remote, after checking each is in `origin/main`.
+- **M4 spec started** at the owner's request. Inputs gathered: M3.md "Out of scope" (adapter, edge functions, staging with full GoTrue, audit checkpoint, visibility parity, the mock `setStatus` rank rule) and its per-domain M4 prerequisites; M3's 54 owner questions (several answered since; the ones M4 needs: 6 staging, 7 awaiting approval, 8 `last_login_at`, 9 service-role writes, 11 invitation shortcut, 12 login lockout, 16 SMS provider, 27 and 34 uploads, 32 rituals, 36 identifiers, 43 email); the M4 inputs in DECISIONS (M2a, M2b, M2c). 16 repository interfaces, 9 contract files in `supabase/contracts/`.
+- Next: the owner's scoping answers, then the spec.
 
 ### 2026-12-15: M2c orchestrator checklist; PR #47 opened
 

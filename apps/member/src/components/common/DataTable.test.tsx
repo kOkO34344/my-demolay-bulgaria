@@ -102,11 +102,11 @@ describe('DataTable', () => {
     expect(screen.getByRole('combobox', { name: 'Sort by' })).not.toHaveAttribute('tabindex', '-1');
     unmount();
 
-    const original = window.matchMedia;
-    window.matchMedia = ((query: string) => ({
-      ...original(query),
-      matches: query.includes('min-width'),
-    })) as typeof window.matchMedia;
+    // Desktop: the min-width query matches.
+    const real = window.matchMedia.bind(window);
+    const desktop = vi
+      .spyOn(window, 'matchMedia')
+      .mockImplementation((query) => ({ ...real(query), matches: query.includes('min-width') }));
     try {
       renderTable({ selectable: true });
       expect(within(header()).getByRole('button', { name: 'Name' })).not.toHaveAttribute(
@@ -114,7 +114,7 @@ describe('DataTable', () => {
       );
       expect(within(header()).getByRole('checkbox')).not.toHaveAttribute('tabindex', '-1');
     } finally {
-      window.matchMedia = original;
+      desktop.mockRestore();
     }
   });
 

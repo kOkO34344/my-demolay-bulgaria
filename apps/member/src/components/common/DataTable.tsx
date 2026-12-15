@@ -27,6 +27,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { useLocale } from '@/i18n/public';
+import { useIsDesktop } from '@/lib/hooks';
 import { cn } from '@/lib/utils';
 
 import { EmptyState } from './EmptyState';
@@ -165,6 +166,10 @@ export function DataTable<T>({
   className,
 }: DataTableProps<T>) {
   const { t } = useTranslation();
+  // Below md the header row is visually hidden (cards and the "Sort by" select replace it), so its
+  // controls leave the Tab order there: keyboard focus never lands on something invisible. Screen
+  // readers still reach them in the table.
+  const headerTabIndex = useIsDesktop() ? undefined : -1;
   const { intlLocale } = useLocale();
   const sortSelectId = useId();
 
@@ -301,6 +306,7 @@ export function DataTable<T>({
                       setSelected(checked === true ? [...others, ...visibleIds] : others);
                     }}
                     aria-label={t('shell.table.selectAllOnPage')}
+                    tabIndex={headerTabIndex}
                   />
                 </TableHead>
               ) : null}
@@ -326,6 +332,7 @@ export function DataTable<T>({
                     ) : isSortable ? (
                       <button
                         type="button"
+                        tabIndex={headerTabIndex}
                         onClick={() => toggleSort(column.id)}
                         className={cn(
                           '-mx-1 inline-flex items-center gap-1 rounded-sm px-1 py-0.5 font-semibold focus-ring hover:text-foreground',

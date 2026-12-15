@@ -90,6 +90,34 @@ describe('DataTable', () => {
     expect(nameOrder()).toEqual(['Velin', 'Bistra', 'Asen']);
   });
 
+  it('keeps the hidden header controls out of the Tab order on phones, not on desktop', () => {
+    // jsdom reports no media query as matching: the phone layout, where the header is visually hidden.
+    const { unmount } = renderTable({ selectable: true });
+    const header = () => screen.getAllByRole('row')[0] as HTMLElement;
+    for (const control of [
+      within(header()).getByRole('button', { name: 'Name' }),
+      within(header()).getByRole('checkbox'),
+    ])
+      expect(control).toHaveAttribute('tabindex', '-1');
+    expect(screen.getByRole('combobox', { name: 'Sort by' })).not.toHaveAttribute('tabindex', '-1');
+    unmount();
+
+    const original = window.matchMedia;
+    window.matchMedia = ((query: string) => ({
+      ...original(query),
+      matches: query.includes('min-width'),
+    })) as typeof window.matchMedia;
+    try {
+      renderTable({ selectable: true });
+      expect(within(header()).getByRole('button', { name: 'Name' })).not.toHaveAttribute(
+        'tabindex',
+      );
+      expect(within(header()).getByRole('checkbox')).not.toHaveAttribute('tabindex', '-1');
+    } finally {
+      window.matchMedia = original;
+    }
+  });
+
   it('reports controlled sort changes to the caller', async () => {
     const onSortChange = vi.fn();
     const { user } = renderTable({ sort: null, onSortChange });

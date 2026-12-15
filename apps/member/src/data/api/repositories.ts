@@ -1,3 +1,4 @@
+import { NotImplementedError } from '@/data/errors';
 import type {
   AnnouncementView,
   AttendanceEntry,
@@ -17,6 +18,7 @@ import type {
   InAppMessageView,
   InvitationPreview,
   InvitationView,
+  ID,
   IntegrationStatus,
   MappingPreview,
   MemberDetail,
@@ -32,7 +34,6 @@ import type {
   PasswordResetTicket,
   PositionRoleMapping,
   ResourceView,
-  RoleAssignment,
   RoleDefinition,
   RSVP,
   Session,
@@ -42,11 +43,13 @@ import type {
   TicketQueueCounts,
   TicketSummary,
   TicketView,
-  SpecialAssignment,
   SyncException,
   SyncJob,
+  SyncResult,
+  ValidateImportResult,
   SyncJobDetail,
   TranslationTask,
+  TranslationTaskPage,
   VerificationDecisionResult,
   VerificationRequestView,
 } from '@/domain';
@@ -205,27 +208,22 @@ export function createApiAuditRepository(api: ApiClient): AuditRepository {
     forEntity: (entityType, entityId) =>
       api.get<AuditLogEntryView[]>('/audit/entity', { entityType, entityId }),
     forMember: (userId) => api.get<AuditLogEntryView[]>(`/members/${e(userId)}/audit`),
+    exportEntries: () => Promise.reject(new NotImplementedError('audit.exportEntries')),
   };
 }
 
 export function createApiRoleRepository(api: ApiClient): RoleRepository {
   return {
     listRoleDefinitions: () => api.get<RoleDefinition[]>('/roles'),
-    listAssignments: (query) => api.get<RoleAssignment[]>('/role-assignments', query),
-    assignRole: (input) =>
-      api.post<RoleAssignment>(`/members/${e(input.userId)}/roles`, {
-        role: input.role,
-        scope: input.scope,
-        reason: input.reason,
-      }),
-    removeRole: (input) =>
-      api.post<RoleAssignment>(`/role-assignments/${e(input.assignmentId)}/end`, {
-        reason: input.reason,
-      }),
-    listSpecialAssignments: (query) => api.get<SpecialAssignment[]>('/special-assignments', query),
-    createSpecialAssignment: (input) => api.post<SpecialAssignment>('/special-assignments', input),
-    revokeSpecialAssignment: (id, reason) =>
-      api.post<SpecialAssignment>(`/special-assignments/${e(id)}/revoke`, { reason }),
+    listAssignments: () => Promise.reject(new NotImplementedError('roles.listAssignments')),
+    assignRole: () => Promise.reject(new NotImplementedError('roles.assignRole')),
+    removeRole: () => Promise.reject(new NotImplementedError('roles.removeRole')),
+    listSpecialAssignments: () =>
+      Promise.reject(new NotImplementedError('roles.listSpecialAssignments')),
+    createSpecialAssignment: () =>
+      Promise.reject(new NotImplementedError('roles.createSpecialAssignment')),
+    revokeSpecialAssignment: () =>
+      Promise.reject(new NotImplementedError('roles.revokeSpecialAssignment')),
     listMappings: () => api.get<PositionRoleMapping[]>('/position-mappings'),
     createMapping: (input) => api.post<PositionRoleMapping>('/position-mappings', input),
     updateMapping: (id, input) =>
@@ -234,6 +232,7 @@ export function createApiRoleRepository(api: ApiClient): RoleRepository {
     previewMapping: (positionCode) =>
       api.get<MappingPreview>('/position-mappings/preview', { positionCode }),
     listImportedPositions: () => api.get<ImportedPositionSummary[]>('/positions'),
+    reapplyMappings: () => Promise.reject(new NotImplementedError('roles.reapplyMappings')),
   };
 }
 
@@ -242,7 +241,14 @@ export function createApiSyncRepository(api: ApiClient): SyncRepository {
     getStatus: () => api.get<IntegrationStatus>('/integration/status'),
     listJobs: () => api.get<SyncJob[]>('/integration/sync-jobs'),
     getJob: (id) => api.get<SyncJobDetail>(`/integration/sync-jobs/${e(id)}`),
-    runDemoSync: () => api.post<SyncJob>('/integration/sync-jobs'),
+    createImport: (input) => api.post<ID>('/registry/imports', input),
+    stageRows: (importId, rows) =>
+      api.post<number>(`/registry/imports/${e(importId)}/rows`, { rows }),
+    validateImport: (importId) =>
+      api.post<ValidateImportResult>(`/registry/imports/${e(importId)}/validate`),
+    applyImport: (importId, planHash) =>
+      api.post<SyncResult>(`/registry/imports/${e(importId)}/apply`, { planHash }),
+    discardImport: (importId) => api.post<void>(`/registry/imports/${e(importId)}/discard`),
     listExceptions: (query) => api.get<SyncException[]>('/integration/exceptions', query),
     resolveException: (id, input) =>
       api.post<SyncException>(`/integration/exceptions/${e(id)}/resolve`, input),
@@ -253,7 +259,7 @@ export function createApiSyncRepository(api: ApiClient): SyncRepository {
 
 export function createApiTranslationRepository(api: ApiClient): TranslationRepository {
   return {
-    listTasks: (query) => api.get<TranslationTask[]>('/translations/tasks', query),
+    listTasks: (query) => api.get<TranslationTaskPage>('/translations/tasks', query),
     updateTranslation: (input) =>
       api.put<TranslationTask>(
         `/translations/${e(input.entityType)}/${e(input.entityId)}/${e(input.locale)}`,

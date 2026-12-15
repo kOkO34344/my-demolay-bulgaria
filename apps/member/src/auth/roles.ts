@@ -19,7 +19,9 @@ export { ROLES, type Role };
  * Reading (feed, calendar, documents, rituals, directory) comes from the member type
  * (src/auth/memberTypes.ts); national roles widen it to every chapter.
  * Permissions outside the matrix (attendance, translations, notifications, role.read) follow the
- * nearest matrix row and are noted inline. src/auth/policy.test.ts pins every cell.
+ * nearest matrix row and are noted inline. integration.read and integration.manage (registry
+ * imports) are outside the matrix too: the Executive Director and the National Secretary hold them
+ * at national scope (owner answer Q3, docs/DECISIONS.md decision 26); the sysadmin keeps them. src/auth/policy.test.ts pins every cell.
  */
 
 const grant = (
@@ -123,8 +125,15 @@ const NATIONAL_LEAD = compose(
   grants(ROSTER, 'national'),
 );
 
-/** Executive Director: the national lead set plus answering helpdesk tickets (docs/DECISIONS.md, decision 22). */
-const EXEC_DIRECTOR = compose(NATIONAL_LEAD, [grant('helpdesk.answer', 'national')]);
+/**
+ * Executive Director: the national lead set plus answering helpdesk tickets (docs/DECISIONS.md,
+ * decision 22) and viewing and applying registry imports (integration.*, decision 26).
+ */
+const EXEC_DIRECTOR = compose(
+  NATIONAL_LEAD,
+  [grant('helpdesk.answer', 'national')],
+  grants(['integration.read', 'integration.manage'], 'national'),
+);
 
 const NAT_SEC = compose(
   grants(READ_EVERYWHERE, 'national'),
@@ -136,6 +145,7 @@ const NAT_SEC = compose(
   grants(ACCOUNTS, 'national'),
   grants(MASS_EMAIL, 'national'),
   grants(ROSTER, 'national'),
+  grants(['integration.read', 'integration.manage'], 'national'),
 );
 
 /** National Coordinator: national documents only — chapter minutes stay with the chapter. */

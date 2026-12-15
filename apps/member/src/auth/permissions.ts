@@ -108,8 +108,8 @@ export const PERMISSION_CATALOGUE: Record<Permission, PermissionMeta> = {
   'translation.publish': meta('translation.publish', 'translations', NATIONAL_UP),
   'audit.read.chapter': meta('audit.read.chapter', 'audit', CONTENT_SCOPES),
   'audit.read.national': meta('audit.read.national', 'audit', NATIONAL_UP),
-  'integration.read': meta('integration.read', 'integration', SYSTEM_ONLY),
-  'integration.manage': meta('integration.manage', 'integration', SYSTEM_ONLY),
+  'integration.read': meta('integration.read', 'integration', NATIONAL_UP),
+  'integration.manage': meta('integration.manage', 'integration', NATIONAL_UP),
   'system.manage': meta('system.manage', 'system', SYSTEM_ONLY),
 };
 

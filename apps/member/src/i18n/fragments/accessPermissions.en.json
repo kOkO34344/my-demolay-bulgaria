@@ -1,0 +1,59 @@
+{
+  "accessPermissions": {
+    "notice": {
+      "title": "Reference only",
+      "body": "This page shows what each role and member type may do. It cannot be edited here: a change needs a reviewed change in the code and the database."
+    },
+    "views": {
+      "label": "Permission views",
+      "roles": "By role",
+      "permissions": "By permission"
+    },
+    "layout": {
+      "label": "Layout",
+      "list": "List",
+      "matrix": "Matrix"
+    },
+    "filters": {
+      "role": "Role",
+      "search": "Search permissions",
+      "group": "Group",
+      "allGroups": "All groups"
+    },
+    "role": {
+      "rank": "Rank",
+      "rankShort": "rank {{rank}}",
+      "level": "Held at",
+      "grantCount": "Permissions"
+    },
+    "flags": {
+      "nationalOnly": "national only",
+      "linked": "linked children only",
+      "special": "Can be given as a special assignment",
+      "planned": "Planned for phase {{phase}}"
+    },
+    "detail": {
+      "scopeLevels": "Scope levels it can be held at",
+      "heldBy": "Held by",
+      "specialLink": "View special assignments"
+    },
+    "memberColumns": {
+      "members": "Active, senior and advisor members",
+      "parent": "Parent"
+    },
+    "scopeAbbreviation": {
+      "self": "Se",
+      "chapter": "Ch",
+      "multi_chapter": "Mc",
+      "national": "Na",
+      "system": "Sy"
+    },
+    "matrix": {
+      "regionLabel": "Role and permission matrix, scrollable",
+      "caption": "Which scope level each role and member type holds each permission at",
+      "permission": "Permission",
+      "no": "No",
+      "legend": "Se self, Ch chapter, Mc several chapters, Na national, Sy system. † national only, it does not reach into chapters. ‡ linked children only."
+    }
+  }
+}

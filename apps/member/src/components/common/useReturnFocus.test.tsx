@@ -84,3 +84,71 @@ describe.each<Kind>(['dialog', 'drawer'])('%s as a phone sheet', (kind) => {
     await waitFor(() => expect(sheet).toContainElement(document.activeElement as HTMLElement));
   });
 });
+
+/** A loading dialog replaced by the loaded one, as ChapterFormDialog does. */
+function SwapHarness({ withOpener }: { withOpener: boolean }) {
+  const [state, setState] = useState<'closed' | 'loading' | 'loaded'>('closed');
+  const [opener, setOpener] = useState<HTMLElement | null>(null);
+  const close = (open: boolean) => {
+    if (!open) setState('closed');
+  };
+  return (
+    <>
+      <Button
+        onClick={(event) => {
+          setOpener(event.currentTarget);
+          setState('loading');
+        }}
+      >
+        Edit chapter
+      </Button>
+      {state === 'loading' ? (
+        <ResponsiveDialog open onOpenChange={close} title="Edit chapter">
+          <Button onClick={() => setState('loaded')}>Finish loading</Button>
+        </ResponsiveDialog>
+      ) : null}
+      {state === 'loaded' ? (
+        <ResponsiveDialog
+          open
+          onOpenChange={close}
+          title="Edit chapter"
+          returnFocusTo={withOpener ? opener : undefined}
+        >
+          <label>
+            Name <input />
+          </label>
+        </ResponsiveDialog>
+      ) : null}
+    </>
+  );
+}
+
+describe('a dialog that replaces another one', () => {
+  it('returns focus to the opener it is given', async () => {
+    viewport.desktop = true;
+    const { user } = renderWithProviders(<SwapHarness withOpener />, { persona: null });
+    const opener = screen.getByRole('button', { name: 'Edit chapter' });
+    await user.click(opener);
+    await user.click(await screen.findByRole('button', { name: 'Finish loading' }));
+    const dialog = await screen.findByRole('dialog');
+    await screen.findByRole('textbox', { name: 'Name' });
+    await waitFor(() => expect(dialog).toContainElement(document.activeElement as HTMLElement));
+
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await waitFor(() => expect(opener).toHaveFocus());
+  });
+
+  it('loses the opener without one, which is why the replacing dialog needs it', async () => {
+    viewport.desktop = true;
+    const { user } = renderWithProviders(<SwapHarness withOpener={false} />, { persona: null });
+    const opener = screen.getByRole('button', { name: 'Edit chapter' });
+    await user.click(opener);
+    await user.click(await screen.findByRole('button', { name: 'Finish loading' }));
+    await screen.findByRole('textbox', { name: 'Name' });
+
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(opener).not.toHaveFocus();
+  });
+});

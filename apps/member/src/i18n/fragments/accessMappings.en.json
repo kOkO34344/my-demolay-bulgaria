@@ -1,0 +1,125 @@
+{
+  "accessMappings": {
+    "title": "Position mappings",
+    "description": "A mapping turns a position from the registry into an application role and a scope. The highest priority wins.",
+    "new": "New mapping",
+    "notice": "Saving a mapping does not change anyone's role yet. Use Re-apply to update current holders.",
+    "caption": "Position mappings with their role, scope and priority",
+    "noRole": "No role (ritual or ceremonial office)",
+    "noRoleShort": "No role",
+    "resultCount_one": "{{count}} mapping",
+    "resultCount_other": "{{count}} mappings",
+    "search": {
+      "label": "Search mappings",
+      "placeholder": "Search by position code or title…"
+    },
+    "filters": {
+      "role": "Role",
+      "level": "Scope level",
+      "allRoles": "All roles",
+      "allLevels": "All levels",
+      "activeOnly": "Show active mappings only"
+    },
+    "columns": {
+      "code": "Position code",
+      "title": "Position",
+      "role": "Role",
+      "scope": "Scope level",
+      "priority": "Priority",
+      "active": "Status",
+      "updated": "Last updated by",
+      "actions": "Actions"
+    },
+    "table": {
+      "bySystem": "Built-in rule",
+      "unknownEditor": "Name not available"
+    },
+    "empty": {
+      "title": "No mappings yet",
+      "description": "Create a mapping so that a position from the registry gives a role."
+    },
+    "actions": {
+      "edit": "Edit the mapping for {{code}}",
+      "delete": "Delete the mapping for {{code}}"
+    },
+    "toasts": {
+      "created": "Mapping created",
+      "updated": "Mapping saved",
+      "deleted": "Mapping deleted",
+      "deactivated": "Mapping deactivated"
+    },
+    "form": {
+      "createTitle": "New mapping",
+      "editTitle": "Edit mapping",
+      "description": "Choose the role and scope that holders of this position get.",
+      "notice": "Saving a mapping does not change anyone's role yet. Use Re-apply to update current holders.",
+      "code": "Position code",
+      "codeHint": "Capital letters, digits and underscores, for example CH_SECRETARY. Codes from the registry are suggested.",
+      "titleEn": "Position title in English",
+      "titleBg": "Position title in Bulgarian",
+      "role": "Role",
+      "scope": "Scope level",
+      "priority": "Priority",
+      "priorityHint": "0 to 1000. The mapping with the higher number is used first.",
+      "active": "Active",
+      "activeHint": "Only active mappings are used.",
+      "notes": "Notes",
+      "saving": "Saving…"
+    },
+    "preview": {
+      "title": "Preview",
+      "enterCode": "Enter a position code to see what it does.",
+      "loading": "Checking…",
+      "error": "The preview could not be loaded.",
+      "holders_one": "{{count}} active person in the registry holds this position in the chapters you can see.",
+      "holders_other": "{{count}} active people in the registry hold this position in the chapters you can see.",
+      "winner": "The saved mapping that wins: {{title}}, priority {{priority}}.",
+      "noMapping": "No active mapping exists for this code yet.",
+      "exampleScope": "Example scope:"
+    },
+    "positions": {
+      "title": "Positions in the registry",
+      "description": "Every position code the registry holds, with the number of holders you can see and the mapping that applies.",
+      "caption": "Positions in the registry with holders and mapping",
+      "level": "Level",
+      "levels": {
+        "chapter": "Chapter",
+        "national": "National"
+      },
+      "holders": "Holders",
+      "mapping": "Mapping",
+      "unmapped": "Unmapped",
+      "create": "Create mapping",
+      "createFor": "Create a mapping for {{code}}",
+      "empty": {
+        "title": "No positions in the registry",
+        "description": "Positions appear here after a registry import is applied."
+      }
+    },
+    "reapply": {
+      "button": "Re-apply mappings",
+      "needsBoth": "Re-applying needs permission to manage mappings and to manage the registry import.",
+      "title": "Re-apply the mappings?",
+      "description": "Every registry person's role is recomputed from the current mappings.",
+      "confirm": "Re-apply mappings",
+      "pending": "Re-applying…",
+      "result_one": "{{count}} role changed",
+      "result_other": "{{count}} roles changed",
+      "ruleDerived": "Only roles that come from positions change. Manual roles are never touched.",
+      "ruleManual": "Only people with a matching identity in the registry are changed.",
+      "ruleIdentity": "People who are not active members, and parents, are skipped.",
+      "ruleRecorded": "Each change is recorded in the audit log and the person is notified."
+    },
+    "delete": {
+      "title": "Delete the mapping for {{code}}?",
+      "description": "The mapping is removed for good. Roles that were already given stay as they are.",
+      "inUseTitle": "The mapping for {{code}} is in use",
+      "deactivateInstead": "Deactivate instead"
+    },
+    "unmappedNotice": {
+      "text_one": "{{count}} unmapped position waits for a decision.",
+      "text_other": "{{count}} unmapped positions wait for a decision.",
+      "link": "Open the registry import"
+    }
+  }
+}

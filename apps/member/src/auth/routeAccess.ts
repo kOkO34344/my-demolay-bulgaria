@@ -1,4 +1,4 @@
-import type { Permission, Subject } from '@/domain';
+import type { Permission, PolicyTarget, Subject } from '@/domain';
 import { ROUTE_PATTERNS, type AdminSection, type RouteId } from '@/lib/routes';
 
 import { can } from './policy';
@@ -16,7 +16,20 @@ export interface RouteAccessRule {
   allOf?: Permission[];
   /** Subject must hold AT LEAST ONE of these (at any scope). */
   anyOf?: Permission[];
+  /**
+   * The permissions of allOf / anyOf must be held at NATIONAL scope, checked with
+   * can(subject, p, { chapterId: null, level: 'national' }): national and system grants,
+   * nationalOnly grants and national special assignments count; chapter grants do not.
+   */
+  atNational?: true;
+  /**
+   * The subject may open at least one of these routes by their own rules. A route named here
+   * must not itself use anyRoute (asserted in a test).
+   */
+  anyRoute?: readonly RouteId[];
 }
+
+const NATIONAL_TARGET: PolicyTarget = { chapterId: null, level: 'national' };
 
 const AUTHENTICATED: RouteAccessRule = {};
 
@@ -52,17 +65,31 @@ export const ROUTE_ACCESS: Record<RouteId, RouteAccessRule> = {
   members: { allOf: ['member.access.manage'] },
   verification: { allOf: ['account.verify'] },
   invitations: { anyOf: ['member.access.manage', 'account.verify'] },
-  admin: { allOf: ['system.manage'] },
+  /** Opens when at least one Administration tab opens (kept equal to ADMIN_TABS by a test). */
+  admin: {
+    anyRoute: [
+      'adminMembers',
+      'adminChapters',
+      'adminContent',
+      'adminEvents',
+      'adminRoles',
+      'adminPermissions',
+      'adminMappings',
+      'adminTranslations',
+      'adminAudit',
+      'adminSync',
+    ],
+  },
   adminMembers: { allOf: ['system.manage', 'member.access.manage'] },
   adminChapters: { allOf: ['system.manage', 'chapter.update'] },
   adminContent: { allOf: ['system.manage', 'post.publish'] },
   adminEvents: { allOf: ['system.manage', 'event.update'] },
-  adminRoles: { allOf: ['system.manage', 'role.read'] },
+  adminRoles: { allOf: ['role.read'] },
   adminPermissions: { allOf: ['system.manage', 'role.read'] },
   adminMappings: { allOf: ['system.manage', 'role.mapping.manage'] },
-  adminTranslations: { allOf: ['system.manage', 'translation.review'] },
+  adminTranslations: { anyOf: ['translation.create', 'translation.review'], atNational: true },
   adminAudit: { allOf: ['system.manage', 'audit.read.national'] },
-  adminSync: { allOf: ['system.manage', 'integration.read'] },
+  adminSync: { allOf: ['integration.read'] },
 };
 
 /** Route-level check (object-level checks still happen inside pages via policy helpers). */
@@ -74,8 +101,10 @@ export function canAccessRoute(
   const rule = ROUTE_ACCESS[routeId];
   if (rule.public) return true;
   if (!subject) return false;
-  if (rule.allOf && !rule.allOf.every((p) => can(subject, p, undefined, now))) return false;
-  if (rule.anyOf && !rule.anyOf.some((p) => can(subject, p, undefined, now))) return false;
+  const target = rule.atNational ? NATIONAL_TARGET : undefined;
+  if (rule.allOf && !rule.allOf.every((p) => can(subject, p, target, now))) return false;
+  if (rule.anyOf && !rule.anyOf.some((p) => can(subject, p, target, now))) return false;
+  if (rule.anyRoute && !rule.anyRoute.some((id) => canAccessRoute(subject, id, now))) return false;
   return true;
 }
 

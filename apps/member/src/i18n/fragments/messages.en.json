@@ -9,7 +9,7 @@
       "eventFull": "This event is full. You can still reply Maybe or Not going.",
       "attendanceNotStarted": "Attendance can be recorded once the event has started.",
       "attendanceNotEligible": "Some of these people aren't on this event's attendance list.",
-      "syncRunning": "A synchronization is already running. Wait for it to finish.",
+      "syncRunning": "A registry import is already running. Wait for it to finish.",
       "exceptionClosed": "This exception has already been handled.",
       "mappingInUse": "Current role assignments use this mapping. Deactivate it instead of deleting it.",
       "mappingDuplicate": "An active mapping with this position code and priority already exists.",
@@ -138,19 +138,19 @@
         "body": "The member registry now lists you as {{position}} (demo data)."
       },
       "syncSucceeded": {
-        "title": "Synchronization finished",
+        "title": "Registry import finished",
         "body": "Updated: {{updated}} · Errors: {{errors}} · New exceptions: {{exceptions}}"
       },
       "syncPartial": {
-        "title": "Synchronization finished with warnings",
+        "title": "Registry import finished with warnings",
         "body": "Updated: {{updated}} · Errors: {{errors}} · New exceptions: {{exceptions}}"
       },
       "syncFailed": {
-        "title": "Synchronization failed",
+        "title": "Registry import failed",
         "body": "{{reason}}"
       },
       "syncException": {
-        "title": "New synchronization exception",
+        "title": "New registry exception",
         "body": "{{details}}"
       },
       "translationsWaiting": {
@@ -235,7 +235,7 @@
       "memberStatusChanged": "Changed the account status of {{name}} to “{{status}}”: {{reason}}",
       "profileUpdated": "Updated their own profile",
       "roleAssigned": "Assigned {{name}} the role “{{role}}” ({{scope}}): {{reason}}",
-      "roleSynced": "Synchronization set the role of {{name}} to “{{role}}” ({{scope}})",
+      "roleSynced": "The registry import set the role of {{name}} to “{{role}}” ({{scope}})",
       "specialAssignmentCreated": "Granted {{name}} the special permission “{{permission}}” until {{end}}",
       "specialAssignmentRevoked": "Revoked the special permission “{{permission}}” of {{name}}: {{reason}}",
       "mappingCreated": "Created the mapping {{position}} → “{{role}}”",
@@ -245,10 +245,10 @@
       "chapterUpdated": "Edited the details of {{chapter}}",
       "broadcast_one": "Sent the notification “{{title}}” to {{count}} member",
       "broadcast_other": "Sent the notification “{{title}}” to {{count}} members",
-      "syncStarted": "Started a demo synchronization",
-      "syncStartedScheduled": "Scheduled synchronization started",
-      "syncCompleted": "Synchronization finished — updated: {{updated}}, errors: {{errors}}, new exceptions: {{exceptions}}",
-      "syncFailed": "Synchronization failed: {{reason}}",
+      "syncStarted": "Started a demo registry import",
+      "syncStartedScheduled": "Scheduled registry import started",
+      "syncCompleted": "Registry import finished — updated: {{updated}}, errors: {{errors}}, new exceptions: {{exceptions}}",
+      "syncFailed": "Registry import failed: {{reason}}",
       "exceptionResolved": "Resolved exception {{ref}}: {{note}}",
       "exceptionIgnored": "Ignored exception {{ref}}: {{note}}",
       "translationUpdatedEn": "Updated the English version of “{{title}}”",

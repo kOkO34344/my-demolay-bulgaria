@@ -1,7 +1,9 @@
 import { z } from 'zod';
 
 import { ROLE_DEFINITIONS } from '@/auth/roles';
+import { isSpecialAssignable } from '@/auth/specialAssignments';
 import { PERMISSIONS, ROLES } from '@/domain';
+import { DB_LIMITS } from '@/domain/limits';
 import { vmsg } from '@/i18n/validation';
 
 import {
@@ -48,8 +50,20 @@ export const specialAssignmentInputSchema = z
     approverId: idSchema,
   })
   .superRefine((input, ctx) => {
-    if (Date.parse(input.endsAt) <= Date.parse(input.startsAt)) {
+    const start = Date.parse(input.startsAt);
+    const end = Date.parse(input.endsAt);
+    if (end <= start) {
       ctx.addIssue({ code: 'custom', path: ['endsAt'], message: 'validation.endBeforeStart' });
+    } else if (end > start + DB_LIMITS.SPECIAL_MAX_DAYS * 86_400_000) {
+      // The database refuses a window longer than 180 days (check_special_window).
+      ctx.addIssue({ code: 'custom', path: ['endsAt'], message: 'dbCore.errors.invalidDuration' });
+    }
+    if (!isSpecialAssignable(input.permission)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['permission'],
+        message: 'validation.selectOption',
+      });
     }
     if (input.approverId === input.userId) {
       ctx.addIssue({
@@ -81,8 +95,13 @@ export const positionMappingInputSchema = z
       .regex(POSITION_CODE_PATTERN, { error: 'messages.validation.positionCodeFormat' }),
     positionTitle: localizedTextSchema(LIMITS.title),
     /** null = the office carries no application role. */
-    role: roleSchema.nullable(),
-    scopeLevel: scopeLevelSchema,
+    role: roleSchema
+      .refine((role) => role !== 'sysadmin', { error: 'dbCore.errors.invalidInput' })
+      .nullable(),
+    /** One of the four non-self levels, also for "no role" (the database requires a level). */
+    scopeLevel: scopeLevelSchema.refine((level) => level !== 'self', {
+      error: 'validation.selectOption',
+    }),
     priority: z
       .number({ error: 'validation.invalidNumber' })
       .int({ error: 'validation.invalidNumber' })
@@ -99,7 +118,7 @@ export const positionMappingInputSchema = z
       ctx.addIssue({
         code: 'custom',
         path: ['scopeLevel'],
-        message: 'messages.validation.scopeNotAllowedForRole',
+        message: 'dbCore.errors.invalidScope',
       });
     }
   });

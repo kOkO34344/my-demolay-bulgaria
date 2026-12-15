@@ -1,4 +1,4 @@
-import type { ID, ISODateTime } from './common';
+import type { ID, ISODateTime, PersonRef } from './common';
 import type { AccountStatus } from './members';
 
 /**
@@ -205,8 +205,29 @@ export interface SpecialAssignment {
   revokeReason: string | null;
 }
 
+/**
+ * A role assignment with the names a screen needs (the repository joins them, so a screen needs no
+ * extra member reads). `endedBy` and `endedReason` are null while the role is open.
+ */
+export type RoleAssignmentView = RoleAssignment & {
+  member: PersonRef;
+  memberChapterId: ID | null;
+  endedBy: PersonRef | null;
+  endedReason: string | null;
+};
+
 export const SPECIAL_ASSIGNMENT_STATES = ['scheduled', 'active', 'expired', 'revoked'] as const;
 export type SpecialAssignmentState = (typeof SPECIAL_ASSIGNMENT_STATES)[number];
+
+/**
+ * A special assignment with the member's name and its state. `approverId` and `createdBy` stay in
+ * the type, but no screen displays the approver (the database does not store it).
+ */
+export type SpecialAssignmentView = SpecialAssignment & {
+  member: PersonRef;
+  memberChapterId: ID | null;
+  state: SpecialAssignmentState;
+};
 
 /** A role held by a subject at a concrete scope. */
 export interface SubjectRole {
@@ -271,6 +292,10 @@ export interface RoleAssignmentQuery {
   /** Omit for all chapters. */
   chapterId?: ID;
   role?: Role | 'all';
+  /** Only the roles of this user. */
+  userId?: ID;
+  /** Include ended roles (history); default: open roles only. */
+  includeEnded?: boolean;
 }
 
 export interface SpecialAssignmentInput {

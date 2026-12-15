@@ -10,15 +10,20 @@ import { useCallback, useRef } from 'react';
  * Pass both handlers to the overlay's Content. A caller with its own `onOpenAutoFocus` calls this
  * one first. If the element is gone by the time the overlay closes (the action removed it),
  * Radix's default applies.
+ *
+ * `fallback` is used when nothing but `<body>` has focus as the overlay opens: an overlay that
+ * replaces another one (a loading dialog swapped for the loaded form) opens after its predecessor
+ * took focus away with it, so the caller passes the opener it recorded itself.
  */
-export function useReturnFocus() {
+export function useReturnFocus(fallback?: HTMLElement | null) {
   const returnTo = useRef<HTMLElement | null>(null);
 
   // Radix fires the open event before it moves focus, so the opener still has it here.
   const onOpenAutoFocus = useCallback(() => {
     const active = document.activeElement;
-    returnTo.current = active instanceof HTMLElement && active !== document.body ? active : null;
-  }, []);
+    returnTo.current =
+      active instanceof HTMLElement && active !== document.body ? active : (fallback ?? null);
+  }, [fallback]);
 
   const onCloseAutoFocus = useCallback((event: Event) => {
     const target = returnTo.current;

@@ -1,15 +1,13 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
-import { ConflictError, ForbiddenError, type ValidationError } from '@/data/errors';
+import { ConflictError, ForbiddenError, ValidationError } from '@/data/errors';
 import { db } from '@/data/store';
+import { NATIONAL_SCOPE } from '@/auth/scope';
 
+import { setApplyFault } from '../registry/apply';
+import { uploadCsv } from '../registry/testing';
 import { SEED_IDS } from '../seed';
-import {
-  cancelDemoSyncTimers,
-  DEFAULT_SYNC_DURATION_MS,
-  setDemoSyncDuration,
-} from '../sync/engine';
-import { auditEntries, notificationsOf, signInAs } from '../testing';
+import { auditEntries, notificationsOf, signInAs, signInAsCustom } from '../testing';
 
 import { createMockRoleRepository } from './roleRepository';
 import { createMockSyncRepository } from './syncRepository';
@@ -18,153 +16,316 @@ const sync = createMockSyncRepository();
 const roles = createMockRoleRepository();
 const X = SEED_IDS.sync;
 
-describe('sync repository — access and status', () => {
-  it('only administrators read or run the integration', async () => {
-    signInAs('active_member');
-    await expect(sync.getStatus()).rejects.toBeInstanceOf(ForbiddenError);
-    signInAs('national_coordinator');
-    await expect(sync.listJobs()).rejects.toBeInstanceOf(ForbiddenError);
-    await expect(sync.runDemoSync()).rejects.toBeInstanceOf(ForbiddenError);
+const HEADER =
+  'external_ref,dem_id,first_name,last_name,birth_date,chapter_code,position_code,member_type,registry_status';
+const row = (n: number, extra = ''): string =>
+  `REG-8${n},DEM-8${n},Test,Person${n},2000-01-0${n},CH-01,CH_ACTIVE_MEMBER,active,active${extra}`;
+
+async function sampleCsv(): Promise<string> {
+  signInAs('sysadmin');
+  const sample = await sync.demoSample?.();
+  if (!sample) throw new Error('the mock has a demo sample');
+  return sample.csv;
+}
+
+describe('registry import: access and seed', () => {
+  it('reads need integration.read, writes integration.manage', async () => {
+    for (const persona of [
+      'active_member',
+      'national_coordinator',
+      'parent',
+      'chapter_secretary',
+    ] as const) {
+      signInAs(persona);
+      await expect(sync.getStatus()).rejects.toBeInstanceOf(ForbiddenError);
+      await expect(sync.listJobs()).rejects.toBeInstanceOf(ForbiddenError);
+      await expect(sync.listExceptions()).rejects.toBeInstanceOf(ForbiddenError);
+      await expect(
+        sync.createImport({ filename: 'a.csv', sha256: 'a'.repeat(64), rowCount: 1 }),
+      ).rejects.toBeInstanceOf(ForbiddenError);
+    }
+    signInAsCustom({ roles: [{ role: 'exec_director', scope: NATIONAL_SCOPE }] });
+    expect((await sync.getStatus()).openExceptionCount).toBe(6);
   });
 
-  it('reports a simulated, disconnected integration with the seeded history', async () => {
+  it('seeds six past imports, none open, and the exceptions', async () => {
     signInAs('sysadmin');
-    const status = await sync.getStatus();
-    expect(status).toMatchObject({
-      connected: false,
-      mode: 'demo',
-      providerLabel: 'Demo member registry (simulated)',
-      lastSyncStatus: 'partial',
-      openExceptionCount: 5,
-    });
-    expect(status.importedMemberCount).toBe(
-      db.count('members', (m) => m.importedPosition !== null),
-    );
     const jobs = await sync.listJobs();
-    expect(jobs.map((j) => j.id)[0]).toBe(X.latestJob);
-    expect(new Set(jobs.map((j) => j.status))).toEqual(new Set(['succeeded', 'partial', 'failed']));
+    expect(jobs.map((j) => [j.id, j.status]).sort()).toEqual([
+      ['sync-001', 'applied'],
+      ['sync-002', 'applied'],
+      ['sync-003', 'applied'],
+      ['sync-004', 'failed'],
+      ['sync-005', 'discarded'],
+      ['sync-006', 'applied'],
+    ]);
+    expect(jobs[0]?.id).toBe(X.latestJob);
     const failed = await sync.getJob(X.failedJob);
-    expect(failed.job.status).toBe('failed');
-    const latest = await sync.getJob(X.latestJob);
-    expect(latest.result?.counts).toBeDefined();
-    expect(latest.exceptions.length).toBeGreaterThan(0);
-  });
-
-  it('filters exceptions by status and kind', async () => {
-    signInAs('sysadmin');
+    expect(failed.result?.errors.length).toBeGreaterThan(0);
     const open = await sync.listExceptions({ status: 'open' });
-    expect(open).toHaveLength(5);
+    expect(open.map((e) => e.id).sort()).toEqual([
+      'exc-conflict-home-chapter',
+      'exc-deacon-unmapped',
+      'exc-duplicate-plovdiv',
+      'exc-identity-mismatch',
+      'exc-inspector-unmapped',
+      'exc-unknown-chapter-ch07',
+    ]);
+    expect(await sync.listExceptions({ status: 'resolved' })).toHaveLength(2);
+    expect(await sync.listExceptions({ status: 'ignored' })).toHaveLength(1);
     const unmapped = await sync.listExceptions({ status: 'all', kind: 'unmapped_position' });
     expect(unmapped.every((e) => e.kind === 'unmapped_position')).toBe(true);
-    expect((await sync.listExceptions())[0]?.status).toBe('open');
+    expect((await sync.getStatus()).importedMemberCount).toBe(db.count('registryPeople'));
   });
 });
 
-describe('sync repository — demo run lifecycle (fake timers)', () => {
-  beforeEach(() => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date('2026-10-12T09:00:00.000Z'));
+describe('registry import: upload, plan and apply', () => {
+  it('creates, stages without names or birth dates, and validates the sample', async () => {
+    const csv = await sampleCsv();
+    const { importId, validated, detail } = await uploadCsv(csv);
+    expect(auditEntries('sync.started', importId)).toHaveLength(1);
+    expect(auditEntries('sync.started', importId)[0]?.metadata).toMatchObject({
+      importId,
+      filename: 'di-export-test.csv',
+    });
+    expect(auditEntries('sync.validated', importId)).toHaveLength(1);
+    expect(validated.counts).toEqual({ imported: 2, updated: 2, unchanged: 32, deactivated: 1 });
+    expect(detail.job.status).toBe('validated');
+    expect(validated.planHash).toMatch(/^[0-9a-f]+$/);
+    const kinds = detail.exceptions.map((e) => e.kind).sort();
+    expect(kinds).toEqual(
+      expect.arrayContaining([
+        'missing_consent',
+        'left_registry',
+        'unmapped_position',
+        'unknown_chapter',
+        'duplicate_member',
+      ]),
+    );
+    expect(validated.exceptionCount).toBe(detail.exceptions.length);
+
+    const stored = JSON.stringify(db.list('registryImportRows'));
+    expect(stored).not.toMatch(/Vassilev|Petkanov|Zhelev|Mihaylov/);
+    expect(Object.keys(db.list('registryImportRows')[0] ?? {})).not.toEqual(
+      expect.arrayContaining(['firstName', 'lastName', 'birthDate']),
+    );
   });
 
-  afterEach(() => {
-    cancelDemoSyncTimers();
-    setDemoSyncDuration(null);
-    vi.useRealTimers();
-  });
-
-  it('advances through the stages over ~5 s and applies the registry changes', async () => {
+  it('allows one open import at a time and discard releases it', async () => {
     signInAs('sysadmin');
+    const input = { filename: 'a.csv', sha256: 'a'.repeat(64), rowCount: 1 };
+    const id = await sync.createImport(input);
+    await expect(sync.createImport(input)).rejects.toMatchObject({
+      reasonKey: 'admin.errors.importRunning',
+    });
+    await sync.discardImport(id);
+    expect(auditEntries('sync.discarded', id)).toHaveLength(1);
+    await expect(sync.discardImport(id)).rejects.toBeInstanceOf(ForbiddenError);
+    await expect(sync.createImport(input)).resolves.toBeTruthy();
+  });
+
+  it('discarding a validated import removes staged rows and its open exceptions', async () => {
+    const { importId } = await uploadCsv(await sampleCsv());
+    expect(db.count('registryImportRows', (r) => r.importId === importId)).toBeGreaterThan(0);
+    await sync.discardImport(importId);
+    expect(db.count('registryImportRows', (r) => r.importId === importId)).toBe(0);
+    expect(db.count('registryExceptions', (e) => e.jobId === importId)).toBe(0);
+    expect((await sync.getJob(importId)).job.status).toBe('discarded');
+  });
+
+  it('enforces the row caps, duplicates and the declared total', async () => {
+    signInAs('sysadmin');
+    const mk = (n: number) => ({
+      rowNo: n,
+      externalRef: `R${n}`,
+      demId: `D${n}`,
+      firstName: 'A',
+      lastName: 'B',
+      birthDate: '2000-01-01',
+      chapterCode: 'CH-01',
+      memberType: 'active' as const,
+      registryStatus: 'active' as const,
+    });
+    const id = await sync.createImport({ filename: 'a.csv', sha256: 'b'.repeat(64), rowCount: 3 });
+    await expect(
+      sync.stageRows(
+        id,
+        Array.from({ length: 501 }, (_, i) => mk(i + 1)),
+      ),
+    ).rejects.toBeInstanceOf(ValidationError);
+    await expect(sync.stageRows(id, [mk(1), mk(1)])).rejects.toMatchObject({
+      fieldErrors: { rows: 'admin.errors.duplicateRow' },
+    });
+    expect(await sync.stageRows(id, [mk(1), mk(2)])).toBe(2);
+    await expect(sync.stageRows(id, [mk(3), mk(4)])).rejects.toMatchObject({
+      fieldErrors: { rows: 'admin.errors.rowCountExceeded' },
+    });
+    await expect(sync.validateImport(id)).rejects.toMatchObject({
+      fieldErrors: { rows: 'admin.errors.rowCountMismatch' },
+    });
+  });
+
+  it('applies the plan: registry, position and role changes, audit and notifications', async () => {
+    const { importId, validated } = await uploadCsv(await sampleCsv());
+    const peopleBefore = db.count('registryPeople');
+    const membersBefore = db.count('members');
+    const usersBefore = db.count('users');
     const adminBefore = notificationsOf('u-admin').length;
-    const job = await sync.runDemoSync();
-    expect(job).toMatchObject({ id: 'sync-run-1', status: 'queued', stage: 'queued', progress: 0 });
-    expect(auditEntries('sync.started', job.id)).toHaveLength(1);
-    await expect(sync.runDemoSync()).rejects.toMatchObject({
-      reasonKey: 'messages.errors.syncRunning',
+    const result = await sync.applyImport(importId, validated.planHash);
+    expect(result.counts).toEqual(validated.counts);
+    expect(result.positionChanges.length).toBeGreaterThan(0);
+    expect(db.count('registryPeople')).toBe(peopleBefore + 2);
+    expect(db.count('members')).toBe(membersBefore);
+    expect(db.count('users')).toBe(usersBefore);
+    expect(auditEntries('sync.completed', importId)).toHaveLength(1);
+    const notices = notificationsOf('u-admin');
+    expect(notices).toHaveLength(adminBefore + 1);
+    expect(notices[0]).toMatchObject({ category: 'system', link: null });
+    const affected = result.positionChanges[0]?.userId ?? '';
+    expect(notificationsOf(affected)[0]).toMatchObject({ category: 'chapter', link: null });
+    const detail = await sync.getJob(importId);
+    // The identity check runs while roles are applied, so the mismatch shows up after the apply.
+    expect(detail.exceptions.map((e) => e.kind)).toContain('identity_mismatch');
+    expect(detail.job.status).toBe('applied');
+    expect(detail.result?.counts).toEqual(validated.counts);
+    await expect(sync.applyImport(importId, validated.planHash)).rejects.toMatchObject({
+      reasonKey: 'admin.errors.planStale',
     });
-
-    // Timers tick the store, so polling clients see each stage without reading first.
-    vi.advanceTimersByTime(1_500);
-    expect(db.require('syncJobs', job.id)).toMatchObject({ status: 'running', stage: 'fetching' });
-    vi.advanceTimersByTime(1_500);
-    const midway = await sync.getJob(job.id);
-    expect(midway.job.stage).toBe('mapping');
-    expect(midway.job.progress).toBeGreaterThan(40);
-    expect(midway.result).toBeNull();
-
-    vi.advanceTimersByTime(DEFAULT_SYNC_DURATION_MS);
-    const done = await sync.getJob(job.id);
-    expect(done.job).toMatchObject({ status: 'partial', stage: 'done', progress: 100 });
-    expect(done.result?.errors).toHaveLength(1);
-    expect(done.result?.positionChanges.map((c) => c.userId).sort()).toEqual(
-      ['u-s11', 'u-t03', 'u-v03'].sort(),
-    );
-    expect(done.result?.roleChanges).toEqual([
-      expect.objectContaining({ userId: 'u-t03', fromRole: null, toRole: 'ch_treas' }),
-      expect.objectContaining({ userId: 'u-v03', fromRole: null, toRole: 'ch_sec' }),
-    ]);
-    expect(done.result?.counts).toMatchObject({ imported: 1, updated: 2 });
-    expect(done.exceptions).toEqual([
-      expect.objectContaining({ kind: 'unmapped_position', status: 'open' }),
-    ]);
-
-    // Manual role kept next to the new position role; importedAt refreshed.
-    expect(db.require('roleAssignments', 'ra-u-v03-ch_sec')).toMatchObject({
-      source: 'manual',
-      role: 'ch_sec',
-      endedAt: null,
-    });
-    expect(db.require('roleAssignments', 'ra-u-v03-pos')).toMatchObject({
-      source: 'mapping',
-      role: 'ch_sec',
-    });
-    expect(db.require('roleAssignments', 'ra-u-t03-pos')).toMatchObject({
-      role: 'ch_treas',
-      mappingId: 'map-ch-treasurer',
-    });
-    expect(db.require('members', 'u-s01').importedPosition?.importedAt).toBe(done.job.finishedAt);
-
-    // Side effects: audit + notifications.
-    expect(auditEntries('sync.completed', job.id)).toHaveLength(1);
-    expect(auditEntries('role.assigned', 'ra-u-t03-pos')).toHaveLength(1);
-    expect(notificationsOf('u-admin')).toHaveLength(adminBefore + 1);
-    expect(notificationsOf('u-admin')[0]).toMatchObject({
-      category: 'system',
-      link: { to: '/admin/sync', entityType: 'sync_job', entityId: job.id },
-    });
-    expect(notificationsOf('u-t03').map((n) => n.category)).toEqual(
-      expect.arrayContaining(['account']),
-    );
-    const status = await sync.getStatus();
-    expect(status).toMatchObject({ lastSyncStatus: 'partial', openExceptionCount: 6 });
-    expect(status.lastSyncAt).toBe(done.job.finishedAt);
   });
 
-  it('is deterministic per run number and settles into "no changes"', async () => {
-    setDemoSyncDuration(100);
-    signInAs('sysadmin');
-    const results: string[] = [];
-    for (let run = 1; run <= 4; run += 1) {
-      const job = await sync.runDemoSync();
-      expect(job.id).toBe(`sync-run-${run}`);
-      vi.advanceTimersByTime(150);
-      const detail = await sync.getJob(job.id);
-      results.push(`${detail.job.status}:${detail.result?.positionChanges.length ?? -1}`);
+  it('refuses an apply when the plan changed after validation', async () => {
+    const { importId, validated } = await uploadCsv(await sampleCsv());
+    await roles.createMapping({
+      positionCode: 'CH_SENIOR_DEACON',
+      positionTitle: { en: 'Senior Deacon', bg: 'Старши дякон' },
+      role: null,
+      scopeLevel: 'chapter',
+      priority: 50,
+      active: true,
+      notes: '',
+    });
+    await expect(sync.applyImport(importId, validated.planHash)).rejects.toBeInstanceOf(
+      ConflictError,
+    );
+    await expect(sync.applyImport(importId, validated.planHash)).rejects.toMatchObject({
+      reasonKey: 'admin.errors.planStale',
+    });
+    // Checking again rebuilds the exceptions and the hash, then the apply works.
+    const again = await sync.validateImport(importId);
+    expect(again.planHash).not.toBe(validated.planHash);
+    await expect(sync.applyImport(importId, again.planHash)).resolves.toBeTruthy();
+  });
+
+  it('a failed apply changes nothing, marks the job failed and audits it', async () => {
+    const { importId, validated } = await uploadCsv(await sampleCsv());
+    const peopleBefore = db.count('registryPeople');
+    setApplyFault(() => {
+      throw new Error('boom');
+    });
+    try {
+      const result = await sync.applyImport(importId, validated.planHash);
+      expect(result.errors).toHaveLength(1);
+    } finally {
+      setApplyFault(null);
     }
-    // A: partial (3 position changes) · B: succeeded (2) · C: succeeded (0) · A again: no changes.
-    expect(results).toEqual(['partial:3', 'succeeded:2', 'succeeded:0', 'partial:0']);
+    expect(db.count('registryPeople')).toBe(peopleBefore);
+    expect((await sync.getJob(importId)).job.status).toBe('failed');
+    expect(auditEntries('sync.failed', importId)).toHaveLength(1);
+    expect(auditEntries('sync.completed', importId)).toHaveLength(0);
   });
 
-  it('completes on the next read even if the timers were dropped (e.g. after a reload)', async () => {
+  it('applies the plan rules in order for a small file', async () => {
     signInAs('sysadmin');
-    const job = await sync.runDemoSync();
-    cancelDemoSyncTimers();
-    vi.setSystemTime(new Date(Date.now() + DEFAULT_SYNC_DURATION_MS + 10));
-    expect((await sync.listJobs())[0]).toMatchObject({ id: job.id, stage: 'done' });
+    const csv = [
+      HEADER,
+      row(1),
+      row(2).replace('CH-01', 'CH-77'),
+      row(3, '').replace('DEM-83', 'DEM-81'),
+    ].join('\n');
+    const { detail, validated } = await uploadCsv(csv);
+    const kinds = detail.exceptions.map((e) => e.kind).sort();
+    expect(kinds).toContain('unknown_chapter');
+    expect(kinds).toContain('duplicate_member');
+    expect(validated.counts.imported).toBe(1);
   });
 });
 
-describe('sync repository — exceptions queue', () => {
-  it('resolves an unmapped position by mapping it and applies the role', async () => {
+describe('registry import: Executive Director and National Secretary', () => {
+  it('stage, but the apply and the map-position resolution need system.manage', async () => {
+    const csv = await sampleCsv();
+    const adminBefore = notificationsOf('u-admin').length;
+    signInAsCustom({ roles: [{ role: 'exec_director', scope: NATIONAL_SCOPE }] });
+    const { importId, validated } = await uploadCsv(csv);
+    expect(auditEntries('sync.validated', importId)).toHaveLength(1);
+
+    const waiting = notificationsOf('u-admin').filter(
+      (n) => n.title.kind === 'key' && n.title.key === 'admin.notifications.importWaiting.title',
+    );
+    expect(notificationsOf('u-admin')).toHaveLength(adminBefore + 1);
+    expect(waiting).toHaveLength(1);
+    expect(waiting[0]).toMatchObject({
+      category: 'system',
+      link: { to: '/admin/sync', entityId: importId },
+    });
+    const body = waiting[0]?.body;
+    expect(body?.kind === 'key' ? body.params : null).toEqual({
+      rows: 40,
+      exceptions: validated.exceptionCount,
+    });
+
+    // Re-validation does not notify again.
+    await sync.validateImport(importId);
+    expect(notificationsOf('u-admin')).toHaveLength(adminBefore + 1);
+
+    const auditBefore = db.count('auditLog');
+    await expect(sync.applyImport(importId, validated.planHash)).rejects.toMatchObject({
+      reason: 'permission_denied',
+    });
+    await expect(
+      sync.resolveException(X.openUnmappedException, {
+        action: 'map_position',
+        note: 'Map it',
+        mappingId: 'map-ch-secretary',
+      }),
+    ).rejects.toBeInstanceOf(ForbiddenError);
+    expect(db.count('auditLog')).toBe(auditBefore);
+    expect((await sync.getJob(importId)).job.status).toBe('validated');
+
+    // Keep local data and ignore are allowed.
+    await expect(
+      sync.resolveException(X.openConflictException, { action: 'keep_local', note: 'Local wins.' }),
+    ).resolves.toMatchObject({ status: 'resolved' });
+    await expect(sync.ignoreException('exc-deacon-unmapped', 'Later.')).resolves.toMatchObject({
+      status: 'ignored',
+    });
+    await sync.discardImport(importId);
+
+    // A system administrator applies a checked import.
+    signInAs('sysadmin');
+    const second = await uploadCsv(csv);
+    await expect(
+      sync.applyImport(second.importId, second.validated.planHash),
+    ).resolves.toBeTruthy();
+  });
+
+  it('a sysadmin validating notifies nobody', async () => {
+    const adminBefore = notificationsOf('u-admin').length;
+    await uploadCsv(await sampleCsv());
+    expect(notificationsOf('u-admin')).toHaveLength(adminBefore);
+  });
+
+  it('a refused validation notifies nobody', async () => {
+    signInAs('sysadmin');
+    const id = await sync.createImport({ filename: 'a.csv', sha256: 'c'.repeat(64), rowCount: 2 });
+    signInAsCustom({ roles: [{ role: 'exec_director', scope: NATIONAL_SCOPE }] });
+    const adminBefore = notificationsOf('u-admin').length;
+    await expect(sync.validateImport(id)).rejects.toBeInstanceOf(ValidationError);
+    expect(notificationsOf('u-admin')).toHaveLength(adminBefore);
+  });
+});
+
+describe('registry import: exceptions', () => {
+  it('resolves an unmapped position by mapping it and records the audit entry', async () => {
     signInAs('sysadmin');
     const mapping = await roles.createMapping({
       positionCode: 'CH_SENIOR_DEACON',
@@ -177,42 +338,100 @@ describe('sync repository — exceptions queue', () => {
     });
     const resolved = await sync.resolveException('exc-deacon-unmapped', {
       action: 'map_position',
-      note: 'Ritual office — member access is enough.',
+      note: 'Ritual office, member access is enough.',
       mappingId: mapping.id,
     });
     expect(resolved).toMatchObject({
       status: 'resolved',
       resolution: { action: 'map_position', mappingId: mapping.id, resolvedBy: 'u-admin' },
     });
-    // "No role" is a valid outcome: the deacon keeps member-type access only.
-    expect(db.get('roleAssignments', 'ra-u-p05-pos')).toBeUndefined();
     expect(auditEntries('sync.exception_resolved', 'exc-deacon-unmapped')).toHaveLength(1);
     await expect(
       sync.resolveException('exc-deacon-unmapped', { action: 'manual', note: 'again' }),
-    ).rejects.toBeInstanceOf(ConflictError);
+    ).rejects.toMatchObject({ reasonKey: 'admin.errors.exceptionClosed' });
   });
 
-  it('validates the resolution and records ignored exceptions', async () => {
+  it('validates the resolution, the note and the identity_mismatch restriction', async () => {
     signInAs('sysadmin');
-    const mismatch = await sync
-      .resolveException(X.openUnmappedException, {
+    await expect(
+      sync.resolveException(X.openUnmappedException, {
         action: 'map_position',
         note: 'Wrong rule',
         mappingId: 'map-ch-secretary',
-      })
-      .catch((e: unknown) => e);
-    expect((mismatch as ValidationError).fieldErrors).toEqual({
-      mappingId: 'messages.errors.mappingMismatch',
-    });
-    const missingMapping = await sync
-      .resolveException(X.openUnmappedException, { action: 'map_position', note: 'No rule' })
-      .catch((e: unknown) => e);
-    expect((missingMapping as ValidationError).fieldErrors).toEqual({
-      mappingId: 'validation.selectOption',
-    });
+      }),
+    ).rejects.toMatchObject({ fieldErrors: { mappingId: 'admin.errors.mappingMismatch' } });
+    await expect(
+      sync.resolveException(X.openUnmappedException, { action: 'manual', note: '' }),
+    ).rejects.toBeInstanceOf(ValidationError);
+    await expect(
+      sync.resolveException(X.openUnmappedException, { action: 'manual', note: 'x'.repeat(1001) }),
+    ).rejects.toBeInstanceOf(ValidationError);
+    await expect(
+      sync.resolveException('exc-identity-mismatch', {
+        action: 'accept_external',
+        note: 'Accept it',
+      }),
+    ).rejects.toBeInstanceOf(ValidationError);
+    await expect(
+      sync.resolveException('exc-identity-mismatch', { action: 'keep_local', note: 'Keep it' }),
+    ).resolves.toMatchObject({ status: 'resolved' });
     const ignored = await sync.ignoreException(X.openConflictException, 'Handled offline.');
-    expect(ignored).toMatchObject({ status: 'ignored', resolution: { note: 'Handled offline.' } });
+    expect(ignored).toMatchObject({
+      status: 'ignored',
+      resolution: { action: null, note: 'Handled offline.' },
+    });
     expect(auditEntries('sync.exception_ignored', X.openConflictException)).toHaveLength(1);
     expect((await sync.getStatus()).openExceptionCount).toBe(4);
+  });
+});
+
+describe('registry import: map_position gate order', () => {
+  it('refuses a caller without system.manage before it reads the exception state', async () => {
+    signInAs('sysadmin');
+    await sync.resolveException('exc-deacon-unmapped', { action: 'manual', note: 'Closed first.' });
+    signInAsCustom({ roles: [{ role: 'exec_director', scope: NATIONAL_SCOPE }] });
+    for (const id of ['exc-deacon-unmapped', 'exc-identity-mismatch']) {
+      await expect(
+        sync.resolveException(id, { action: 'map_position', note: 'Map it', mappingId: 'x' }),
+      ).rejects.toMatchObject({ reason: 'permission_denied' });
+    }
+  });
+});
+
+describe('registry import: nothing from the file leaks', () => {
+  it('keeps names, birth dates and DeM IDs out of storage, audit, notifications and query keys', async () => {
+    const csv = await sampleCsv();
+    const { importId, validated } = await uploadCsv(csv);
+    await sync.applyImport(importId, validated.planHash);
+
+    // The fictional people that are new in the sample file.
+    const names = ['Vassilev', 'Petkanov', 'Zhelev'];
+    const birthDates = csv
+      .split(/\r?\n/)
+      .slice(1)
+      .map((line) => line.split(',')[4] ?? '')
+      .filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d))
+      .flatMap((d) => [d, d.split('-').reverse().join('.')]);
+    const fresh = birthDates.slice(-8);
+
+    const stored = window.sessionStorage.getItem('mdb.db') ?? '';
+    expect(stored.length).toBeGreaterThan(0);
+    for (const name of names) expect(stored).not.toContain(name);
+
+    const audit = JSON.stringify(db.list('auditLog'));
+    const notices = JSON.stringify(db.list('notifications'));
+    for (const name of names) {
+      expect(audit).not.toContain(name);
+      expect(notices).not.toContain(name);
+    }
+    for (const date of fresh) {
+      expect(audit).not.toContain(date);
+      expect(notices).not.toContain(date);
+    }
+    // The DeM ID of a person that is new in the file is only in the plan rows and the registry.
+    expect(audit).not.toContain('DEM-BG-90001');
+    expect(notices).not.toContain('DEM-BG-90001');
+    expect(JSON.stringify(db.list('registryImportRows'))).toContain('DEM-BG-90001');
+    expect(JSON.stringify(db.get('registryImports', importId))).not.toContain('DEM-BG-90001');
   });
 });

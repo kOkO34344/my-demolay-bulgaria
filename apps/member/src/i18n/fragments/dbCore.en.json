@@ -6,7 +6,7 @@
       "invalidInput": "Some of the information is not valid.",
       "invalidLink": "This link is not valid.",
       "invalidScope": "The chosen scope is not valid.",
-      "lastAdmin": "This account is the last system administrator and cannot be locked.",
+      "lastAdmin": "This account is the last system administrator. It cannot be locked and its administrator role cannot be ended.",
       "notFound": "We could not find what you were looking for.",
       "requestIdReused": "This request was already used for a different action.",
       "slugTaken": "This address is already used by another chapter.",

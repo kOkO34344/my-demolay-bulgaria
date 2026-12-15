@@ -139,7 +139,7 @@ export function seedMessages(ctx: SeedContext): InAppMessage[] {
       30,
       28,
       'National Inspector mapping',
-      'The National Inspector position from the registry has no mapping yet. Could you check the exception before the next sync?',
+      'The National Inspector position from the registry has no mapping yet. Could you check the exception before the next registry import?',
     ),
   ];
 }
@@ -585,7 +585,7 @@ export function seedNotifications(ctx: SeedContext, data: NotificationSeedContex
         category: 'approvals',
         title: key('specialAssignmentNotice.title', { name: names.momchil }),
         body: key('specialAssignmentNotice.body', {
-          permission: permissionLabel('notification.send.national'),
+          permission: permissionLabel('post.create'),
           end: dateText(at(ctx, 40, '23:59')),
         }),
         link: link(paths.adminSection('permissions'), 'special_assignment', 'sa-conference-comms'),

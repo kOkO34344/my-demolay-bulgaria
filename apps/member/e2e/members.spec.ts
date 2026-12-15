@@ -138,7 +138,7 @@ test('the administrator filters by chapter and opens the pending member', async 
   await expect(rosterRows(page)).toHaveCount(26);
 
   await page.getByRole('combobox', { name: 'Chapter' }).click();
-  await page.getByRole('option').filter({ hasNotText: 'All chapters' }).nth(1).click();
+  await page.getByRole('option', { name: /Kapitan Petko Voyvoda/ }).click();
   await expect(page).toHaveURL(/chapter=ch-2/);
   await expect(page.getByRole('button', { name: /Tsvetan Bonev/ })).toBeVisible();
 

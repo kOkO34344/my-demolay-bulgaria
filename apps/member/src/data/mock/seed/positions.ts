@@ -262,7 +262,7 @@ const MAPPINGS: MappingSeed[] = [
     role: 'nat_mc',
     scopeLevel: 'national',
     priority: 100,
-    notes: 'Created to resolve a synchronization exception.',
+    notes: 'Created to resolve a registry exception.',
     updatedDaysAgo: 21,
     updatedBy: 'u-admin',
   },

@@ -1,5 +1,5 @@
 {
-  "grantsSha256": "9f8614db0c9d6b4b8e7679b22787f62727d9e0efc3c1b846b33872c8ca8346d7",
+  "grantsSha256": "3fc377a60fa4dd0806a6a14cc67c730368482a18a96e30ef37985ee5f15f7693",
   "limits": {
     "BROADCAST_PER_HOUR": 5,
     "EVENT_NOTE_MAX": 2000,
@@ -465,6 +465,7 @@
       "grp": "integration",
       "plannedPhase": null,
       "scopeLevels": [
+        "national",
         "system"
       ]
     },
@@ -473,6 +474,7 @@
       "grp": "integration",
       "plannedPhase": null,
       "scopeLevels": [
+        "national",
         "system"
       ]
     },
@@ -1326,6 +1328,20 @@
     {
       "linked": false,
       "nationalOnly": false,
+      "permission": "integration.manage",
+      "role": "exec_director",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "integration.read",
+      "role": "exec_director",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
       "permission": "member.access.manage",
       "role": "exec_director",
       "scopeLevel": "national"
@@ -2118,6 +2134,20 @@
       "linked": false,
       "nationalOnly": false,
       "permission": "feed.read",
+      "role": "nat_sec",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "integration.manage",
+      "role": "nat_sec",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "integration.read",
       "role": "nat_sec",
       "scopeLevel": "national"
     },

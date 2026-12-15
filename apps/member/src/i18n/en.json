@@ -358,7 +358,7 @@
       "mappings": "Position mapping",
       "translations": "Translations",
       "audit": "Audit log",
-      "sync": "Synchronization"
+      "sync": "Registry import"
     },
     "verification": "Account verification",
     "invitations": "Invitations"
@@ -373,7 +373,7 @@
   "roles": {
     "sysadmin": {
       "name": "System administrator",
-      "description": "Assigns roles, manages accounts, mappings, synchronisation and the system, and answers helpdesk tickets."
+      "description": "Assigns roles, manages accounts, mappings, registry imports and the system, and answers helpdesk tickets."
     },
     "exec_director": {
       "name": "Executive Director",
@@ -658,12 +658,12 @@
       },
       "integration": {
         "read": {
-          "label": "View synchronization",
-          "description": "See integration status, history and exceptions."
+          "label": "View registry imports",
+          "description": "See the status, history and exceptions of registry imports."
         },
         "manage": {
-          "label": "Manage synchronization",
-          "description": "Run synchronization and resolve exceptions."
+          "label": "Import the member registry",
+          "description": "Upload a registry file, apply the import and resolve exceptions."
         }
       },
       "system": {
@@ -817,27 +817,29 @@
     "weekly": "Weekly"
   },
   "syncStatus": {
-    "queued": "Queued",
-    "running": "Running",
-    "succeeded": "Succeeded",
-    "partial": "Partly succeeded",
-    "failed": "Failed"
-  },
-  "syncStage": {
-    "queued": "Waiting to start",
-    "connecting": "Connecting to the member registry",
-    "fetching": "Fetching member records",
-    "matching": "Matching members",
-    "mapping": "Applying position mappings",
-    "applying": "Updating roles and access",
-    "finalizing": "Finishing up",
-    "done": "Done"
+    "failed": "Failed",
+    "staging": "Preparing",
+    "validated": "Validated",
+    "applying": "Applying",
+    "applied": "Applied",
+    "discarded": "Discarded"
   },
   "syncExceptionKind": {
     "unmapped_position": "Unmapped position",
     "duplicate_member": "Possible duplicate member",
     "unknown_chapter": "Unknown chapter",
-    "conflict": "Data conflict"
+    "conflict": "Data conflict",
+    "left_registry": "Left the registry",
+    "missing_consent": "Missing consent",
+    "identity_mismatch": "Identity mismatch"
+  },
+  "syncResolutionAction": {
+    "map_position": "Map the position",
+    "merge_records": "Merge the records",
+    "assign_chapter": "Assign a chapter",
+    "accept_external": "Accept the registry data",
+    "keep_local": "Keep the current data",
+    "manual": "Resolve manually"
   },
   "syncExceptionStatus": {
     "open": "Open",
@@ -869,13 +871,15 @@
     "role_assignment": "Role assignment",
     "special_assignment": "Special permission",
     "position_mapping": "Position mapping",
-    "sync_job": "Synchronization run",
-    "sync_exception": "Synchronization exception",
+    "sync_job": "Registry import",
+    "sync_exception": "Registry exception",
     "notification": "Notification",
     "message": "Message",
     "translation": "Translation",
     "invitation": "Invitation",
-    "ticket": "Helpdesk ticket"
+    "ticket": "Helpdesk ticket",
+    "audit": "Audit log",
+    "verification": "Verification"
   },
   "auditActions": {
     "auth": {
@@ -918,7 +922,11 @@
     },
     "member": {
       "status_changed": "Changed account status",
-      "profile_updated": "Updated profile"
+      "profile_updated": "Updated profile",
+      "private_viewed": "Viewed private details",
+      "phone_changed": "Changed phone number",
+      "email_changed": "Changed email address",
+      "consent_changed": "Changed consent"
     },
     "role": {
       "assigned": "Assigned role",
@@ -941,10 +949,16 @@
       "broadcast": "Sent notification"
     },
     "sync": {
-      "started": "Started synchronization",
-      "completed": "Completed synchronization",
-      "exception_resolved": "Resolved synchronization exception",
-      "exception_ignored": "Ignored synchronization exception"
+      "started": "Started registry import",
+      "completed": "Applied registry import",
+      "exception_resolved": "Resolved registry exception",
+      "exception_ignored": "Ignored registry exception",
+      "validated": "Validated registry import",
+      "failed": "Registry import failed",
+      "discarded": "Discarded registry import"
+    },
+    "audit": {
+      "exported": "Exported the audit log"
     },
     "translation": {
       "updated": "Updated translation",
@@ -969,7 +983,8 @@
     "invitation": {
       "created": "Sent an invitation",
       "revoked": "Revoked an invitation",
-      "accepted": "Accepted an invitation"
+      "accepted": "Accepted an invitation",
+      "resent": "Resent invitation"
     }
   },
   "languages": {

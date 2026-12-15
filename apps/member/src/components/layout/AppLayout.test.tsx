@@ -64,9 +64,19 @@ describe('AppLayout navigation', () => {
     }
   });
 
-  it('chapter chairman: Member Management but not Administration', () => {
-    renderLayout('chapter_chairman');
-    expect(within(sidebarNav()).getByRole('link', { name: 'Member Management' })).toBeVisible();
+  it.each(['chapter_chairman', 'national_coordinator'] as const)(
+    '%s: sees Administration (read-only roles)',
+    (persona) => {
+      renderLayout(persona);
+      expect(within(sidebarNav()).getByRole('link', { name: 'Administration' })).toHaveAttribute(
+        'href',
+        '/admin',
+      );
+    },
+  );
+
+  it('chapter secretary: no Administration', () => {
+    renderLayout('chapter_secretary');
     expect(
       within(sidebarNav()).queryByRole('link', { name: 'Administration' }),
     ).not.toBeInTheDocument();

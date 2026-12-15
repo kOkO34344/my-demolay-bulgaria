@@ -1,3 +1,4 @@
+import { zodFieldErrors } from '@/auth/schemas';
 import {
   announcementTarget,
   can,
@@ -7,7 +8,7 @@ import {
   eventTarget,
   resourceTarget,
 } from '@/auth/policy';
-import { ConflictError, ForbiddenError, NotFoundError } from '@/data/errors';
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@/data/errors';
 import type { TranslationRepository } from '@/data/repositories';
 import { appendAudit, db, mockCall, requireSubject } from '@/data/store';
 import {
@@ -33,12 +34,11 @@ import {
   type TranslatableEntityType,
   type TranslationState,
   type TranslationTask,
+  type TranslationTaskPage,
   type TranslationTaskQuery,
 } from '@/domain';
 import { clock } from '@/lib/clock';
-import { z } from 'zod';
-
-import { matchesSearch, msg, validateInput } from '../helpers';
+import { assertNoFieldErrors, matchesSearch, msg, validateInput } from '../helpers';
 
 /**
  * Translation administration queue — emulated FastAPI endpoints for bilingual content
@@ -51,7 +51,9 @@ import { matchesSearch, msg, validateInput } from '../helpers';
  *    becomes 'needs_review' unless `state: 'reviewed'` is requested (translation.review in scope);
  *    an unchanged text keeps its previous state.
  *  - markReviewed: marks one complete language version as reviewed (translation.review in scope).
- * Every change is audited (entity type 'translation', entity id = task id).
+ * Every change is audited under the source entity type and the raw entity id, with metadata
+ * `{entityType, locale, state}`. markReviewed refuses a language whose last editor is the caller
+ * (four-eyes) unless the caller holds `system.manage`.
  */
 
 type TranslatableEntity =
@@ -255,46 +257,94 @@ function auditTranslation(
   const verb = action === 'translation.updated' ? 'translationUpdated' : 'translationReviewed';
   appendAudit(subject, {
     action,
-    entityType: 'translation',
-    entityId: `${entity.entityType}:${entity.record.id}`,
+    entityType: entity.entityType,
+    entityId: entity.record.id,
     chapterId: entity.record.chapterId,
     summary: msg(`messages.audit.${verb}${locale === 'en' ? 'En' : 'Bg'}`, {
       title: titleWithFallback(entity.record.translations),
     }),
-    metadata: {
-      entityType: entity.entityType,
-      entityId: entity.record.id,
-      locale,
-      state,
-    },
+    metadata: { entityType: entity.entityType, locale, state },
   });
+}
+
+/**
+ * Who last edited a language: the actor of the newest `translation.updated` entry for it. Reads
+ * both audit shapes (source entity type plus raw id, and the older entity type `translation` with
+ * id `type:id`).
+ */
+function lastEditorOf(entity: TranslatableEntity, locale: Locale): ID | null {
+  const legacyId = `${entity.entityType}:${entity.record.id}`;
+  const entry = db
+    .find(
+      'auditLog',
+      (e) =>
+        e.action === 'translation.updated' &&
+        e.metadata['locale'] === locale &&
+        ((e.entityType === entity.entityType && e.entityId === entity.record.id) ||
+          (e.entityType === 'translation' && e.entityId === legacyId)),
+    )
+    .sort((a, b) => b.at.localeCompare(a.at) || b.id.localeCompare(a.id))[0];
+  return entry?.actorId ?? null;
+}
+
+const QUERY_KEYS = ['state', 'entityType', 'locale', 'search', 'limit', 'offset'] as const;
+const MAX_SEARCH = 160;
+
+/** Validates the list query like `list_translation_tasks` and applies the defaults. */
+function parseQuery(query: TranslationTaskQuery): {
+  filter: TranslationTaskQuery;
+  limit: number;
+  offset: number;
+} {
+  const invalid = () => new ValidationError({}, 'integration.errors.invalidQuery');
+  if (Object.keys(query).some((key) => !(QUERY_KEYS as readonly string[]).includes(key))) {
+    throw invalid();
+  }
+  const limit = query.limit ?? 50;
+  const offset = query.offset ?? 0;
+  const search = query.search?.trim() ?? '';
+  if (!Number.isInteger(limit) || limit < 1 || limit > 100) throw invalid();
+  if (!Number.isInteger(offset) || offset < 0) throw invalid();
+  if (search.length > MAX_SEARCH) throw invalid();
+  const oneOf = (value: unknown, allowed: readonly string[]) =>
+    value === undefined || (typeof value === 'string' && allowed.includes(value));
+  if (
+    !oneOf(query.state, ['all', 'missing', 'needs_review', 'reviewed']) ||
+    !oneOf(query.entityType, ['all', 'announcement', 'event', 'resource']) ||
+    !oneOf(query.locale, ['all', 'en', 'bg'])
+  ) {
+    throw invalid();
+  }
+  return { filter: { ...query, search }, limit, offset };
 }
 
 export function createMockTranslationRepository(): TranslationRepository {
   return {
     listTasks: (query = {}) =>
-      mockCall((): TranslationTask[] => {
+      mockCall((): TranslationTaskPage => {
         const subject = requireSubject();
         if (!can(subject, 'translation.create') && !can(subject, 'translation.review')) {
           throw new ForbiddenError('permission_denied', 'translation.create');
         }
-        return allEntities()
+        const { filter, limit, offset } = parseQuery(query);
+        const matches = allEntities()
           .filter((entity) => isEditable(entity) && canTranslate(subject, entity))
           .filter(
             (entity) =>
-              !query.entityType ||
-              query.entityType === 'all' ||
-              entity.entityType === query.entityType,
+              !filter.entityType ||
+              filter.entityType === 'all' ||
+              entity.entityType === filter.entityType,
           )
           .map(taskOf)
-          .filter((task) => matchesState(task, query))
-          .filter((task) => matchesSearch(query.search, task.title, task.entityId))
+          .filter((task) => matchesState(task, filter))
+          .filter((task) => matchesSearch(filter.search, task.title, task.entityId))
           .sort(
             (a, b) =>
               urgency(a) - urgency(b) ||
               b.updatedAt.localeCompare(a.updatedAt) ||
               a.id.localeCompare(b.id),
           );
+        return { items: matches.slice(offset, offset + limit), total: matches.length };
       }),
 
     updateTranslation: (input) =>
@@ -310,10 +360,23 @@ export function createMockTranslationRepository(): TranslationRepository {
           throw new ForbiddenError('permission_denied', 'translation.review');
         }
         if (!isEditable(entity)) throw new ConflictError('messages.errors.notEditable');
-        const { fields } = validateInput(
-          z.object({ fields: translationFieldsSchema(data.entityType) }),
-          { fields: data.fields },
-        );
+        const allowed: readonly string[] = TRANSLATION_FIELDS[data.entityType];
+        if (Object.keys(data.fields).some((key) => !allowed.includes(key))) {
+          throw new ValidationError({}, 'integration.errors.unknownField');
+        }
+        const parsed = translationFieldsSchema(data.entityType).safeParse(data.fields);
+        if (!parsed.success) {
+          assertNoFieldErrors(
+            Object.fromEntries(
+              Object.entries(zodFieldErrors(parsed.error)).map(([path, key]) => [
+                `fields.${path}`,
+                key,
+              ]),
+            ),
+            'integration.errors.invalidFields',
+          );
+        }
+        const fields: Record<string, string> = parsed.data ?? {};
         const previous = entity.record.translationStatus[data.locale];
         const unchanged = sameText(entity, data.locale, fields);
         const state: TranslationState =
@@ -322,11 +385,12 @@ export function createMockTranslationRepository(): TranslationRepository {
         const updated = withLocale(entity, data.locale, fields, state, !unchanged);
         db.transaction(() => {
           save(updated);
-          // New text, or a reviewed version explicitly re-opened for review.
-          if (!unchanged || state === 'needs_review') {
+          // New text, a version re-opened for review, or a save that also approves it.
+          const approves = state === 'reviewed' && previous !== 'reviewed';
+          if (!unchanged || state === 'needs_review' || approves) {
             auditTranslation(subject, 'translation.updated', updated, data.locale, state);
           }
-          if (state === 'reviewed' && previous !== 'reviewed') {
+          if (approves) {
             auditTranslation(subject, 'translation.reviewed', updated, data.locale, state);
           }
         });
@@ -347,6 +411,12 @@ export function createMockTranslationRepository(): TranslationRepository {
           throw new ConflictError('messages.errors.translationIncomplete');
         }
         if (entity.record.translationStatus[data.locale] === 'reviewed') return taskOf(entity);
+        if (
+          lastEditorOf(entity, data.locale) === subject.userId &&
+          !can(subject, 'system.manage')
+        ) {
+          throw new ForbiddenError('self_action', undefined, 'integration.errors.selfReview');
+        }
         const fields = currentFields(entity, data.locale);
         const reviewed = withLocale(entity, data.locale, fields, 'reviewed', false);
         db.transaction(() => {

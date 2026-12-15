@@ -14,7 +14,7 @@ import {
   ACCOUNT_STATUSES,
   ENTITY_TYPES,
   SYNC_JOB_STATUSES,
-  SYNC_STAGES,
+  SYNC_RESOLUTION_ACTIONS,
   SYNC_EXCEPTION_KINDS,
   SYNC_EXCEPTION_STATUSES,
   TRANSLATION_STATES,
@@ -162,7 +162,7 @@ describe('i18n resources', () => {
     ACCOUNT_STATUSES.forEach((s) => check(labelKeys.accountStatus(s)));
     ENTITY_TYPES.forEach((s) => check(labelKeys.entityType(s)));
     SYNC_JOB_STATUSES.forEach((s) => check(labelKeys.syncStatus(s)));
-    SYNC_STAGES.forEach((s) => check(labelKeys.syncStage(s)));
+    SYNC_RESOLUTION_ACTIONS.forEach((s) => check(labelKeys.syncResolutionAction(s)));
     SYNC_EXCEPTION_KINDS.forEach((s) => check(labelKeys.syncExceptionKind(s)));
     SYNC_EXCEPTION_STATUSES.forEach((s) => check(labelKeys.syncExceptionStatus(s)));
     TRANSLATION_STATES.forEach((s) => check(labelKeys.translationState(s)));

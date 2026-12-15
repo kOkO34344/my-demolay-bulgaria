@@ -4,6 +4,7 @@ import { repositories } from '@/data/registry';
 import type {
   TranslationReviewInput,
   TranslationTask,
+  TranslationTaskPage,
   TranslationTaskQuery,
   TranslationUpdateInput,
 } from '@/domain';
@@ -14,7 +15,7 @@ import { invalidateDomains, type QueryOptions } from './utils';
 /** Translation queue. Key: translations.tasks(query) */
 export function useTranslationTasks(
   query: TranslationTaskQuery = {},
-  options?: QueryOptions<TranslationTask[]>,
+  options?: QueryOptions<TranslationTaskPage>,
 ) {
   return useQuery({
     queryKey: queryKeys.translations.tasks(query),

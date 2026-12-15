@@ -323,3 +323,55 @@ Choices the M2b builders made where the spec was silent or the code disagreed; o
 6. **Database item names:** the obligatory-day pgTAP files are `88_event_days_tag.sql` and `88_event_days_read.sql` (the migration guard's pattern needs a suffix).
 7. **Confirm dialogs no longer submit an enclosing form** (`ConfirmDialog` stops its submit event). Before this, confirming Publish in the post editor also ran Save. The product owner approved the fix (2026-12-14).
 8. **SQL versus mock, left for the M4 adapter:** list RPCs return `{items, total}` with a default page of 50 (the mock returns all rows); request-id replay exists only in SQL; avatar URLs in person references come from storage paths in SQL; SQL reports all invalid fields in one error. None changes behaviour a screen relies on.
+
+## 2026-12-14: M2c.0 build
+
+Choices made while doing the M2c.0 prerequisite edits; open to correction by the product owner. The "2026-12-13: M2c" entry was checked against the spec's "Decisions this milestone records": all 28 numbered decisions match.
+
+1. **Baseline constant:** `BASELINE_SCHEMA_VERSION = 7` lives in `apps/member/src/test/baselines.ts`, and `SCHEMA_VERSION` is 9 after M2c.0.
+2. **No File or crypto polyfill:** `File.arrayBuffer()`, `File.text()` and `crypto.subtle.digest` work natively in the test environment, so `src/test/setup.ts` is unchanged.
+3. **`labelKeys.syncResolutionAction`** takes an inline union of the six action codes, because no `SyncResolutionAction` type exists yet; M2c.4 swaps in the real type.
+4. **Extra seeded texts reworded** for the registry import: the seeded notification "before the next sync?" and the mapping note "Created to resolve a registry exception." (no test pinned either).
+5. **Translation schemas** moved to `domain/schemas/translations.ts`; the barrel that changes is `domain/schemas/index.ts`.
+6. **Band-80 row in `docs/milestones/M3.md`** folds the slot and the pgTAP name into the Owner cell, because the band table has two columns.
+7. **Guards:** the M2b links spec got a small redirect map for `/admin`, and `policy.test.ts` derives the sysadmin tab count from `ADMIN_TABS.length`. The `sync` tab for the Executive Director and the National Secretary appears only once edit (m) grants `integration.read`, so its pin is made there.
+
+## 2026-12-14: M2c owner answers: import-waiting notification and volunteer translator
+
+The product owner answered two more M2c questions on 2026-12-14. Both are built into [milestones/M2c.md](milestones/M2c.md) (decisions 29 and 30 there, Q15 and Q16); each entry is open to correction by the product owner. They extend the "2026-12-13: M2c Admin console" entry: decision 30 supersedes its wording that Translations is the sysadmin's alone (decisions 1 and 27: the guards widen by one more rule, and the Roles-only reading of 27 no longer holds for national translators).
+
+1. **Import-waiting notification** (Q15: yes; decision 29). When a registry import has been checked and waits to be applied, every system administrator is notified. The rule: `validateImport` in the mock and `registry_import_validate` in SQL (M2c.9), when the validation succeeds, the import's previous status was `staging` (the first validation; a re-validation does not notify again) and the caller lacks `system.manage`, notify every active holder of `system.manage` except the caller. Category `system`, key `admin.notifications.importWaiting`, params `rows` and `exceptions` (counts only, never names or file content), a link to the import (entity type `sync_job`, entity id the import id), dedupe key `registry-import-waiting:<import id>`. A system administrator who validates notifies nobody. M3 did not have this notification, so M2c.9 adds it to `registry_import_validate` and M4 copies it from the mock and the migration.
+2. **A volunteer translator and national-scope access to Translations** (Q16; decision 30). One bilingual volunteer is expected to do most translations. Administration > Translations opens for anyone who holds `translation.create` or `translation.review` at national scope (a national or system grant, including a `nationalOnly` grant and a special assignment at national scope); chapter-scope holders (chapter officers, the Chapter Chairman) still do not get it (Q9b stays). The volunteer receives `translation.create` as a national special assignment (allowlisted, at most 180 days, renewable) and sees Save only; a reviewer (the National Coordinator or another national `translation.review` holder, or a sysadmin) marks a language reviewed, with the four-eyes rule. `/admin` opens when the reader can open at least one admin tab. Today the national holders are the Executive Director, the National Representative, the National Secretary, the National Coordinator and the National Master Councilor (`translation.create` only). M2c.0 edit (n) builds this with two route-rule options (`atNational`, `anyRoute`).
+3. **Import cadence:** not known yet; nothing changes.
+
+## 2026-12-14: M2c review round 1
+
+Choices made while fixing the first review; open to correction by the product owner.
+
+1. **Mock identity key stays a non-cryptographic hash.** The mock identity key (`identityKey` in `domain/rules/registry.ts`) is a 64-bit mixer with a constant demo salt, because the mock is synchronous and WebCrypto HMAC is async. It is not safe against offline birth-date guessing, which is acceptable only because every mock record is fictional. The M3 and M4 contract requires the real key to be HMAC-SHA-256 with a server-side pepper held outside the database dump (never in source, never reachable from the browser), so a leaked table cannot be reversed by trying birth dates.
+2. **Mock error order follows SQL:** `resolveException` checks `system.manage` for `map_position` before it reads the exception; `removeRole` reports `lastAdmin` ahead of the denial only for a `self_assignment` denial, otherwise after authorization passes. The `assign_chapter` second audit row is `sync.exception_resolved` keyed by the chapter code.
+
+## 2026-12-15: M2c build
+
+Choices the M2c builders and the orchestrator made where the spec was silent or the code disagreed; open to correction by the product owner.
+
+1. **Who ended a role, and why,** is read from the `role.removed` audit entry rather than stored on the assignment, so the mock store and `SCHEMA_VERSION` did not change. M4 reads the same from the audit log, or from columns if M3 adds them later.
+2. **The translation editor stays on the language it was opened on** after a save, so "Mark reviewed" acts on the language the person was working on. It opens first on a language whose text is missing.
+3. **Chapters sort by English name, then id** (mock fix C6, as `chapter_list`). The members e2e spec now picks a chapter by name instead of by position.
+4. **Two seeded special assignments were re-seeded** with allowlisted permissions, because the database would refuse the old ones (S17, following the allowlist rule of S10).
+5. **The role matrix is a desktop view;** phones keep the "By role" and "By permission" lists, which carry the same facts.
+6. **Deleting a mapping that is in use** offers to deactivate it instead (`DeleteMappingDialog`), because the database refuses the delete.
+7. **Two keyboard fixes from the orchestrator's keyboard pass** (2026-12-15):
+   - Closing the chapter edit form now returns focus to its Edit button. The form replaces a loading dialog, and the loader took the focus record with it, so focus fell to the page. `ResponsiveDialog` gained an optional `returnFocusTo`, used only when nothing but the page had focus as the dialog opened.
+   - Below 768 px, tables hide their header row (cards and a "Sort by" select replace it), but its sort buttons and the select-all box were still in the Tab order, so keyboard focus went to invisible controls on every list. They now leave the Tab order on phones; screen readers still reach them. This is the shared `DataTable`, so the roster and the other lists benefit too.
+
+**M4 inputs: the mock contract M2c changed.** M4 writes the Supabase adapter to this contract. Details are in [milestones/M2c.md](milestones/M2c.md), section "Mock fixes", whose rows are cited here.
+
+- **Registry import** (`syncRepository`): `runDemoSync` is gone. The lifecycle is `getStatus`, `listJobs`, `getJob`, `createImport`, `stageRows` (at most 500 rows a call), `validateImport`, `applyImport(importId, planHash)`, `discardImport`, `listExceptions`, `resolveException`, `ignoreException` (R1 to R7). Each maps to the `registry_*` RPC named in its doc comment.
+- **The apply gate** (decision 26): `applyImport`, and `resolveException` with `map_position`, need `system.manage` on top of `integration.manage`, checked before any read or write (M2c.9's band-80 migration). `validateImport` notifies the system administrators the first time a non-administrator checks an import (decision 29).
+- **New methods:** `reapplyMappings(positionCode?)` (needs `role.mapping.manage` and `integration.manage`; returns `{changed}`) and `audit.exportEntries(query)` (national readers only, at most 5000 rows, writes `audit.exported`; the browser builds the CSV).
+- **Role and special-assignment lists** return views with member names and chapters. `includeEnded` adds ended rows with who ended them and why (S5). Holders of `role.read` without roster access (the National Coordinator) see the Roles tab read only. The adapter needs a name source for them, because `get_member` needs `member.access.manage` and the directory lists only active, listed members.
+- **Translations:** `listTasks` takes `limit` and `offset` and returns `{items, total}` (T1).
+- **Audit shapes the screens read from both backends:** roles (S6) and special assignments (S15) use the target user id as the entity id, with the assignment id in the metadata; mappings (M6) put the position code and the role code in the parameters; translations (T5) use the source entity type and the raw id.
+- **Differences kept on purpose**, listed in the spec under "Differences kept": chapter summaries for ordinary members, `Chapter.meeting` nullability, `memberCount` semantics, the approver not stored by the database, the audit history for managers (A8), audit search over summary keys only, a translation edit of a published announcement keeping its sign-off (T7), no link on the import-success notification, request-id idempotency, mock ids that are not UUIDs, the translation ledger, and the role and mapping `entity_id` changes.
+- **M3 follow-ups for the M4 spec:** an approver column for special assignments, the audit history for managers, chapter images and field-level chapter updates, `Chapter.meeting` nullability, and the request id passed from the hook layer.

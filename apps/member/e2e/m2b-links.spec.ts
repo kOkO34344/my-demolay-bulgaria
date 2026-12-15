@@ -75,8 +75,17 @@ async function notificationLinks(page: Page): Promise<Map<string, string>> {
   return byKind;
 }
 
-async function expectLanded(page: Page, href: string) {
-  const target = new URL(href, 'http://app.invalid');
+/** Section links that redirect to the first section the persona may open. */
+const REDIRECTS: Record<string, Record<string, string>> = {
+  '/admin': {
+    'admin.demo': '/admin/members',
+    'advisor.demo': '/admin/roles',
+    'national.officer.demo': '/admin/roles',
+  },
+};
+
+async function expectLanded(page: Page, href: string, username?: string) {
+  const target = new URL(REDIRECTS[href]?.[username ?? ''] ?? href, 'http://app.invalid');
   await expect
     .poll(() => {
       const now = new URL(page.url());
@@ -213,7 +222,7 @@ for (const persona of PERSONAS) {
       await page.goto(testInfo.project.name === 'mobile' ? '/more' : '/');
       const link = scope.locator(`a[href="${href}"]`).first();
       await link.click();
-      await expectLanded(page, href);
+      await expectLanded(page, href, persona.username);
     }
     expect(problems).toEqual([]);
   });

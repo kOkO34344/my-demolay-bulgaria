@@ -11,6 +11,7 @@ import {
   type DatabaseState,
 } from '@/data/store';
 import { specialAssignmentState } from '@/auth/policy';
+import { isSpecialAssignable } from '@/auth/specialAssignments';
 import { incompleteLocales } from '@/domain/rules/translations';
 import {
   EVENT_CATEGORIES,
@@ -48,8 +49,8 @@ const COLLECTION_FOR: Partial<Record<EntityType, CollectionName>> = {
   role_assignment: 'roleAssignments',
   special_assignment: 'specialAssignments',
   position_mapping: 'positionMappings',
-  sync_job: 'syncJobs',
-  sync_exception: 'syncExceptions',
+  sync_job: 'registryImports',
+  sync_exception: 'registryExceptions',
   message: 'messages',
 };
 
@@ -123,7 +124,11 @@ describe('seed data', () => {
     }
     expect(values(c.positionMappings).some((m) => !m.active)).toBe(true);
     const states = values(c.specialAssignments).map((s) => specialAssignmentState(s, NOW));
-    expect(states).toEqual(expect.arrayContaining(['active', 'expired', 'scheduled']));
+    expect(states).toEqual(expect.arrayContaining(['active', 'expired', 'scheduled', 'revoked']));
+    // Every seeded special assignment could exist in the database (allowlist of ten).
+    for (const sa of values(c.specialAssignments)) {
+      expect(isSpecialAssignable(sa.permission), sa.id).toBe(true);
+    }
     const posts = values(c.announcements);
     expect(posts.length).toBeGreaterThanOrEqual(18);
     expect(
@@ -146,10 +151,15 @@ describe('seed data', () => {
       expect(mine.some((n) => n.readAt !== null)).toBe(true);
     }
     expect(values(c.auditLog).length).toBeGreaterThanOrEqual(40);
-    expect(values(c.syncJobs).length).toBeGreaterThanOrEqual(6);
+    expect(values(c.registryImports)).toHaveLength(6);
     expect(
-      values(c.syncExceptions).filter((e) => e.status === 'open').length,
-    ).toBeGreaterThanOrEqual(5);
+      values(c.registryImports).some((i) =>
+        ['staging', 'validated', 'applying'].includes(i.status),
+      ),
+    ).toBe(false);
+    expect(values(c.registryExceptions).filter((e) => e.status === 'open')).toHaveLength(6);
+    expect(values(c.registryExceptions).filter((e) => e.status === 'resolved')).toHaveLength(2);
+    expect(values(c.registryExceptions).filter((e) => e.status === 'ignored')).toHaveLength(1);
     expect(values(c.messages).length).toBeGreaterThanOrEqual(4);
   });
 

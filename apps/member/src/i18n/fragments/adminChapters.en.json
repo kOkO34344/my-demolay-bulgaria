@@ -1,0 +1,94 @@
+{
+  "adminChapters": {
+    "title": "Chapters",
+    "description": "Create chapters, edit their details and meeting information, and deactivate or reactivate them. Chapters are never deleted.",
+    "new": "New chapter",
+    "caption": "Chapters with their member figures",
+    "search": {
+      "label": "Search chapters",
+      "placeholder": "Search by name, city or web address…"
+    },
+    "filter": {
+      "label": "Show chapters",
+      "all": "All",
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "resultCount_one": "{{count}} chapter",
+    "resultCount_other": "{{count}} chapters",
+    "columns": {
+      "name": "Chapter",
+      "city": "City",
+      "slug": "Web address",
+      "status": "Status",
+      "members": "Members",
+      "activeMembers": "Active members",
+      "leaders": "Leaders",
+      "upcomingEvents": "Upcoming events",
+      "pendingApprovals": "Pending approvals",
+      "lastActivity": "Last activity",
+      "actions": "Actions"
+    },
+    "noActivity": "No activity",
+    "notAvailable": "Not available",
+    "empty": {
+      "title": "No chapters yet",
+      "description": "Create the first chapter to get started."
+    },
+    "actions": {
+      "edit": "Edit {{name}}",
+      "deactivate": "Deactivate {{name}}",
+      "activate": "Activate {{name}}",
+      "openChapter": "Open the page of {{name}}",
+      "openRoster": "Open the roster for {{name}}"
+    },
+    "form": {
+      "createTitle": "New chapter",
+      "editTitle": "Edit chapter",
+      "description": "Every text exists in English and in Bulgarian. Fields marked optional can stay empty.",
+      "english": "English",
+      "bulgarian": "Bulgarian",
+      "slug": "Web address (slug)",
+      "slugHint": "Lowercase Latin letters, digits and hyphens, at most 60 characters. It appears in the chapter's web address.",
+      "suggestSlug": "Suggest from English name",
+      "name": "Name",
+      "city": "City",
+      "descriptionField": "Description",
+      "foundedAt": "Founded on",
+      "meetingHeading": "Meetings",
+      "schedule": "Meeting schedule",
+      "venue": "Venue",
+      "address": "Address",
+      "notes": "Notes",
+      "status": "Status",
+      "statusActive": "Active",
+      "statusInactive": "Inactive",
+      "image": "Chapter photo",
+      "imageNote": "Chapter photos are not editable yet. The current photo stays as it is.",
+      "noImage": "This chapter has no photo.",
+      "imageAlt": "Photo of {{name}}",
+      "loadError": "The chapter could not be loaded.",
+      "create": "Create chapter",
+      "save": "Save changes",
+      "saving": "Saving…",
+      "cancel": "Cancel"
+    },
+    "status": {
+      "deactivateTitle": "Deactivate {{name}}?",
+      "deactivateDescription": "The members stay in the chapter. The chapter disappears from sign-up and from the public list once those exist. You can activate it again at any time.",
+      "deactivateConfirm": "Deactivate chapter",
+      "activateTitle": "Activate {{name}}?",
+      "activateDescription": "The chapter becomes available again for sign-up and for the public list once those exist. Its members are not changed.",
+      "activateConfirm": "Activate chapter"
+    },
+    "toasts": {
+      "created": "Chapter created.",
+      "updated": "Chapter saved.",
+      "deactivated": "Chapter deactivated.",
+      "activated": "Chapter activated."
+    },
+    "errors": {
+      "notFound": "This chapter does not exist."
+    }
+  }
+}

@@ -46,6 +46,11 @@ export interface ResponsiveDialogProps {
   /** Desktop width (default md = 32 rem). */
   size?: keyof typeof DIALOG_WIDTH;
   className?: string;
+  /**
+   * Where focus goes on close when nothing but `<body>` had focus as the dialog opened (see
+   * `useReturnFocus`): pass the opener when this dialog replaces another one, such as a loader.
+   */
+  returnFocusTo?: HTMLElement | null;
 }
 
 /**
@@ -63,10 +68,11 @@ export function ResponsiveDialog({
   footer,
   size = 'md',
   className,
+  returnFocusTo,
 }: ResponsiveDialogProps) {
   const { t } = useTranslation();
   const isDesktop = useIsDesktop();
-  const returnFocus = useReturnFocus();
+  const returnFocus = useReturnFocus(returnFocusTo);
 
   if (isDesktop) {
     return (

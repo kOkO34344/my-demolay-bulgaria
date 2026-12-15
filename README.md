@@ -20,13 +20,13 @@ Phase 1 (identity and content). "Backend" is the mock repository layer in `src/d
 
 | Feature | Backend | Screens |
 |---|---|---|
-| Roles and permissions | Done: member types plus national and chapter roles (zero or more per person), enforced in `src/auth` and pinned to the matrix by `src/auth/policy.test.ts` | Navigation and route guards; role administration screens not yet |
+| Roles and permissions | Done: member types plus national and chapter roles (zero or more per person), special permissions with an end date, and roles that follow registry positions through mappings; enforced in `src/auth` and pinned to the matrix by `src/auth/policy.test.ts` | Done: navigation and route guards; `/admin/roles` (assign and end roles, grant and revoke special permissions; read only for holders of `role.read`, such as the Chapter Chairman and the National Coordinator), `/admin/permissions` (the permission catalogue and the role matrix) and `/admin/mappings` (which registry position gives which role) |
 | Home | n/a | Done: greeting, key dates, latest news |
 | Feed with approval flow | Done: draft → submitted → published, audiences national, Europe, chapter and several chapters, photos, public news page request with adult sign-off for authors under 18 | Done: feed (with a Europe filter), post page with photos, `/content` (to review, my posts, all posts) and the editor at `/content/new` and `/content/<id>/edit` |
 | Calendar | Done: events with RSVP, attendance (active members only, parents never), the obligatory-day tag and its yearly progress read | Done: list with drafts tab, event, add to calendar, the editor at `/events/new` and `/events/<id>/edit`, the attendance sheet at `/events/<id>/attendance` (mark the rest absent), and the seven obligatory days with each chapter's progress and a national overview |
 | Documents and rituals | Done: resources by category, with rituals restricted (national uploaders only), atomic download count, ritual downloads audited | Done: `/resources` (library by category, filters in the URL, add, edit, archive and restore for uploaders) |
 | Member directory and chapter pages | Done: staff-only roster, directory without contact details, reduced chapter summaries for members | Done: `/chapter` (My Chapter, leaders, directory, chapter switcher for national roles) and `/members` (roster, member drawer, audited status changes) |
-| Administration console and audit log | Done | Not yet |
+| Administration console and audit log | Done: audit log with filters and CSV export, chapters, translations with review, and the registry import of the DeMolay International member export (the Executive Director and the National Secretary upload and check a file; only a system administrator applies it) | Done: `/admin`, with a tab for each area the person may open: members, chapters, content and events lists, roles, permissions, position mapping, translations, the audit log and the registry import |
 | Profile and notifications | Done: verified phone change, password change, notification preferences (account notices cannot be switched off in the app) | Done: `/profile` (details, phone, privacy, password, consents) and `/notifications` (list, filters, preferences) |
 | Signup, verification queue, consent capture | Done: email and phone codes (simulated), consents with version and time, automatic checks, approve or reject with audit | Done: `/signup` and `/verification` |
 | Invitations by administrators and officers | Done: link instead of email code, pre-approved when the inviter may approve accounts | Done: `/invitations` and `/invite/<token>` |
@@ -108,9 +108,9 @@ Demo mode (`VITE_DEMO_MODE=true`, the default) shows sign-in cards on the login 
 | `member.demo` | `Demo!Member2026` | Active member, Sofia, no role |
 | `parent.demo` | `Demo!Parent2026` | Parent linked to `member.demo` |
 | `officer.demo` | `Demo!Officer2026` | Chapter Secretary, Sofia |
-| `advisor.demo` | `Demo!Advisor2026` | Chapter Chairman, Sofia |
+| `advisor.demo` | `Demo!Advisor2026` | Chapter Chairman, Sofia (sees the Roles tab of Administration, read only) |
 | `treasurer.demo` | `Demo!Treasurer2026` | Chapter Treasurer, Sofia |
-| `national.officer.demo` | `Demo!National2026` | National Coordinator (also answers helpdesk tickets) |
+| `national.officer.demo` | `Demo!National2026` | National Coordinator (also answers helpdesk tickets; sees the Roles tab of Administration, read only, and Translations) |
 | `admin.demo` | `Demo!Admin2026` | National Representative and system administrator |
 
 The role switcher lets any signed-in demo account act as one of these personas.

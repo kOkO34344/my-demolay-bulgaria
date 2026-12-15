@@ -350,3 +350,28 @@ Choices made while fixing the first review; open to correction by the product ow
 
 1. **Mock identity key stays a non-cryptographic hash.** The mock identity key (`identityKey` in `domain/rules/registry.ts`) is a 64-bit mixer with a constant demo salt, because the mock is synchronous and WebCrypto HMAC is async. It is not safe against offline birth-date guessing, which is acceptable only because every mock record is fictional. The M3 and M4 contract requires the real key to be HMAC-SHA-256 with a server-side pepper held outside the database dump (never in source, never reachable from the browser), so a leaked table cannot be reversed by trying birth dates.
 2. **Mock error order follows SQL:** `resolveException` checks `system.manage` for `map_position` before it reads the exception; `removeRole` reports `lastAdmin` ahead of the denial only for a `self_assignment` denial, otherwise after authorization passes. The `assign_chapter` second audit row is `sync.exception_resolved` keyed by the chapter code.
+
+## 2026-12-15: M2c build
+
+Choices the M2c builders and the orchestrator made where the spec was silent or the code disagreed; open to correction by the product owner.
+
+1. **Who ended a role, and why,** is read from the `role.removed` audit entry rather than stored on the assignment, so the mock store and `SCHEMA_VERSION` did not change. M4 reads the same from the audit log, or from columns if M3 adds them later.
+2. **The translation editor stays on the language it was opened on** after a save, so "Mark reviewed" acts on the language the person was working on. It opens first on a language whose text is missing.
+3. **Chapters sort by English name, then id** (mock fix C6, as `chapter_list`). The members e2e spec now picks a chapter by name instead of by position.
+4. **Two seeded special assignments were re-seeded** with allowlisted permissions, because the database would refuse the old ones (S17, following the allowlist rule of S10).
+5. **The role matrix is a desktop view;** phones keep the "By role" and "By permission" lists, which carry the same facts.
+6. **Deleting a mapping that is in use** offers to deactivate it instead (`DeleteMappingDialog`), because the database refuses the delete.
+7. **Two keyboard fixes from the orchestrator's keyboard pass** (2026-12-15):
+   - Closing the chapter edit form now returns focus to its Edit button. The form replaces a loading dialog, and the loader took the focus record with it, so focus fell to the page. `ResponsiveDialog` gained an optional `returnFocusTo`, used only when nothing but the page had focus as the dialog opened.
+   - Below 768 px, tables hide their header row (cards and a "Sort by" select replace it), but its sort buttons and the select-all box were still in the Tab order, so keyboard focus went to invisible controls on every list. They now leave the Tab order on phones; screen readers still reach them. This is the shared `DataTable`, so the roster and the other lists benefit too.
+
+**M4 inputs: the mock contract M2c changed.** M4 writes the Supabase adapter to this contract. Details are in [milestones/M2c.md](milestones/M2c.md), section "Mock fixes", whose rows are cited here.
+
+- **Registry import** (`syncRepository`): `runDemoSync` is gone. The lifecycle is `getStatus`, `listJobs`, `getJob`, `createImport`, `stageRows` (at most 500 rows a call), `validateImport`, `applyImport(importId, planHash)`, `discardImport`, `listExceptions`, `resolveException`, `ignoreException` (R1 to R7). Each maps to the `registry_*` RPC named in its doc comment.
+- **The apply gate** (decision 26): `applyImport`, and `resolveException` with `map_position`, need `system.manage` on top of `integration.manage`, checked before any read or write (M2c.9's band-80 migration). `validateImport` notifies the system administrators the first time a non-administrator checks an import (decision 29).
+- **New methods:** `reapplyMappings(positionCode?)` (needs `role.mapping.manage` and `integration.manage`; returns `{changed}`) and `audit.exportEntries(query)` (national readers only, at most 5000 rows, writes `audit.exported`; the browser builds the CSV).
+- **Role and special-assignment lists** return views with member names and chapters. `includeEnded` adds ended rows with who ended them and why (S5). Holders of `role.read` without roster access (the National Coordinator) see the Roles tab read only. The adapter needs a name source for them, because `get_member` needs `member.access.manage` and the directory lists only active, listed members.
+- **Translations:** `listTasks` takes `limit` and `offset` and returns `{items, total}` (T1).
+- **Audit shapes the screens read from both backends:** roles (S6) and special assignments (S15) use the target user id as the entity id, with the assignment id in the metadata; mappings (M6) put the position code and the role code in the parameters; translations (T5) use the source entity type and the raw id.
+- **Differences kept on purpose**, listed in the spec under "Differences kept": chapter summaries for ordinary members, `Chapter.meeting` nullability, `memberCount` semantics, the approver not stored by the database, the audit history for managers (A8), audit search over summary keys only, a translation edit of a published announcement keeping its sign-off (T7), no link on the import-success notification, request-id idempotency, mock ids that are not UUIDs, the translation ledger, and the role and mapping `entity_id` changes.
+- **M3 follow-ups for the M4 spec:** an approver column for special assignments, the audit history for managers, chapter images and field-level chapter updates, `Chapter.meeting` nullability, and the request id passed from the hook layer.

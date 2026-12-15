@@ -54,32 +54,52 @@ export interface ChapterFormDialogProps {
   chapterId: ID | null;
 }
 
+/** The element that has focus, unless that is only `<body>`. */
+function focusedElement(): HTMLElement | null {
+  const active = document.activeElement;
+  return active instanceof HTMLElement && active !== document.body ? active : null;
+}
+
 /** Create or edit a chapter. The form is mounted only while open (and loaded), so it starts fresh. */
 export function ChapterFormDialog({ open, onOpenChange, chapterId }: ChapterFormDialogProps) {
+  // The page keys this component per form, so it mounts as the form opens and this is the opener
+  // (the "Edit" or "New chapter" button). The loaded form replaces the loading dialog after the
+  // loader took focus with it, so the form returns focus here explicitly.
+  const [opener] = useState(focusedElement);
   if (!open) return null;
   return chapterId === null ? (
-    <ChapterFormBody onOpenChange={onOpenChange} chapter={null} />
+    <ChapterFormBody onOpenChange={onOpenChange} chapter={null} returnFocusTo={opener} />
   ) : (
-    <EditLoader onOpenChange={onOpenChange} chapterId={chapterId} />
+    <EditLoader onOpenChange={onOpenChange} chapterId={chapterId} returnFocusTo={opener} />
   );
 }
 
 function EditLoader({
   onOpenChange,
   chapterId,
+  returnFocusTo,
 }: {
   onOpenChange: (open: boolean) => void;
   chapterId: ID;
+  returnFocusTo: HTMLElement | null;
 }) {
   const { t } = useTranslation();
   const query = useChapter(chapterId);
-  if (query.data) return <ChapterFormBody onOpenChange={onOpenChange} chapter={query.data} />;
+  if (query.data)
+    return (
+      <ChapterFormBody
+        onOpenChange={onOpenChange}
+        chapter={query.data}
+        returnFocusTo={returnFocusTo}
+      />
+    );
   return (
     <ResponsiveDialog
       open
       onOpenChange={onOpenChange}
       size="lg"
       title={t('adminChapters.form.editTitle')}
+      returnFocusTo={returnFocusTo}
       footer={
         <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
           {t('common.actions.close')}
@@ -103,9 +123,11 @@ function EditLoader({
 function ChapterFormBody({
   onOpenChange,
   chapter,
+  returnFocusTo,
 }: {
   onOpenChange: (open: boolean) => void;
   chapter: Chapter | null;
+  returnFocusTo: HTMLElement | null;
 }) {
   const { t } = useTranslation();
   const { text } = useLocalized();
@@ -148,6 +170,7 @@ function ChapterFormBody({
       onOpenChange={onOpenChange}
       size="lg"
       title={title}
+      returnFocusTo={returnFocusTo}
       description={t('adminChapters.form.description')}
       footer={
         <>

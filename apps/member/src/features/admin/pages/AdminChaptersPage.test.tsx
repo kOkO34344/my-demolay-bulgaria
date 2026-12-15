@@ -152,6 +152,21 @@ describe('AdminChaptersPage create, edit and status', () => {
     expect(entry?.metadata).toMatchObject({ fields: 'meeting' });
   });
 
+  it('returns focus to the Edit button when the loaded edit form closes', async () => {
+    // The edit form replaces a loading dialog; it still gives focus back to the row's Edit button.
+    const { user } = renderPage();
+    await dataRows();
+    const edit = screen.getByRole('button', { name: 'Edit Sveta Sofia Chapter' });
+    edit.focus();
+    await user.keyboard('{Enter}');
+    const dialog = await screen.findByRole('dialog', { name: 'Edit chapter' });
+    await within(dialog).findByRole('button', { name: 'Save changes' });
+    await waitFor(() => expect(dialog).toContainElement(document.activeElement as HTMLElement));
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    await waitFor(() => expect(edit).toHaveFocus());
+  });
+
   it('shows the localized error for a taken slug on the slug field', async () => {
     const { user } = renderPage();
     await dataRows();

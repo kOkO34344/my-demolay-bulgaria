@@ -93,14 +93,19 @@ test('the administrator opens Chapters, creates a chapter by keyboard and edits 
   await edit.getByRole('button', { name: 'Save changes' }).click();
   await expect(page.getByText('Chapter saved.')).toBeVisible();
   await expect(edit).toBeHidden();
-  await page.getByRole('button', { name: 'Edit Sveti Arhangel Mihail Chapter' }).click();
+  const editButton = page.getByRole('button', { name: 'Edit Sveti Arhangel Mihail Chapter' });
+  await editButton.focus();
+  await page.keyboard.press('Enter');
   await expect(
     page
       .getByRole('dialog', { name: 'Edit chapter' })
       .getByRole('group', { name: 'English' })
       .getByLabel(/^Meeting schedule/),
   ).toHaveValue('Every first Saturday, 11:00');
+  // The loaded form replaces a loading dialog and still returns focus to the Edit button.
   await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog', { name: 'Edit chapter' })).toBeHidden();
+  await expect(editButton).toBeFocused();
   await noHorizontalScroll(page);
   expect(problems).toEqual([]);
 });

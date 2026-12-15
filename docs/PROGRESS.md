@@ -26,12 +26,12 @@ Working rules (agreed 2026-11-30):
 
 | | |
 |---|---|
-| Last updated | 2026-12-14 night (M2c build `wf_3268ec70-6e5` finished green; orchestrator checklist next) |
-| Current milestones | **M2c** admin console: **in progress** (M2c.0). **M2b merged** 2026-12-14 (#40, `710b8c9`) |
+| Last updated | 2026-12-15 (M2c orchestrator checklist done, two keyboard fixes; **M2c PR #47 opened**) |
+| Current milestones | **M2c** admin console: **PR [#47](https://github.com/kOkO34344/my-demolay-bulgaria/pull/47) open**, waiting for CI and the owner's review. **M2b merged** 2026-12-14 (#40, `710b8c9`) |
 | Branches | `milestone/M2c-admin-console` from `main` `59a3f93` (with `main` `4e5de8c` merged in, `dc710fe`), worktree `.claude/worktrees/milestone-M2c`. The M2b worktrees and `m2b/*` branches are removed. The tracker is on `docs/progress-tracker` in the main checkout |
 | Launch target | **Phase 1 (M6) in February 2027** (owner, 2026-12-13); 50 to 150 users in year one. M2c, M4, M5 and M6 remain; the owed external items below are the main schedule risk |
-| In flight | Nothing running. M2c build finished green, HEAD `a3e8445` on `milestone/M2c-admin-console` (not pushed) |
-| Next | (1) M2c: the orchestrator checklist (keyboard pass, viewport sweep, manual import pass, README, M4 hand-over) and the M2c PR. (2) M4 spec, with M3's open questions. (3) Launch target February 2027: start the external items now (provisioning, Resend DNS, SMS provider and DPA, privacy texts, DI export, named sysadmins) |
+| In flight | Nothing running. `milestone/M2c-admin-console` pushed at `a255bb1` (PR #47) |
+| Next | (1) CI on #47 and the owner's review and merge; after the merge remove the M2c worktrees and the `m2c/*` and `worktree-wf_*` branches. (2) M4 spec, with M3's open questions and the M2c M4 inputs (DECISIONS "2026-12-15: M2c build"). (3) Launch target February 2027: start the external items now (provisioning, Resend DNS, SMS provider and DPA, privacy texts, DI export, named sysadmins) |
 
 ## Architecture (decided 2026-11-30)
 
@@ -59,7 +59,7 @@ Working rules (agreed 2026-11-30):
 | M1 | Foundation: monorepo, CI, branch protection, CSP/HSTS, env hardening, mock out of prod bundle, Sentry EU, CLAUDE.md + `.claude/` agents and workflows | M0 | **Merged** 2026-11-30 | [#6](https://github.com/kOkO34344/my-demolay-bulgaria/pull/6) |
 | M2a | Screens: profile (password change), notifications page and preferences, resources and rituals, My Chapter and directory, members roster | M1 | **Merged** 2026-12-13 (build `wf_5aba202d-e68`) | [#29](https://github.com/kOkO34344/my-demolay-bulgaria/pull/29) (spec part in [#27](https://github.com/kOkO34344/my-demolay-bulgaria/pull/27)) |
 | M2b | Screens: event editor, attendance sheet, seven obligatory days, officer workspace, helpdesk (domain, mock, screens), global search | M1 | **Merged** 2026-12-14 (`710b8c9`) (build `wf_b4f10504-c1e`, closing `wf_552041a0-5fd`). Spec [milestones/M2b.md](milestones/M2b.md) (#34, #36): 7 items, 3 stages, DB item for the helpdesk and the obligatory-day tag; built first | [#40](https://github.com/kOkO34344/my-demolay-bulgaria/pull/40) (spec in #34, #36) |
-| M2c | Admin console: roles and special assignments, audit log, chapters, translations, DI-export CSV import (replacing "sync") | M1 | **Spec merged** ([milestones/M2c.md](milestones/M2c.md), #34); owner answers in #36: 9 items, 3 stages, one DB item (M2c.9, the import apply gate); **in progress** 2026-12-14 | [#34](https://github.com/kOkO34344/my-demolay-bulgaria/pull/34) (spec) |
+| M2c | Admin console: roles and special assignments, audit log, chapters, translations, DI-export CSV import (replacing "sync") | M1 | **Spec merged** ([milestones/M2c.md](milestones/M2c.md), #34); owner answers in #36: 9 items, 3 stages, one DB item (M2c.9, the import apply gate); built 2026-12-14 (`wf_3268ec70-6e5`); **PR open** 2026-12-15 | [#47](https://github.com/kOkO34344/my-demolay-bulgaria/pull/47) (spec in [#34](https://github.com/kOkO34344/my-demolay-bulgaria/pull/34), #36) |
 | M3 | Supabase core: schema, generated grants, `can()`, RLS, RPCs, audit, storage, auth hooks, fixes for logic bugs 1–9, pgTAP and parity tests | M1 | **Merged** 2026-12-13 (build `wf_39a6e7b7-5c5`) | [#32](https://github.com/kOkO34344/my-demolay-bulgaria/pull/32) (spec in [#28](https://github.com/kOkO34344/my-demolay-bulgaria/pull/28)) |
 | M4 | Supabase repositories + edge functions (codes, email, ritual watermark), e2e on local Supabase, staging live | M2a–c, M3 | Not started | |
 | M5 | Public site (`apps/web`): sections, news from `public_posts`, chapters, programmes, charity, enquiry form with Turnstile, SEO | M1, M3 | Not started | |
@@ -110,7 +110,7 @@ Working rules (agreed 2026-11-30):
 2. [x] Rosters leak email addresses, because `username` is the email. **Fixed in the mock** (M2a, #29); the real fix is M3's.
 3. [x] Expelled accounts can sign in. **Fixed in the mock** (M2a, #29); the real fix is M3's.
 4. [ ] RSVP capacity check is read-then-write, so events can be overbooked. Needs an atomic RPC.
-5. [ ] `boundPolicy.checkAssignRole` passes `currentRole` instead of `currentRoles[]`.
+5. [x] `boundPolicy.checkAssignRole` passes `currentRole` instead of `currentRoles[]`. **Fixed:** the policy takes the array, M3 checks all open roles server-side, and the M2c screens (#47) pass every open role of the target (spec row S9).
 6. [x] A changed phone number in `updateOwnProfile` isn't re-verified by SMS. **Fixed in the mock** (M2a, #29); the real fix is M3's.
 7. [ ] Onboarding insights have no minimum group size, so small chapters can reveal individual minors.
 8. [ ] Public `invitations.preview(token)` exposes email, names and DeM IDs.
@@ -168,6 +168,22 @@ Working rules (agreed 2026-11-30):
 ---
 
 ## Session log
+
+### 2026-12-15: M2c orchestrator checklist; PR #47 opened
+
+- **Start:** `main` `4cd1717` (only tracker merges since the M2c branch point). The tracker commit `8433779` was pushed but had no PR. Nothing was running.
+- **`check:bundle` clean.** The CSV reader sits only in the import chunk; the CSV writer is a 219-byte lazy chunk shared by the audit export and the import template.
+- **Viewport sweep** (script from `sweep.mjs`, extended): 280 page loads. `admin.demo` on all 11 admin routes, `national.officer.demo` and `advisor.demo` on the tabs they open, at 320/360/390/1280 in light and dark, plus Bulgarian at 360 and 1280. No horizontal scroll, console errors, missing or duplicate `h1`, wrong landing or wrong `lang`. The targets under 24 px are shared patterns that already ship on the M2a and M2b screens and meet WCAG 2.5.8 through its spacing exception: sort headers, stretched row buttons, breadcrumbs, checkboxes with a touch hit area. The permission catalogue and the import review read well at 360 px.
+- **Manual import pass:** the sample plus two rows with unique made-up names, reviewed at 360 px, applied, audit entries read. Then a malformed file, a wrong header, an email column, a file over 2 MB and a binary file. No names or birth dates from the file in `sessionStorage`, `localStorage`, `aria-live` regions, the console or the audit log. DeM IDs appear only in the mock database (allowed). Bad files are refused before upload with line and column and no cell values. The console was empty.
+  - Not a bug: validation counts 5 exceptions and apply reports 6. The identity mismatch is raised only when the role is applied, as `internal.apply_mapped_role` does.
+- **Keyboard pass** (script from `keyboard.mjs`, extended): 19 dialogs and drawers at 1280 and 390 px, plus a Tab walk of every admin page at 390 px. Two problems, both fixed:
+  - `8856a48`: closing the chapter **edit** form left focus on the page. The loaded form is a second dialog that replaces the loading one, so it had no opener to return to. `useReturnFocus` and `ResponsiveDialog` gained an optional `returnFocusTo`. A page test and two hook tests (they fail without the fix), and an e2e focus assertion in `admin-chapters.spec.ts`.
+  - `c1ae2ad`: below 768 px the shared `DataTable` hides its header row, but its sort buttons and select-all box stayed in the Tab order, so keyboard focus went to 5 or 6 invisible controls on every list (the roster too). They now get `tabIndex -1` below `md`, and a test was added.
+  - After the fixes, every dialog passes: focus enters, stays over 25 Tab and Shift+Tab presses, Escape closes, focus returns to the opener. The remaining flags are tall fields and table regions that are partly in view when focused (AA allows this).
+- **Docs** `a255bb1`: README status rows (Roles and permissions; Administration console and audit log) and the persona table; DECISIONS "2026-12-15: M2c build", with the M4 hand-over of the changed mock contract. Logic bug 5 ticked.
+- **Final checks on `a255bb1`:** typecheck, lint, format:check pass; unit **1806/1806** (142 files), supabase 9/9; e2e **290 passed, 8 skipped, 0 failed**; `check:bundle` clean; DB block on slot 8: pgTAP **63 files, 3075 tests, PASS**, `db:gen:check` up to date, `db:shape` 78/78, `check-migrations --lint` ok (base `origin/main`, 2 added), parity 9/9. Slot 8 is down.
+  - The first e2e attempt did not start: Vite 8 refuses a second preview server for the same project while the sweep's preview was running. Stopping it fixed that.
+- **PR #47 opened** (`milestone/M2c-admin-console`, 38 commits). Next: CI, then the owner's review and merge. After the merge, remove the `wf_ccf0a655-039-*` and `wf_3268ec70-6e5-*` worktrees and the `m2c/*` and `worktree-wf_*` branches.
 
 ### 2026-12-14 (evening): crash recovery, M2c build resumed
 

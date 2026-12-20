@@ -26,7 +26,7 @@ Working rules (agreed 2026-11-30):
 
 | | |
 |---|---|
-| Last updated | 2026-12-20 (M4 split into **M4a** and **M4b**; planning workflow for both specs) |
+| Last updated | 2026-12-21 (M4 split into **M4a** and **M4b**; planning workflow `wf_81ae9389-125` running) |
 | Current milestones | **M4a** Supabase repositories and **M4b** edge functions, services and staging: **specs being written** (planning workflow). **M2c merged** 2026-12-15 (#47, `31c2a03`) |
 | Branches | No milestone branch open. The tracker is on `docs/progress-tracker` in the main checkout (fast-forwarded to `main` `a2b7cae` on 2026-12-20) |
 | Launch target | **Phase 1 (M6) in February 2027** (owner, 2026-12-13); 50 to 150 users in year one. M4a, M4b, M5 and M6 remain; the owed external items below are the main schedule risk |
@@ -179,7 +179,12 @@ Working rules (agreed 2026-11-30):
   - **Split:** M4 becomes **M4a** (the app talks to Supabase: all 16 repositories, GoTrue sign-in, error mapping, storage links, e2e on a local Supabase; no external account needed) and **M4b** (edge functions for email, SMS codes, invitation email, ritual watermark, avatar resize, cleanup jobs and the audit checkpoint, plus staging live). Each is one PR.
   - **Accounts:** free plans of **Supabase** and **Vercel** for now. The Resend account and the DNS records come later. No SMS provider, Sentry or Turnstile yet.
 - What the free plans mean for the specs (checked against the official docs by the workflow's platform reader): the Supabase Free plan has no backups, pauses idle projects, caps uploads below M3's 500 MiB resource bucket and sends built-in email only to the project team; Vercel Hobby is for non-commercial personal use. The specs plan staging on these plans and ask the owner about production.
-- Next: the planning workflow; then read both specs and open the spec PR.
+- **Planning workflow `wf_81ae9389-125` started** (9 readers, one of them checking platform limits in the official docs; then per spec a drafter, two critics, a reviser and a verifier; then a cross-spec check; about 24 agents, all Sonnet). Output in `.claude/plans/m4/` (local only).
+- **Owner answers about members (2026-12-21)**, given after the workflow started, so they are added to the specs afterwards:
+  - Almost all members aged 14 to 17 have **their own phone and an email they read**, so minors receive their own codes and emails (M3 question 43, in part).
+  - **Staging testers in January: the owner plus 2 to 5 people.** A Free-plan project without custom SMTP emails only its own team, so the Resend account and DNS must be in place before the testers start. That makes them a dated dependency of M4b.
+  - Emails and SMS go out **in the member's own language**. Members need a language setting, which does not exist yet: M4a adds it (database column and profile setting), and the M4b senders read it.
+- Next: when the workflow ends, add the three answers to the specs, read both specs, then open the spec PR.
 
 ### 2026-12-15 (later): M2c merged; M4 spec started
 

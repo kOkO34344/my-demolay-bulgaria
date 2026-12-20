@@ -26,12 +26,12 @@ Working rules (agreed 2026-11-30):
 
 | | |
 |---|---|
-| Last updated | 2026-12-15 (**M2c merged** (#47); M4 spec started) |
-| Current milestones | **M4** Supabase repositories, edge functions, staging: **spec being written**. **M2c merged** 2026-12-15 (#47, `31c2a03`) |
-| Branches | No milestone branch open. The M2c worktrees and the `m2c/*`, `worktree-wf_*` and milestone branches are removed (local and remote). The tracker is on `docs/progress-tracker` in the main checkout |
-| Launch target | **Phase 1 (M6) in February 2027** (owner, 2026-12-13); 50 to 150 users in year one. M2c, M4, M5 and M6 remain; the owed external items below are the main schedule risk |
-| In flight | M4 spec: scoping questions to the owner (process, split, email and SMS) |
-| Next | (1) CI on #47 and the owner's review and merge; after the merge remove the M2c worktrees and the `m2c/*` and `worktree-wf_*` branches. (2) M4 spec, with M3's open questions and the M2c M4 inputs (DECISIONS "2026-12-15: M2c build"). (3) Launch target February 2027: start the external items now (provisioning, Resend DNS, SMS provider and DPA, privacy texts, DI export, named sysadmins) |
+| Last updated | 2026-12-21 (M4 split into **M4a** and **M4b**; planning workflow `wf_81ae9389-125` running) |
+| Current milestones | **M4a** Supabase repositories and **M4b** edge functions, services and staging: **specs being written** (planning workflow). **M2c merged** 2026-12-15 (#47, `31c2a03`) |
+| Branches | No milestone branch open. The tracker is on `docs/progress-tracker` in the main checkout (fast-forwarded to `main` `a2b7cae` on 2026-12-20) |
+| Launch target | **Phase 1 (M6) in February 2027** (owner, 2026-12-13); 50 to 150 users in year one. M4a, M4b, M5 and M6 remain; the owed external items below are the main schedule risk |
+| In flight | M4a and M4b specs: planning workflow (readers, drafter, two critics, reviser, verifier per spec, then a cross-spec check; all Sonnet) |
+| Next | (1) Read the two specs, then a spec PR (`docs/m4-specs`) with the owner's questions. (2) Build M4a (needs no accounts). (3) M4b after M4a merges; it needs the staging project on the Supabase Free plan, and later the Resend account and DNS and an SMS provider. (4) Launch target February 2027: still owed are the Resend DNS, an SMS provider and DPA, privacy texts, the DI export, named sysadmins, and the production plan (the Free plans have no backups) |
 
 ## Architecture (decided 2026-11-30)
 
@@ -61,9 +61,10 @@ Working rules (agreed 2026-11-30):
 | M2b | Screens: event editor, attendance sheet, seven obligatory days, officer workspace, helpdesk (domain, mock, screens), global search | M1 | **Merged** 2026-12-14 (`710b8c9`) (build `wf_b4f10504-c1e`, closing `wf_552041a0-5fd`). Spec [milestones/M2b.md](milestones/M2b.md) (#34, #36): 7 items, 3 stages, DB item for the helpdesk and the obligatory-day tag; built first | [#40](https://github.com/kOkO34344/my-demolay-bulgaria/pull/40) (spec in #34, #36) |
 | M2c | Admin console: roles and special assignments, audit log, chapters, translations, DI-export CSV import (replacing "sync") | M1 | **Spec merged** ([milestones/M2c.md](milestones/M2c.md), #34); owner answers in #36: 9 items, 3 stages, one DB item (M2c.9, the import apply gate); built 2026-12-14 (`wf_3268ec70-6e5`); **Merged** 2026-12-15 (`31c2a03`) | [#47](https://github.com/kOkO34344/my-demolay-bulgaria/pull/47) (spec in [#34](https://github.com/kOkO34344/my-demolay-bulgaria/pull/34), #36) |
 | M3 | Supabase core: schema, generated grants, `can()`, RLS, RPCs, audit, storage, auth hooks, fixes for logic bugs 1–9, pgTAP and parity tests | M1 | **Merged** 2026-12-13 (build `wf_39a6e7b7-5c5`) | [#32](https://github.com/kOkO34344/my-demolay-bulgaria/pull/32) (spec in [#28](https://github.com/kOkO34344/my-demolay-bulgaria/pull/28)) |
-| M4 | Supabase repositories + edge functions (codes, email, ritual watermark), e2e on local Supabase, staging live | M2a–c, M3 | Not started | |
+| M4a | Supabase repositories: the app talks to Supabase (all 16 repositories, GoTrue sign-in, error mapping, storage links), e2e on a local Supabase. No external account needed | M2a–c, M3 | **Spec being written** (split from M4 by the owner, 2026-12-20) | |
+| M4b | Edge functions and services (email, SMS codes, invitation email, ritual watermark, avatar resize, cleanup jobs, audit checkpoint) and staging live | M4a | **Spec being written** (split from M4 by the owner, 2026-12-20) | |
 | M5 | Public site (`apps/web`): sections, news from `public_posts`, chapters, programmes, charity, enquiry form with Turnstile, SEO | M1, M3 | Not started | |
-| M6 | Launch readiness (Phase 1 gate): GDPR export and erase, retention, backups, security scan, RLS attack run, data import, cutover, testers | M4, M5 | Not started | |
+| M6 | Launch readiness (Phase 1 gate): GDPR export and erase, retention, backups, security scan, RLS attack run, data import, cutover, testers | M4a, M4b, M5 | Not started | |
 | M7–M10 | Phase 2: event payments, dues and ledger, recurring donations, mass email | M6 + Stripe | Not started | |
 | M11–M13 | Phase 3: library + video, messaging with moderation, alumni and donors, transparency | Phase 2 | Not started | |
 | M14 | Phase 4: export from the rented app, verify, switch off | Phase 3 | Not started | |
@@ -119,13 +120,13 @@ Working rules (agreed 2026-11-30):
 
 ## Blockers and owed items
 
-**To provision (only DNS for demolay.bg exists today). Decided 2026-12-14: the owner creates and pays for the accounts, with a step-by-step checklist from Claude; staging is needed by early January for M4:**
-- [ ] Supabase Pro org in Frankfurt, with staging and production projects
-- [ ] Vercel Pro team with two projects (`web`, `member`)
-- [ ] Resend sending domain on demolay.bg (DNS records)
-- [ ] SMS provider, with a DPA
-- [ ] Sentry, EU region
-- [ ] Cloudflare Turnstile
+**To provision (only DNS for demolay.bg exists today). Decided 2026-12-14: the owner creates and pays for the accounts, with a step-by-step checklist from Claude. Changed 2026-12-20: free plans for now; staging is needed for M4b:**
+- [x] Supabase account, **Free plan** (owner, 2026-12-20). Still to check: a staging project in Frankfurt. The Free plan has no backups, pauses idle projects and caps uploads, so the production plan is an open owner question before M6
+- [x] Vercel account, **Hobby (free) plan** (owner, 2026-12-20). Hobby is for non-commercial personal use, so the production plan is an open owner question before M6
+- [ ] Resend account and sending domain on demolay.bg (DNS records): **later**, the owner will provide them (2026-12-20)
+- [ ] SMS provider, with a DPA: none yet (2026-12-20)
+- [ ] Sentry, EU region: none yet (2026-12-20)
+- [ ] Cloudflare Turnstile: none yet (2026-12-20; needed for M5)
 - [x] Docker Desktop running locally (started 2026-11-30: 10 CPUs, 8 GB VM). Verified a database-only Supabase stack: CLI 3.4.0, `supabase/config.jsonc`, Postgres 17.12 with `auth`, `storage` and pgTAP, about 70 MB each. Two stacks ran side by side on shifted ports.
 - Running cost estimate: €55–75 a month, against the €100 cap.
 
@@ -169,6 +170,21 @@ Working rules (agreed 2026-11-30):
 ---
 
 ## Session log
+
+### 2026-12-20: M4 scoping answers; M4a and M4b planning started
+
+- **Start:** `main` `a2b7cae` (#48 merged). No open PRs, no worktrees, nothing running. The tracker branch was fast-forwarded to `main`.
+- The scoping questions from 2026-12-15 were asked again. **Owner answers (2026-12-20):**
+  - **Process:** the planning workflow, as for the earlier specs.
+  - **Split:** M4 becomes **M4a** (the app talks to Supabase: all 16 repositories, GoTrue sign-in, error mapping, storage links, e2e on a local Supabase; no external account needed) and **M4b** (edge functions for email, SMS codes, invitation email, ritual watermark, avatar resize, cleanup jobs and the audit checkpoint, plus staging live). Each is one PR.
+  - **Accounts:** free plans of **Supabase** and **Vercel** for now. The Resend account and the DNS records come later. No SMS provider, Sentry or Turnstile yet.
+- What the free plans mean for the specs (checked against the official docs by the workflow's platform reader): the Supabase Free plan has no backups, pauses idle projects, caps uploads below M3's 500 MiB resource bucket and sends built-in email only to the project team; Vercel Hobby is for non-commercial personal use. The specs plan staging on these plans and ask the owner about production.
+- **Planning workflow `wf_81ae9389-125` started** (9 readers, one of them checking platform limits in the official docs; then per spec a drafter, two critics, a reviser and a verifier; then a cross-spec check; about 24 agents, all Sonnet). Output in `.claude/plans/m4/` (local only).
+- **Owner answers about members (2026-12-21)**, given after the workflow started, so they are added to the specs afterwards:
+  - Almost all members aged 14 to 17 have **their own phone and an email they read**, so minors receive their own codes and emails (M3 question 43, in part).
+  - **Staging testers in January: the owner plus 2 to 5 people.** A Free-plan project without custom SMTP emails only its own team, so the Resend account and DNS must be in place before the testers start. That makes them a dated dependency of M4b.
+  - Emails and SMS go out **in the member's own language**. Members need a language setting, which does not exist yet: M4a adds it (database column and profile setting), and the M4b senders read it.
+- Next: when the workflow ends, add the three answers to the specs, read both specs, then open the spec PR.
 
 ### 2026-12-15 (later): M2c merged; M4 spec started
 

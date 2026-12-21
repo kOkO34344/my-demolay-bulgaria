@@ -3,6 +3,7 @@ import type {
   AnnouncementInput,
   AnnouncementView,
   ID,
+  ISODateTime,
   ManagedAnnouncementQuery,
 } from '@/domain';
 
@@ -35,8 +36,16 @@ export interface PostRepository {
   /** POST /api/v1/posts — creates a DRAFT. @throws ValidationError, ForbiddenError */
   create(input: AnnouncementInput): Promise<AnnouncementView>;
 
-  /** PUT /api/v1/posts/{post_id} — @throws ValidationError, ForbiddenError */
-  update(postId: ID, input: AnnouncementInput): Promise<AnnouncementView>;
+  /**
+   * PUT /api/v1/posts/{post_id} — @throws ValidationError, ForbiddenError, and ConflictError
+   * (`postsDb.errors.stale`) when `options.expectedUpdatedAt` is not the stored `updatedAt`
+   * (someone else saved first).
+   */
+  update(
+    postId: ID,
+    input: AnnouncementInput,
+    options?: { expectedUpdatedAt?: ISODateTime },
+  ): Promise<AnnouncementView>;
 
   /** POST /api/v1/posts/{post_id}/submit — draft → submitted */
   submit(postId: ID): Promise<AnnouncementView>;
@@ -62,6 +71,6 @@ export interface PostRepository {
    */
   approvePublic(postId: ID): Promise<AnnouncementView>;
 
-  /** PUT /api/v1/posts/{post_id}/read — marks as read for the subject (idempotent). */
+  /** PUT /api/v1/posts/{post_id}/read — marks as read for the subject (idempotent; only a published post can be read). */
   markRead(postId: ID): Promise<void>;
 }

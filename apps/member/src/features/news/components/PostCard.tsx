@@ -33,7 +33,7 @@ export function PostCard({
   const Heading = headingLevel === 2 ? 'h2' : 'h3';
   const publishedAt = post.publishedAt ?? post.updatedAt;
   const altOf = usePhotoAlt();
-  const cover = compact ? undefined : post.photos[0];
+  const cover = compact ? undefined : post.photos.find((photo) => photo.src !== '');
   const coverAlt = cover ? altOf(cover) : null;
 
   return (

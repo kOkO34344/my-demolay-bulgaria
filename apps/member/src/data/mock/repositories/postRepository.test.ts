@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { ForbiddenError, NotFoundError, ValidationError } from '@/data/errors';
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@/data/errors';
 import { db } from '@/data/store';
 import type { AnnouncementInput } from '@/domain';
 
@@ -285,5 +285,34 @@ describe('post repository — workflow and side effects', () => {
     expect((await posts.get(P.nationalPinned)).isRead).toBe(
       db.get('announcementReads', `${P.nationalPinned}:u-officer`) !== undefined,
     );
+  });
+});
+
+describe('post repository — alignment with SQL (P1, P2)', () => {
+  it('update refuses a stale expectedUpdatedAt and accepts the current one', async () => {
+    signInAs('chapter_secretary');
+    const draft = await posts.get(P.officerDraft);
+    const input = chapterInput({ pinned: false });
+    await expect(
+      posts.update(P.officerDraft, input, { expectedUpdatedAt: '2020-01-01T00:00:00.000Z' }),
+    ).rejects.toMatchObject({ reasonKey: 'postsDb.errors.stale' });
+    await expect(
+      posts.update(P.officerDraft, input, { expectedUpdatedAt: '2020-01-01T00:00:00.000Z' }),
+    ).rejects.toBeInstanceOf(ConflictError);
+    const saved = await posts.update(P.officerDraft, input, {
+      expectedUpdatedAt: draft.updatedAt,
+    });
+    expect(saved.updatedAt >= draft.updatedAt).toBe(true);
+    // Without the option the write is not checked (demo mode keeps its old behaviour).
+    await expect(posts.update(P.officerDraft, input)).resolves.toBeDefined();
+  });
+
+  it('markRead has an effect only on a published post', async () => {
+    signInAs('chapter_secretary');
+    const draft = await posts.get(P.officerDraft);
+    expect(draft.status).toBe('draft');
+    await posts.markRead(P.officerDraft);
+    expect(db.get('announcementReads', `${P.officerDraft}:u-officer`)).toBeUndefined();
+    expect((await posts.get(P.officerDraft)).isRead).toBe(false);
   });
 });

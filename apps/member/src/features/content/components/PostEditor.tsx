@@ -33,12 +33,13 @@ import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { Spinner } from '@/components/ui/spinner';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { errorMessageKey, isValidationError } from '@/data/errors';
+import { errorMessageKey, isConflict, isValidationError } from '@/data/errors';
 import {
   useApprovePublicPost,
   useArchivePost,
   useChapters,
   useCreatePost,
+  usePost,
   usePublishPost,
   useRestorePost,
   useReturnPostToDraft,
@@ -137,6 +138,9 @@ export function PostEditor({ post }: { post: AnnouncementView | null }) {
   const [language, setLanguage] = useState<Locale>('en');
   const [busy, setBusy] = useState<Busy>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
+  // Someone else saved the post first: offer to load their version (the edits here are dropped).
+  const [stale, setStale] = useState(false);
+  const latest = usePost(post?.id, { enabled: false });
 
   const create = useCreatePost();
   const update = useUpdatePost();
@@ -172,6 +176,7 @@ export function PostEditor({ post }: { post: AnnouncementView | null }) {
       if (locale) setLanguage(locale);
       return;
     }
+    setStale(isConflict(caught) && caught.reasonKey === 'postsDb.errors.stale');
     const { key, params } = errorMessageKey(caught);
     form.setError('root', { type: 'server', message: t(key, params) });
   };
@@ -202,7 +207,7 @@ export function PostEditor({ post }: { post: AnnouncementView | null }) {
     const input = toInput(form.getValues());
     try {
       const saved = post
-        ? await update.mutateAsync({ postId: post.id, input })
+        ? await update.mutateAsync({ postId: post.id, input, updatedAt: post.updatedAt })
         : await create.mutateAsync(input);
       form.reset(postToForm(saved));
       return saved;
@@ -234,6 +239,15 @@ export function PostEditor({ post }: { post: AnnouncementView | null }) {
     } finally {
       setBusy(null);
     }
+  };
+
+  const onReload = async () => {
+    const result = await latest.refetch();
+    if (!result.data) return;
+    form.reset(postToForm(result.data));
+    form.clearErrors();
+    setStale(false);
+    toast.success(t('content.editor.stale.reloaded'));
   };
 
   const onSave = async () => {
@@ -312,6 +326,13 @@ export function PostEditor({ post }: { post: AnnouncementView | null }) {
         ) : null}
         {readOnlyNotice ? <InfoNotice tone="info">{readOnlyNotice}</InfoNotice> : null}
         <FormErrorAlert message={errors.root?.message} />
+        {stale ? (
+          <div>
+            <Button type="button" variant="outline" onClick={() => void onReload()}>
+              {t('content.editor.stale.reload')}
+            </Button>
+          </div>
+        ) : null}
 
         <Section title={t('content.editor.sections.audience')} headingLevel={2}>
           <AudienceFields

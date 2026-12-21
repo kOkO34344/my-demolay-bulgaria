@@ -26,12 +26,12 @@ Working rules (agreed 2026-11-30):
 
 | | |
 |---|---|
-| Last updated | 2026-12-21 (**M4a and M4b specs in PR [#51](https://github.com/kOkO34344/my-demolay-bulgaria/pull/51)**, waiting for the owner) |
-| Current milestones | **M4a** Supabase repositories and **M4b** edge functions, services and staging: **specs in PR #51**, waiting for the owner's review and answers. **M2c merged** 2026-12-15 (#47, `31c2a03`) |
-| Branches | `docs/m4-specs` (PR #51, worktree `.claude/worktrees/docs-m4-specs`), `feature/build-milestone-trailer` (PR #53, worktree `.claude/worktrees/fix-trailer`), Dependabot #50 (worktree `.claude/worktrees/pr50`). No milestone branch open. The tracker is on `docs/progress-tracker` in the main checkout |
+| Last updated | 2026-12-21 (**M4a started**: M4a.0 baseline and spike on `milestone/M4a-supabase-repositories`) |
+| Current milestones | **M4a** Supabase repositories: **M4a.0 in progress** (spec merged in #51, 2026-12-21). **M4b** follows after M4a merges. **M2c merged** 2026-12-15 (#47, `31c2a03`) |
+| Branches | `milestone/M4a-supabase-repositories` (worktree `.claude/worktrees/milestone-M4a`, from `main` `e433d43`; not pushed yet). The tracker is on `docs/progress-tracker` in the main checkout |
 | Launch target | **Phase 1 (M6) in February 2027** (owner, 2026-12-13); 50 to 150 users in year one. M4a, M4b, M5 and M6 remain; the owed external items below are the main schedule risk |
-| In flight | Spec PR #51: the owner's review. Four questions answered 2026-12-21 (production plans later, fictional testers only, Resend in early January, SMS provider later); the other 24 keep their defaults unless the owner says otherwise |
-| Next | (1) The owner's review of #51 and answers; apply them to the specs. (2) After #51 merges: M4a.0 (baseline, spike V1 to V19, shared edits), then build M4a (`build-milestone`, two builders at a time). (3) M4b after M4a merges; staging needs the owner's Supabase staging project (Free, Frankfurt) and Vercel project. (4) Owed before testers and launch: Resend account and DNS (early January recommended), an SMS provider and DPA, privacy texts, the DI export, named sysadmins, the production plans |
+| In flight | M4a.0: baseline checks, then the spike V1 to V19 on a local full stack (slot 9), then the shared edits (a) to (k) and the 42 DECISIONS entries. The 24 open owner questions keep their defaults unless the owner says otherwise |
+| Next | (1) Finish M4a.0. (2) Build M4a (`build-milestone`, eight stages, two builders at a time). (3) M4b after M4a merges; staging needs the owner's Supabase staging project (Free, Frankfurt) and Vercel project. (4) Owed before testers and launch: Resend account and DNS (early January recommended), an SMS provider and DPA, privacy texts, the DI export, named sysadmins, the production plans |
 
 ## Architecture (decided 2026-11-30)
 
@@ -61,8 +61,8 @@ Working rules (agreed 2026-11-30):
 | M2b | Screens: event editor, attendance sheet, seven obligatory days, officer workspace, helpdesk (domain, mock, screens), global search | M1 | **Merged** 2026-12-14 (`710b8c9`) (build `wf_b4f10504-c1e`, closing `wf_552041a0-5fd`). Spec [milestones/M2b.md](milestones/M2b.md) (#34, #36): 7 items, 3 stages, DB item for the helpdesk and the obligatory-day tag; built first | [#40](https://github.com/kOkO34344/my-demolay-bulgaria/pull/40) (spec in #34, #36) |
 | M2c | Admin console: roles and special assignments, audit log, chapters, translations, DI-export CSV import (replacing "sync") | M1 | **Spec merged** ([milestones/M2c.md](milestones/M2c.md), #34); owner answers in #36: 9 items, 3 stages, one DB item (M2c.9, the import apply gate); built 2026-12-14 (`wf_3268ec70-6e5`); **Merged** 2026-12-15 (`31c2a03`) | [#47](https://github.com/kOkO34344/my-demolay-bulgaria/pull/47) (spec in [#34](https://github.com/kOkO34344/my-demolay-bulgaria/pull/34), #36) |
 | M3 | Supabase core: schema, generated grants, `can()`, RLS, RPCs, audit, storage, auth hooks, fixes for logic bugs 1–9, pgTAP and parity tests | M1 | **Merged** 2026-12-13 (build `wf_39a6e7b7-5c5`) | [#32](https://github.com/kOkO34344/my-demolay-bulgaria/pull/32) (spec in [#28](https://github.com/kOkO34344/my-demolay-bulgaria/pull/28)) |
-| M4a | Supabase repositories: the app talks to Supabase (all 16 repositories, GoTrue sign-in, error mapping, storage links), e2e on a local Supabase. No external account needed | M2a–c, M3 | **Spec in PR #51** (split from M4 by the owner, 2026-12-20): 13 items, 8 stages, one DB item (M4a.2) | [#51](https://github.com/kOkO34344/my-demolay-bulgaria/pull/51) (spec) |
-| M4b | Edge functions and services (email, SMS codes, invitation email, ritual watermark, avatar resize, cleanup jobs, audit checkpoint) and staging live | M4a | **Spec in PR #51** (split from M4 by the owner, 2026-12-20): 9 items, 4 stages, one DB item (M4b.1) | [#51](https://github.com/kOkO34344/my-demolay-bulgaria/pull/51) (spec) |
+| M4a | Supabase repositories: the app talks to Supabase (all 16 repositories, GoTrue sign-in, error mapping, storage links), e2e on a local Supabase. No external account needed | M2a–c, M3 | **Spec merged** 2026-12-21 ([milestones/M4a.md](milestones/M4a.md), #51; split from M4 by the owner, 2026-12-20): 13 items, 8 stages, one DB item (M4a.2). **Started** 2026-12-21 (M4a.0) | spec in [#51](https://github.com/kOkO34344/my-demolay-bulgaria/pull/51) |
+| M4b | Edge functions and services (email, SMS codes, invitation email, ritual watermark, avatar resize, cleanup jobs, audit checkpoint) and staging live | M4a | **Spec merged** 2026-12-21 ([milestones/M4b.md](milestones/M4b.md), #51): 9 items, 4 stages, one DB item (M4b.1). Starts after M4a merges | spec in [#51](https://github.com/kOkO34344/my-demolay-bulgaria/pull/51) |
 | M5 | Public site (`apps/web`): sections, news from `public_posts`, chapters, programmes, charity, enquiry form with Turnstile, SEO | M1, M3 | Not started | |
 | M6 | Launch readiness (Phase 1 gate): GDPR export and erase, retention, backups, security scan, RLS attack run, data import, cutover, testers | M4a, M4b, M5 | Not started | |
 | M7–M10 | Phase 2: event payments, dues and ledger, recurring donations, mass email | M6 + Stripe | Not started | |
@@ -131,7 +131,7 @@ Working rules (agreed 2026-11-30):
 - Running cost estimate: €55–75 a month, against the €100 cap.
 
 **Dependabot PRs (2026-12-21):**
-- [ ] #50 minor-and-patch group (18 updates, including TypeScript 7.1.2, typescript-eslint 8.76, Playwright 1.66.1 and Supabase CLI 3.7.0). Its `quality` check failed on one lint error: typescript-eslint 8.76 reports `eventReadyIssues(input as never)` in `features/events/eventForm.ts` as an unnecessary assertion. Fixed on the Dependabot branch (`5ba5213`, the cast removed; Dependabot no longer rebases this PR by itself). Locally: typecheck, lint, format:check pass; unit 1806/1806 plus supabase 9/9; e2e 290 passed, 8 skipped, 0 failed; `check:bundle` clean. **CI green on `5ba5213`** (all five checks); waiting for the owner's approval. After the merge run `npm run e2e:install` once.
+- [x] #50 minor-and-patch group, **merged by the owner** 2026-12-21 (`159c60e`) (18 updates, including TypeScript 7.1.2, typescript-eslint 8.76, Playwright 1.66.1 and Supabase CLI 3.7.0). Its `quality` check failed on one lint error: typescript-eslint 8.76 reports `eventReadyIssues(input as never)` in `features/events/eventForm.ts` as an unnecessary assertion. Fixed on the Dependabot branch (`5ba5213`, the cast removed; Dependabot no longer rebases this PR by itself). Locally: typecheck, lint, format:check pass; unit 1806/1806 plus supabase 9/9; e2e 290 passed, 8 skipped, 0 failed; `check:bundle` clean. **CI green on `5ba5213`** (all five checks). `npm run e2e:install` was run on this machine for Playwright 1.66.1.
 
 **Dependabot PRs (2026-12-14):**
 - [x] #38 minor-and-patch group (20 updates), **merged by the owner** (`ad24ff9`).
@@ -173,6 +173,12 @@ Working rules (agreed 2026-11-30):
 ---
 
 ## Session log
+
+### 2026-12-21: #50 to #53 merged; M4a started
+
+- **Start:** the owner merged #50 (Dependabot group, `159c60e`), #51 (M4a and M4b specs, `9ed5706`), #52 (tracker, `b47dee3`) and #53 (workflow credit line, `e433d43`). The worktrees `docs-m4-specs`, `fix-trailer` and `pr50` and their local and remote branches were removed; the tracker branch was fast-forwarded to `main` `e433d43`.
+- Docker Desktop was not running; started (10 CPUs, 8 GB VM, engine 29.10.1). `caffeinate -is -w <claude pid>` still runs.
+- **M4a.0 started:** branch `milestone/M4a-supabase-repositories` from `main` `e433d43` (`M4A0_BASE`), worktree `.claude/worktrees/milestone-M4a`, `npm ci` clean. Baseline check line and the DB block on slot 0 running.
 
 ### 2026-12-20: M4 scoping answers; M4a and M4b planning started
 

@@ -1,8 +1,11 @@
 import {
+  AGE_BANDS,
   AVAILABILITY,
   INTERESTS,
   ONBOARDING_QUESTIONS,
   type AgeBand,
+  type AudienceInsights,
+  type RawAudienceInsights,
   type ISODate,
   type MemberType,
   type OnboardingAnswers,
@@ -49,4 +52,90 @@ export function onboardingAnswerErrors(
 
   if (unknown(answers.helpOffers, questions.helpOffers)) errors.helpOffers = 'validation.invalid';
   return errors;
+}
+
+const INSIGHT_GROUPS = ['interests', 'availability', 'ageBands', 'helpOffers'] as const;
+type InsightGroup = (typeof INSIGHT_GROUPS)[number];
+
+/**
+ * The k rule for audience insights (logic bug 7); a port of `internal.suppress_insights`, pinned
+ * by the same cases as `85_accounts_onboarding.sql`:
+ * - a population below k hides everything (`suppressed: true`);
+ * - respondents below k hide every answer count (not the age bands, which come from birth dates);
+ * - every cell below k is hidden;
+ * - the four age bands are never merged: when exactly one band is hidden, the smallest visible
+ *   one is hidden too, so the hidden number cannot be recovered from the total.
+ */
+export function suppressInsights(raw: RawAudienceInsights, k: number): AudienceInsights {
+  const nullGroup = <K extends string>(group: Record<K, number>): Record<K, number | null> =>
+    Object.fromEntries(Object.keys(group).map((key) => [key, null])) as Record<K, null>;
+  const base = { chapterId: raw.chapterId, minGroupSize: k };
+
+  if (raw.members < k) {
+    return {
+      ...base,
+      members: null,
+      respondents: null,
+      interests: nullGroup(raw.interests),
+      availability: nullGroup(raw.availability),
+      ageBands: nullGroup(raw.ageBands),
+      helpOffers: nullGroup(raw.helpOffers),
+      suppressed: true,
+    };
+  }
+
+  const lowRespondents = raw.respondents < k;
+  const cells = <K extends string>(group: InsightGroup, counts: Record<K, number>) => {
+    const out = {} as Record<K, number | null>;
+    for (const key of Object.keys(counts) as K[]) {
+      out[key] = counts[key] < k || (group !== 'ageBands' && lowRespondents) ? null : counts[key];
+    }
+    return out;
+  };
+  const ageBands = cells('ageBands', raw.ageBands);
+  const hidden = AGE_BANDS.filter((band) => ageBands[band] === null);
+  if (hidden.length === 1) {
+    const smallest = AGE_BANDS.filter((band) => ageBands[band] !== null).sort(
+      (a, b) => raw.ageBands[a] - raw.ageBands[b] || a.localeCompare(b),
+    )[0];
+    if (smallest) ageBands[smallest] = null;
+  }
+  return {
+    ...base,
+    members: raw.members,
+    respondents: lowRespondents ? null : raw.respondents,
+    interests: cells('interests', raw.interests),
+    availability: cells('availability', raw.availability),
+    ageBands,
+    helpOffers: cells('helpOffers', raw.helpOffers),
+    suppressed: false,
+  };
+}
+
+function addCell(a: number | null, b: number | null): number | null {
+  return a === null && b === null ? null : (a ?? 0) + (b ?? 0);
+}
+
+/**
+ * Adds up what several chapters released, each chapter having been through `suppressInsights` on
+ * its own (port of `internal.insights_add`): a cell stays null only while no chapter released it, so
+ * (all chapters) minus (one chapter) reveals nothing a single-chapter call does not show.
+ */
+export function addInsights(a: AudienceInsights, b: AudienceInsights): AudienceInsights {
+  const merge = <K extends string>(x: Record<K, number | null>, y: Record<K, number | null>) => {
+    const out = {} as Record<K, number | null>;
+    for (const key of Object.keys(x) as K[]) out[key] = addCell(x[key], y[key]);
+    return out;
+  };
+  return {
+    chapterId: null,
+    minGroupSize: a.minGroupSize,
+    members: addCell(a.members, b.members),
+    respondents: addCell(a.respondents, b.respondents),
+    interests: merge(a.interests, b.interests),
+    availability: merge(a.availability, b.availability),
+    ageBands: merge(a.ageBands, b.ageBands),
+    helpOffers: merge(a.helpOffers, b.helpOffers),
+    suppressed: a.suppressed && b.suppressed,
+  };
 }

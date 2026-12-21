@@ -111,16 +111,38 @@ export interface AudienceInsightsQuery {
   chapterId: ID | null;
 }
 
-/** Totals for event planners. Members are active accounts of type active, senior or advisor. */
+/**
+ * Totals for event planners. Members are active accounts of type active, senior or advisor.
+ * Small groups are hidden (logic bug 7): a count is `null` when its group has fewer than
+ * `minGroupSize` people, and everything is `null` when `suppressed`.
+ */
 export interface AudienceInsights {
   chapterId: ID | null;
-  /** Active accounts in scope (parents excluded). */
+  /** Active accounts in scope (parents excluded); null when too few. */
+  members: number | null;
+  /** Of those, how many completed the questionnaire; null when too few. */
+  respondents: number | null;
+  interests: Record<Interest, number | null>;
+  availability: Record<Availability, number | null>;
+  ageBands: Record<AgeBand, number | null>;
+  /** Offers of help, parents included. */
+  helpOffers: Record<HelpOffer, number | null>;
+  /** The whole population is below the minimum group size: nothing is shown. */
+  suppressed: boolean;
+  /** The smallest group that is shown (k). */
+  minGroupSize: number;
+}
+
+/** The smallest group of people whose answers are shown (k-anonymity, `INSIGHTS_MIN_GROUP`). */
+export const INSIGHTS_MIN_GROUP = 5;
+
+/** Raw exact counts before the k rule (the input of `suppressInsights`). */
+export interface RawAudienceInsights {
+  chapterId: ID | null;
   members: number;
-  /** Of those, how many completed the questionnaire. */
   respondents: number;
   interests: Record<Interest, number>;
   availability: Record<Availability, number>;
   ageBands: Record<AgeBand, number>;
-  /** Offers of help, parents included. */
   helpOffers: Record<HelpOffer, number>;
 }

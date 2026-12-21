@@ -43,8 +43,10 @@ export interface SignupInput {
   childDemId: string | null;
   password: string;
   consents: Record<ConsentKind, boolean>;
-  /** Set when signing up from an invitation link (the link proves the email address). */
+  /** Set when signing up from an invitation link. SQL then takes type, email and chapter from the invitation. */
   invitationToken?: string | null;
+  /** The interface language when the signup starts: the language of the member's messages (decision 42). */
+  language?: 'bg' | 'en';
 }
 
 /** Issued after the details are accepted: codes to confirm the email address and phone. */
@@ -52,17 +54,16 @@ export interface SignupTicket {
   signupId: ID;
   email: string;
   phone: string;
-  /** The prototype shows the codes on screen instead of sending an email and an SMS. */
-  delivery: 'simulated';
-  /** null for invitations: following the emailed link already confirmed the address. */
-  simulatedEmailCode: string | null;
-  simulatedPhoneCode: string;
+  /** `simulated`: the prototype shows the codes on screen. `email_sms`: a real email and SMS went out. */
+  delivery: 'simulated' | 'email_sms';
+  /** Only with `delivery: 'simulated'`; the email code is always required, also for invitations. */
+  simulatedEmailCode?: string;
+  simulatedPhoneCode?: string;
   expiresAt: ISODateTime;
 }
 
 export interface SignupVerifyInput {
   signupId: ID;
-  /** Empty for invitations (no email code is sent). */
   emailCode: string;
   phoneCode: string;
 }
@@ -74,7 +75,8 @@ export interface SignupVerifyInput {
 export interface SignupResult {
   /** "active" only for an invitation from someone who may approve accounts. */
   status: 'pending_verification' | 'active';
-  username: string;
+  /** The mock has a username; SQL has none (people sign in with their email address). */
+  username?: string;
 }
 
 /** Server-side record kept while an account waits for an administrator. */
@@ -93,6 +95,13 @@ export interface SignupRequest {
   invitedBy: ID | null;
 }
 
+export interface VerificationChildCheck {
+  found: boolean;
+  inVerifierScope: boolean;
+  personRef?: PersonRef;
+  chapterId?: ID;
+}
+
 /** Automatic checks shown to the verifier. They inform the decision; they never make it. */
 export interface VerificationChecks {
   /** Age on the day of review, or null when unknown. */
@@ -101,8 +110,11 @@ export interface VerificationChecks {
   ageProblem: string | null;
   /** Another account already holds this DeM ID. */
   demIdHolder: PersonRef | null;
-  /** Parents: the member the child DeM ID belongs to, or null when nobody has it. */
-  child: (PersonRef & { chapterId: ID }) | null;
+  /**
+   * Parents: null when no child DeM ID was given; otherwise whether a member holds it and whether
+   * that member is in the verifier's scope (the person and chapter only show inside the scope).
+   */
+  child: VerificationChildCheck | null;
 }
 
 /** One pending account in the verification queue. */
@@ -111,15 +123,15 @@ export interface VerificationRequestView {
   displayName: LocalizedText;
   memberType: MemberType;
   chapterId: ID;
-  email: string;
+  email: string | null;
   phone: string | null;
   birthDate: ISODate | null;
   consents: ConsentRecord[];
   claimedDemId: string | null;
   childDemId: string | null;
   submittedAt: ISODateTime;
-  emailVerifiedAt: ISODateTime;
-  phoneVerifiedAt: ISODateTime;
+  emailVerifiedAt: ISODateTime | null;
+  phoneVerifiedAt: ISODateTime | null;
   invitedBy: PersonRef | null;
   checks: VerificationChecks;
 }

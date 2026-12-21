@@ -83,7 +83,8 @@
         "nothingPending": "There is no phone change waiting for a code. Request a new code.",
         "expired": "This code has expired. Request a new code.",
         "wrongCode": "This code is not correct.",
-        "tooManyAttempts": "Too many wrong codes. Request a new code."
+        "tooManyAttempts": "Too many wrong codes. Request a new code.",
+        "invalidOrExpired": "This code is not correct or has expired. Request a new code."
       }
     },
     "privacy": {

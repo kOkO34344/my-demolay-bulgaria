@@ -95,6 +95,21 @@ describe('notification repository', () => {
     });
   });
 
+  it('N1: only the four categories SQL allows can be broadcast', async () => {
+    signInAs('chapter_chairman');
+    const target = { scope: 'chapter', chapterId: 'ch-1' } as const;
+    for (const category of ['approvals', 'account', 'system'] as const) {
+      await expect(
+        notifications.broadcast({ ...broadcast(target), category }),
+      ).rejects.toBeInstanceOf(ValidationError);
+    }
+    for (const category of ['announcements', 'events', 'resources', 'chapter'] as const) {
+      await expect(
+        notifications.broadcast({ ...broadcast(target), category }),
+      ).resolves.toBeDefined();
+    }
+  });
+
   it('national broadcasts need notification.send.national', async () => {
     signInAs('chapter_secretary');
     await expect(notifications.broadcast(broadcast({ scope: 'national' }))).rejects.toMatchObject({

@@ -25,13 +25,15 @@ export interface ChapterDetailsProps {
 export function ChapterDetails({ chapter }: ChapterDetailsProps) {
   const { t } = useTranslation();
   const { lang } = useLocalized();
+  // Null for readers without `chapter.read`: the meeting block is then replaced by a short note.
+  const meeting = chapter.meeting;
   const fields = [
     chapter.description,
     chapter.city,
-    chapter.meeting.schedule,
-    chapter.meeting.venue,
-    chapter.meeting.address,
-    chapter.meeting.notes,
+    meeting?.schedule,
+    meeting?.venue,
+    meeting?.address,
+    meeting?.notes,
   ];
   // One note per section when any shown field is only available in the other language.
   const fallbackShown = fields.some(
@@ -65,27 +67,33 @@ export function ChapterDetails({ chapter }: ChapterDetailsProps) {
             {
               id: 'schedule',
               label: t('chapter.details.schedule'),
-              value: <Localized value={chapter.meeting.schedule} />,
+              value: <Localized value={meeting?.schedule} />,
+              hidden: !meeting,
             },
             {
               id: 'venue',
               label: t('chapter.details.venue'),
-              value: <Localized value={chapter.meeting.venue} />,
+              value: <Localized value={meeting?.venue} />,
+              hidden: !meeting,
             },
             {
               id: 'address',
               label: t('chapter.details.address'),
-              value: <Localized value={chapter.meeting.address} />,
+              value: <Localized value={meeting?.address} />,
+              hidden: !meeting,
             },
             {
               id: 'notes',
               label: t('chapter.details.notes'),
-              value: chapter.meeting.notes ? <Localized value={chapter.meeting.notes} /> : null,
-              hidden: !chapter.meeting.notes,
+              value: meeting?.notes ? <Localized value={meeting.notes} /> : null,
+              hidden: !meeting?.notes,
               wide: true,
             },
           ]}
         />
+        {meeting ? null : (
+          <p className="text-sm text-muted-foreground">{t('chapter.details.meetingHidden')}</p>
+        )}
       </div>
     </SectionCard>
   );

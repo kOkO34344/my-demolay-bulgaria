@@ -6,10 +6,9 @@ import type { AccountStatus } from '@/domain';
  *
  *   active    -> suspended | expelled
  *   suspended -> active | expelled
- *   expelled  -> active                (national scope only)
- *   pending   -> active                (account.verify only; the verification step)
+ *   expelled  -> active                (`system.manage` only, as `set_member_status`)
  *   anything  -> pending               never
- *   pending   -> suspended | expelled  never (reject the signup in verification instead)
+ *   pending   -> anything              never here (verification is the only way out of pending)
  */
 
 /** The statuses an administrator may set (pending only ever arises from signup). */
@@ -17,9 +16,9 @@ export const SETTABLE_ACCOUNT_STATUSES = ['active', 'suspended', 'expelled'] as 
 export type SettableAccountStatus = (typeof SETTABLE_ACCOUNT_STATUSES)[number];
 
 export interface StatusTransitionContext {
-  /** The actor holds `member.access.manage` at national scope. */
+  /** The actor holds `system.manage` (the only exemption from the expelled and rank rules). */
   national: boolean;
-  /** The actor holds `account.verify` for the member's chapter. */
+  /** Kept for callers; verification no longer goes through the status change (alignment A2). */
   verifier: boolean;
 }
 
@@ -27,7 +26,7 @@ const TRANSITIONS: Record<AccountStatus, readonly SettableAccountStatus[]> = {
   active: ['suspended', 'expelled'],
   suspended: ['active', 'expelled'],
   expelled: ['active'],
-  pending: ['active'],
+  pending: [],
 };
 
 /** Whether the structural move is part of the table, whoever the actor is. */
@@ -42,7 +41,6 @@ export function isStatusTransitionAllowed(
   context: StatusTransitionContext,
 ): boolean {
   if (!isKnownTransition(from, to)) return false;
-  if (from === 'pending') return context.verifier;
   if (from === 'expelled') return context.national;
   return true;
 }

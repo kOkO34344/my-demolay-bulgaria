@@ -4,17 +4,25 @@ import { ErrorState } from '@/components/common/ErrorState';
 import { ListSkeleton } from '@/components/common/LoadingSkeletons';
 import { SectionCard } from '@/components/common/Section';
 import { ChapterSummaryPanel } from '@/features/chapter/components/ChapterSummaryPanel';
+import { usePolicy } from '@/auth';
+import { useChapterCounts } from '@/features/chapter/lib/useChapterCounts';
 import { useChapterSummaries, useCurrentMember } from '@/data/hooks';
 
 /** The viewer's home chapter in numbers, through the chapter page's own panel and links. */
 export function ChapterGlance() {
   const { t } = useTranslation();
   const me = useCurrentMember();
-  const summaries = useChapterSummaries();
+  // `chapter_summaries` needs `chapter.directory.read`; others get the counts every reader may see.
+  const hasSummaries = usePolicy().can('chapter.directory.read');
+  const summaries = useChapterSummaries({ enabled: hasSummaries });
   const home = me.data?.chapterId ?? null;
-  const summary = summaries.data?.find((s) => s.chapterId === home) ?? summaries.data?.[0];
-  const isPending = me.isPending || summaries.isPending;
-  const isError = me.isError || summaries.isError;
+  const derived = useChapterCounts(home, !hasSummaries);
+  const countQueries = hasSummaries ? [summaries] : derived.queries;
+  const summary = hasSummaries
+    ? (summaries.data?.find((s) => s.chapterId === home) ?? summaries.data?.[0])
+    : derived.summary;
+  const isPending = me.isPending || countQueries.some((q) => q.isPending);
+  const isError = me.isError || countQueries.some((q) => q.isError);
 
   if (summary && !isPending) return <ChapterSummaryPanel summary={summary} />;
   return (
@@ -24,10 +32,10 @@ export function ChapterGlance() {
       ) : isError ? (
         <ErrorState
           variant="inline"
-          error={me.error ?? summaries.error}
+          error={me.error ?? countQueries.find((q) => q.isError)?.error}
           onRetry={() => {
             void me.refetch();
-            void summaries.refetch();
+            for (const query of countQueries) void query.refetch();
           }}
         />
       ) : (

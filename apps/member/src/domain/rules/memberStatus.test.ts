@@ -26,7 +26,6 @@ describe('account status transitions', () => {
         'suspended>active',
         'suspended>expelled',
         'expelled>active',
-        'pending>active',
       ].sort(),
     );
   });
@@ -39,13 +38,13 @@ describe('account status transitions', () => {
     expect(isStatusTransitionAllowed('pending', 'expelled', VERIFIER)).toBe(false);
   });
 
-  it('pending to active needs account.verify', () => {
-    expect(isStatusTransitionAllowed('pending', 'active', STAFF)).toBe(false);
-    expect(isStatusTransitionAllowed('pending', 'active', NATIONAL)).toBe(false);
-    expect(isStatusTransitionAllowed('pending', 'active', VERIFIER)).toBe(true);
+  it('pending never moves through a status change: verification is the only way out (A2)', () => {
+    for (const context of [STAFF, NATIONAL, VERIFIER]) {
+      expect(isStatusTransitionAllowed('pending', 'active', context)).toBe(false);
+    }
   });
 
-  it('expelled to active is national only', () => {
+  it('expelled to active needs system.manage (the national flag)', () => {
     expect(isStatusTransitionAllowed('expelled', 'active', STAFF)).toBe(false);
     expect(isStatusTransitionAllowed('expelled', 'active', NATIONAL)).toBe(true);
   });
@@ -55,6 +54,6 @@ describe('account status transitions', () => {
     expect(allowedNextStatuses('active', STAFF)).toEqual(['suspended', 'expelled']);
     expect(allowedNextStatuses('expelled', STAFF)).toEqual([]);
     expect(allowedNextStatuses('pending', STAFF)).toEqual([]);
-    expect(allowedNextStatuses('pending', VERIFIER)).toEqual(['active']);
+    expect(allowedNextStatuses('pending', VERIFIER)).toEqual([]);
   });
 });

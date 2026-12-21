@@ -68,7 +68,7 @@ describe('chapter form mapping', () => {
     for (const chapter of db.list('chapters')) {
       const back = toChapterInput(chapterToForm(chapter));
       expect(back.imageUrl).toBe(chapter.imageUrl);
-      expect(back.meeting.schedule).toEqual(chapter.meeting.schedule);
+      expect(back.meeting.schedule).toEqual(chapter.meeting?.schedule);
     }
   });
 

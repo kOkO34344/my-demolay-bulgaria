@@ -96,7 +96,7 @@ describe('ProfilePage', () => {
     const entry = db
       .find('auditLog', (e) => e.action === 'member.profile_updated')
       .find((e) => e.entityId === 'u-member');
-    expect(entry?.metadata).toEqual({ fields: 'bio' });
+    expect(entry?.metadata).toEqual({ fields: ['bio'] });
     expect(JSON.stringify(entry)).not.toContain('Robotics');
   });
 

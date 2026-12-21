@@ -98,16 +98,18 @@ describe('MemberManagementPage: roster', () => {
 });
 
 describe('MemberManagementPage: drawer', () => {
-  it('opens a pending member for the administrator with the verification link and Activate', async () => {
+  it('opens a pending member for the administrator with the verification link and no status button', async () => {
     renderRoster('sysadmin', '/members?member=u-s11');
     const drawer = await screen.findByRole('dialog', { name: 'Lyubomir Nedelchev' });
     expect(await within(drawer).findByRole('link', { name: 'Open verification' })).toHaveAttribute(
       'href',
       '/verification',
     );
+    // Verification is the only way out of pending (alignment A2).
     expect(
-      within(drawer).getByRole('button', { name: 'Activate Lyubomir Nedelchev' }),
-    ).toBeInTheDocument();
+      within(drawer).queryByRole('button', { name: 'Activate Lyubomir Nedelchev' }),
+    ).not.toBeInTheDocument();
+    expect(within(drawer).queryByRole('group', { name: 'Account status' })).not.toBeInTheDocument();
   });
 
   it.each(['chapter_secretary', 'chapter_chairman'] as const)(

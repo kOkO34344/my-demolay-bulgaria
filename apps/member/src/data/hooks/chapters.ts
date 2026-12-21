@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { repositories } from '@/data/registry';
+import { idempotent } from '@/data/requestId';
 import type { Chapter, ChapterDetail, ChapterInput, ChapterSummary, ID } from '@/domain';
 
 import { queryKeys } from './queryKeys';
@@ -41,7 +42,7 @@ export function useChapterSummaries(options?: QueryOptions<ChapterSummary[]>) {
 export function useCreateChapter() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (input: ChapterInput) => repositories.chapters.create(input),
+    mutationFn: (input: ChapterInput) => idempotent(() => repositories.chapters.create(input)),
     onSuccess: () => invalidateDomains(client, ['chapters', 'audit']),
   });
 }
@@ -50,7 +51,7 @@ export function useUpdateChapter() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: ({ chapterId, input }: { chapterId: ID; input: ChapterInput }) =>
-      repositories.chapters.update(chapterId, input),
+      idempotent(() => repositories.chapters.update(chapterId, input)),
     onSuccess: () => invalidateDomains(client, ['chapters', 'audit']),
   });
 }

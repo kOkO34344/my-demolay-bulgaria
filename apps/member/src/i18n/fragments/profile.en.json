@@ -24,6 +24,14 @@
         "description": "Up to {{max}} characters.",
         "counter": "{{count}} of {{max}} characters"
       },
+      "language": {
+        "label": "Language for emails and text messages",
+        "description": "Codes and emails from DeMolay Bulgaria come in this language.",
+        "options": {
+          "bg": "Български",
+          "en": "English"
+        }
+      },
       "avatar": {
         "label": "Profile photo",
         "choose": "Choose a photo",
@@ -60,6 +68,7 @@
       "pendingTitle": "Waiting for confirmation",
       "pendingNumber": "New number: {{phone}}",
       "pendingHint": "Your current number stays verified until you confirm the new one.",
+      "smsNote": "The text message with the code comes from our SMS provider and can take a minute to arrive.",
       "demoCode": "Demo code: {{code}}",
       "demoNote": "In this prototype no SMS is sent, so the code is shown here.",
       "codeLabel": "Confirmation code",

@@ -118,6 +118,9 @@
     "errors": {
       "notFoundTitle": "Членът не е намерен",
       "notFoundDescription": "Този член не съществува или е извън обителите, които управлявате."
+    },
+    "account": {
+      "lastLoginNone": "Не е записан"
     }
   }
 }

@@ -44,6 +44,7 @@ export function PhoneVerification({
   const request = useRequestPhoneChange();
   const confirm = useConfirmPhoneChange();
   const [demoCode, setDemoCode] = useState<string | null>(null);
+  const [smsSent, setSmsSent] = useState(false);
   const pending = member.pendingPhone;
 
   const phoneForm = useForm<PhoneValues>({
@@ -58,7 +59,9 @@ export function PhoneVerification({
   const onRequest = phoneForm.handleSubmit(async (values) => {
     try {
       const ticket = await request.mutateAsync(values);
-      setDemoCode(ticket.simulatedCode);
+      // The simulated code exists in demo mode only; with the database the provider sends an SMS.
+      setDemoCode(ticket.simulatedCode ?? null);
+      setSmsSent(ticket.delivery === 'sms');
       phoneForm.reset({ phone: '' });
       codeForm.reset({ code: '' });
       toast.success(t('profile.phone.requested'));
@@ -73,6 +76,7 @@ export function PhoneVerification({
     try {
       await confirm.mutateAsync(values);
       setDemoCode(null);
+      setSmsSent(false);
       codeForm.reset({ code: '' });
       toast.success(t('profile.phone.confirmed'));
     } catch (caught) {
@@ -118,8 +122,11 @@ export function PhoneVerification({
           >
             <p>{t('profile.phone.pendingNumber', { phone: pending.phone })}</p>
             <p>{t('profile.phone.pendingHint')}</p>
+            {smsSent ? <p>{t('profile.phone.smsNote')}</p> : null}
             <p>
-              {t('profile.phone.attemptsLeft', { count: pending.attemptsLeft })}{' '}
+              {pending.attemptsLeft === null
+                ? null
+                : `${t('profile.phone.attemptsLeft', { count: pending.attemptsLeft })} `}
               {t('profile.phone.expires')} <DateTime value={pending.expiresAt} format="time" />
             </p>
           </InfoNotice>

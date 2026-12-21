@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { repositories } from '@/data/registry';
+import { idempotent } from '@/data/requestId';
 import type { AuditLogEntryView, AuditQuery, EntityType, ID, Paginated } from '@/domain';
 
 import { queryKeys } from './queryKeys';
@@ -53,7 +54,7 @@ export function useMemberAudit(
 export function useExportAudit() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (query: AuditQuery) => repositories.audit.exportEntries(query),
+    mutationFn: (query: AuditQuery) => idempotent(() => repositories.audit.exportEntries(query)),
     onSuccess: () => invalidateDomains(client, ['audit']),
   });
 }

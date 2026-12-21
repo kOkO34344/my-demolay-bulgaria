@@ -109,6 +109,14 @@ describe('all 16 repositories', () => {
     'notifications.list',
     'notifications.markRead',
     'notifications.markAllRead',
+    // M4a.9: comms
+    'notifications.getPreferences',
+    'notifications.updatePreferences',
+    'notifications.broadcast',
+    'audit.list',
+    'audit.forEntity',
+    'audit.forMember',
+    'audit.exportEntries',
     'onboarding.mine',
     // M4a.7: events
     'events.list',
@@ -409,6 +417,7 @@ describe('notifications', () => {
     expect(fake.rpcCalls('notification_list')[0]?.args).toEqual({
       p_filter: 'all',
       p_category: 'all',
+      p_limit: 200,
     });
     expect(items[0]?.body).toEqual({
       kind: 'key',

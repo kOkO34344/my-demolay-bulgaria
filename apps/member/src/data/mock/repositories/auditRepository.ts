@@ -138,8 +138,7 @@ export function createMockAuditRepository(): AuditRepository {
         const filterKeys = Object.entries(query)
           .filter(([key, value]) => value !== undefined && key !== 'page' && key !== 'pageSize')
           .map(([key]) => key)
-          .sort()
-          .join(',');
+          .sort();
         appendAudit(subject, {
           action: 'audit.exported',
           entityType: 'audit',

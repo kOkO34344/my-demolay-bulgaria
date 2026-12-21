@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { repositories } from '@/data/registry';
+import { idempotent } from '@/data/requestId';
 import type {
   BroadcastInput,
   ID,
@@ -106,7 +107,8 @@ export function useUpdateNotificationPreferences() {
 export function useBroadcastNotification() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (input: BroadcastInput) => repositories.notifications.broadcast(input),
+    mutationFn: (input: BroadcastInput) =>
+      idempotent(() => repositories.notifications.broadcast(input)),
     onSuccess: () => invalidateDomains(client, ['notifications', 'audit']),
   });
 }

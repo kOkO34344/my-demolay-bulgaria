@@ -3,7 +3,13 @@ import { ForbiddenError, NotFoundError, ValidationError } from '@/data/errors';
 import type { NotificationRepository } from '@/data/repositories';
 import { appendAudit, db, mockCall, requireSubject } from '@/data/store';
 import { broadcastInputSchema, notificationPreferencesSchema } from '@/domain/schemas';
-import type { BroadcastResult, ID, Notification, NotificationPreferences } from '@/domain';
+import type {
+  BroadcastResult,
+  ID,
+  Notification,
+  NotificationCategory,
+  NotificationPreferences,
+} from '@/domain';
 import { clock } from '@/lib/clock';
 
 import { msg, validateInput } from '../helpers';
@@ -14,6 +20,14 @@ import { notifyUsers } from '../services/notify';
  * own notifications; broadcasts need notification.send.chapter (chapter in scope) or
  * notification.send.national. No email is sent and no browser permission is requested.
  */
+
+/** The categories `notification_broadcast` accepts. */
+const BROADCAST_CATEGORIES: readonly NotificationCategory[] = [
+  'announcements',
+  'events',
+  'resources',
+  'chapter',
+];
 
 function ownNotification(userId: ID, notificationId: ID): Notification {
   const notification = db.get('notifications', notificationId);
@@ -102,6 +116,13 @@ export function createMockNotificationRepository(): NotificationRepository {
       mockCall((): BroadcastResult => {
         const subject = requireSubject();
         const data = validateInput(broadcastInputSchema, input);
+        // SQL allows four categories only (row N1); the others are system-written.
+        if (!BROADCAST_CATEGORIES.includes(data.category)) {
+          throw new ValidationError(
+            { category: 'comms.errors.invalidCategory' },
+            'comms.errors.invalidCategory',
+          );
+        }
         let recipients: ID[];
         if (data.audience.scope === 'national') {
           if (!can(subject, 'notification.send.national')) {

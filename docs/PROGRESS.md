@@ -28,7 +28,7 @@ Working rules (agreed 2026-11-30):
 |---|---|
 | Last updated | 2026-12-21 (**M4a and M4b specs in PR [#51](https://github.com/kOkO34344/my-demolay-bulgaria/pull/51)**, waiting for the owner) |
 | Current milestones | **M4a** Supabase repositories and **M4b** edge functions, services and staging: **specs in PR #51**, waiting for the owner's review and answers. **M2c merged** 2026-12-15 (#47, `31c2a03`) |
-| Branches | `docs/m4-specs` (PR #51, worktree `.claude/worktrees/docs-m4-specs`). No milestone branch open. The tracker is on `docs/progress-tracker` in the main checkout |
+| Branches | `docs/m4-specs` (PR #51, worktree `.claude/worktrees/docs-m4-specs`), `feature/build-milestone-trailer` (PR #53, worktree `.claude/worktrees/fix-trailer`), Dependabot #50 (worktree `.claude/worktrees/pr50`). No milestone branch open. The tracker is on `docs/progress-tracker` in the main checkout |
 | Launch target | **Phase 1 (M6) in February 2027** (owner, 2026-12-13); 50 to 150 users in year one. M4a, M4b, M5 and M6 remain; the owed external items below are the main schedule risk |
 | In flight | Spec PR #51: the owner's review. Four questions answered 2026-12-21 (production plans later, fictional testers only, Resend in early January, SMS provider later); the other 24 keep their defaults unless the owner says otherwise |
 | Next | (1) The owner's review of #51 and answers; apply them to the specs. (2) After #51 merges: M4a.0 (baseline, spike V1 to V19, shared edits), then build M4a (`build-milestone`, two builders at a time). (3) M4b after M4a merges; staging needs the owner's Supabase staging project (Free, Frankfurt) and Vercel project. (4) Owed before testers and launch: Resend account and DNS (early January recommended), an SMS provider and DPA, privacy texts, the DI export, named sysadmins, the production plans |
@@ -130,6 +130,9 @@ Working rules (agreed 2026-11-30):
 - [x] Docker Desktop running locally (started 2026-11-30: 10 CPUs, 8 GB VM). Verified a database-only Supabase stack: CLI 3.4.0, `supabase/config.jsonc`, Postgres 17.12 with `auth`, `storage` and pgTAP, about 70 MB each. Two stacks ran side by side on shifted ports.
 - Running cost estimate: €55–75 a month, against the €100 cap.
 
+**Dependabot PRs (2026-12-21):**
+- [ ] #50 minor-and-patch group (18 updates, including TypeScript 7.1.2, typescript-eslint 8.76, Playwright 1.66.1 and Supabase CLI 3.7.0). Its `quality` check failed on one lint error: typescript-eslint 8.76 reports `eventReadyIssues(input as never)` in `features/events/eventForm.ts` as an unnecessary assertion. Fixed on the Dependabot branch (`5ba5213`, the cast removed; Dependabot no longer rebases this PR by itself). Locally: typecheck, lint, format:check pass; unit 1806/1806 plus supabase 9/9; e2e 290 passed, 8 skipped, 0 failed; `check:bundle` clean. **CI green on `5ba5213`** (all five checks); waiting for the owner's approval. After the merge run `npm run e2e:install` once.
+
 **Dependabot PRs (2026-12-14):**
 - [x] #38 minor-and-patch group (20 updates), **merged by the owner** (`ad24ff9`).
 - [x] #39 `vite-node` 6, **merged by the owner** 2026-12-14 (`668ae2b`) (supabase workspace: `db:gen`, `db:gen:check`, `db:shape`). Its lockfile conflicted after #38 and #40 merged; Dependabot rebased it onto `main` (`00600dc`). The diff is `supabase/package.json` and the lockfile: vite-node 6 uses the root Vite 8, so its private Vite 7 copy and the `esbuild` it needed go (nothing in the repo imports esbuild; Vite 8 lists it as an optional peer). Checked locally on `main`: `db:gen:check` up to date, supabase typecheck, lint and 9/9 tests, format:check. **CI green on `00600dc`** (`quality`, `e2e`, `bundle`, `db`, `db (slot copy fallback)`); mergeable, waiting for the owner's approval.
@@ -193,7 +196,10 @@ Working rules (agreed 2026-11-30):
   - M4b no longer edits `.claude/workflows/build-milestone.js`. Its commit trailer says Opus 5.5 while the agents run on Sonnet 5.5; that is a separate tooling question for the owner.
 - **Spec PR [#51](https://github.com/kOkO34344/my-demolay-bulgaria/pull/51)** (`docs/m4-specs`, `846500c`): `docs/milestones/M4a.md` (862 lines), `docs/milestones/M4b.md` (719 lines), DECISIONS "2026-12-21: M4 scoping and answers about members". Prettier passes (Markdown is ignored). Questions: M4a Q1 to Q15, M4b-Q1 to Q13, each with a default.
 - **Owner answers (2026-12-21)**, in `M4b.md` and DECISIONS (#51, `6119c22`): production plans are decided closer to launch (M4b-Q1); staging testers use **fictional accounts only** (M4b-Q12); the owner sets up **Resend and a sending subdomain in early January** (M4b-Q7), and on staging the allowlist then holds only the owner's own address; the SMS provider is chosen later (M4b-Q2).
-- Next: the owner's review and merge of #51; in early January the Resend checklist; then M4a.0.
+- **Owner asked (2026-12-21): fix the workflow credit line and PR #50.**
+  - **#53** (`feature/build-milestone-trailer`): `build-milestone.js` `TRAILER` now credits Claude Sonnet 5.5, since every commit the workflow makes comes from its Sonnet agents. One line plus a comment; the script parses as the runtime runs it. CI green; waiting for the owner's approval.
+  - **#50** (Dependabot group): one lint fix on its branch, all checks green (see "Dependabot PRs (2026-12-21)").
+- Next: the owner's review and merge of #50, #51, #52 and #53; in early January the Resend checklist; then M4a.0.
 
 ### 2026-12-15 (later): M2c merged; M4 spec started
 

@@ -122,7 +122,7 @@ test.describe('desktop flows', () => {
     page,
   }) => {
     const problems = collectConsoleProblems(page);
-    await broadcastAs('u-s01', uniqueName('Audit notice'), {
+    await broadcastAs('u-admin', uniqueName('Audit notice'), {
       scope: 'chapter',
       chapterId: CHAPTER_1,
     });

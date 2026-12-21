@@ -52,6 +52,13 @@
       "max_frequency": "1s",
       "otp_length": 6,
       "otp_expiry": 3600,
+      "template": {
+        // The recovery mail carries the 6-digit code, no link (M4a decision 17). The path is relative to the workdir.
+        "recovery": {
+          "subject": "Your password reset code / Код за нова парола",
+          "content_path": "./supabase/templates/recovery.html",
+        },
+      },
     },
     "sms": {
       "enabled": true,

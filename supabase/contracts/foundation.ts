@@ -60,7 +60,7 @@ export const CHAPTER_FIELDS = [
   'updatedAt',
 ] as const;
 export const CHAPTER_DETAIL_FIELDS = [...CHAPTER_FIELDS, 'leaders', 'memberCount'] as const;
-export const CURRENT_MEMBER_FIELDS = [
+const PROFILE_FIELDS = [
   'userId',
   'firstName',
   'lastName',
@@ -78,8 +78,10 @@ export const CURRENT_MEMBER_FIELDS = [
   'account',
   'private',
 ] as const;
+// get_me alone returns the message language (M4a.2); get_member and the other readers do not.
+export const CURRENT_MEMBER_FIELDS = [...PROFILE_FIELDS, 'language'] as const;
 export const MEMBER_DETAIL_FIELDS = [
-  ...CURRENT_MEMBER_FIELDS,
+  ...PROFILE_FIELDS,
   'roleAssignments',
   'specialAssignments',
 ] as const;
@@ -207,7 +209,11 @@ const profile = {
   account,
 };
 
-export const currentMemberSchema = z.strictObject({ ...profile, private: privateBlock });
+export const currentMemberSchema = z.strictObject({
+  ...profile,
+  private: privateBlock,
+  language: z.enum(['bg', 'en']),
+});
 export const memberDetailSchema = z.strictObject({
   ...profile,
   private: privateBlock.nullable(),

@@ -858,6 +858,7 @@ export type Database = {
           first_name_en: string;
           is_fictional: boolean;
           joined_at: string | null;
+          language: string;
           last_login_at: string | null;
           last_name_bg: string;
           last_name_en: string;
@@ -885,6 +886,7 @@ export type Database = {
           first_name_en: string;
           is_fictional?: boolean;
           joined_at?: string | null;
+          language?: string;
           last_login_at?: string | null;
           last_name_bg: string;
           last_name_en: string;
@@ -911,6 +913,7 @@ export type Database = {
           first_name_en?: string;
           is_fictional?: boolean;
           joined_at?: string | null;
+          language?: string;
           last_login_at?: string | null;
           last_name_bg?: string;
           last_name_en?: string;
@@ -2439,6 +2442,7 @@ export type Database = {
           first_name: string;
           id: string;
           invitation_id: string | null;
+          language: string;
           last_name: string;
           last_sent_at: string;
           member_type: string;
@@ -2464,6 +2468,7 @@ export type Database = {
           first_name: string;
           id?: string;
           invitation_id?: string | null;
+          language?: string;
           last_name: string;
           last_sent_at: string;
           member_type: string;
@@ -2488,6 +2493,7 @@ export type Database = {
           first_name?: string;
           id?: string;
           invitation_id?: string | null;
+          language?: string;
           last_name?: string;
           last_sent_at?: string;
           member_type?: string;

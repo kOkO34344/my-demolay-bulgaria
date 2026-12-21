@@ -124,10 +124,10 @@ select is(pg_temp.err('u-officer', format('select public.create_resource(%L, %L)
 select is(pg_temp.err('u-officer', format('select public.create_resource(%L, %L)', (select j ->> 'uploadId' from b6), pg_temp.input('Wrong hint', (select ch1 from k)) || '{"fileName":"other.pdf"}')), 'PT422|resourcesDb.errors.fileHintMismatch|', 'a client file name that disagrees is PT422');
 select is(pg_temp.err('u-officer', format('select public.create_resource(%L, %L)', (select j ->> 'uploadId' from b6), pg_temp.input('x', (select ch1 from k), '1.0', 'nope'))), 'PT422|validation.selectOption|', 'an unknown category is PT422');
 -- rituals, leadership and national reach the right audiences
-create temp table b7 on commit drop as select pg_temp.reserve('u-officer', (select ch1 from k), 'ritual.pdf', 'pdf', 650) as j;
-select pg_temp.put((select j from b7), 'u-officer', 650);
-select pg_temp.input('Ritual from the tests', (select ch1 from k), '0.1', 'rituals') as j \gset
-select tests.rows_as('u-officer', format('select public.create_resource(%L, %L) as r', (select j ->> 'uploadId' from b7), :'j'));
+create temp table b7 on commit drop as select pg_temp.reserve('u-national-officer', null, 'ritual.pdf', 'pdf', 650) as j;
+select pg_temp.put((select j from b7), 'u-national-officer', 650);
+select pg_temp.input('Ritual from the tests', null, '0.1', 'rituals') as j \gset
+select tests.rows_as('u-national-officer', format('select public.create_resource(%L, %L) as r', (select j ->> 'uploadId' from b7), :'j'));
 select ok(pg_temp.got('Ritual from the tests', 'u-member') = 1 and pg_temp.got('Ritual from the tests', 'u-par1') = 1 and pg_temp.got('Ritual from the tests', 'u-s10') = 0, 'a ritual reaches ritual.read holders (members and parents) and no locked account');
 create temp table b8 on commit drop as select pg_temp.reserve('u-officer', (select ch1 from k), 'lead.pdf', 'pdf', 660) as j;
 select pg_temp.put((select j from b8), 'u-officer', 660);

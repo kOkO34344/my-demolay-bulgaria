@@ -1,0 +1,192 @@
+{
+  "description": "Ritual upload rule (M4a.2): category rituals can be created, or moved into, only by a holder of resource.upload at national scope. Read by supabase/tests/database/83_resources_ritual_upload.sql (embedded literal, checked by supabase/tools/ritual-rule-golden.test.ts) and by the mock test of M4a.8.",
+  "refusal": {
+    "reason": "permission_denied",
+    "permission": "resource.upload"
+  },
+  "cases": {
+    "createRituals": "create a resource in category rituals (chapter personas: in their chapter; national personas: national)",
+    "createMeetings": "create a resource in category meetings (same scope)",
+    "moveIntoRituals": "update an existing forms resource to category rituals",
+    "moveToAnotherCategory": "update an existing rituals resource to category forms",
+    "editKeepingRituals": "update an existing rituals resource, keeping the category"
+  },
+  "personas": {
+    "u-officer": {
+      "level": "chapter",
+      "note": "chapter secretary of ch-1"
+    },
+    "u-advisor": {
+      "level": "chapter",
+      "note": "chapter chairman of ch-1"
+    },
+    "x-multi-uploader": {
+      "level": "chapter",
+      "note": "synthetic: resource.upload at chapter scope in ch-1 and ch-2 (not national)"
+    },
+    "u-national-officer": {
+      "level": "national",
+      "note": "national coordinator"
+    },
+    "x-nat-officer": {
+      "level": "national",
+      "note": "national secretary"
+    },
+    "u-admin": {
+      "level": "national",
+      "note": "national representative and system administrator"
+    }
+  },
+  "rows": [
+    {
+      "persona": "u-officer",
+      "case": "createRituals",
+      "expected": "refused"
+    },
+    {
+      "persona": "u-officer",
+      "case": "createMeetings",
+      "expected": "allowed"
+    },
+    {
+      "persona": "u-officer",
+      "case": "moveIntoRituals",
+      "expected": "refused"
+    },
+    {
+      "persona": "u-officer",
+      "case": "moveToAnotherCategory",
+      "expected": "allowed"
+    },
+    {
+      "persona": "u-officer",
+      "case": "editKeepingRituals",
+      "expected": "allowed"
+    },
+    {
+      "persona": "u-advisor",
+      "case": "createRituals",
+      "expected": "refused"
+    },
+    {
+      "persona": "u-advisor",
+      "case": "createMeetings",
+      "expected": "allowed"
+    },
+    {
+      "persona": "u-advisor",
+      "case": "moveIntoRituals",
+      "expected": "refused"
+    },
+    {
+      "persona": "u-advisor",
+      "case": "moveToAnotherCategory",
+      "expected": "allowed"
+    },
+    {
+      "persona": "u-advisor",
+      "case": "editKeepingRituals",
+      "expected": "allowed"
+    },
+    {
+      "persona": "x-multi-uploader",
+      "case": "createRituals",
+      "expected": "refused"
+    },
+    {
+      "persona": "x-multi-uploader",
+      "case": "createMeetings",
+      "expected": "allowed"
+    },
+    {
+      "persona": "x-multi-uploader",
+      "case": "moveIntoRituals",
+      "expected": "refused"
+    },
+    {
+      "persona": "x-multi-uploader",
+      "case": "moveToAnotherCategory",
+      "expected": "allowed"
+    },
+    {
+      "persona": "x-multi-uploader",
+      "case": "editKeepingRituals",
+      "expected": "allowed"
+    },
+    {
+      "persona": "u-national-officer",
+      "case": "createRituals",
+      "expected": "allowed"
+    },
+    {
+      "persona": "u-national-officer",
+      "case": "createMeetings",
+      "expected": "allowed"
+    },
+    {
+      "persona": "u-national-officer",
+      "case": "moveIntoRituals",
+      "expected": "allowed"
+    },
+    {
+      "persona": "u-national-officer",
+      "case": "moveToAnotherCategory",
+      "expected": "allowed"
+    },
+    {
+      "persona": "u-national-officer",
+      "case": "editKeepingRituals",
+      "expected": "allowed"
+    },
+    {
+      "persona": "x-nat-officer",
+      "case": "createRituals",
+      "expected": "allowed"
+    },
+    {
+      "persona": "x-nat-officer",
+      "case": "createMeetings",
+      "expected": "allowed"
+    },
+    {
+      "persona": "x-nat-officer",
+      "case": "moveIntoRituals",
+      "expected": "allowed"
+    },
+    {
+      "persona": "x-nat-officer",
+      "case": "moveToAnotherCategory",
+      "expected": "allowed"
+    },
+    {
+      "persona": "x-nat-officer",
+      "case": "editKeepingRituals",
+      "expected": "allowed"
+    },
+    {
+      "persona": "u-admin",
+      "case": "createRituals",
+      "expected": "allowed"
+    },
+    {
+      "persona": "u-admin",
+      "case": "createMeetings",
+      "expected": "allowed"
+    },
+    {
+      "persona": "u-admin",
+      "case": "moveIntoRituals",
+      "expected": "allowed"
+    },
+    {
+      "persona": "u-admin",
+      "case": "moveToAnotherCategory",
+      "expected": "allowed"
+    },
+    {
+      "persona": "u-admin",
+      "case": "editKeepingRituals",
+      "expected": "allowed"
+    }
+  ]
+}

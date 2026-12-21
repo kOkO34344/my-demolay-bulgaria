@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { NotFoundError, ValidationError } from '@/data/errors';
+import { ConflictError, NotFoundError, ValidationError } from '@/data/errors';
 import { DEMO_USER_IDS } from '@/data/mock/seed/demoAccounts';
 import { db } from '@/data/store';
 import type { SignupInput } from '@/domain';
@@ -8,7 +8,12 @@ import { clock, setClock } from '@/lib/clock';
 
 import { auditEntries, notificationsOf } from '../testing';
 import { createMockAuthRepository } from './authRepository';
-import { createMockSignupRepository, MAX_SIGNUP_ATTEMPTS } from './signupRepository';
+import {
+  createMockSignupRepository,
+  MAX_SIGNUP_ATTEMPTS,
+  MAX_SIGNUP_RESENDS,
+  SIGNUP_RESEND_COOLDOWN_SECONDS,
+} from './signupRepository';
 
 const signup = createMockSignupRepository();
 const auth = createMockAuthRepository();
@@ -41,7 +46,7 @@ async function completeSignup(overrides: Partial<SignupInput> = {}) {
   const result = await signup.verify({
     signupId: ticket.signupId,
     emailCode: ticket.simulatedEmailCode ?? '',
-    phoneCode: ticket.simulatedPhoneCode,
+    phoneCode: ticket.simulatedPhoneCode ?? '',
   });
   return { ticket, result };
 }
@@ -172,7 +177,7 @@ describe('mock signup repository', () => {
       .verify({
         signupId: ticket.signupId,
         emailCode: ticket.simulatedEmailCode ?? '',
-        phoneCode: ticket.simulatedPhoneCode,
+        phoneCode: ticket.simulatedPhoneCode ?? '',
       })
       .catch((e: unknown) => e);
     expect(gone).toBeInstanceOf(NotFoundError);
@@ -196,5 +201,50 @@ describe('mock signup repository', () => {
     const { result } = await completeSignup({ email });
     expect(result).toEqual({ status: 'pending_verification', username: email });
     expect(db.count('users')).toBe(before);
+  });
+
+  it('waits 60 seconds between sends and allows three resends (row S7)', async () => {
+    const ticket = await signup.start(input());
+    const refused = await signup.resend(ticket.signupId).catch((e: unknown) => e);
+    expect(refused).toBeInstanceOf(ConflictError);
+    expect(refused).toMatchObject({ reasonKey: 'accounts.errors.rateLimited' });
+    const start = clock.now().getTime();
+    for (let n = 1; n <= MAX_SIGNUP_RESENDS; n += 1) {
+      setClock(new Date(start + n * (SIGNUP_RESEND_COOLDOWN_SECONDS + 1) * 1000));
+      await signup.resend(ticket.signupId);
+    }
+    setClock(
+      new Date(start + (MAX_SIGNUP_RESENDS + 1) * (SIGNUP_RESEND_COOLDOWN_SECONDS + 1) * 1000),
+    );
+    expect(await signup.resend(ticket.signupId).catch((e: unknown) => e)).toBeInstanceOf(
+      ConflictError,
+    );
+  });
+
+  it('always sends both codes, also for an invitation (row S1)', async () => {
+    const ticket = await signup.start(input());
+    expect(ticket.delivery).toBe('simulated');
+    expect(ticket.simulatedEmailCode).toMatch(/^\d{6}$/);
+    const wrongEmail = await signup
+      .verify({
+        signupId: ticket.signupId,
+        emailCode: '',
+        phoneCode: ticket.simulatedPhoneCode ?? '',
+      })
+      .catch((e: unknown) => e);
+    expect((wrongEmail as ValidationError).fieldErrors).toEqual({
+      emailCode: 'signup.errors.wrongCode',
+    });
+  });
+
+  it('gives the new member the language the signup started in (decision 42)', async () => {
+    await completeSignup({ language: 'en' });
+    expect(accountFor('kalin.petrov@example.org')?.member?.language).toBe('en');
+    const other = await completeSignup({
+      email: 'second.person@example.org',
+      demId: 'dem-bg-20002',
+    });
+    expect(other.result.status).toBe('pending_verification');
+    expect(accountFor('second.person@example.org')?.member?.language).toBe('bg');
   });
 });

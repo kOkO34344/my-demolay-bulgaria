@@ -306,6 +306,7 @@ export function createMockSignupRepository(): SignupRepository {
           demId: data.memberType === 'parent' ? null : data.demId,
           childDemId: data.memberType === 'parent' ? data.childDemId : null,
           invitationToken: data.invitationToken || null,
+          language: effective.language === 'en' ? 'en' : 'bg',
         };
         const signupId = createId('signup');
         const draft: SignupDraftRecord = {

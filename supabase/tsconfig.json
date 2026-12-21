@@ -23,5 +23,5 @@
       "@/*": ["../apps/member/src/*"]
     }
   },
-  "include": ["*.ts", "tools", "contracts", "generated/*.json", "fixtures/*.json"]
+  "include": ["*.ts", "tools", "contracts", "generated/*.json", "generated/*.ts", "fixtures/*.json"]
 }

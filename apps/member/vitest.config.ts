@@ -11,6 +11,7 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': path.resolve(import.meta.dirname, 'src'),
+      '@db': path.resolve(import.meta.dirname, '../../supabase'),
     },
   },
   test: {
@@ -18,7 +19,15 @@ export default defineConfig({
     globals: false,
     setupFiles: ['./src/test/setup.ts'],
     include: ['src/**/*.{test,spec}.{ts,tsx}'],
-    exclude: ['node_modules', 'dist', 'dev-dist', 'e2e/**'],
+    // Integration tests need a running stack: `npm run test:integration` (vitest.integration.config.ts).
+    exclude: [
+      'node_modules',
+      'dist',
+      'dev-dist',
+      'e2e/**',
+      'e2e-db/**',
+      '**/*.integration.test.ts',
+    ],
     css: false,
     restoreMocks: true,
     // SHELL: Vitest 5's persistent transform cache keeps stale `import.meta.glob` results, so i18n

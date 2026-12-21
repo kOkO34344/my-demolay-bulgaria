@@ -6,6 +6,7 @@ import { defineConfig, loadEnv, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 import { validateBuildEnv } from './src/lib/envValidation.ts';
+import { withPreviewOrigin } from './src/lib/previewHeaders.ts';
 
 /** Fails `vite build` on a malformed VITE_* environment instead of silently falling back. */
 function validateEnv(): Plugin {
@@ -132,6 +133,8 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': path.resolve(import.meta.dirname, 'src'),
+      // Database contracts and the SQLSTATE error table, shared with the supabase workspace.
+      '@db': path.resolve(import.meta.dirname, '../../supabase'),
     },
   },
   server: {
@@ -140,7 +143,8 @@ export default defineConfig({
   preview: {
     port: 4173,
     strictPort: true,
-    headers: previewSecurityHeaders(),
+    // The stack e2e suite passes its local Supabase origin (M4a decision 14); production is unchanged.
+    headers: withPreviewOrigin(previewSecurityHeaders(), process.env.E2E_SUPABASE_ORIGIN),
   },
   build: {
     target: 'es2022',

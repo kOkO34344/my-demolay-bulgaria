@@ -11,7 +11,11 @@ export function useResetDemoData() {
   return useMutation({
     mutationFn: async () => {
       // The literal check lets the bundler drop the store (and its seed) from non-mock builds.
-      if (import.meta.env.VITE_DATA_SOURCE !== 'api' && env.dataSource === 'mock') {
+      if (
+        import.meta.env.VITE_DATA_SOURCE !== 'api' &&
+        import.meta.env.VITE_DATA_SOURCE !== 'supabase' &&
+        env.dataSource === 'mock'
+      ) {
         const { resetDemoData } = await import('@/data/store/db');
         resetDemoData({ keepSession: true });
       }

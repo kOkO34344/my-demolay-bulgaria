@@ -74,7 +74,12 @@ export const AUDIT_ACTIONS = [
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 
-export type AuditMetadataValue = string | number | boolean | null;
+export type AuditMetadataScalar = string | number | boolean | null;
+/**
+ * SQL writes lists such as `fields`, `chapterIds` and `filterKeys` as JSON arrays (M2b input 1,
+ * M4a "Mock and contract alignment" E3), so a value may also be an array of scalars.
+ */
+export type AuditMetadataValue = AuditMetadataScalar | readonly AuditMetadataScalar[];
 
 export interface AuditLogEntry {
   id: ID;

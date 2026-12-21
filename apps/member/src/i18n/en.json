@@ -148,7 +148,16 @@
       "roleEscalation": "You can't grant access beyond your own.",
       "invalidTransition": "This item can't move to that status.",
       "accountExpelled": "This account cannot sign in. Contact your chapter.",
-      "messagingDisabled": "Messaging is not available yet."
+      "messagingDisabled": "Messaging is not available yet.",
+      "accountInactive": "Your account is no longer active, so you have been signed out. If you think this is a mistake, contact your Chapter Chairman.",
+      "featureNotConnected": "This isn't connected yet. It will work once the service is set up.",
+      "fileTooLarge": "The file is too large (at most {{max}}).",
+      "phoneInUse": "This phone number is already used by another account.",
+      "emailInUse": "This email address is already used by another account.",
+      "reauthRequired": "For your security, sign in again before changing your password.",
+      "smsSendFailed": "We couldn't send the text message. Check the number and try again later.",
+      "tooManyRequests_one": "Too many requests. Try again in {{count}} second.",
+      "tooManyRequests_other": "Too many requests. Try again in {{count}} seconds."
     },
     "unsavedChanges": {
       "title": "Leave without saving?",

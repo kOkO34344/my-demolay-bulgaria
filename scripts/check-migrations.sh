@@ -24,7 +24,7 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-KNOWN_BANDS="00 10 20 30 40 50 60 70 80 90"
+KNOWN_BANDS="00 10 20 30 40 50 60 70 80 90 91"
 fail=0
 err() { echo "check-migrations: $*" >&2; fail=1; }
 

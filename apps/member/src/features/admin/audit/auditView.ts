@@ -315,6 +315,10 @@ function metadataValue(key: string, value: unknown, t: TFunction): string {
   if (typeof value === 'boolean') return t(value ? 'adminAudit.yes' : 'adminAudit.no');
   if (value === null || value === undefined) return '';
   if (typeof value === 'number') return String(value);
+  // Lists that SQL writes as JSON arrays (fields, filterKeys): one value after another.
+  if (Array.isArray(value) && value.every((item) => item === null || typeof item !== 'object')) {
+    return value.map((item) => metadataValue(key, item, t)).join(', ');
+  }
   return JSON.stringify(value);
 }
 

@@ -38,7 +38,9 @@ Phase 1 (identity and content). "Backend" is the mock repository layer in `src/d
 
 Pages that are not built yet show a "being built" placeholder.
 
-The production stack (Next.js, Supabase in Frankfurt, Vercel, Stripe, Resend) applies to the real backend. Here, `VITE_DATA_SOURCE=mock` selects the in-memory repositories in `src/data/mock`.
+The production stack (Next.js, Supabase in Frankfurt, Vercel, Stripe, Resend) applies to the real backend.
+
+Data sources: `VITE_DATA_SOURCE=mock` (the default) selects the in-memory repositories in `src/data/mock` with the fictional demo data and demo accounts. `VITE_DATA_SOURCE=supabase` talks to a Supabase project (milestone M4a builds this adapter; until it lands, the mock remains the only working source). A `supabase` build never includes demo mode, the mock code or the seed data. The old `api` value (a FastAPI placeholder) is removed in M4a.
 
 ## Tech stack
 
@@ -74,12 +76,16 @@ Only `VITE_*` variables reach the browser, so never put secrets in them. See `ap
 | Variable | Default | Purpose |
 |---|---|---|
 | `VITE_DEMO_MODE` | `true` in `npm run dev` and tests, `false` in production builds | Shows the demo login cards and the role switcher. An explicit `true` or `false` wins. Production builds without it leave the demo credentials out of the bundle. |
-| `VITE_DATA_SOURCE` | `mock` | `mock` uses the in-memory repositories; `api` uses the placeholder API client and leaves all mock code and seed data out of the bundle. |
+| `VITE_DATA_SOURCE` | `mock` | `mock` uses the in-memory repositories; `supabase` uses the Supabase project below and leaves all mock code and seed data out of the bundle (`api`, the old placeholder client, is removed in M4a). |
+| `VITE_SUPABASE_URL` | empty | The Supabase API URL. Required with `VITE_DATA_SOURCE=supabase`: `https`, or plain `http` only for a local stack on `localhost` or `127.0.0.1`. |
+| `VITE_SUPABASE_ANON_KEY` | empty | The project's publishable (anon) key. Required with `supabase`. A build fails on a secret or service-role key here, and on any `VITE_*` name containing `SERVICE` or `SECRET`. |
+| `VITE_CONTRACT_CHECK` | `true` in `npm run dev` and tests, `false` in production builds | Checks every database result against its contract in `supabase/contracts`; a mismatch is a console error. |
+| `VITE_FUNCTIONS_ENABLED` | `false` | Calls the edge functions (signup codes, invitation emails, downloads). Off until M4b deploys them; those flows then say "not connected yet". |
 | `VITE_API_BASE_URL` | empty | Base URL of the backend. Required (a valid http(s) URL) when `VITE_DATA_SOURCE=api`; `vite build` fails otherwise. |
 | `VITE_MOCK_LATENCY_MS` | `250-450` | Simulated network latency for mock data, as a number or a range. `0` makes it instant. |
 | `VITE_SENTRY_DSN` | empty | Optional Sentry DSN on an EU ingest host (`*.ingest.de.sentry.io`). Unset means no error reporting and no Sentry code loaded. Also `VITE_SENTRY_ENVIRONMENT` and `VITE_SENTRY_TRACES_SAMPLE_RATE`. |
 
-`vite build` fails on a malformed value of any of these. `npm run check:bundle -w @demolay-bg/member` builds with `VITE_DATA_SOURCE=api VITE_DEMO_MODE=false` and fails if demo credentials, seed data or mock code are in the output.
+`vite build` fails on a malformed value of any of these, and on `VITE_DEMO_MODE=true` together with `VITE_DATA_SOURCE=supabase`. `npm run check:bundle -w @demolay-bg/member` builds with `VITE_DATA_SOURCE=api VITE_DEMO_MODE=false` and fails if demo credentials, seed data or mock code are in the output.
 
 ### Scripts
 
@@ -96,6 +102,9 @@ Root scripts run in every workspace that defines them (today only `apps/member`)
 | `npm test` | Unit and component tests (Vitest) |
 | `npm run test:watch` / `test:coverage` | Vitest in watch mode / with coverage |
 | `npm run test:e2e` / `test:e2e:ui` | Playwright smoke tests / with the UI runner |
+| `npm run test:integration` / `test:e2e:db` | Adapter integration tests and the Playwright suite against a local full Supabase stack (`DM_SLOT` 9 to 11; the stack tooling comes with M4a) |
+| `npm run stack:prepare` / `stack:check` | Give the fixture personas their local test password and smoke-test the stack of `DM_SLOT` |
+| `npm run db:types` / `db:types:check` | Write or check `supabase/generated/database.types.ts` from a running, reset database slot |
 | `npm run e2e:install` | Install Chromium for Playwright, with its system libraries (`--with-deps`; needs sudo on Linux) |
 | `npm run check:bundle` | Build with demo mode off and fail if demo or mock code is in the output |
 

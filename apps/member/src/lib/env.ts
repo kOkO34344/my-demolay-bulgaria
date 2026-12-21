@@ -8,12 +8,18 @@ export interface RawEnv {
   VITE_DATA_SOURCE?: string;
   VITE_API_BASE_URL?: string;
   VITE_MOCK_LATENCY_MS?: string;
+  VITE_SUPABASE_URL?: string;
+  /** The project's publishable (anon) key. Never a service-role or secret key. */
+  VITE_SUPABASE_ANON_KEY?: string;
+  VITE_CONTRACT_CHECK?: string;
+  VITE_FUNCTIONS_ENABLED?: string;
   MODE?: string;
   /** True in the dev server and in tests; false in production builds. */
   DEV?: boolean;
 }
 
-export type DataSource = 'mock' | 'api';
+/** `api` is the FastAPI-shaped placeholder; M4a.3 removes it in favour of `supabase`. */
+export type DataSource = 'mock' | 'api' | 'supabase';
 
 export interface LatencyRange {
   min: number;
@@ -21,10 +27,23 @@ export interface LatencyRange {
 }
 
 export interface AppEnv {
-  /** Demo mode. Defaults to the dev server/tests (on) and production builds (off); an explicit true/false wins. */
+  /**
+   * Demo mode. Defaults to the dev server/tests (on) and production builds (off); an explicit
+   * true/false wins. Always off with the `supabase` data source (demo mode needs the mock).
+   */
   demoMode: boolean;
   dataSource: DataSource;
   apiBaseUrl: string | null;
+  /** Supabase API URL without a trailing slash (`supabase` source only). */
+  supabaseUrl: string | null;
+  supabaseAnonKey: string | null;
+  /**
+   * Parse every RPC result against its contract in supabase/contracts (M4a decision 12). Default:
+   * on in the dev server and tests, off in production builds; an explicit true/false wins.
+   */
+  contractCheck: boolean;
+  /** Call the edge functions (M4b). Default off: flows that need one show "not connected yet". */
+  functionsEnabled: boolean;
   mockLatency: LatencyRange;
   isTest: boolean;
 }
@@ -39,7 +58,16 @@ export function parseDemoMode(raw: RawEnv): boolean {
 }
 
 export function parseDataSource(raw: RawEnv): DataSource {
-  return raw.VITE_DATA_SOURCE?.trim().toLowerCase() === 'api' ? 'api' : 'mock';
+  const value = raw.VITE_DATA_SOURCE?.trim().toLowerCase();
+  return value === 'api' || value === 'supabase' ? value : 'mock';
+}
+
+/** "true"/"false" (any case, trimmed) win; anything else gives the fallback. */
+export function parseFlag(value: string | undefined, fallback: boolean): boolean {
+  const flag = value?.trim().toLowerCase();
+  if (flag === 'true') return true;
+  if (flag === 'false') return false;
+  return fallback;
 }
 
 /** "300" → {300,300}; "250-450" → {250,450}; invalid/empty → default (0 in test mode). */
@@ -55,10 +83,17 @@ export function parseLatency(raw: RawEnv): LatencyRange {
 
 export function parseEnv(raw: RawEnv): AppEnv {
   const base = raw.VITE_API_BASE_URL?.trim();
+  const supabaseUrl = raw.VITE_SUPABASE_URL?.trim();
+  const anonKey = raw.VITE_SUPABASE_ANON_KEY?.trim();
+  const dataSource = parseDataSource(raw);
   return {
-    demoMode: parseDemoMode(raw),
-    dataSource: parseDataSource(raw),
+    demoMode: dataSource === 'supabase' ? false : parseDemoMode(raw),
+    dataSource,
     apiBaseUrl: base ? base.replace(/\/+$/, '') : null,
+    supabaseUrl: supabaseUrl ? supabaseUrl.replace(/\/+$/, '') : null,
+    supabaseAnonKey: anonKey ? anonKey : null,
+    contractCheck: parseFlag(raw.VITE_CONTRACT_CHECK, raw.DEV === true || raw.MODE === 'test'),
+    functionsEnabled: parseFlag(raw.VITE_FUNCTIONS_ENABLED, false),
     mockLatency: parseLatency(raw),
     isTest: raw.MODE === 'test',
   };

@@ -240,7 +240,7 @@ export function validateEventForm(values: EventFormValues, ready: boolean): Reco
     }
   }
   if (ready) {
-    for (const [path, message] of Object.entries(eventReadyIssues(input as never))) {
+    for (const [path, message] of Object.entries(eventReadyIssues(input))) {
       add(formPath(path), message);
     }
   }

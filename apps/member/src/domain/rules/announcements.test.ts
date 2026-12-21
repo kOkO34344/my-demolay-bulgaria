@@ -9,6 +9,7 @@ import {
   canTransitionFrom,
   compareFeedOrder,
   isInAudience,
+  isManagedPost,
   matchesFeed,
   normalizeAudience,
   isOnPublicSite,
@@ -341,5 +342,44 @@ describe('public news page sign-off', () => {
       { actorId: 'u-advisor', now: NOW },
     );
     expect(restored.ok && restored.post.publicMirror).toEqual(requested);
+  });
+});
+
+describe('isManagedPost', () => {
+  const base = (overrides: Partial<Announcement>): Announcement =>
+    ({
+      id: 'p',
+      status: 'published',
+      audience: { scope: 'chapter', chapterIds: ['ch-1'], visibility: 'all_members' },
+      chapterId: 'ch-1',
+      authorId: 'someone-else',
+      ...overrides,
+    }) as Announcement;
+
+  it('always includes their own posts, whatever their status', () => {
+    for (const status of ['draft', 'submitted', 'published', 'archived'] as const) {
+      expect(
+        isManagedPost(S.active_member, base({ status, authorId: S.active_member.userId })),
+      ).toBe(true);
+    }
+  });
+
+  it('hides published posts of others from a plain member', () => {
+    expect(isManagedPost(S.active_member, base({}))).toBe(false);
+    expect(isManagedPost(S.active_member, base({ status: 'draft' }))).toBe(false);
+  });
+
+  it('includes what a reviewer may act on', () => {
+    expect(isManagedPost(S.chapter_chairman, base({ status: 'submitted' }))).toBe(true);
+    expect(isManagedPost(S.chapter_chairman, base({ status: 'published' }))).toBe(true);
+  });
+
+  it('does not list a post of another chapter for a chapter officer', () => {
+    const other = base({
+      status: 'draft',
+      audience: { scope: 'chapter', chapterIds: ['ch-2'], visibility: 'all_members' },
+      chapterId: 'ch-2',
+    });
+    expect(isManagedPost(S.chapter_secretary, other)).toBe(false);
   });
 });

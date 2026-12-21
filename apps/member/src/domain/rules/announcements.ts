@@ -1,4 +1,8 @@
-import { ANNOUNCEMENT_TRANSITIONS, canViewAnnouncement } from '@/auth/policy';
+import {
+  ANNOUNCEMENT_TRANSITIONS,
+  allowedAnnouncementTransitions,
+  canViewAnnouncement,
+} from '@/auth/policy';
 import type {
   Announcement,
   AnnouncementAction,
@@ -270,4 +274,15 @@ export function applyAnnouncementTransition(
         },
       };
   }
+}
+
+/**
+ * Items the subject manages: their own posts, anything with an action available to them, and any
+ * visible post that is not yet published. Shared by the mock and the Supabase adapter, so both
+ * return the same management list (the database lists every visible post; decision 10).
+ */
+export function isManagedPost(subject: Subject, post: Announcement): boolean {
+  if (post.authorId === subject.userId) return true;
+  if (allowedAnnouncementTransitions(subject, post).length > 0) return true;
+  return post.status !== 'published' && canViewAnnouncement(subject, post);
 }

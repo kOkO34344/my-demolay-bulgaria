@@ -5,7 +5,7 @@ import { DEMO_INVITATION_TOKEN } from '@/data/mock/seed';
 import { signInAs } from '@/data/mock/testing';
 import { db } from '@/data/store';
 import { clock } from '@/lib/clock';
-import { renderWithProviders, screen, within } from '@/test';
+import { renderWithProviders, screen, waitFor, within } from '@/test';
 
 import InvitationSignupPage from './InvitationSignupPage';
 
@@ -19,8 +19,11 @@ function renderInvite(token: string) {
 
 type User = ReturnType<typeof renderInvite>['user'];
 
-/** Finishes the prefilled flow: birth date, phone, password, consents, then the SMS code. */
-async function completeInvitedSignup(user: User) {
+/** Finishes the flow: names and DeM ID, birth date, phone, password, consents, then both codes. */
+async function completeInvitedSignup(user: User, demId = 'DEM-BG-10950') {
+  await user.type(screen.getByLabelText('First name'), 'Stoyan');
+  await user.type(screen.getByLabelText('Last name'), 'Marinov');
+  await user.type(screen.getByLabelText('DeM ID'), demId);
   await user.type(
     screen.getByLabelText(/Date of birth/),
     `${clock.now().getUTCFullYear() - 16}-03-20`,
@@ -37,15 +40,18 @@ async function completeInvitedSignup(user: User) {
   const notice = await screen.findByText('Simulated codes');
   const box = notice.closest('[data-slot="info-notice"]') ?? notice.parentElement?.parentElement;
   const codes = within(box as HTMLElement).getAllByText(/^\d{6}$/);
-  // Only the SMS code: following the link confirmed the email address.
-  expect(codes).toHaveLength(1);
-  expect(screen.getAllByRole('textbox')).toHaveLength(1);
-  await user.type(screen.getByRole('textbox'), codes[0]?.textContent ?? '');
+  // Both codes: the email code is required also for an invitation (row S1).
+  expect(codes).toHaveLength(2);
+  expect(screen.getAllByRole('textbox')).toHaveLength(2);
+  const [emailCode, phoneCode] = codes;
+  const [emailInput, phoneInput] = screen.getAllByRole('textbox');
+  await user.type(emailInput as HTMLElement, emailCode?.textContent ?? '');
+  await user.type(phoneInput as HTMLElement, phoneCode?.textContent ?? '');
   await user.click(screen.getByRole('button', { name: 'Confirm' }));
 }
 
 describe('InvitationSignupPage', () => {
-  it('shows who invited them and fixes the invited details', async () => {
+  it('shows who invited them and fixes the invited details without prefilling anything', async () => {
     renderInvite(DEMO_INVITATION_TOKEN);
     expect(
       await screen.findByText(
@@ -57,8 +63,25 @@ describe('InvitationSignupPage', () => {
     ).toBeInTheDocument();
     expect(screen.queryByRole('radio', { name: /Active member/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('combobox', { name: 'Chapter' })).not.toBeInTheDocument();
-    expect(screen.getByLabelText('First name')).toHaveValue('Stoyan');
-    expect(screen.getByLabelText('DeM ID')).toHaveValue('DEM-BG-10950');
+    // Logic bug 8: nothing about the invitee is prefilled.
+    expect(screen.getByLabelText('First name')).toHaveValue('');
+    expect(screen.getByLabelText('Last name')).toHaveValue('');
+    expect(screen.getByLabelText('DeM ID')).toHaveValue('');
+    expect(screen.getByText(/open the link from your email again/)).toBeInTheDocument();
+  });
+
+  it('removes the token from the address and keeps it out of every query key', async () => {
+    const { queryClient } = renderInvite(DEMO_INVITATION_TOKEN);
+    await screen.findByLabelText('First name');
+    await waitFor(() => expect(window.location.pathname).toBe('/signup'));
+    expect(window.location.href).not.toContain(DEMO_INVITATION_TOKEN);
+    const keys = JSON.stringify(
+      queryClient
+        .getQueryCache()
+        .getAll()
+        .map((q) => q.queryKey),
+    );
+    expect(keys).not.toContain(DEMO_INVITATION_TOKEN);
   });
 
   it('sends an officer’s invitee to verification', async () => {
@@ -81,25 +104,27 @@ describe('InvitationSignupPage', () => {
       childDemId: null,
     });
     db.setMeta('session', null);
-    const { user } = renderInvite(invitation.token);
+    const { user } = renderInvite(invitation.token ?? '');
     await screen.findByLabelText('First name');
-    await completeInvitedSignup(user);
+    await completeInvitedSignup(user, 'DEM-BG-40001');
     expect(await screen.findByText('Your account is ready')).toBeInTheDocument();
     const credential = db.find('credentials', (c) => c.username === 'mila.petrova@example.org')[0];
     expect(db.get('users', credential?.id ?? '')?.status).toBe('active');
   });
 
-  it('keeps the invited email address', async () => {
+  it('shows the invited email address read-only, masked', async () => {
     const { user } = renderInvite(DEMO_INVITATION_TOKEN);
     await screen.findByLabelText('First name');
+    await user.type(screen.getByLabelText('First name'), 'Stoyan');
+    await user.type(screen.getByLabelText('Last name'), 'Marinov');
+    await user.type(screen.getByLabelText('DeM ID'), 'DEM-BG-10950');
     await user.type(
       screen.getByLabelText(/Date of birth/),
       `${clock.now().getUTCFullYear() - 16}-03-20`,
     );
     await user.click(screen.getByRole('button', { name: 'Continue' }));
-    const email = await screen.findByLabelText('Email');
-    expect(email).toBeDisabled();
-    expect(email).toHaveValue('stoyan.marinov@example.org');
+    expect(await screen.findByText('s***@example.org')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Email')).not.toBeInTheDocument();
   });
 
   it('explains a link that no longer works', async () => {

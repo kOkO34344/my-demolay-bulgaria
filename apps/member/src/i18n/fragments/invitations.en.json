@@ -58,7 +58,7 @@
     },
     "resend": {
       "action": "Send again",
-      "for": "Send the invitation for {{name}} again",
+      "for": "Send again: invitation for {{name}}",
       "warning": "A new link replaces the old one: the old link stops working and the invitation is valid for 14 more days."
     }
   }

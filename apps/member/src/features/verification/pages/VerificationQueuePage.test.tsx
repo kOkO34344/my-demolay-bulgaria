@@ -1,5 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
+import { repositories } from '@/data/registry';
+import { signInAs } from '@/data/mock/testing';
 import { db } from '@/data/store';
 import { axeViolations, renderWithProviders, screen, summarizeViolations, within } from '@/test';
 
@@ -30,6 +32,28 @@ describe('VerificationQueuePage', () => {
     expect(within(member).getByText('No other account uses this DeM ID.')).toBeInTheDocument();
     const parent = card('Plamen Genov');
     expect(within(parent).getByText(/Child found: Konstantin Genov/)).toBeInTheDocument();
+  });
+
+  it.each([
+    [
+      { found: false, inVerifierScope: false },
+      'No member has this child’s DeM ID.'.replace('’', "'"),
+    ],
+    [{ found: true, inVerifierScope: false }, /outside your scope|chapter outside your scope/],
+  ])('tells a missing child from one outside the scope (%j)', async (child, expected) => {
+    signInAs('national_coordinator');
+    const real = await repositories.verifications.list();
+    vi.spyOn(repositories.verifications, 'list').mockResolvedValue(
+      real.map((row) =>
+        row.memberType === 'parent' ? { ...row, checks: { ...row.checks, child } } : row,
+      ),
+    );
+    const { user } = renderQueue();
+    await screen.findByText('2 accounts are waiting.');
+    expect(within(card('Plamen Genov')).getByText(expected)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Review Plamen Genov' }));
+    const drawer = await screen.findByRole('dialog', { name: 'Plamen Genov' });
+    expect(within(drawer).getByRole('button', { name: 'Approve' })).toBeDisabled();
   });
 
   it('approves an account after confirmation', async () => {

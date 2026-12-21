@@ -121,8 +121,8 @@ Working rules (agreed 2026-11-30):
 ## Blockers and owed items
 
 **To provision (only DNS for demolay.bg exists today). Decided 2026-12-14: the owner creates and pays for the accounts, with a step-by-step checklist from Claude. Changed 2026-12-20: free plans for now; staging is needed for M4b:**
-- [x] Supabase account, **Free plan** (owner, 2026-12-20). Still to check: a staging project in Frankfurt. The Free plan has no backups, pauses idle projects and caps uploads, so the production plan is an open owner question before M6
-- [x] Vercel account, **Hobby (free) plan** (owner, 2026-12-20). Hobby is for non-commercial personal use, so the production plan is an open owner question before M6
+- [x] Supabase account, **Free plan** (owner, 2026-12-20). The owner connected the GitHub repository to project `qxorqbqnrhvberfccdpx` (2026-12-21); it is in **West EU (Ireland)**, not Frankfurt (see the session log). The Free plan has no backups, pauses idle projects and caps uploads, so the production plan is an open owner question before M6
+- [x] Vercel account, **Hobby (free) plan** (owner, 2026-12-20). The owner connected the GitHub repository to Vercel project `zappy3/my-demolay-bulgaria` (2026-12-21); Claude fixed its build settings (see the session log). Hobby is for non-commercial personal use, so the production plan is an open owner question before M6
 - [ ] Resend account and sending domain on demolay.bg (DNS records): the owner sets them up in **early January 2027** (2026-12-21); Claude provides the step-by-step checklist then
 - [ ] SMS provider, with a DPA: **decided later** (2026-12-21); M4b builds a Twilio adapter and keeps SMS in the development inbox until then
 - [ ] Sentry, EU region: none yet (2026-12-20)
@@ -191,6 +191,9 @@ Working rules (agreed 2026-11-30):
 - **Checks on the M4a.0 commits:** `npm ci` (lockfile written with npm 12, which keeps the `libc` fields), typecheck, lint, format:check; unit 1824/1824 plus supabase 25/25; mock e2e 290 passed, 8 skipped (8.5 min: with the cap really applied, two workers instead of the default); `check:bundle` clean; `db:types` and `db:types:check` on slot 8; `check-migrations.sh --band 91` accepts band 91.
 - `M4A0_SHA` = `6ce0d608f63a452225a8974e5763efb09d964510` (written into M4a.2's `extra` and `checks` in the workflow arguments).
 - **M4a build started: workflow `wf_27060466-130`** (13 items in 8 stages, two builders per stage on full stacks 9 and 10, M4a.2 on slot 8; 9 review lenses with two refuters per finding; up to 3 fix rounds; every agent on Sonnet). A Docker memory watch runs beside it (stops the run above 6 GB).
+- **Platforms connected by the owner (2026-12-21) and checked by Claude in the dashboards:**
+  - **Vercel** (`zappy3/my-demolay-bulgaria`, Hobby): every build failed because the Root Directory was the repository root (`No Output Directory named "dist"`). Set: Root Directory `apps/member` (so `apps/member/vercel.json` with its build, rewrites and security headers applies), "Include files outside the root directory" kept on (workspace install, `supabase/` contracts), "Skip deployments when no changes" turned off (the app bundles `supabase/` code through `@db`), Node.js 24.x (was 26.x; `.nvmrc` and CI use 24). Vercel Authentication (Standard Protection) is on; no environment variables yet. A manual redeploy asked for an email code (owner only), so the next push tests the settings.
+  - **Supabase** (`qxorqbqnrhvberfccdpx`, Free): GitHub integration "Deploy to production" was **on** for `main`, which would have applied all migrations automatically when M4a merges: turned **off** until M4b's first apply. Branching needs Pro (off). "Allow new users to sign up" was **on** although the project address is visible in the public repository's checks: turned **off** (our design creates accounts only through the signup function); "Confirm email" stays on. The project is in **West EU (Ireland)** with the default name, while the architecture decision and M4b say Frankfurt: open owner question.
 
 ### 2026-12-20: M4 scoping answers; M4a and M4b planning started
 

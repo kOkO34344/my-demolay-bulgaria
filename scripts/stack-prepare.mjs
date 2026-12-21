@@ -1,0 +1,104 @@
+#!/usr/bin/env node
+// Prepares a running full stack for the e2e harness and the integration tests.
+//   node scripts/stack-prepare.mjs <N>      (npm run stack:prepare with DM_SLOT exported)
+// 1. reads the API URL and keys from `db-slot.sh env` only (local hosts only, exit 2 otherwise);
+// 2. normalises the NULL token columns of the seeded users (GoTrue answers 500 otherwise);
+// 3. frees the test-OTP phone pool of every fixture user it owns;
+// 4. gives every fixture persona the password of supabase/fixtures/e2e-credentials.json (GoTrue admin API);
+// 5. writes .db-slots/<N>/stack.env and .db-slots/<N>/personas.json.
+// Idempotent: run it after every `db-slot.sh reset`.
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import {
+  ROOT,
+  NORMALISE_TOKENS_SQL,
+  StackError,
+  api,
+  databaseUrl,
+  loadCredentials,
+  loadPersonaKeys,
+  loadStackEnv,
+  parseSlot,
+  phoneDigits,
+  psql,
+  sqlList,
+} from './lib/stack.mjs';
+
+async function main() {
+  const slot = parseSlot(process.argv[2]);
+  const env = loadStackEnv(slot);
+  const credentials = loadCredentials();
+  const keys = loadPersonaKeys();
+  const idExpr = `md5('dm:' || k)::uuid`;
+  const keyValues = keys.map((k) => `('${k}')`).join(', ');
+  const pool = Object.keys(credentials.testOtp).map(phoneDigits);
+
+  psql(slot, NORMALISE_TOKENS_SQL);
+  psql(
+    slot,
+    `update auth.users set
+       phone = case when ltrim(phone, '+') in (${sqlList(pool)}) then null else phone end,
+       phone_change = case when ltrim(phone_change, '+') in (${sqlList(pool)}) then '' else phone_change end,
+       phone_change_token = case when ltrim(phone_change, '+') in (${sqlList(pool)}) then '' else phone_change_token end
+     where id in (select ${idExpr} from (values ${keyValues}) as t(k))
+       and (ltrim(phone, '+') in (${sqlList(pool)}) or ltrim(phone_change, '+') in (${sqlList(pool)}));`,
+  );
+
+  const rows = psql(
+    slot,
+    `select t.k, md5('dm:' || t.k)::uuid, coalesce(u.email, ''), coalesce(m.status, ''), coalesce(m.member_type, '')
+     from (values ${keyValues}) as t(k)
+     left join auth.users u on u.id = md5('dm:' || t.k)::uuid
+     left join public.members m on m.user_id = u.id
+     order by t.k;`,
+  )
+    .split('\n')
+    .filter(Boolean)
+    .map((line) => line.split('|'));
+  const byKey = new Map(
+    rows.map(([k, id, email, status, memberType]) => [k, { id, email, status, memberType }]),
+  );
+
+  const personas = {};
+  for (const key of keys) {
+    const row = byKey.get(key);
+    if (!row?.email)
+      throw new StackError(
+        `stack-prepare: persona ${key} is missing from auth.users (run scripts/db-slot.sh reset).`,
+      );
+    const result = await api(env, `/auth/v1/admin/users/${row.id}`, {
+      method: 'PUT',
+      key: env.SUPABASE_SERVICE_ROLE_KEY,
+      body: { password: credentials.password },
+    });
+    if (result.status !== 200) {
+      throw new StackError(
+        `stack-prepare: setting the password of ${key} failed (HTTP ${result.status}).`,
+      );
+    }
+    personas[key] = row;
+  }
+
+  const dir = join(ROOT, '.db-slots', String(slot));
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(
+    join(dir, 'stack.env'),
+    [
+      `SUPABASE_URL=${env.SUPABASE_URL}`,
+      `SUPABASE_ANON_KEY=${env.SUPABASE_ANON_KEY}`,
+      `SUPABASE_SERVICE_ROLE_KEY=${env.SUPABASE_SERVICE_ROLE_KEY}`,
+      `MAIL_URL=${env.MAIL_URL}`,
+      `DATABASE_URL=${databaseUrl(slot)}`,
+      `E2E_PORT=${5000 + slot}`,
+      '',
+    ].join('\n'),
+    { mode: 0o600 },
+  );
+  writeFileSync(join(dir, 'personas.json'), `${JSON.stringify(personas, null, 2)}\n`);
+  console.log(`stack-prepare: slot ${slot} ready, ${keys.length} personas (${dir}).`);
+}
+
+main().catch((error) => {
+  console.error(error instanceof StackError ? error.message : error);
+  process.exit(error instanceof StackError ? error.code : 1);
+});

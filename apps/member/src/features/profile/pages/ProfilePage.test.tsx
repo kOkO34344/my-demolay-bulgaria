@@ -251,3 +251,33 @@ describe('ProfilePage', () => {
     expect(await screen.findByRole('button', { name: /try again/i })).toBeInTheDocument();
   });
 });
+
+describe('ProfilePage: message language (decision 42)', () => {
+  it('saves the language of emails and text messages with the same call and shows it again', async () => {
+    const { user } = renderPage();
+    await loaded();
+    const select = screen.getByRole('combobox', { name: 'Language for emails and text messages' });
+    expect(select).toHaveTextContent('Български');
+    expect(
+      screen.getByText('Codes and emails from DeMolay Bulgaria come in this language.'),
+    ).toBeVisible();
+    await user.click(select);
+    await user.click(await screen.findByRole('option', { name: 'English' }));
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+    expect(await screen.findByText('Your profile was saved.')).toBeInTheDocument();
+    expect(db.require('members', 'u-member').language).toBe('en');
+    const entry = db
+      .find('auditLog', (e) => e.action === 'member.profile_updated')
+      .find((e) => e.entityId === 'u-member');
+    expect(entry?.metadata).toEqual({ fields: ['language'] });
+  });
+
+  it('is separate from the interface language and clean for accessibility in Bulgarian', async () => {
+    const { container } = renderPage('active_member', '/profile', 'bg');
+    await screen.findByRole('heading', { level: 2, name: 'Лични данни' });
+    expect(
+      screen.getByRole('combobox', { name: 'Език за имейли и текстови съобщения' }),
+    ).toHaveTextContent('Български');
+    expect(await axeViolations(container)).toEqual([]);
+  });
+});

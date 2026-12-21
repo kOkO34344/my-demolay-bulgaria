@@ -1,6 +1,8 @@
 import { toast } from 'sonner';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { ApiUnavailableError } from '@/data/errors';
+import { repositories } from '@/data/registry';
 import { db } from '@/data/store';
 import type { DemoPersonaId } from '@/domain';
 import {
@@ -221,6 +223,37 @@ describe('ResourcesPage download', () => {
     expect(await screen.findByText('Demo download: nothing was transferred.')).toBeInTheDocument();
     expect(await screen.findByText(`${before + 1} downloads`)).toBeInTheDocument();
     expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it('says downloads are not connected yet, and leaves the count alone', async () => {
+    vi.spyOn(repositories.resources, 'download').mockRejectedValue(
+      new ApiUnavailableError('resource-download'),
+    );
+    const { user } = renderResources('active_member', '/resources?q=logo');
+    const before = db.require('resources', 'res-logo-pack').downloadCount;
+    await user.click(await screen.findByRole('button', { name: /^Download Logo pack, / }));
+    expect(
+      await screen.findByText("This isn't connected yet. It will work once the service is set up."),
+    ).toBeInTheDocument();
+    expect(db.require('resources', 'res-logo-pack').downloadCount).toBe(before);
+  });
+
+  it('starts a browser download from the signed URL of a real ticket', async () => {
+    vi.spyOn(repositories.resources, 'download').mockResolvedValue({
+      resourceId: 'res-logo-pack',
+      fileName: 'logo-pack.zip',
+      fileSize: 1024,
+      simulated: false,
+      url: 'https://files.example/logo-pack.zip',
+      requestedAt: '2026-12-21T10:00:00.000Z',
+      watermarkedFor: null,
+    });
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    const { user } = renderResources('active_member', '/resources?q=logo');
+    await user.click(await screen.findByRole('button', { name: /^Download Logo pack, / }));
+    expect(await screen.findByText('Download started.')).toBeInTheDocument();
+    expect(click).toHaveBeenCalledTimes(1);
+    expect(click.mock.contexts[0]).toMatchObject({ download: 'logo-pack.zip' });
   });
 
   it('shows who a ritual is watermarked for', async () => {

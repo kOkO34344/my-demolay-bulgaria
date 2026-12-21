@@ -156,7 +156,8 @@ export function createMockResourceRepository(): ResourceRepository {
         return toResourceView(visibleResource(subject, resourceId));
       }),
 
-    create: (input) =>
+    // The mock records metadata only: a picked file is accepted and ignored.
+    create: (input, _file) =>
       mockCall((): ResourceView => {
         const subject = requireSubject();
         const data = validateInput(resourceInputSchema, input);
@@ -200,7 +201,7 @@ export function createMockResourceRepository(): ResourceRepository {
         return toResourceView(resource);
       }),
 
-    update: (resourceId, input) =>
+    update: (resourceId, input, _file) =>
       mockCall((): ResourceView => {
         const subject = requireSubject();
         const resource = visibleResource(subject, resourceId);
@@ -285,7 +286,7 @@ export function createMockResourceRepository(): ResourceRepository {
         return toResourceView(restored);
       }),
 
-    simulateDownload: (resourceId) =>
+    download: (resourceId) =>
       mockCall((): DownloadTicket => {
         const subject = requireSubject();
         const resource = visibleResource(subject, resourceId);
@@ -317,6 +318,7 @@ export function createMockResourceRepository(): ResourceRepository {
           fileName: resource.fileName,
           fileSize: resource.fileSize,
           simulated: true,
+          url: null,
           requestedAt: clock.nowIso(),
           watermarkedFor:
             resource.category === 'rituals' ? personRef(subject.userId).displayName : null,

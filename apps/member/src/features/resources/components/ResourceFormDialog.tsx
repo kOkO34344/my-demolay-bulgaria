@@ -32,10 +32,12 @@ import { canUploadResource } from '@/auth/policy';
 import { LIMITS } from '@/domain/schemas/common';
 import { resourceInputSchema } from '@/domain/schemas';
 import { labelKeys } from '@/i18n/labels';
+import { translateValidationMessage } from '@/i18n/validation';
 import { useFormatters, useLocalized } from '@/i18n/public';
 
 import {
   emptyResourceForm,
+  MAX_UPLOAD_MB,
   NATIONAL_CHOICE,
   readPickedFile,
   resourceToForm,
@@ -83,6 +85,8 @@ function ResourceFormBody({
   const create = useCreateResource();
   const update = useUpdateResource();
   const [fileError, setFileError] = useState<string | null>(null);
+  // The picked file itself: only a Supabase backend uploads it; the demo records its details.
+  const [pickedFile, setPickedFile] = useState<File | undefined>(undefined);
 
   // Chapters (and "National") where this reader may upload; an edited resource keeps its own.
   const chapterOptions = useMemo(() => {
@@ -126,8 +130,11 @@ function ResourceFormBody({
   const submit = form.handleSubmit(async () => {
     const input = toResourceInput(form.getValues());
     try {
-      if (resource) await update.mutateAsync({ resourceId: resource.id, input });
-      else await create.mutateAsync(input);
+      if (resource) {
+        await update.mutateAsync({ resourceId: resource.id, input, file: pickedFile });
+      } else {
+        await create.mutateAsync({ input, file: pickedFile });
+      }
       toast.success(t(resource ? 'resources.toasts.updated' : 'resources.toasts.created'));
       form.reset(form.getValues());
       onOpenChange(false);
@@ -140,13 +147,15 @@ function ResourceFormBody({
 
   const onPickFile = (file: File | undefined) => {
     if (!file) return;
-    // Only the name, the size and the extension are read, never the contents.
+    // Only the name, the size and the extension are read here; the bytes go to storage on save.
     const picked = readPickedFile({ name: file.name, size: file.size });
     if (!picked.ok) {
-      setFileError(t(`resources.errors.${picked.error}`));
+      setPickedFile(undefined);
+      setFileError(t(`resources.errors.${picked.error}`, { max: MAX_UPLOAD_MB }));
       return;
     }
     setFileError(null);
+    setPickedFile(file);
     form.clearErrors(['fileName', 'fileSize', 'fileType']);
     form.setValue('fileName', picked.fileName, { shouldDirty: true });
     form.setValue('fileSize', picked.fileSize, { shouldDirty: true });
@@ -159,8 +168,15 @@ function ResourceFormBody({
     (value) => value !== 'rituals' || canSetRituals || resource?.category === 'rituals',
   );
 
+  // A refusal from the server (size, type, name of the file) shows its own message; a plain
+  // schema failure shows the generic one.
+  const fileFieldErrors = errors as Record<string, { type?: string; message?: string } | undefined>;
+  const serverFileError = ['file', 'fileName', 'fileSize', 'fileType']
+    .map((name) => fileFieldErrors[name])
+    .find((error) => error?.type === 'server' && error.message);
   const fileMessage =
     fileError ??
+    (serverFileError?.message ? translateValidationMessage(t, serverFileError.message) : null) ??
     (errors.fileName || errors.fileSize || errors.fileType
       ? fileName
         ? t('validation.invalid')

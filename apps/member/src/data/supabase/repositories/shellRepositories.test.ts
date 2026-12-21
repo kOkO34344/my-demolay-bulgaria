@@ -96,6 +96,25 @@ describe('all 16 repositories', () => {
     'notifications.markRead',
     'notifications.markAllRead',
     'onboarding.mine',
+    // M4a.7: events
+    'events.list',
+    'events.get',
+    'events.create',
+    'events.update',
+    'events.publish',
+    'events.cancel',
+    'events.setImage',
+    'events.obligatoryDayEvents',
+    'events.setParticipantVisibility',
+    'events.setCapacity',
+    'events.rsvp',
+    'events.myRsvp',
+    'events.listParticipants',
+    'events.participantTotals',
+    'events.listAttendance',
+    'events.recordAttendance',
+    'events.addNote',
+    'events.exportCalendar',
   ]);
 
   it('rejects every other method with NotImplementedError, which withTypedErrors turns into an AppError', async () => {

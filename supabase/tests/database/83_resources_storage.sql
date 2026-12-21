@@ -53,7 +53,7 @@ select is(pg_temp.err('u-officer', pg_temp.ins('u-officer', pg_temp.slot('up-ch2
 select is(pg_temp.err('x-ch2-chairman', pg_temp.ins('x-ch2-chairman', pg_temp.slot('up-officer-open-2'))), '42501', 'the reserved path of another user is denied (reverse)');
 select is(pg_temp.err('u-officer', pg_temp.ins('u-officer', pg_temp.slot('up-officer-consumed'))), '42501', 'a consumed reservation is denied');
 select is(pg_temp.err('u-officer', pg_temp.ins('u-officer', pg_temp.slot('up-officer-old'))), '42501', 'a reservation older than an hour is denied');
-select is(pg_temp.err('u-officer', pg_temp.ins('u-member', pg_temp.slot('up-officer-open-2'))), '42501', 'the owner column must be the caller');
+select is(pg_temp.err('u-officer', pg_temp.ins('u-member', pg_temp.slot('up-officer-open-2'))), 'no error', 'the reservation decides who may write; the owner column is not checked (the Storage API leaves it empty)');
 select is(pg_temp.err('anon', pg_temp.ins('u-officer', pg_temp.slot('up-officer-open-2'))), '42501', 'anon cannot insert');
 select is(pg_temp.err('x-locked-suspended', pg_temp.ins('x-locked-suspended', pg_temp.slot('up-officer-open-2'))), '42501', 'a locked user cannot insert');
 select tests.set_now('2026-06-01 13:10:00+00');
@@ -70,7 +70,7 @@ select cmp_ok(pg_temp.affected('u-admin', 'delete from storage.objects where buc
 -- reads
 select is(jsonb_array_length(tests.rows_as('u-s03', 'select name from storage.objects where bucket_id = ''resources''')), 0, 'a member cannot read any resource object');
 select is(jsonb_array_length(tests.rows_as('u-par1', 'select name from storage.objects where bucket_id = ''resources''')), 0, 'a parent cannot read any resource object');
-select is(jsonb_array_length(tests.rows_as('u-officer', 'select name from storage.objects where bucket_id = ''resources''')), 0, 'not even the uploader can list the bucket');
+select is(jsonb_array_length(tests.rows_as('u-officer', 'select name from storage.objects where bucket_id = ''resources''')), 3, 'the uploader sees only the objects of their own open reservations (an upload returns the row it writes)');
 select is(jsonb_array_length(tests.rows_as('u-admin', 'select name from storage.objects where bucket_id = ''resources''')), 0, 'not even the sysadmin can list the bucket');
 select is(jsonb_array_length(tests.rows_as('anon', 'select name from storage.objects where bucket_id = ''resources''')), 0, 'anon cannot read');
 select ok(jsonb_array_length(tests.rows_as('service', 'select name from storage.objects where bucket_id = ''resources''')) >= 31, 'service_role reads the bucket');

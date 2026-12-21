@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { repositories } from '@/data/registry';
+import { idempotent } from '@/data/requestId';
 import type { ID, ResourceInput, ResourceListQuery, ResourceView } from '@/domain';
 
 import { queryKeys } from './queryKeys';
@@ -44,21 +45,28 @@ function useResourceCommand<V>(fn: (variables: V) => Promise<ResourceView>) {
 }
 
 export const useCreateResource = () =>
-  useResourceCommand((input: ResourceInput) => repositories.resources.create(input));
+  useResourceCommand(({ input, file }: { input: ResourceInput; file?: File }) =>
+    idempotent(() => repositories.resources.create(input, file)),
+  );
 export const useUpdateResource = () =>
-  useResourceCommand(({ resourceId, input }: { resourceId: ID; input: ResourceInput }) =>
-    repositories.resources.update(resourceId, input),
+  useResourceCommand(
+    ({ resourceId, input, file }: { resourceId: ID; input: ResourceInput; file?: File }) =>
+      idempotent(() => repositories.resources.update(resourceId, input, file)),
   );
 export const useArchiveResource = () =>
-  useResourceCommand((resourceId: ID) => repositories.resources.archive(resourceId));
+  useResourceCommand((resourceId: ID) =>
+    idempotent(() => repositories.resources.archive(resourceId)),
+  );
 export const useRestoreResource = () =>
-  useResourceCommand((resourceId: ID) => repositories.resources.restore(resourceId));
+  useResourceCommand((resourceId: ID) =>
+    idempotent(() => repositories.resources.restore(resourceId)),
+  );
 
-/** Simulated download (nothing is transferred). */
-export function useSimulateDownload() {
+/** Requests a download (a signed URL in production, a simulated ticket in the demo). */
+export function useDownloadResource() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (resourceId: ID) => repositories.resources.simulateDownload(resourceId),
+    mutationFn: (resourceId: ID) => repositories.resources.download(resourceId),
     onSuccess: () => client.invalidateQueries({ queryKey: queryKeys.resources.all }),
   });
 }

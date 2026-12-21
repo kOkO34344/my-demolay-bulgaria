@@ -17,8 +17,9 @@ import {
   useArchiveResource,
   useResources,
   useRestoreResource,
-  useSimulateDownload,
+  useDownloadResource,
 } from '@/data/hooks';
+import { ApiUnavailableError, errorMessageKey } from '@/data/errors';
 import {
   RESOURCE_CATEGORIES,
   RESOURCE_LANGUAGES,
@@ -48,12 +49,24 @@ const GROUP_ORDER: ResourceCategory[] = [
   'rituals',
 ];
 
+/** Starts the browser's own download of a signed URL (an anchor with `download`, no new window). */
+function startBrowserDownload(url: string, fileName: string): void {
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = fileName;
+  anchor.rel = 'noopener';
+  anchor.style.display = 'none';
+  document.body.append(anchor);
+  anchor.click();
+  anchor.remove();
+}
+
 type Editor = { resource: ResourceView | null } | null;
 
 /**
  * Documents and rituals. Everything the reader may see, grouped by category; search, category,
  * language, scope and "Show archived" live in the URL (?q=&category=&language=&scope=&archived=1).
- * Downloads are simulated; managers add, edit, archive and restore through dialogs.
+ * Downloads are simulated in the demo and signed URLs on the live backend; managers add, edit, archive and restore through dialogs.
  */
 export default function ResourcesPage() {
   const { t } = useTranslation();
@@ -102,7 +115,7 @@ export default function ResourcesPage() {
     filters.scope !== 'all' ||
     filters.archived;
 
-  const download = useSimulateDownload();
+  const download = useDownloadResource();
   const archive = useArchiveResource();
   const restore = useRestoreResource();
   const [editor, setEditor] = useState<Editor>(null);
@@ -115,15 +128,28 @@ export default function ResourcesPage() {
   const onDownload = async (resource: ResourceView) => {
     try {
       const ticket = await download.mutateAsync(resource.id);
-      if (ticket.watermarkedFor) {
+      if (ticket.url) startBrowserDownload(ticket.url, ticket.fileName);
+      const name = ticket.watermarkedFor ? text(ticket.watermarkedFor) : null;
+      if (ticket.simulated) {
         toast.success(
-          t('resources.toasts.downloadedWatermarked', { name: text(ticket.watermarkedFor) }),
+          name
+            ? t('resources.toasts.downloadedWatermarked', { name })
+            : t('resources.toasts.downloaded'),
         );
       } else {
-        toast.success(t('resources.toasts.downloaded'));
+        toast.success(
+          name
+            ? t('resources.toasts.downloadStartedWatermarked', { name })
+            : t('resources.toasts.downloadStarted'),
+        );
       }
-    } catch {
-      toast.error(t('common.errors.generic'));
+    } catch (caught) {
+      if (caught instanceof ApiUnavailableError) {
+        toast.error(t('common.errors.featureNotConnected'));
+      } else {
+        const { key, params } = errorMessageKey(caught);
+        toast.error(t(key, params));
+      }
     }
   };
 

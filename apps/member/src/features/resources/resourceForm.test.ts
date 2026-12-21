@@ -85,4 +85,12 @@ describe('resourceForm', () => {
       visibility: 'leadership',
     });
   });
+
+  it('refuses a file over 50 MB and accepts one of exactly 50 MB', () => {
+    expect(readPickedFile({ name: 'big.pdf', size: 50 * 1024 * 1024 + 1 })).toEqual({
+      ok: false,
+      error: 'tooLarge',
+    });
+    expect(readPickedFile({ name: 'ok.pdf', size: 50 * 1024 * 1024 })).toMatchObject({ ok: true });
+  });
 });

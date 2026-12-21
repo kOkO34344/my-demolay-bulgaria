@@ -87,13 +87,18 @@ export interface ResourceInput {
   visibility: ResourceVisibility;
 }
 
-/** Result of the simulated download (nothing is transferred). */
+/**
+ * Result of a download request. The mock answers `simulated: true` with no `url` (nothing is
+ * transferred); the Supabase adapter answers `simulated: false` with a short-lived signed `url`.
+ */
 export interface DownloadTicket {
   resourceId: ID;
   fileName: string;
   fileSize: number;
-  simulated: true;
+  simulated: boolean;
+  /** A signed URL valid for about a minute; null for a simulated download. */
+  url: string | null;
   requestedAt: ISODateTime;
-  /** Rituals only: the reader the real file would be watermarked for (M4); null otherwise. */
+  /** Rituals only: the reader the file is watermarked for; null otherwise. */
   watermarkedFor: LocalizedText | null;
 }

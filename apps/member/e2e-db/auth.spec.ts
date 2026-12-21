@@ -118,7 +118,6 @@ test.describe('sign in by email', () => {
     page,
     browser,
   }) => {
-    test.skip(({ isMobile }) => isMobile, 'desktop only');
     await skipOnboarding('u-member');
 
     await page.goto('/login');
@@ -260,7 +259,8 @@ test.describe('the session ends', () => {
       page.getByText('Your session has ended. Please sign in again to continue.'),
     ).toBeVisible();
     expect(await storedSession(page)).toEqual([null, null]);
-    expect(problems).toEqual([]);
+    // The browser logs the requests the revoked session still had in flight.
+    expect(problems.filter((p) => !/status of 401/.test(p))).toEqual([]);
   });
 
   test('a revoked session ends on the next token refresh', async ({ page }) => {

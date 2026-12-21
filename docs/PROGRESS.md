@@ -26,12 +26,12 @@ Working rules (agreed 2026-11-30):
 
 | | |
 |---|---|
-| Last updated | 2026-12-21 (M4 split into **M4a** and **M4b**; planning workflow `wf_81ae9389-125` running) |
-| Current milestones | **M4a** Supabase repositories and **M4b** edge functions, services and staging: **specs being written** (planning workflow). **M2c merged** 2026-12-15 (#47, `31c2a03`) |
-| Branches | No milestone branch open. The tracker is on `docs/progress-tracker` in the main checkout (fast-forwarded to `main` `a2b7cae` on 2026-12-20) |
+| Last updated | 2026-12-21 (**M4a and M4b specs in PR [#51](https://github.com/kOkO34344/my-demolay-bulgaria/pull/51)**, waiting for the owner) |
+| Current milestones | **M4a** Supabase repositories and **M4b** edge functions, services and staging: **specs in PR #51**, waiting for the owner's review and answers. **M2c merged** 2026-12-15 (#47, `31c2a03`) |
+| Branches | `docs/m4-specs` (PR #51, worktree `.claude/worktrees/docs-m4-specs`), `feature/build-milestone-trailer` (PR #53, worktree `.claude/worktrees/fix-trailer`), Dependabot #50 (worktree `.claude/worktrees/pr50`). No milestone branch open. The tracker is on `docs/progress-tracker` in the main checkout |
 | Launch target | **Phase 1 (M6) in February 2027** (owner, 2026-12-13); 50 to 150 users in year one. M4a, M4b, M5 and M6 remain; the owed external items below are the main schedule risk |
-| In flight | M4a and M4b specs: planning workflow (readers, drafter, two critics, reviser, verifier per spec, then a cross-spec check; all Sonnet) |
-| Next | (1) Read the two specs, then a spec PR (`docs/m4-specs`) with the owner's questions. (2) Build M4a (needs no accounts). (3) M4b after M4a merges; it needs the staging project on the Supabase Free plan, and later the Resend account and DNS and an SMS provider. (4) Launch target February 2027: still owed are the Resend DNS, an SMS provider and DPA, privacy texts, the DI export, named sysadmins, and the production plan (the Free plans have no backups) |
+| In flight | Spec PR #51: the owner's review. Four questions answered 2026-12-21 (production plans later, fictional testers only, Resend in early January, SMS provider later); the other 24 keep their defaults unless the owner says otherwise |
+| Next | (1) The owner's review of #51 and answers; apply them to the specs. (2) After #51 merges: M4a.0 (baseline, spike V1 to V19, shared edits), then build M4a (`build-milestone`, two builders at a time). (3) M4b after M4a merges; staging needs the owner's Supabase staging project (Free, Frankfurt) and Vercel project. (4) Owed before testers and launch: Resend account and DNS (early January recommended), an SMS provider and DPA, privacy texts, the DI export, named sysadmins, the production plans |
 
 ## Architecture (decided 2026-11-30)
 
@@ -61,8 +61,8 @@ Working rules (agreed 2026-11-30):
 | M2b | Screens: event editor, attendance sheet, seven obligatory days, officer workspace, helpdesk (domain, mock, screens), global search | M1 | **Merged** 2026-12-14 (`710b8c9`) (build `wf_b4f10504-c1e`, closing `wf_552041a0-5fd`). Spec [milestones/M2b.md](milestones/M2b.md) (#34, #36): 7 items, 3 stages, DB item for the helpdesk and the obligatory-day tag; built first | [#40](https://github.com/kOkO34344/my-demolay-bulgaria/pull/40) (spec in #34, #36) |
 | M2c | Admin console: roles and special assignments, audit log, chapters, translations, DI-export CSV import (replacing "sync") | M1 | **Spec merged** ([milestones/M2c.md](milestones/M2c.md), #34); owner answers in #36: 9 items, 3 stages, one DB item (M2c.9, the import apply gate); built 2026-12-14 (`wf_3268ec70-6e5`); **Merged** 2026-12-15 (`31c2a03`) | [#47](https://github.com/kOkO34344/my-demolay-bulgaria/pull/47) (spec in [#34](https://github.com/kOkO34344/my-demolay-bulgaria/pull/34), #36) |
 | M3 | Supabase core: schema, generated grants, `can()`, RLS, RPCs, audit, storage, auth hooks, fixes for logic bugs 1–9, pgTAP and parity tests | M1 | **Merged** 2026-12-13 (build `wf_39a6e7b7-5c5`) | [#32](https://github.com/kOkO34344/my-demolay-bulgaria/pull/32) (spec in [#28](https://github.com/kOkO34344/my-demolay-bulgaria/pull/28)) |
-| M4a | Supabase repositories: the app talks to Supabase (all 16 repositories, GoTrue sign-in, error mapping, storage links), e2e on a local Supabase. No external account needed | M2a–c, M3 | **Spec being written** (split from M4 by the owner, 2026-12-20) | |
-| M4b | Edge functions and services (email, SMS codes, invitation email, ritual watermark, avatar resize, cleanup jobs, audit checkpoint) and staging live | M4a | **Spec being written** (split from M4 by the owner, 2026-12-20) | |
+| M4a | Supabase repositories: the app talks to Supabase (all 16 repositories, GoTrue sign-in, error mapping, storage links), e2e on a local Supabase. No external account needed | M2a–c, M3 | **Spec in PR #51** (split from M4 by the owner, 2026-12-20): 13 items, 8 stages, one DB item (M4a.2) | [#51](https://github.com/kOkO34344/my-demolay-bulgaria/pull/51) (spec) |
+| M4b | Edge functions and services (email, SMS codes, invitation email, ritual watermark, avatar resize, cleanup jobs, audit checkpoint) and staging live | M4a | **Spec in PR #51** (split from M4 by the owner, 2026-12-20): 9 items, 4 stages, one DB item (M4b.1) | [#51](https://github.com/kOkO34344/my-demolay-bulgaria/pull/51) (spec) |
 | M5 | Public site (`apps/web`): sections, news from `public_posts`, chapters, programmes, charity, enquiry form with Turnstile, SEO | M1, M3 | Not started | |
 | M6 | Launch readiness (Phase 1 gate): GDPR export and erase, retention, backups, security scan, RLS attack run, data import, cutover, testers | M4a, M4b, M5 | Not started | |
 | M7–M10 | Phase 2: event payments, dues and ledger, recurring donations, mass email | M6 + Stripe | Not started | |
@@ -123,12 +123,15 @@ Working rules (agreed 2026-11-30):
 **To provision (only DNS for demolay.bg exists today). Decided 2026-12-14: the owner creates and pays for the accounts, with a step-by-step checklist from Claude. Changed 2026-12-20: free plans for now; staging is needed for M4b:**
 - [x] Supabase account, **Free plan** (owner, 2026-12-20). Still to check: a staging project in Frankfurt. The Free plan has no backups, pauses idle projects and caps uploads, so the production plan is an open owner question before M6
 - [x] Vercel account, **Hobby (free) plan** (owner, 2026-12-20). Hobby is for non-commercial personal use, so the production plan is an open owner question before M6
-- [ ] Resend account and sending domain on demolay.bg (DNS records): **later**, the owner will provide them (2026-12-20)
-- [ ] SMS provider, with a DPA: none yet (2026-12-20)
+- [ ] Resend account and sending domain on demolay.bg (DNS records): the owner sets them up in **early January 2027** (2026-12-21); Claude provides the step-by-step checklist then
+- [ ] SMS provider, with a DPA: **decided later** (2026-12-21); M4b builds a Twilio adapter and keeps SMS in the development inbox until then
 - [ ] Sentry, EU region: none yet (2026-12-20)
 - [ ] Cloudflare Turnstile: none yet (2026-12-20; needed for M5)
 - [x] Docker Desktop running locally (started 2026-11-30: 10 CPUs, 8 GB VM). Verified a database-only Supabase stack: CLI 3.4.0, `supabase/config.jsonc`, Postgres 17.12 with `auth`, `storage` and pgTAP, about 70 MB each. Two stacks ran side by side on shifted ports.
 - Running cost estimate: €55–75 a month, against the €100 cap.
+
+**Dependabot PRs (2026-12-21):**
+- [ ] #50 minor-and-patch group (18 updates, including TypeScript 7.1.2, typescript-eslint 8.76, Playwright 1.66.1 and Supabase CLI 3.7.0). Its `quality` check failed on one lint error: typescript-eslint 8.76 reports `eventReadyIssues(input as never)` in `features/events/eventForm.ts` as an unnecessary assertion. Fixed on the Dependabot branch (`5ba5213`, the cast removed; Dependabot no longer rebases this PR by itself). Locally: typecheck, lint, format:check pass; unit 1806/1806 plus supabase 9/9; e2e 290 passed, 8 skipped, 0 failed; `check:bundle` clean. **CI green on `5ba5213`** (all five checks); waiting for the owner's approval. After the merge run `npm run e2e:install` once.
 
 **Dependabot PRs (2026-12-14):**
 - [x] #38 minor-and-patch group (20 updates), **merged by the owner** (`ad24ff9`).
@@ -184,7 +187,19 @@ Working rules (agreed 2026-11-30):
   - Almost all members aged 14 to 17 have **their own phone and an email they read**, so minors receive their own codes and emails (M3 question 43, in part).
   - **Staging testers in January: the owner plus 2 to 5 people.** A Free-plan project without custom SMTP emails only its own team, so the Resend account and DNS must be in place before the testers start. That makes them a dated dependency of M4b.
   - Emails and SMS go out **in the member's own language**. Members need a language setting, which does not exist yet: M4a adds it (database column and profile setting), and the M4b senders read it.
-- Next: when the workflow ends, add the three answers to the specs, read both specs, then open the spec PR.
+- **Planning workflow `wf_81ae9389-125` finished** (23 agents, all Sonnet, no errors; about 14 hours wall-clock). It paused twice overnight: once for a usage limit (until 04:40), and once between about 07:00 and 13:28 with no agent activity, most likely because the Mac slept (the session had no `caffeinate`; one is running now, `caffeinate -is -w <claude pid>`).
+  - Drafts: M4a 13 items, 1 DB item; M4b 9 items, 1 DB item. Critics: M4a 30 findings (4 blockers), M4b 45 (8 blockers); all applied, none rejected. Verify: M4a 0 left; M4b 9 left, fixed by the fixer. Cross-spec check: 22 findings (6 blockers: invitation function contract, the language column, M4a's stack names, the ritual download response, persona sign-in, the mail catcher versus the hooks), all fixed in both specs.
+- **Orchestrator edits after the run** (both specs read in full):
+  - The **message language moves into M4a**, as told to the owner: M4a.2 (renamed `db-rules`) adds `members.language` and `signup_drafts.language` and changes `get_me`, `update_own_profile`, `signup_start` and `signup_finalize` (pgTAP `85_accounts_language.sql`); M4a.4 adds the profile select "Language for emails and text messages"; M4a.11 sends the interface language at signup; M4a decision 42. M4b drops its language migration, pgTAP file and app hunk and only reads the column.
+  - The **staging recipient allowlist** (`STAGING_MAIL_ALLOWLIST`) is built in M4b.2's provider factory instead of being a later code change, so switching staging to Resend stays configuration only.
+  - **Testers' own email on staging** is left to the owner (M4b-Q12; default fictional personas only, per the brief's "real member data only in production").
+  - M4b no longer edits `.claude/workflows/build-milestone.js`. Its commit trailer says Opus 5.5 while the agents run on Sonnet 5.5; that is a separate tooling question for the owner.
+- **Spec PR [#51](https://github.com/kOkO34344/my-demolay-bulgaria/pull/51)** (`docs/m4-specs`, `846500c`): `docs/milestones/M4a.md` (862 lines), `docs/milestones/M4b.md` (719 lines), DECISIONS "2026-12-21: M4 scoping and answers about members". Prettier passes (Markdown is ignored). Questions: M4a Q1 to Q15, M4b-Q1 to Q13, each with a default.
+- **Owner answers (2026-12-21)**, in `M4b.md` and DECISIONS (#51, `6119c22`): production plans are decided closer to launch (M4b-Q1); staging testers use **fictional accounts only** (M4b-Q12); the owner sets up **Resend and a sending subdomain in early January** (M4b-Q7), and on staging the allowlist then holds only the owner's own address; the SMS provider is chosen later (M4b-Q2).
+- **Owner asked (2026-12-21): fix the workflow credit line and PR #50.**
+  - **#53** (`feature/build-milestone-trailer`): `build-milestone.js` `TRAILER` now credits Claude Sonnet 5.5, since every commit the workflow makes comes from its Sonnet agents. One line plus a comment; the script parses as the runtime runs it. CI green; waiting for the owner's approval.
+  - **#50** (Dependabot group): one lint fix on its branch, all checks green (see "Dependabot PRs (2026-12-21)").
+- Next: the owner's review and merge of #50, #51, #52 and #53; in early January the Resend checklist; then M4a.0.
 
 ### 2026-12-15 (later): M2c merged; M4 spec started
 

@@ -72,6 +72,7 @@ describe('all 16 repositories', () => {
     'auth.changePassword',
     'auth.requestPasswordReset',
     'auth.resetPassword',
+    'auth.onSessionEvent',
     'auth.switchDemoRole',
     'members.getMe',
     'chapters.list',

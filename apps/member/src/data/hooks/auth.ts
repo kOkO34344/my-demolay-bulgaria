@@ -70,7 +70,11 @@ export function endSessionUnexpectedly(client: QueryClient): void {
 export function useAuthEvents(onEvent?: (event: SessionEvent) => void): void {
   const client = useQueryClient();
   useEffect(() => {
-    return repositories.auth.onSessionEvent?.((event) => {
+    let active = true;
+    // The registry wraps every method in an async function, so the unsubscribe function arrives
+    // as a promise; the subscription itself is made synchronously.
+    const subscription: unknown = repositories.auth.onSessionEvent?.((event) => {
+      if (!active) return;
       if (event.type === 'signed_out' || event.type === 'account_inactive') {
         endSessionUnexpectedly(client);
       } else {
@@ -79,6 +83,12 @@ export function useAuthEvents(onEvent?: (event: SessionEvent) => void): void {
       }
       onEvent?.(event);
     });
+    return () => {
+      active = false;
+      void Promise.resolve(subscription).then((unsubscribe) => {
+        if (typeof unsubscribe === 'function') (unsubscribe as () => void)();
+      });
+    };
   }, [client, onEvent]);
 }
 

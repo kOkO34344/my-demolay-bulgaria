@@ -34,7 +34,7 @@ export type IdentifierKind = 'username' | 'email';
 function identifierField(kind: IdentifierKind) {
   const required = z.string().trim().min(1, { error: 'validation.required' });
   return kind === 'email'
-    ? required.refine((value) => value.includes('@'), {
+    ? required.refine((value) => value === '' || value.includes('@'), {
         error: 'authSupabase.errors.emailRequired',
       })
     : required;

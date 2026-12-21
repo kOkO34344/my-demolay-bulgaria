@@ -10,8 +10,8 @@ import { e2eCredentials } from './support/stack';
 
 /**
  * M4a.5 auth: sign in by email, the refusals, forgot password with the emailed code, change password
- * from the profile, and how the session ends. Password flows use `u-officer` (reset) and
- * `x-adult-member` (change) and put the fixture password back in a `finally`.
+ * from the profile, and how the session ends. Password flows use `x-adult-member` (reset and
+ * change) and put the fixture password back in a `finally`.
  */
 
 const HOME_HEADING = /^Good (morning|afternoon|evening), /;
@@ -149,14 +149,13 @@ test.describe('passwords', () => {
   test.skip(({ isMobile }) => isMobile, 'desktop only');
 
   test('forgot password: the emailed code sets a new password', async ({ page }) => {
-    const key = 'u-officer';
+    const key = 'x-adult-member';
     const { email } = persona(key);
     const problems = collectConsoleProblems(page);
     try {
       await skipOnboarding(key);
       const known = new Set((await mailbox.list(email)).map((m) => m.ID));
-      await page.goto('/login');
-      await page.getByRole('link', { name: 'Forgot password?' }).click();
+      await page.goto('/forgot-password');
       await expect(page.getByLabel('Email address')).toBeVisible();
       await expect(page.getByText('Simulated recovery')).toHaveCount(0);
       await page.getByLabel('Email address').fill(email);
@@ -183,7 +182,7 @@ test.describe('passwords', () => {
   });
 
   test('forgot password: a wrong code is a field error', async ({ page }) => {
-    const { email } = persona('u-officer');
+    const { email } = persona('u-advisor');
     await page.goto('/forgot-password');
     await page.getByLabel('Email address').fill(email);
     await page.getByRole('button', { name: 'Send reset code' }).click();

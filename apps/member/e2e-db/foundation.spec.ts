@@ -173,7 +173,7 @@ test.describe('shell on the stack', () => {
         .getByRole('button', { name: 'Sign out' })
         .click();
       await expect(page).toHaveURL(/\/login/);
-      await page.getByLabel('Username').fill(persona('u-parent').email);
+      await page.getByLabel('Email address').fill(persona('u-parent').email);
       await page.getByRole('textbox', { name: 'Password' }).fill(e2eCredentials().password);
       await page.getByRole('button', { name: 'Sign in' }).click();
       await expect(page).toHaveURL(/\/$/);

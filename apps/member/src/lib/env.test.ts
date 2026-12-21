@@ -12,14 +12,11 @@ describe('env parsing', () => {
     expect(parseEnv({ DEV: true })).toMatchObject({
       demoMode: true,
       dataSource: 'mock',
-      apiBaseUrl: null,
     });
-    expect(
-      parseEnv({ VITE_DATA_SOURCE: 'api', VITE_API_BASE_URL: 'https://x.test/api/v1/' }),
-    ).toMatchObject({
-      dataSource: 'api',
-      apiBaseUrl: 'https://x.test/api/v1',
-    });
+    expect(parseEnv({ VITE_DATA_SOURCE: 'supabase' })).toMatchObject({ dataSource: 'supabase' });
+    // The FastAPI placeholder source was removed: an old value falls back to the mock at runtime
+    // (a build fails validation instead, see below).
+    expect(parseEnv({ VITE_DATA_SOURCE: 'api' })).toMatchObject({ dataSource: 'mock' });
   });
 
   it('defaults demo mode to on in dev/tests and off in production builds', () => {
@@ -87,8 +84,7 @@ describe('build env validation', () => {
     expect(validateBuildEnv({})).toEqual([]);
     expect(
       validateBuildEnv({
-        VITE_DATA_SOURCE: 'api',
-        VITE_API_BASE_URL: 'https://api.demolay.bg/v1',
+        VITE_DATA_SOURCE: 'mock',
         VITE_DEMO_MODE: 'false',
         VITE_MOCK_LATENCY_MS: '250-450',
       }),
@@ -104,11 +100,13 @@ describe('build env validation', () => {
     expect(problems).toHaveLength(3);
   });
 
-  it('requires a valid API base URL for the api data source', () => {
-    expect(validateBuildEnv({ VITE_DATA_SOURCE: 'api' })).toHaveLength(1);
-    expect(validateBuildEnv({ VITE_DATA_SOURCE: 'api', VITE_API_BASE_URL: 'nope' })).toHaveLength(
-      1,
-    );
+  it('rejects the removed api data source with a message that names supabase', () => {
+    const problems = validateBuildEnv({
+      VITE_DATA_SOURCE: 'api',
+      VITE_API_BASE_URL: 'https://api.demolay.bg/v1',
+    });
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain('supabase');
   });
 
   const supabase = {

@@ -5,7 +5,6 @@
 export interface BuildEnvInput {
   VITE_DEMO_MODE?: string;
   VITE_DATA_SOURCE?: string;
-  VITE_API_BASE_URL?: string;
   VITE_MOCK_LATENCY_MS?: string;
   VITE_SUPABASE_URL?: string;
   VITE_SUPABASE_ANON_KEY?: string;
@@ -15,18 +14,9 @@ export interface BuildEnvInput {
   [name: string]: string | undefined;
 }
 
-const DATA_SOURCES = ['mock', 'api', 'supabase'];
+const DATA_SOURCES = ['mock', 'supabase'];
 const FLAGS = ['VITE_DEMO_MODE', 'VITE_CONTRACT_CHECK', 'VITE_FUNCTIONS_ENABLED'] as const;
 const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1']);
-
-function isHttpUrl(value: string | undefined): boolean {
-  try {
-    const { protocol } = new URL(value ?? '');
-    return protocol === 'https:' || protocol === 'http:';
-  } catch {
-    return false;
-  }
-}
 
 /** `https`, or plain `http` for a local stack only (localhost and 127.0.0.1). */
 function isSupabaseUrl(value: string | undefined): boolean {
@@ -74,7 +64,11 @@ export function validateBuildEnv(raw: BuildEnvInput): string[] {
   const problems: string[] = [];
   const source = raw.VITE_DATA_SOURCE?.trim();
   if (source && !DATA_SOURCES.includes(source)) {
-    problems.push(`VITE_DATA_SOURCE must be "mock", "api" or "supabase" (got "${source}")`);
+    problems.push(
+      source === 'api'
+        ? 'VITE_DATA_SOURCE=api was removed: use "supabase" (the real backend) or "mock"'
+        : `VITE_DATA_SOURCE must be "mock" or "supabase" (got "${source}")`,
+    );
   }
   for (const name of FLAGS) {
     const value = raw[name]?.trim();
@@ -92,9 +86,6 @@ export function validateBuildEnv(raw: BuildEnvInput): string[] {
     problems.push(
       `${name} must not exist: VITE_* variables ship to the browser (no service or secret keys)`,
     );
-  }
-  if (source === 'api' && !isHttpUrl(raw.VITE_API_BASE_URL?.trim())) {
-    problems.push('VITE_DATA_SOURCE=api requires a valid http(s) VITE_API_BASE_URL');
   }
   if (source === 'supabase') {
     if (!isSupabaseUrl(raw.VITE_SUPABASE_URL?.trim())) {

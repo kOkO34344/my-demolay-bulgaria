@@ -1,13 +1,11 @@
-import { createApiClient } from '@/data/api/apiClient';
-import { createApiRepositories } from '@/data/api/repositories';
 import { toAppError } from '@/data/errors';
 import type { Repositories } from '@/data/repositories';
 import { env, type DataSource } from '@/lib/env';
 
 /**
  * Picks the repository implementation once at startup:
- *   VITE_DATA_SOURCE=mock (default) → session-scoped mock repositories
- *   VITE_DATA_SOURCE=api            → FastAPI client (ApiUnavailableError until a backend exists)
+ *   VITE_DATA_SOURCE=mock (default) → session-scoped mock repositories (the demo backend)
+ *   VITE_DATA_SOURCE=supabase       → the Supabase adapter (src/data/supabase)
  * Every method is wrapped so ANY rejection is a typed AppError (unexpected bugs become UnknownError).
  * Only the hooks in src/data/hooks use this; UI code never imports it.
  */
@@ -45,12 +43,14 @@ export function withTypedErrors(repositories: Repositories): Repositories {
 export async function createRepositories(
   source: DataSource = env.dataSource,
 ): Promise<Repositories> {
-  if (source === 'api') {
-    return withTypedErrors(createApiRepositories(createApiClient({ baseUrl: env.apiBaseUrl })));
+  if (source === 'supabase') {
+    // The adapter (and supabase-js) load only for supabase builds and tests.
+    const { createSupabaseRepositories } = await import('@/data/supabase');
+    return withTypedErrors(createSupabaseRepositories());
   }
-  // Mock code is only reachable through this import. Builds with VITE_DATA_SOURCE=api replace the
-  // literal below, so the bundler drops the branch together with the mock repositories and seed.
-  if (import.meta.env.VITE_DATA_SOURCE === 'api') {
+  // Mock code is only reachable through this import. Builds with VITE_DATA_SOURCE=supabase replace
+  // the literal below, so the bundler drops the branch together with the mock repositories and seed.
+  if (import.meta.env.VITE_DATA_SOURCE === 'supabase') {
     throw new Error('Mock repositories are not part of this build');
   }
   const { createMockRepositories } = await import('@/data/mock');

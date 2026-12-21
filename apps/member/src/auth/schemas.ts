@@ -27,11 +27,27 @@ export function isStrongPassword(value: string): boolean {
   return passwordPolicySchema.safeParse(value).success;
 }
 
-export const loginSchema = z.object({
-  username: z.string().trim().min(1, { error: 'validation.required' }),
-  password: z.string().min(1, { error: 'validation.required' }),
-  remember: z.boolean(),
-});
+/** What the sign-in and recovery forms ask for: a username (demo builds) or an email address. */
+export type IdentifierKind = 'username' | 'email';
+
+/** The identifier field: required, and in supabase builds it must look like an email address. */
+function identifierField(kind: IdentifierKind) {
+  const required = z.string().trim().min(1, { error: 'validation.required' });
+  return kind === 'email'
+    ? required.refine((value) => value.includes('@'), {
+        error: 'authSupabase.errors.emailRequired',
+      })
+    : required;
+}
+
+export function createLoginSchema(kind: IdentifierKind = 'username') {
+  return z.object({
+    username: identifierField(kind),
+    password: z.string().min(1, { error: 'validation.required' }),
+    remember: z.boolean(),
+  });
+}
+export const loginSchema = createLoginSchema('username');
 export type LoginFormValues = z.infer<typeof loginSchema>;
 
 export const passwordChangeSchema = z
@@ -50,25 +66,29 @@ export const passwordChangeSchema = z
   });
 export type PasswordChangeFormValues = z.infer<typeof passwordChangeSchema>;
 
-export const passwordResetRequestSchema = z.object({
-  identifier: z.string().trim().min(1, { error: 'validation.required' }),
-});
+export function createPasswordResetRequestSchema(kind: IdentifierKind = 'username') {
+  return z.object({ identifier: identifierField(kind) });
+}
+export const passwordResetRequestSchema = createPasswordResetRequestSchema('username');
 export type PasswordResetRequestFormValues = z.infer<typeof passwordResetRequestSchema>;
 
-export const passwordResetSchema = z
-  .object({
-    identifier: z.string().trim().min(1, { error: 'validation.required' }),
-    code: z
-      .string()
-      .trim()
-      .regex(/^\d{6}$/, { error: 'validation.invalidCode' }),
-    newPassword: passwordPolicySchema,
-    confirmPassword: z.string().min(1, { error: 'validation.required' }),
-  })
-  .refine((v) => v.newPassword === v.confirmPassword, {
-    path: ['confirmPassword'],
-    error: 'validation.passwordsDontMatch',
-  });
+export function createPasswordResetSchema(kind: IdentifierKind = 'username') {
+  return z
+    .object({
+      identifier: identifierField(kind),
+      code: z
+        .string()
+        .trim()
+        .regex(/^\d{6}$/, { error: 'validation.invalidCode' }),
+      newPassword: passwordPolicySchema,
+      confirmPassword: z.string().min(1, { error: 'validation.required' }),
+    })
+    .refine((v) => v.newPassword === v.confirmPassword, {
+      path: ['confirmPassword'],
+      error: 'validation.passwordsDontMatch',
+    });
+}
+export const passwordResetSchema = createPasswordResetSchema('username');
 export type PasswordResetFormValues = z.infer<typeof passwordResetSchema>;
 
 /** Converts zod issues to a ValidationError-style field map ({ path: messageKey }). */

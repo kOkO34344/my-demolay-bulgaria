@@ -1,15 +1,16 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { CircleAlertIcon, LockKeyholeIcon } from 'lucide-react';
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { CircleAlertIcon, InfoIcon, LockKeyholeIcon } from 'lucide-react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
 
 import {
-  loginSchema,
+  createLoginSchema,
   personaLabelKey,
   useAuth,
+  useLoginIdentifierKind,
   type DemoCredential,
   type LoginFormValues,
 } from '@/auth';
@@ -19,7 +20,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { Spinner } from '@/components/ui/spinner';
-import { errorMessageKey, isRateLimited } from '@/data/errors';
+import { errorMessageKey, isForbidden, isRateLimited } from '@/data/errors';
 import { useLocalized } from '@/i18n/public';
 import { paths } from '@/lib/routes';
 
@@ -44,7 +45,13 @@ function currentTime(): number {
 }
 
 type LoginFailure =
-  | { kind: 'message'; key: string; params: Record<string, string | number> }
+  | {
+      kind: 'message';
+      key: string;
+      params: Record<string, string | number>;
+      /** A second line under the typed message (a pending account: "waiting for approval"). */
+      extraKey?: string;
+    }
   | { kind: 'lockout'; until: number };
 
 /**
@@ -59,6 +66,9 @@ export default function LoginPage() {
   const { text } = useLocalized();
   const { login, isDemoMode } = useAuth();
   const [searchParams] = useSearchParams();
+  const identifierKind = useLoginIdentifierKind();
+  const isEmail = identifierKind === 'email';
+  const loginSchema = useMemo(() => createLoginSchema(identifierKind), [identifierKind]);
   const submitRef = useRef<HTMLButtonElement>(null);
   const [failure, setFailure] = useState<LoginFailure | null>(null);
   const [now, setNow] = useState(0);
@@ -95,7 +105,13 @@ export default function LoginPage() {
         setFailure({ kind: 'lockout', until: started + error.retryAfterSeconds * 1000 });
       } else {
         const { key, params } = errorMessageKey(error);
-        setFailure({ kind: 'message', key, params });
+        const pending = isForbidden(error) && error.reason === 'account_pending';
+        setFailure({
+          kind: 'message',
+          key,
+          params,
+          ...(pending ? { extraKey: 'authSupabase.login.awaitingApproval' } : {}),
+        });
       }
       form.setValue('password', '');
       form.setFocus('password');
@@ -113,6 +129,7 @@ export default function LoginPage() {
 
   const isSubmitting = form.formState.isSubmitting;
   const redirect = searchParams.get('redirect');
+  const sessionEnded = searchParams.get('reason') === 'session_ended';
 
   return (
     <AuthLayout>
@@ -121,17 +138,33 @@ export default function LoginPage() {
           {t('auth.login.title')}
         </h1>
         <p className="text-muted-foreground">
-          {redirect ? t('auth.login.subtitleRedirect') : t('auth.login.subtitle')}
+          {redirect
+            ? t('auth.login.subtitleRedirect')
+            : isEmail
+              ? t('authSupabase.login.subtitle')
+              : t('auth.login.subtitle')}
         </p>
       </div>
 
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="flex flex-col gap-5">
+          {sessionEnded ? (
+            <Alert role="status">
+              <InfoIcon aria-hidden="true" />
+              <AlertTitle>{t('authSupabase.login.sessionEndedTitle')}</AlertTitle>
+              <AlertDescription>{t('authSupabase.login.sessionEnded')}</AlertDescription>
+            </Alert>
+          ) : null}
           {failure?.kind === 'message' ? (
             <Alert variant="destructive">
               <CircleAlertIcon aria-hidden="true" />
               <AlertTitle>{t('auth.login.failedTitle')}</AlertTitle>
-              <AlertDescription>{t(failure.key, failure.params)}</AlertDescription>
+              <AlertDescription>
+                {t(failure.key, failure.params)}
+                {failure.extraKey ? (
+                  <span className="mt-1 block">{t(failure.extraKey)}</span>
+                ) : null}
+              </AlertDescription>
             </Alert>
           ) : null}
           {isLocked ? (
@@ -147,14 +180,16 @@ export default function LoginPage() {
           <TextField
             control={form.control}
             name="username"
-            label={t('common.labels.username')}
+            label={isEmail ? t('authSupabase.email.label') : t('common.labels.username')}
+            description={isEmail ? t('authSupabase.email.help') : undefined}
             required
             inputProps={{
+              type: isEmail ? 'email' : 'text',
               autoComplete: 'username',
               autoCapitalize: 'none',
               autoCorrect: 'off',
               spellCheck: false,
-              inputMode: 'text',
+              inputMode: isEmail ? 'email' : 'text',
             }}
           />
           <PasswordField

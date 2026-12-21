@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { useEffect, useSyncExternalStore } from 'react';
 
+import type { SessionEvent } from '@/data/repositories/authRepository';
 import { repositories } from '@/data/registry';
 import type {
   LoginInput,
@@ -20,6 +22,66 @@ function dropUserData(client: QueryClient): void {
   client.removeQueries({ predicate: (q) => isNotAuthQuery(q.queryKey) });
 }
 
+// ---- a session that ended without the user asking -----------------------------------------------
+
+let sessionEnded = false;
+const endListeners = new Set<() => void>();
+
+function setSessionEnded(value: boolean): void {
+  if (sessionEnded === value) return;
+  sessionEnded = value;
+  for (const listener of endListeners) listener();
+}
+
+/** True from the moment a session was cut short until somebody signs in again. */
+export function useSessionEnded(): boolean {
+  return useSyncExternalStore(
+    (listener) => {
+      endListeners.add(listener);
+      return () => endListeners.delete(listener);
+    },
+    () => sessionEnded,
+    () => sessionEnded,
+  );
+}
+
+/** Forgets a past session end (a person signed in again). */
+export function clearSessionEnded(): void {
+  setSessionEnded(false);
+}
+
+/**
+ * Ends the session the user did not end: a refresh the server refused, a sign-out in another tab,
+ * an account locked while signed in. Empties the session and every cached query, and marks the end
+ * so the signed-out screens can say what happened. Does nothing when nobody is signed in.
+ */
+export function endSessionUnexpectedly(client: QueryClient): void {
+  if (!client.getQueryData(queryKeys.auth.session())) return;
+  setSessionEnded(true);
+  client.setQueryData(queryKeys.auth.session(), null);
+  dropUserData(client);
+}
+
+/**
+ * Listens to the session layer (`onSessionEvent`, adapters that have it) and ends the session when
+ * it was cut short. A refresh for another user id counts as an end too: somebody else signed in
+ * from another tab. Mock sessions never emit events.
+ */
+export function useAuthEvents(onEvent?: (event: SessionEvent) => void): void {
+  const client = useQueryClient();
+  useEffect(() => {
+    return repositories.auth.onSessionEvent?.((event) => {
+      if (event.type === 'signed_out' || event.type === 'account_inactive') {
+        endSessionUnexpectedly(client);
+      } else {
+        const current = client.getQueryData<Session | null>(queryKeys.auth.session());
+        if (current && current.user.id !== event.userId) endSessionUnexpectedly(client);
+      }
+      onEvent?.(event);
+    });
+  }, [client, onEvent]);
+}
+
 /** Current session (null when signed out). Key: queryKeys.auth.session(). Prefer `useAuth()` in UI. */
 export function useSession(options?: QueryOptions<Session | null>) {
   return useQuery({
@@ -37,6 +99,7 @@ export function useLogin() {
     mutationFn: (input: LoginInput) => repositories.auth.login(input),
     onSuccess: (session) => {
       dropUserData(client);
+      clearSessionEnded();
       client.setQueryData(queryKeys.auth.session(), session);
     },
   });

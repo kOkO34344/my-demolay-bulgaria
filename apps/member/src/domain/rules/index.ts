@@ -17,3 +17,4 @@ export * from './onboarding';
 export * from './memberStatus';
 export * from './helpdesk';
 export * from './attendance';
+export * from './calendar';

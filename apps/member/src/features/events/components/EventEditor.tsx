@@ -333,7 +333,10 @@ export function EventEditor({
       }
       toast.success(t('eventEditor.toasts.published'));
       form.reset(eventToForm(saved));
-      setLeaving({ to: paths.eventDetail(saved.id), replace: false });
+      // Navigate now, not through `leaving`: the new status changes this editor's key, so the
+      // editor is replaced as soon as the stored event arrives and a state change would be lost.
+      // The guard is off while `busy` is set.
+      void navigate(paths.eventDetail(saved.id));
     } finally {
       setBusy(null);
     }
@@ -554,7 +557,8 @@ export function EventEditor({
               eventId={event.id}
               onCancelled={() => {
                 toast.success(t('eventEditor.toasts.cancelled'));
-                setLeaving({ to: paths.eventDetail(event.id), replace: false });
+                // The cancelled status replaces this editor (its key), so leave right away.
+                void navigate(paths.eventDetail(event.id));
               }}
               trigger={
                 <Button type="button" variant="outline" disabled={working}>

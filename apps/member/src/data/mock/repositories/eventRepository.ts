@@ -9,6 +9,7 @@ import {
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@/data/errors';
 import type { EventRepository } from '@/data/repositories';
 import { appendAudit, db, mockCall, requireSubject } from '@/data/store';
+import { buildCalendar } from '@/domain/rules/calendar';
 import {
   canRecordAttendanceAt,
   countGoing,
@@ -251,73 +252,9 @@ function attendanceSheet(event: Event): AttendanceEntry[] {
     );
 }
 
-// ---- .ics export ---------------------------------------------------------------------------
-
-const icsDate = (iso: string): string =>
-  new Date(iso)
-    .toISOString()
-    .replace(/[-:]/g, '')
-    .replace(/\.\d{3}/, '');
-
-const icsEscape = (value: string): string =>
-  value.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
-
-/** Folds a content line at 75 octets (RFC 5545 §3.1) without splitting UTF-8 characters. */
-function foldLine(line: string): string {
-  const encoder = new TextEncoder();
-  const parts: string[] = [];
-  let current = '';
-  let bytes = 0;
-  for (const char of line) {
-    const size = encoder.encode(char).length;
-    const limit = parts.length === 0 ? 75 : 74;
-    if (bytes + size > limit) {
-      parts.push(current);
-      current = '';
-      bytes = 0;
-    }
-    current += char;
-    bytes += size;
-  }
-  parts.push(current);
-  return parts.join('\r\n ');
-}
-
 /** The client's language (the API will read Accept-Language; the mock reads the stored choice). */
 function requestLanguage(): 'en' | 'bg' {
   return sessionStore.get(STORAGE_KEYS.language) === 'bg' ? 'bg' : 'en';
-}
-
-function buildCalendar(event: Event): CalendarExport {
-  const lang = requestLanguage();
-  const tr = event.translations[lang] ?? event.translations.en ?? event.translations.bg;
-  const location = [event.location.name[lang], event.location.address[lang]]
-    .filter((v) => v.trim().length > 0)
-    .join(', ');
-  const lines = [
-    'BEGIN:VCALENDAR',
-    'VERSION:2.0',
-    'PRODID:-//My DeMolay Bulgaria//Member Portal prototype//EN',
-    'CALSCALE:GREGORIAN',
-    'METHOD:PUBLISH',
-    'BEGIN:VEVENT',
-    `UID:${event.id}@my-demolay-bulgaria.example.org`,
-    `DTSTAMP:${icsDate(clock.nowIso())}`,
-    `DTSTART:${icsDate(event.startsAt)}`,
-    `DTEND:${icsDate(event.endsAt)}`,
-    `SUMMARY:${icsEscape(tr?.title ?? event.id)}`,
-    `DESCRIPTION:${icsEscape([tr?.summary, tr?.description].filter(Boolean).join('\n\n'))}`,
-    ...(location ? [`LOCATION:${icsEscape(location)}`] : []),
-    ...(event.location.online && event.location.url ? [`URL:${event.location.url}`] : []),
-    `STATUS:${event.status === 'cancelled' ? 'CANCELLED' : 'CONFIRMED'}`,
-    'END:VEVENT',
-    'END:VCALENDAR',
-  ];
-  return {
-    fileName: `demolay-${event.id}.ics`,
-    mimeType: 'text/calendar',
-    content: `${lines.map(foldLine).join('\r\n')}\r\n`,
-  };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -494,7 +431,7 @@ export function createMockEventRepository(): EventRepository {
             updated,
             'eventUpdated',
             {},
-            { fields: change.fields.join(',') },
+            { fields: change.fields },
           );
           if (updated.capacity !== event.capacity) {
             auditEvent(
@@ -777,7 +714,7 @@ export function createMockEventRepository(): EventRepository {
         const updated: Event = { ...event, imageUrl: src, updatedAt: clock.nowIso() };
         db.transaction(() => {
           db.upsert('events', updated);
-          auditEvent(subject, 'event.updated', updated, 'eventUpdated', {}, { fields: 'image' });
+          auditEvent(subject, 'event.updated', updated, 'eventUpdated', {}, { fields: ['image'] });
         });
         return toEventView(updated, subject);
       }),
@@ -839,7 +776,7 @@ export function createMockEventRepository(): EventRepository {
         const subject = requireSubject();
         const event = visibleEvent(subject, eventId);
         if (event.status === 'draft') invalidTransition();
-        return buildCalendar(event);
+        return buildCalendar(event, { language: requestLanguage(), now: clock.nowIso() });
       }),
   };
 }

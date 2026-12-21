@@ -1,9 +1,11 @@
 import { renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-const source = vi.hoisted(() => ({ value: 'mock' as 'mock' | 'supabase' }));
+import type * as EnvModule from '@/lib/env';
+
+const source = vi.hoisted(() => ({ value: 'mock' }));
 vi.mock('@/lib/env', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@/lib/env')>();
+  const actual = await importOriginal<typeof EnvModule>();
   return {
     ...actual,
     env: {

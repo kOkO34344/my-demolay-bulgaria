@@ -1,4 +1,5 @@
 import { Route, Routes } from 'react-router';
+import type * as EnvModule from '@/lib/env';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ForbiddenError, RateLimitedError, UnauthorizedError } from '@/data/errors';
@@ -8,9 +9,9 @@ import { axeViolations, renderWithProviders, screen, summarizeViolations } from 
 import LoginPage from './LoginPage';
 
 // A supabase build: the sign-in field takes an email address (the data still runs on the mock).
-const kind = vi.hoisted(() => ({ source: 'mock' as 'mock' | 'supabase' }));
+const kind = vi.hoisted(() => ({ source: 'mock' }));
 vi.mock('@/lib/env', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@/lib/env')>();
+  const actual = await importOriginal<typeof EnvModule>();
   return {
     ...actual,
     env: {

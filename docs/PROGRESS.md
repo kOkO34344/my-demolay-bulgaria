@@ -190,6 +190,7 @@ Working rules (agreed 2026-11-30):
 - **M4a.0 shared edits (a) to (k)** committed; DECISIONS "2026-12-21: M4a Supabase repositories" (43 decisions) and "2026-12-21: M4a.0 build" (10) appended.
 - **Checks on the M4a.0 commits:** `npm ci` (lockfile written with npm 12, which keeps the `libc` fields), typecheck, lint, format:check; unit 1824/1824 plus supabase 25/25; mock e2e 290 passed, 8 skipped (8.5 min: with the cap really applied, two workers instead of the default); `check:bundle` clean; `db:types` and `db:types:check` on slot 8; `check-migrations.sh --band 91` accepts band 91.
 - `M4A0_SHA` = `6ce0d608f63a452225a8974e5763efb09d964510` (written into M4a.2's `extra` and `checks` in the workflow arguments).
+- **M4a build started: workflow `wf_27060466-130`** (13 items in 8 stages, two builders per stage on full stacks 9 and 10, M4a.2 on slot 8; 9 review lenses with two refuters per finding; up to 3 fix rounds; every agent on Sonnet). A Docker memory watch runs beside it (stops the run above 6 GB).
 
 ### 2026-12-20: M4 scoping answers; M4a and M4b planning started
 

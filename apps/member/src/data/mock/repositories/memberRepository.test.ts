@@ -187,7 +187,7 @@ describe('member repository — account status', () => {
     });
     expect(detail.roleAssignments).toHaveLength(0);
     expect(auditEntries('member.status_changed', 'u-officer')[0]?.metadata).toMatchObject({
-      rolesEnded: 'ch_sec',
+      rolesEnded: ['ch_sec'],
     });
   });
 
@@ -200,7 +200,7 @@ describe('member repository — account status', () => {
     }
   });
 
-  it('reactivates the suspended account; activating pending needs account.verify', async () => {
+  it('reactivates the suspended account; a pending account never moves here (A2)', async () => {
     signInAs('chapter_secretary');
     expect(
       (await members.setStatus({ userId: M.suspended, status: 'active', reason: 'Dues paid.' }))
@@ -208,10 +208,24 @@ describe('member repository — account status', () => {
     ).toBe('active');
     await expect(
       members.setStatus({ userId: M.pending, status: 'active', reason: 'Initiated.' }),
-    ).rejects.toMatchObject({ reason: 'permission_denied', permission: 'account.verify' });
+    ).rejects.toMatchObject({ reason: 'invalid_transition' });
+    // Not even the administrator activates through a status change: verification does it.
+    signInAs('sysadmin');
+    await expect(
+      members.setStatus({ userId: M.pending, status: 'active', reason: 'Initiated.' }),
+    ).rejects.toMatchObject({ reason: 'invalid_transition' });
+    expect((await members.get(M.pending)).account.status).toBe('pending');
+  });
+
+  it('only system.manage leaves expelled and skips the rank rule (A1)', async () => {
+    signInAs('chapter_chairman');
+    await members.setStatus({ userId: 'u-s07', status: 'expelled', reason: 'Repeated breach.' });
+    await expect(
+      members.setStatus({ userId: 'u-s07', status: 'active', reason: 'Second chance.' }),
+    ).rejects.toMatchObject({ reason: 'permission_denied' });
     signInAs('sysadmin');
     expect(
-      (await members.setStatus({ userId: M.pending, status: 'active', reason: 'Initiated.' }))
+      (await members.setStatus({ userId: 'u-s07', status: 'active', reason: 'Second chance.' }))
         .account.status,
     ).toBe('active');
   });
@@ -275,7 +289,7 @@ describe('member repository — account status', () => {
 });
 
 describe('member repository — own profile and messages', () => {
-  it('members can change only bio, avatar, phone and privacy', async () => {
+  it('members can change only bio, avatar, privacy and language; other keys are rejected (A4)', async () => {
     signInAs('active_member');
     const input = {
       bio: 'Robotics and football.',
@@ -285,7 +299,12 @@ describe('member repository — own profile and messages', () => {
       importedPosition: null,
     } as OwnProfileUpdate & { phone: string };
     const phoneBefore = (await members.getMe()).private.phone;
-    const me = await members.updateOwnProfile(input);
+    await expect(members.updateOwnProfile(input)).rejects.toBeInstanceOf(ValidationError);
+    expect((await members.getMe()).bio).not.toBe('Robotics and football.');
+    const me = await members.updateOwnProfile({
+      bio: 'Robotics and football.',
+      privacy: { allowMessages: false },
+    });
     expect(me).toMatchObject({
       bio: 'Robotics and football.',
       chapterId: 'ch-1',

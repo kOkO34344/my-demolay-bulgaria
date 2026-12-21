@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@/data/errors';
-import type { ChapterInput } from '@/domain';
+import type { Chapter, ChapterInput } from '@/domain';
 
 import { auditEntries, signInAs } from '../testing';
 
@@ -9,13 +9,14 @@ import { createMockChapterRepository } from './chapterRepository';
 
 const chapters = createMockChapterRepository();
 
-const inputFrom = (chapter: ChapterInput): ChapterInput => ({
+/** The mock always returns the meeting (null is the database's answer for non-readers, C3). */
+const inputFrom = (chapter: Chapter): ChapterInput => ({
   slug: chapter.slug,
   name: chapter.name,
   city: chapter.city,
   description: chapter.description,
   foundedAt: chapter.foundedAt,
-  meeting: chapter.meeting,
+  meeting: chapter.meeting as ChapterInput['meeting'],
   status: chapter.status,
   imageUrl: chapter.imageUrl,
 });
@@ -46,7 +47,8 @@ describe('chapter repository', () => {
     signInAs('chapter_chairman');
     const own = await chapters.summaries();
     expect(own.map((s) => s.chapterId)).toEqual(['ch-1']);
-    expect(own[0]?.pendingApprovalCount).toBe(2);
+    // Posts waiting for approval plus draft events (alignment C5).
+    expect(own[0]?.pendingApprovalCount).toBe(3);
     signInAs('national_coordinator');
     const all = await chapters.summaries();
     expect(all).toHaveLength(5);
@@ -59,13 +61,13 @@ describe('chapter repository', () => {
     const updated = await chapters.update('ch-3', {
       ...inputFrom(current),
       meeting: {
-        ...current.meeting,
+        ...inputFrom(current).meeting,
         schedule: { en: 'Every first Saturday, 11:00', bg: 'Всяка първа събота, 11:00 ч.' },
       },
     });
-    expect(updated.meeting.schedule.en).toBe('Every first Saturday, 11:00');
+    expect(updated.meeting?.schedule.en).toBe('Every first Saturday, 11:00');
     expect(auditEntries('chapter.updated', 'ch-3')[0]?.metadata).toMatchObject({
-      fields: 'meeting',
+      fields: ['meeting'],
     });
     await expect(
       chapters.update('ch-3', { ...inputFrom(current), slug: 'sveta-sofia' }),

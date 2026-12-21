@@ -20,7 +20,8 @@ export interface Chapter {
   city: LocalizedText;
   description: LocalizedText;
   foundedAt: ISODate | null;
-  meeting: MeetingInfo;
+  /** Null for readers without `chapter.read` in this chapter (names are public, details are not). */
+  meeting: MeetingInfo | null;
   status: ChapterStatus;
   /** True when the chapter name is invented for the demo (not a verified real chapter). */
   isFictional: boolean;
@@ -33,8 +34,8 @@ export interface ChapterDetail extends Chapter {
   /** Officers and advisors (privacy-safe entries). */
   leaders: DirectoryEntry[];
   /**
-   * Total accounts for subjects with `chapter.directory.read` in this chapter; the number of
-   * active members for everyone else (so "members minus active members" reveals nothing).
+   * The number of active members (the database counts active accounts only, so nothing about
+   * suspended or pending people can be derived).
    */
   memberCount: number;
 }
@@ -52,7 +53,8 @@ export interface ChapterSummary {
   memberCount: number;
   activeMemberCount: number;
   leaderCount: number;
-  upcomingEventCount: number;
+  /** Null only where the count is derived from the event list and that list is not available. */
+  upcomingEventCount: number | null;
   publishedAnnouncementCount30d: number | null;
   pendingApprovalCount: number | null;
   lastActivityAt: ISODateTime | null;

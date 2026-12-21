@@ -15,6 +15,7 @@ import {
   useCurrentMember,
   useDirectory,
 } from '@/data/hooks';
+import type { ChapterSummary } from '@/domain';
 import { useLocalized } from '@/i18n/public';
 
 import { ChapterDetails } from '../components/ChapterDetails';
@@ -22,6 +23,7 @@ import { ChapterDirectory } from '../components/ChapterDirectory';
 import { ChapterLeaders } from '../components/ChapterLeaders';
 import { ChapterSummaryPanel } from '../components/ChapterSummaryPanel';
 import { ChapterSwitcher } from '../components/ChapterSwitcher';
+import { useChapterCounts } from '../lib/useChapterCounts';
 
 /**
  * My Chapter. Shows the home chapter; people who can read several chapters get a switcher whose
@@ -53,10 +55,18 @@ export default function MyChapterPage() {
   }, [actor, setParams]);
 
   const me = useCurrentMember({ enabled: allowed });
-  const summaries = useChapterSummaries({ enabled: allowed });
+  // `chapter_summaries` is refused (PT403) without `chapter.directory.read`: ordinary members read
+  // the chapters they may see from the public list and get the counts from `chapters.get` and the
+  // event list instead (decision 32).
+  const hasSummaries = policy.can('chapter.directory.read');
+  const summaries = useChapterSummaries({ enabled: allowed && hasSummaries });
   const chapters = useChapters({ enabled: allowed });
 
-  const readable = summaries.data ?? [];
+  const readable: Array<Pick<ChapterSummary, 'chapterId' | 'name'>> = hasSummaries
+    ? (summaries.data ?? [])
+    : (chapters.data ?? [])
+        .filter((c) => policy.can('chapter.read', { chapterId: c.id }))
+        .map((c) => ({ chapterId: c.id, name: c.name }));
   const requested = params.get('c');
   const home = me.data?.chapterId ?? null;
   const selected =
@@ -68,6 +78,7 @@ export default function MyChapterPage() {
 
   const chapter = useChapter(selected, { enabled: allowed });
   const directory = useDirectory(selected, { enabled: allowed });
+  const derived = useChapterCounts(selected, allowed && !hasSummaries);
 
   if (!allowed) return <PermissionDenied />;
 
@@ -82,11 +93,19 @@ export default function MyChapterPage() {
       { replace: true },
     );
 
-  const failed = [me, summaries, chapter, directory].find((q) => q.isError);
+  const countQueries = hasSummaries ? [summaries] : derived.queries;
+  const failed = [me, ...countQueries, chapters, chapter, directory].find((q) => q.isError);
   const loading =
     !failed &&
-    (me.isPending || summaries.isPending || !selected || chapter.isPending || directory.isPending);
-  const summary = readable.find((s) => s.chapterId === selected);
+    (me.isPending ||
+      countQueries.some((q) => q.isPending) ||
+      chapters.isPending ||
+      !selected ||
+      chapter.isPending ||
+      directory.isPending);
+  const summary: ChapterSummary | undefined = hasSummaries
+    ? summaries.data?.find((s) => s.chapterId === selected)
+    : derived.summary;
   const nameOf = (id: string) => {
     const found = chapters.data?.find((c) => c.id === id);
     const fromSummary = readable.find((s) => s.chapterId === id);
@@ -113,7 +132,8 @@ export default function MyChapterPage() {
             error={failed.error}
             onRetry={() => {
               void me.refetch();
-              void summaries.refetch();
+              for (const query of countQueries) void query.refetch();
+              void chapters.refetch();
               void chapter.refetch();
               void directory.refetch();
             }}

@@ -60,7 +60,9 @@ export function ChapterSummaryPanel({ summary }: { summary: ChapterSummary }) {
           {
             id: 'events',
             label: t('chapter.summary.upcomingEvents'),
-            value: f.number(summary.upcomingEventCount),
+            value:
+              summary.upcomingEventCount === null ? null : f.number(summary.upcomingEventCount),
+            hidden: summary.upcomingEventCount === null,
           },
           {
             id: 'total',

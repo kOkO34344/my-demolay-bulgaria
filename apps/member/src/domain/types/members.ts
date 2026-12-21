@@ -89,11 +89,18 @@ export interface MemberProfile {
 export interface PendingPhoneChange {
   phone: string;
   expiresAt: ISODateTime;
-  attemptsLeft: number;
+  /** Null when the provider does not count attempts (the screen then hides the counter). */
+  attemptsLeft: number | null;
 }
+
+/** The languages a member can receive emails and text messages in. */
+export const MESSAGE_LANGUAGES = ['bg', 'en'] as const;
+export type MessageLanguage = (typeof MESSAGE_LANGUAGES)[number];
 
 /** The signed-in member's own profile, including their own restricted fields. */
 export interface CurrentMember extends MemberProfile {
+  /** Language of the emails and text messages sent to this member (decision 42). */
+  language: MessageLanguage;
   account: User;
   private: MemberPrivateFields;
   /** A requested phone change that is not confirmed yet (the stored number stays unchanged). */
@@ -110,6 +117,8 @@ export interface OwnProfileUpdate {
   bio?: string | null;
   avatarUrl?: string | null;
   privacy?: Partial<PrivacySettings>;
+  /** Language of emails and text messages (separate from the interface language of the browser). */
+  language?: MessageLanguage;
 }
 
 export interface PhoneChangeRequestInput {
@@ -120,12 +129,17 @@ export interface PhoneChangeConfirmInput {
   code: string;
 }
 
-/** Result of `requestPhoneChange`. `simulatedCode` is shown on screen in demo mode only (no SMS). */
+/**
+ * Result of `requestPhoneChange`. `simulatedCode` is shown on screen in demo mode only (no SMS);
+ * `delivery` says whether the code travels by SMS from the provider or is simulated.
+ */
 export interface PhoneChangeTicket {
   phone: string;
   expiresAt: ISODateTime;
-  attemptsLeft: number;
-  simulatedCode: string;
+  /** Null when the provider does not count attempts. */
+  attemptsLeft: number | null;
+  simulatedCode?: string;
+  delivery: 'sms' | 'simulated';
 }
 
 /**

@@ -11,6 +11,7 @@ import {
   FormErrorAlert,
   KeyValueList,
   SectionCard,
+  SelectField,
   TextareaField,
   UnsavedChangesGuard,
   UserAvatar,
@@ -21,7 +22,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { errorMessageKey } from '@/data/errors';
 import { useUpdateOwnProfile } from '@/data/hooks';
 import { DateTime } from '@/components/common';
-import type { CurrentMember } from '@/domain';
+import { MESSAGE_LANGUAGES, type CurrentMember, type MessageLanguage } from '@/domain';
 import { LIMITS } from '@/domain/schemas';
 import { vmsg } from '@/i18n/validation';
 
@@ -30,6 +31,7 @@ import { AvatarError, prepareAvatar } from '../lib/avatar';
 const FORM_ID = 'profile-personal-form';
 const schema = z.object({
   bio: z.string().max(LIMITS.bio, { error: vmsg('validation.tooLong', { count: LIMITS.bio }) }),
+  language: z.enum(MESSAGE_LANGUAGES),
 });
 type Values = z.infer<typeof schema>;
 
@@ -42,7 +44,11 @@ export interface PersonalDetailsFormProps {
   canEdit: boolean;
 }
 
-/** Bio and photo (the only fields a member edits besides privacy, phone and password). */
+/**
+ * Bio, photo and the language of emails and text messages (the only fields a member edits besides
+ * privacy, phone and password). The message language is separate from the interface language
+ * switch, which stays per browser.
+ */
 export function PersonalDetailsForm({ member, canEdit }: PersonalDetailsFormProps) {
   const { t } = useTranslation();
   const update = useUpdateOwnProfile();
@@ -54,9 +60,9 @@ export function PersonalDetailsForm({ member, canEdit }: PersonalDetailsFormProp
 
   const form = useForm<Values>({
     resolver: zodResolver(schema),
-    defaultValues: { bio: member.bio ?? '' },
+    defaultValues: { bio: member.bio ?? '', language: member.language },
   });
-  const { isDirty, errors, isSubmitting } = useFormState({ control: form.control });
+  const { isDirty, dirtyFields, errors, isSubmitting } = useFormState({ control: form.control });
   const dirty = isDirty || avatar !== undefined;
   const shownAvatar = avatar === undefined ? member.avatarUrl : avatar;
 
@@ -74,13 +80,15 @@ export function PersonalDetailsForm({ member, canEdit }: PersonalDetailsFormProp
   };
 
   const submit = form.handleSubmit(async (values) => {
-    const input: { bio?: string | null; avatarUrl?: string | null } = {};
-    if (isDirty) input.bio = values.bio.trim() === '' ? null : values.bio.trim();
+    const input: { bio?: string | null; avatarUrl?: string | null; language?: MessageLanguage } =
+      {};
+    if (dirtyFields.bio) input.bio = values.bio.trim() === '' ? null : values.bio.trim();
+    if (dirtyFields.language) input.language = values.language;
     if (avatar !== undefined) input.avatarUrl = avatar;
     try {
       const saved = await update.mutateAsync(input);
       toast.success(t('profile.personal.saved'));
-      form.reset({ bio: saved.bio ?? '' });
+      form.reset({ bio: saved.bio ?? '', language: saved.language });
       setAvatar(undefined);
     } catch (caught) {
       if (applyServerErrors(form, caught)) return;
@@ -195,6 +203,18 @@ export function PersonalDetailsForm({ member, canEdit }: PersonalDetailsFormProp
             maxLength={LIMITS.bio}
             rows={4}
             optional
+          />
+
+          <SelectField
+            control={form.control}
+            name="language"
+            label={t('profile.personal.language.label')}
+            description={t('profile.personal.language.description')}
+            disabled={!canEdit}
+            options={MESSAGE_LANGUAGES.map((value) => ({
+              value,
+              label: t(`profile.personal.language.options.${value}`),
+            }))}
           />
 
           {canEdit ? (

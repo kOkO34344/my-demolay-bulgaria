@@ -146,10 +146,10 @@ describe('AdminChaptersPage create, edit and status', () => {
     );
     await user.click(screen.getByRole('button', { name: 'Save changes' }));
     expect(await screen.findByText('Chapter saved.')).toBeInTheDocument();
-    expect(db.require('chapters', 'ch-1').meeting.schedule.en).toBe('Every Monday');
+    expect(db.require('chapters', 'ch-1').meeting?.schedule.en).toBe('Every Monday');
     expect(db.require('chapters', 'ch-1').imageUrl).toBe(before);
     const entry = auditEntries('chapter.updated', 'ch-1')[0];
-    expect(entry?.metadata).toMatchObject({ fields: 'meeting' });
+    expect(entry?.metadata).toMatchObject({ fields: ['meeting'] });
   });
 
   it('returns focus to the Edit button when the loaded edit form closes', async () => {

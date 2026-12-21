@@ -105,7 +105,7 @@ export function MemberRoster({
         row.lastLoginAt ? (
           <DateTime value={row.lastLoginAt} format="date" />
         ) : (
-          <span className="text-muted-foreground">{t('common.states.never')}</span>
+          <span className="text-muted-foreground">{t('members.account.lastLoginNone')}</span>
         ),
     },
     {

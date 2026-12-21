@@ -47,6 +47,8 @@ export interface MemberRecord extends MemberProfile {
   phoneVerifiedAt?: ISODateTime;
   /** A requested but unconfirmed phone change. The stored number does not change until confirmed. */
   pendingPhone?: PendingPhoneRecord;
+  /** Message language of emails and text messages; absent reads as `bg` (decision 42). */
+  language?: 'bg' | 'en';
 }
 
 export interface PendingPhoneRecord {

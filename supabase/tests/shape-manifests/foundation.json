@@ -18,6 +18,14 @@
     },
     {
       "kind": "rpc",
+      "name": "update_own_profile",
+      "persona": "u-member",
+      "sql": "select public.update_own_profile('{\"language\":\"en\"}'::jsonb)",
+      "contract": "foundation",
+      "schema": "currentMemberSchema"
+    },
+    {
+      "kind": "rpc",
       "name": "get_member",
       "persona": "u-officer",
       "sql": "select public.get_member(tests.uid('u-s03'))",

@@ -53,7 +53,8 @@ export interface ChapterSummary {
   memberCount: number;
   activeMemberCount: number;
   leaderCount: number;
-  upcomingEventCount: number;
+  /** Null only where the count is derived from the event list and that list is not available. */
+  upcomingEventCount: number | null;
   publishedAnnouncementCount30d: number | null;
   pendingApprovalCount: number | null;
   lastActivityAt: ISODateTime | null;

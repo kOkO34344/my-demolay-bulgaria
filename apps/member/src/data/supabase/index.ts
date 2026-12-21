@@ -1,0 +1,59 @@
+import type { Repositories } from '@/data/repositories';
+import { env } from '@/lib/env';
+
+import { createSupabaseClient, createSwitchableStorage } from './client';
+import { createSupabaseAuditRepository } from './repositories/auditRepository';
+import { createSupabaseAuthRepository } from './repositories/authRepository';
+import { createSupabaseChapterRepository } from './repositories/chapterRepository';
+import { createSupabaseEventRepository } from './repositories/eventRepository';
+import { createSupabaseHelpdeskRepository } from './repositories/helpdeskRepository';
+import { createSupabaseInvitationRepository } from './repositories/invitationRepository';
+import { createSupabaseMemberRepository } from './repositories/memberRepository';
+import { createSupabaseNotificationRepository } from './repositories/notificationRepository';
+import { createSupabaseOnboardingRepository } from './repositories/onboardingRepository';
+import { createSupabasePostRepository } from './repositories/postRepository';
+import { createSupabaseResourceRepository } from './repositories/resourceRepository';
+import { createSupabaseRoleRepository } from './repositories/roleRepository';
+import { createSupabaseSignupRepository } from './repositories/signupRepository';
+import { createSupabaseSyncRepository } from './repositories/syncRepository';
+import { createSupabaseTranslationRepository } from './repositories/translationRepository';
+import { createSupabaseVerificationRepository } from './repositories/verificationRepository';
+import type { SupabaseDeps } from './rpc';
+import { createUrlSigner } from './storage';
+
+/**
+ * The adapter's dependencies from the app environment: one client with the switchable session
+ * storage, the flags, and the signed-URL signer. Only the publishable key is ever read here.
+ */
+export function createDeps(): SupabaseDeps {
+  const storage = createSwitchableStorage();
+  const client = createSupabaseClient(env, { storage });
+  return {
+    client,
+    env: { contractCheck: env.contractCheck, functionsEnabled: env.functionsEnabled },
+    storage,
+    signer: createUrlSigner(client),
+  };
+}
+
+/** All 16 repositories on one set of dependencies. */
+export function createSupabaseRepositories(deps: SupabaseDeps = createDeps()): Repositories {
+  return {
+    auth: createSupabaseAuthRepository(deps),
+    members: createSupabaseMemberRepository(deps),
+    chapters: createSupabaseChapterRepository(deps),
+    posts: createSupabasePostRepository(deps),
+    events: createSupabaseEventRepository(deps),
+    resources: createSupabaseResourceRepository(deps),
+    notifications: createSupabaseNotificationRepository(deps),
+    audit: createSupabaseAuditRepository(deps),
+    roles: createSupabaseRoleRepository(deps),
+    sync: createSupabaseSyncRepository(deps),
+    translations: createSupabaseTranslationRepository(deps),
+    signup: createSupabaseSignupRepository(deps),
+    verifications: createSupabaseVerificationRepository(deps),
+    invitations: createSupabaseInvitationRepository(deps),
+    onboarding: createSupabaseOnboardingRepository(deps),
+    helpdesk: createSupabaseHelpdeskRepository(deps),
+  };
+}

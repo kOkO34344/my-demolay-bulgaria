@@ -6,7 +6,6 @@
 export interface RawEnv {
   VITE_DEMO_MODE?: string;
   VITE_DATA_SOURCE?: string;
-  VITE_API_BASE_URL?: string;
   VITE_MOCK_LATENCY_MS?: string;
   VITE_SUPABASE_URL?: string;
   /** The project's publishable (anon) key. Never a service-role or secret key. */
@@ -18,8 +17,8 @@ export interface RawEnv {
   DEV?: boolean;
 }
 
-/** `api` is the FastAPI-shaped placeholder; M4a.3 removes it in favour of `supabase`. */
-export type DataSource = 'mock' | 'api' | 'supabase';
+/** `mock` is the demo backend; `supabase` talks to a Supabase project (M4a). */
+export type DataSource = 'mock' | 'supabase';
 
 export interface LatencyRange {
   min: number;
@@ -33,7 +32,6 @@ export interface AppEnv {
    */
   demoMode: boolean;
   dataSource: DataSource;
-  apiBaseUrl: string | null;
   /** Supabase API URL without a trailing slash (`supabase` source only). */
   supabaseUrl: string | null;
   supabaseAnonKey: string | null;
@@ -59,7 +57,7 @@ export function parseDemoMode(raw: RawEnv): boolean {
 
 export function parseDataSource(raw: RawEnv): DataSource {
   const value = raw.VITE_DATA_SOURCE?.trim().toLowerCase();
-  return value === 'api' || value === 'supabase' ? value : 'mock';
+  return value === 'supabase' ? value : 'mock';
 }
 
 /** "true"/"false" (any case, trimmed) win; anything else gives the fallback. */
@@ -82,14 +80,12 @@ export function parseLatency(raw: RawEnv): LatencyRange {
 }
 
 export function parseEnv(raw: RawEnv): AppEnv {
-  const base = raw.VITE_API_BASE_URL?.trim();
   const supabaseUrl = raw.VITE_SUPABASE_URL?.trim();
   const anonKey = raw.VITE_SUPABASE_ANON_KEY?.trim();
   const dataSource = parseDataSource(raw);
   return {
     demoMode: dataSource === 'supabase' ? false : parseDemoMode(raw),
     dataSource,
-    apiBaseUrl: base ? base.replace(/\/+$/, '') : null,
     supabaseUrl: supabaseUrl ? supabaseUrl.replace(/\/+$/, '') : null,
     supabaseAnonKey: anonKey ? anonKey : null,
     contractCheck: parseFlag(raw.VITE_CONTRACT_CHECK, raw.DEV === true || raw.MODE === 'test'),

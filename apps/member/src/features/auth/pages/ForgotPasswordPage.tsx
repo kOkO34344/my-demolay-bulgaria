@@ -1,14 +1,15 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ArrowLeftIcon, CircleAlertIcon, MailIcon } from 'lucide-react';
 import { REGEXP_ONLY_DIGITS } from 'input-otp';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
 import {
-  passwordResetRequestSchema,
-  passwordResetSchema,
+  createPasswordResetRequestSchema,
+  createPasswordResetSchema,
+  useLoginIdentifierKind,
   type PasswordResetFormValues,
   type PasswordResetRequestFormValues,
 } from '@/auth';
@@ -60,8 +61,11 @@ function RequestStep({ onIssued }: { onIssued: (ticket: PasswordResetTicket) => 
   const { t } = useTranslation();
   const request = useRequestPasswordReset();
   const [error, setError] = useState<string | null>(null);
+  const kind = useLoginIdentifierKind();
+  const isEmail = kind === 'email';
+  const schema = useMemo(() => createPasswordResetRequestSchema(kind), [kind]);
   const form = useForm<PasswordResetRequestFormValues>({
-    resolver: zodResolver(passwordResetRequestSchema),
+    resolver: zodResolver(schema),
     defaultValues: { identifier: '' },
   });
 
@@ -79,9 +83,11 @@ function RequestStep({ onIssued }: { onIssued: (ticket: PasswordResetTicket) => 
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="flex flex-col gap-5">
-        <InfoNotice tone="demo" title={t('auth.forgot.simulatedTitle')}>
-          {t('demo.noEmailSent')}
-        </InfoNotice>
+        {isEmail ? null : (
+          <InfoNotice tone="demo" title={t('auth.forgot.simulatedTitle')}>
+            {t('demo.noEmailSent')}
+          </InfoNotice>
+        )}
         {error ? (
           <Alert variant="destructive">
             <CircleAlertIcon aria-hidden="true" />
@@ -91,10 +97,16 @@ function RequestStep({ onIssued }: { onIssued: (ticket: PasswordResetTicket) => 
         <TextField
           control={form.control}
           name="identifier"
-          label={t('common.labels.username')}
-          description={t('auth.forgot.usernameHint')}
+          label={isEmail ? t('authSupabase.email.label') : t('common.labels.username')}
+          description={isEmail ? t('authSupabase.email.help') : t('auth.forgot.usernameHint')}
           required
-          inputProps={{ autoComplete: 'username', autoCapitalize: 'none', spellCheck: false }}
+          inputProps={{
+            type: isEmail ? 'email' : 'text',
+            inputMode: isEmail ? 'email' : 'text',
+            autoComplete: 'username',
+            autoCapitalize: 'none',
+            spellCheck: false,
+          }}
         />
         <Button type="submit" size="lg" className="w-full" disabled={form.formState.isSubmitting}>
           {form.formState.isSubmitting ? <Spinner aria-hidden="true" /> : null}
@@ -119,8 +131,10 @@ function VerifyStep({
   const reset = useResetPassword();
   const request = useRequestPasswordReset();
   const [error, setError] = useState<string | null>(null);
+  const kind = useLoginIdentifierKind();
+  const schema = useMemo(() => createPasswordResetSchema(kind), [kind]);
   const form = useForm<PasswordResetFormValues>({
-    resolver: zodResolver(passwordResetSchema),
+    resolver: zodResolver(schema),
     defaultValues: {
       identifier: ticket.identifier,
       code: '',
@@ -160,18 +174,27 @@ function VerifyStep({
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="flex flex-col gap-5">
-        <InfoNotice tone="demo" icon={MailIcon} title={t('auth.forgot.simulatedTitle')}>
-          <p>{t('auth.forgot.simulatedBody')}</p>
-          <p className="mt-2 text-foreground">
-            {t('demo.simulatedCode')}:{' '}
-            <strong className="font-sans text-lg font-bold tracking-[0.2em] tabular-nums-lining">
-              {ticket.simulatedCode}
-            </strong>{' '}
-            <span className="text-muted-foreground">
-              ({t('auth.forgot.codeExpires', { time: time(ticket.expiresAt) })})
-            </span>
-          </p>
-        </InfoNotice>
+        {ticket.delivery === 'email' ? (
+          <InfoNotice icon={MailIcon} title={t('authSupabase.forgot.checkEmailTitle')}>
+            <p>{t('authSupabase.forgot.codeSent')}</p>
+            <p className="mt-2 text-muted-foreground">
+              {t('auth.forgot.codeExpires', { time: time(ticket.expiresAt) })}
+            </p>
+          </InfoNotice>
+        ) : (
+          <InfoNotice tone="demo" icon={MailIcon} title={t('auth.forgot.simulatedTitle')}>
+            <p>{t('auth.forgot.simulatedBody')}</p>
+            <p className="mt-2 text-foreground">
+              {t('demo.simulatedCode')}:{' '}
+              <strong className="font-sans text-lg font-bold tracking-[0.2em] tabular-nums-lining">
+                {ticket.simulatedCode}
+              </strong>{' '}
+              <span className="text-muted-foreground">
+                ({t('auth.forgot.codeExpires', { time: time(ticket.expiresAt) })})
+              </span>
+            </p>
+          </InfoNotice>
+        )}
         {error ? (
           <Alert variant="destructive">
             <CircleAlertIcon aria-hidden="true" />
@@ -256,6 +279,7 @@ function VerifyStep({
  */
 export default function ForgotPasswordPage() {
   const { t } = useTranslation();
+  const isEmail = useLoginIdentifierKind() === 'email';
   const [step, setStep] = useState<Step>('request');
   const [ticket, setTicket] = useState<PasswordResetTicket | null>(null);
   const stepHeadingRef = useRef<HTMLHeadingElement>(null);
@@ -294,7 +318,9 @@ export default function ForgotPasswordPage() {
       </h2>
       <p className="mb-6 text-muted-foreground">
         {step === 'request'
-          ? t('auth.forgot.requestDescription')
+          ? isEmail
+            ? t('authSupabase.forgot.requestDescription')
+            : t('auth.forgot.requestDescription')
           : step === 'verify'
             ? t('auth.forgot.verifyDescription')
             : t('auth.forgot.doneDescription')}
@@ -314,7 +340,7 @@ export default function ForgotPasswordPage() {
       {step === 'done' ? (
         <div className="flex flex-col gap-5">
           <SuccessCheck size="md">{t('auth.forgot.doneConfirmation')}</SuccessCheck>
-          <InfoNotice tone="demo">{t('auth.forgot.demoNote')}</InfoNotice>
+          {isEmail ? null : <InfoNotice tone="demo">{t('auth.forgot.demoNote')}</InfoNotice>}
           <Link to={paths.login()} className={cn(buttonVariants({ size: 'lg' }), 'w-full')}>
             {t('auth.forgot.goToSignIn')}
           </Link>

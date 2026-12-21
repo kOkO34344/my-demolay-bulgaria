@@ -1,15 +1,28 @@
-import { QueryClient } from '@tanstack/react-query';
+import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
 
-import { isClientError } from '@/data/errors';
+import { ForbiddenError, isClientError, UnauthorizedError } from '@/data/errors';
+import { endSessionUnexpectedly } from '@/data/hooks/auth';
 
 /**
  * Query defaults:
  *  - Typed 4xx-like errors (unauthorized, forbidden, not found, validation, conflict, rate limited)
  *    are never retried; other failures retry up to 2 times.
  *  - 30 s stale time; no refetch on window focus (keeps live demos stable).
+ *  - A query that fails because the session is gone (`account_inactive`, `session_expired`) ends
+ *    the session, as the session events do.
  */
 export function createQueryClient(): QueryClient {
-  return new QueryClient({
+  const endIfSessionGone = (error: unknown) => {
+    if (
+      (error instanceof ForbiddenError && error.reason === 'account_inactive') ||
+      (error instanceof UnauthorizedError && error.reason === 'session_expired')
+    ) {
+      endSessionUnexpectedly(client);
+    }
+  };
+  const client: QueryClient = new QueryClient({
+    queryCache: new QueryCache({ onError: endIfSessionGone }),
+    mutationCache: new MutationCache({ onError: endIfSessionGone }),
     defaultOptions: {
       queries: {
         staleTime: 30_000,
@@ -22,6 +35,7 @@ export function createQueryClient(): QueryClient {
       },
     },
   });
+  return client;
 }
 
 export const queryClient = createQueryClient();

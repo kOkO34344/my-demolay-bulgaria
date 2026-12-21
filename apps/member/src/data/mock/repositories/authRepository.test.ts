@@ -142,16 +142,18 @@ describe('mock auth repository', () => {
     const ticket = await auth.requestPasswordReset({ identifier: 'advisor.demo' });
     expect(ticket.delivery).toBe('simulated');
     expect(ticket.simulatedCode).toMatch(/^\d{6}$/);
+    // The mock signs in by username and keeps the on-screen code (demo builds only).
+    const code = ticket.simulatedCode ?? '';
     await expect(
       auth.resetPassword({
         identifier: 'advisor.demo',
-        code: '000000' === ticket.simulatedCode ? '111111' : '000000',
+        code: '000000' === code ? '111111' : '000000',
         newPassword: 'Reset!Pass2026',
       }),
     ).rejects.toMatchObject({ fieldErrors: { code: 'common.errors.invalidResetCode' } });
     await auth.resetPassword({
       identifier: 'advisor.demo',
-      code: ticket.simulatedCode,
+      code,
       newPassword: 'Reset!Pass2026',
     });
     await expect(
@@ -167,7 +169,7 @@ describe('mock auth repository', () => {
     await expect(
       auth.resetPassword({
         identifier: 'ghost.user',
-        code: ticket.simulatedCode,
+        code: ticket.simulatedCode ?? '',
         newPassword: 'Reset!Pass2026',
       }),
     ).rejects.toBeInstanceOf(ValidationError);

@@ -52,19 +52,27 @@ describe('all 16 repositories', () => {
     const demoOnly = new Set(['sync.demoSample']);
     for (const key of Object.keys(mock) as Array<keyof typeof mock>) {
       const expected = Object.keys(mock[key]).filter((m) => !demoOnly.has(`${key}.${m}`));
-      expect(Object.keys(supabase[key]).sort(), key).toEqual(expected.sort());
+      // `auth.onSessionEvent` is optional in the interface: only the adapter has it (M4a.5).
+      const actual = Object.keys(supabase[key]).filter(
+        (m) => `${key}.${m}` !== 'auth.onSessionEvent',
+      );
+      expect(actual.sort(), key).toEqual(expected.sort());
     }
     const count = (Object.values(supabase) as object[]).reduce(
       (n, repo) => n + Object.keys(repo).length,
       0,
     );
-    expect(count).toBe(122);
+    expect(count).toBe(123);
   });
 
   const implemented = new Set([
     'auth.login',
     'auth.logout',
     'auth.getSession',
+    'auth.changePassword',
+    'auth.requestPasswordReset',
+    'auth.resetPassword',
+    'auth.onSessionEvent',
     'auth.switchDemoRole',
     'members.getMe',
     'chapters.list',

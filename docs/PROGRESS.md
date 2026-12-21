@@ -26,12 +26,12 @@ Working rules (agreed 2026-11-30):
 
 | | |
 |---|---|
-| Last updated | 2026-12-21 (**M4a started**: M4a.0 baseline and spike on `milestone/M4a-supabase-repositories`) |
-| Current milestones | **M4a** Supabase repositories: **M4a.0 in progress** (spec merged in #51, 2026-12-21). **M4b** follows after M4a merges. **M2c merged** 2026-12-15 (#47, `31c2a03`) |
-| Branches | `milestone/M4a-supabase-repositories` (worktree `.claude/worktrees/milestone-M4a`, from `main` `e433d43`; not pushed yet). The tracker is on `docs/progress-tracker` in the main checkout |
+| Last updated | 2026-12-21 (**M4a.0 done**; the M4a build starts: `build-milestone`, eight stages) |
+| Current milestones | **M4a** Supabase repositories: **M4a.0 done** (`6ce0d60` shared edits, `6c627a0` spike results and decisions), **build running**. **M4b** follows after M4a merges. **M2c merged** 2026-12-15 (#47, `31c2a03`) |
+| Branches | `milestone/M4a-supabase-repositories` (worktree `.claude/worktrees/milestone-M4a`, from `main` `e433d43`, pushed; no PR yet). The workflow adds `m4a/<slug>` item branches. The tracker is on `docs/progress-tracker` in the main checkout |
 | Launch target | **Phase 1 (M6) in February 2027** (owner, 2026-12-13); 50 to 150 users in year one. M4a, M4b, M5 and M6 remain; the owed external items below are the main schedule risk |
-| In flight | M4a.0: baseline checks, then the spike V1 to V19 on a local full stack (slot 9), then the shared edits (a) to (k) and the 42 DECISIONS entries. The 24 open owner questions keep their defaults unless the owner says otherwise |
-| Next | (1) Finish M4a.0. (2) Build M4a (`build-milestone`, eight stages, two builders at a time). (3) M4b after M4a merges; staging needs the owner's Supabase staging project (Free, Frankfurt) and Vercel project. (4) Owed before testers and launch: Resend account and DNS (early January recommended), an SMS provider and DPA, privacy texts, the DI export, named sysadmins, the production plans |
+| In flight | The M4a build (`build-milestone`: 13 items in 8 stages, two builders at a time, 9 review lenses; all agents Sonnet). The 24 open owner questions keep their defaults unless the owner says otherwise |
+| Next | (1) The M4a build, then the orchestrator checklist (full checks, stack block, keyboard and viewport passes, manual pass) and the M4a PR. (2) M4b after M4a merges; staging needs the owner's Supabase staging project (Free, Frankfurt) and Vercel project. (4) Owed before testers and launch: Resend account and DNS (early January recommended), an SMS provider and DPA, privacy texts, the DI export, named sysadmins, the production plans |
 
 ## Architecture (decided 2026-11-30)
 
@@ -178,7 +178,18 @@ Working rules (agreed 2026-11-30):
 
 - **Start:** the owner merged #50 (Dependabot group, `159c60e`), #51 (M4a and M4b specs, `9ed5706`), #52 (tracker, `b47dee3`) and #53 (workflow credit line, `e433d43`). The worktrees `docs-m4-specs`, `fix-trailer` and `pr50` and their local and remote branches were removed; the tracker branch was fast-forwarded to `main` `e433d43`.
 - Docker Desktop was not running; started (10 CPUs, 8 GB VM, engine 29.10.1). `caffeinate -is -w <claude pid>` still runs.
-- **M4a.0 started:** branch `milestone/M4a-supabase-repositories` from `main` `e433d43` (`M4A0_BASE`), worktree `.claude/worktrees/milestone-M4a`, `npm ci` clean. Baseline check line and the DB block on slot 0 running.
+- **M4a.0 started:** branch `milestone/M4a-supabase-repositories` from `main` `e433d43` (`M4A0_BASE`), worktree `.claude/worktrees/milestone-M4a`, `npm ci` clean.
+- **M4a.0 baseline** (`M4A0_BASE` `e433d43`): typecheck, lint, format:check; unit 1806/1806 plus supabase 9/9; mock e2e 290 passed, 8 skipped; `check:bundle` clean; DB block on slot 0 green (two resets, pgTAP 63 files 3075 tests, `db:gen:check`, `db:shape`, `check-migrations.sh --lint`, parity 9/9, supabase 9/9).
+- **M4a.0 spike** (full stack on slot 9 by hand; CLI 3.7.0, GoTrue 2.199, supabase-js 2.121), all 19 questions answered in the spec ("Verified facts"). The ones that changed the plan:
+  - A full stack is six containers, about 0.4 GB in the Docker VM; start 52 s, reset 28 s; a member build peaks at 0.8 GB on the host. Two builders per stage stay the default.
+  - Seeded users need four NULL token columns blanked before GoTrue can read them; no identities row is needed.
+  - Hook refusals arrive as HTTP 403 with the reason as the message; the recovery code works under PKCE; `createUser` accepts the stored bcrypt hash; Chromium does not upgrade loopback requests, so the e2e preview keeps `upgrade-insecure-requests`.
+  - The CLI has no SMS code lifetime setting (local GoTrue keeps 6000 s); the hosted project gets 30 minutes in M4b.
+  - **GoTrue stores phones without `+`** while SQL stores them with it: a confirmed phone change lost its `+`, and after an M4b signup a later account update would have written a false "phone changed" audit row. M4a.2 gets a third rule (decision 43).
+  - The root `test:e2e` script dropped `--workers=2` (npm read it as its own flag), so the e2e cap was never applied; fixed with a trailing `--`.
+- **M4a.0 shared edits (a) to (k)** committed; DECISIONS "2026-12-21: M4a Supabase repositories" (43 decisions) and "2026-12-21: M4a.0 build" (10) appended.
+- **Checks on the M4a.0 commits:** `npm ci` (lockfile written with npm 12, which keeps the `libc` fields), typecheck, lint, format:check; unit 1824/1824 plus supabase 25/25; mock e2e 290 passed, 8 skipped (8.5 min: with the cap really applied, two workers instead of the default); `check:bundle` clean; `db:types` and `db:types:check` on slot 8; `check-migrations.sh --band 91` accepts band 91.
+- `M4A0_SHA` = `6ce0d608f63a452225a8974e5763efb09d964510` (written into M4a.2's `extra` and `checks` in the workflow arguments).
 
 ### 2026-12-20: M4 scoping answers; M4a and M4b planning started
 

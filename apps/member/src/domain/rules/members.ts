@@ -1,16 +1,19 @@
 import { toSofiaDateKey } from '@/i18n/format';
 import type { ISODate, MemberType } from '@/domain';
+import { DB_LIMITS } from '@/domain/limits';
 
 /**
  * Membership rules from the brief (docs/BRIEF.md › Constraints, docs/ROLES-AND-PERMISSIONS.md §5):
- *  - minimum age 14; date of birth is mandatory for active members;
- *  - the transition to senior at 21 is FLAGGED automatically and actioned by a human;
+ *  - minimum age 12 (owner, 2026-12-22; docs/DECISIONS.md reverses the 14 of the brief); date of
+ *    birth is mandatory for active members;
+ *  - the transition to senior at 21 is automatic from the date of birth (the scheduled job of
+ *    M2d); an officer keeps his office until the end of the term;
  *  - nothing published by a member under 18 reaches the public site without an adult approving it.
  */
 
-export const MINIMUM_MEMBER_AGE = 14;
-export const SENIOR_TRANSITION_AGE = 21;
-export const ADULT_AGE = 18;
+export const MINIMUM_MEMBER_AGE: number = DB_LIMITS.MIN_AGE;
+export const SENIOR_TRANSITION_AGE: number = DB_LIMITS.SENIOR_AGE;
+export const ADULT_AGE: number = DB_LIMITS.ADULT_AGE;
 
 /** Completed years between a birth date and `now` (Europe/Sofia calendar), or null when unknown. */
 export function ageOn(birthDate: ISODate | null, now: Date): number | null {
@@ -27,7 +30,7 @@ export function meetsMinimumAge(birthDate: ISODate | null, now: Date): boolean {
   return age !== null && age >= MINIMUM_MEMBER_AGE;
 }
 
-/** An active member aged 21 or more: flag for an administrator to move them to senior. */
+/** An active member aged 21 or more is due to become a senior (M2d.2 applies the move). */
 export function isDueForSeniorTransition(
   member: { memberType: MemberType; birthDate: ISODate | null },
   now: Date,
@@ -58,10 +61,11 @@ export interface SignupAgeProblem {
 
 /**
  * Whether a date of birth fits the member type chosen at signup (null when it does):
- *  - blocking: no date, an implausible date, anyone under 14 (docs/BRIEF.md › Constraints 1), and
- *    advisors or parents under 18;
- *  - for the verifier only: an "active member" aged 21 or more, or a "senior" under 21. The move
- *    to senior at 21 is actioned by a person, so signup does not decide it.
+ *  - blocking: no date, an implausible date, anyone under 12 (M2d, R1 and R3 of the spec; was 14),
+ *    and advisors or parents under 18;
+ *  - for the verifier only: an "active member" aged 21 or more, or a "senior" under 21. M2d.2
+ *    changes the first: an active claimant or signup of 21 or more becomes a senior by rule (R3),
+ *    and only a "senior" under 21 stays flagged.
  */
 export function signupAgeProblem(
   memberType: MemberType,

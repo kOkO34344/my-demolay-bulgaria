@@ -73,6 +73,8 @@ export const signupFunctionInputSchema = z.strictObject({
   consentVersions: z.strictObject({ privacy: z.string(), terms: z.string(), photo: z.string() }),
   invitationToken: z.string().nullable().optional(),
   language: z.enum(MESSAGE_LANGUAGES).optional(),
+  /** A minor's claim only (M2d): the parent's email, required below 18; SQL validates it. */
+  parentEmail: z.string().optional(),
 });
 export type SignupFunctionInput = z.infer<typeof signupFunctionInputSchema>;
 

@@ -6,8 +6,14 @@
 export const DB_LIMITS = {
   /** Minimum length of free-text justifications (role changes, status changes, special permissions). */
   MIN_REASON_LENGTH: 5,
-  /** Minimum age to hold an account. */
-  MIN_AGE: 14,
+  /** Minimum age to hold an account (owner, 2026-12-22: 12; was 14). */
+  MIN_AGE: 12,
+  /** Below this age a parent gives the consents (the Bulgarian digital age of consent). */
+  PARENT_CONSENT_AGE: 14,
+  /** From this age a person is an adult: no parent email, public posts need no adult approval. */
+  ADULT_AGE: 18,
+  /** At this age an active member becomes a senior, automatically (M2d). */
+  SENIOR_AGE: 21,
   /** Longest special assignment, in days. */
   SPECIAL_MAX_DAYS: 180,
   /** Smallest group an onboarding insight may report. */

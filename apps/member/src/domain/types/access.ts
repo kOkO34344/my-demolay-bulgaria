@@ -64,6 +64,11 @@ export const PERMISSIONS = [
   'audit.read.national',
   'integration.read',
   'integration.manage',
+  'person.chapter.read',
+  'person.read',
+  'person.restricted.read',
+  'person.manage',
+  'wave.manage',
   'system.manage',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];

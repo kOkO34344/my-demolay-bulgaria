@@ -1,13 +1,16 @@
 {
-  "grantsSha256": "3fc377a60fa4dd0806a6a14cc67c730368482a18a96e30ef37985ee5f15f7693",
+  "grantsSha256": "4b1b16730af7fd0cd4599bed2c16f11baaa886f439ad7ef669b8f66da6c3f42f",
   "limits": {
+    "ADULT_AGE": 18,
     "BROADCAST_PER_HOUR": 5,
     "EVENT_NOTE_MAX": 2000,
     "INSIGHTS_MIN_GROUP": 5,
     "LIMIT_NOTE": 1000,
     "LIMIT_TITLE": 160,
-    "MIN_AGE": 14,
+    "MIN_AGE": 12,
     "MIN_REASON_LENGTH": 5,
+    "PARENT_CONSENT_AGE": 14,
+    "SENIOR_AGE": 21,
     "SPECIAL_MAX_DAYS": 180
   },
   "memberTypeGrants": [
@@ -581,6 +584,44 @@
       ]
     },
     {
+      "code": "person.chapter.read",
+      "grp": "people",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "chapter",
+        "multi_chapter",
+        "national",
+        "system"
+      ]
+    },
+    {
+      "code": "person.manage",
+      "grp": "people",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "national",
+        "system"
+      ]
+    },
+    {
+      "code": "person.read",
+      "grp": "people",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "national",
+        "system"
+      ]
+    },
+    {
+      "code": "person.restricted.read",
+      "grp": "people",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "national",
+        "system"
+      ]
+    },
+    {
       "code": "post.approve",
       "grp": "posts",
       "plannedPhase": null,
@@ -769,6 +810,14 @@
         "national",
         "system"
       ]
+    },
+    {
+      "code": "wave.manage",
+      "grp": "people",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "system"
+      ]
     }
   ],
   "roleGrants": [
@@ -860,6 +909,13 @@
       "linked": false,
       "nationalOnly": false,
       "permission": "payment.read.chapter",
+      "role": "ch_chairman",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "person.chapter.read",
       "role": "ch_chairman",
       "scopeLevel": "chapter"
     },
@@ -1034,6 +1090,13 @@
     {
       "linked": false,
       "nationalOnly": false,
+      "permission": "person.chapter.read",
+      "role": "ch_mc",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
       "permission": "post.archive",
       "role": "ch_mc",
       "scopeLevel": "chapter"
@@ -1147,6 +1210,13 @@
       "linked": false,
       "nationalOnly": false,
       "permission": "member.profile.read",
+      "role": "ch_sec",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "person.chapter.read",
       "role": "ch_sec",
       "scopeLevel": "chapter"
     },
@@ -1384,6 +1454,27 @@
     {
       "linked": false,
       "nationalOnly": false,
+      "permission": "person.manage",
+      "role": "exec_director",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "person.read",
+      "role": "exec_director",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "person.restricted.read",
+      "role": "exec_director",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
       "permission": "post.approve",
       "role": "exec_director",
       "scopeLevel": "national"
@@ -1937,6 +2028,20 @@
     {
       "linked": false,
       "nationalOnly": false,
+      "permission": "person.read",
+      "role": "nat_rep",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "person.restricted.read",
+      "role": "nat_rep",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
       "permission": "post.approve",
       "role": "nat_rep",
       "scopeLevel": "national"
@@ -2176,6 +2281,13 @@
       "linked": false,
       "nationalOnly": false,
       "permission": "notification.send.national",
+      "role": "nat_sec",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "person.read",
       "role": "nat_sec",
       "scopeLevel": "national"
     },
@@ -2567,6 +2679,34 @@
     {
       "linked": false,
       "nationalOnly": false,
+      "permission": "person.chapter.read",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "person.manage",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "person.read",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "person.restricted.read",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
       "permission": "post.approve",
       "role": "sysadmin",
       "scopeLevel": "system"
@@ -2687,6 +2827,13 @@
       "linked": false,
       "nationalOnly": false,
       "permission": "translation.review",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "wave.manage",
       "role": "sysadmin",
       "scopeLevel": "system"
     }

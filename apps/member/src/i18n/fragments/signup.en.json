@@ -28,14 +28,14 @@
       }
     },
     "memberTypes": {
-      "active": "Aged 14 to 21, with a DeM ID.",
+      "active": "Aged 12 to 21, with a DeM ID.",
       "senior": "21 or over, a former active member, with a DeM ID.",
       "advisor": "An adult who advises a chapter, with a DeM ID.",
       "parent": "The parent of a member. You will need your child's DeM ID."
     },
     "fields": {
       "memberType": "I am joining as",
-      "birthDateHint": "Members must be at least 14.",
+      "birthDateHint": "Members must be at least 12.",
       "chapter": "Chapter",
       "childChapter": "Your child's chapter",
       "chapterPlaceholder": "Choose a chapter",
@@ -78,7 +78,7 @@
       "signInWithEmail": "You sign in with your email address."
     },
     "errors": {
-      "tooYoung": "Members must be at least 14 years old.",
+      "tooYoung": "Members must be at least 12 years old.",
       "adultRequired": "Advisors and parents must be at least 18.",
       "demIdRequired": "Enter your DeM ID.",
       "childDemIdRequired": "Enter your child's DeM ID.",

@@ -6,11 +6,14 @@ import { createSupabaseAuditRepository } from './repositories/auditRepository';
 import { createSupabaseAuthRepository } from './repositories/authRepository';
 import { createSupabaseChapterRepository } from './repositories/chapterRepository';
 import { createSupabaseEventRepository } from './repositories/eventRepository';
+import { createSupabaseClaimRepository } from './repositories/claimRepository';
 import { createSupabaseHelpdeskRepository } from './repositories/helpdeskRepository';
 import { createSupabaseInvitationRepository } from './repositories/invitationRepository';
 import { createSupabaseMemberRepository } from './repositories/memberRepository';
+import { createSupabaseMinorRepository } from './repositories/minorRepository';
 import { createSupabaseNotificationRepository } from './repositories/notificationRepository';
 import { createSupabaseOnboardingRepository } from './repositories/onboardingRepository';
+import { createSupabasePersonRepository } from './repositories/personRepository';
 import { createSupabasePostRepository } from './repositories/postRepository';
 import { createSupabaseResourceRepository } from './repositories/resourceRepository';
 import { createSupabaseRoleRepository } from './repositories/roleRepository';
@@ -18,6 +21,7 @@ import { createSupabaseSignupRepository } from './repositories/signupRepository'
 import { createSupabaseSyncRepository } from './repositories/syncRepository';
 import { createSupabaseTranslationRepository } from './repositories/translationRepository';
 import { createSupabaseVerificationRepository } from './repositories/verificationRepository';
+import { createSupabaseWaveRepository } from './repositories/waveRepository';
 import type { SupabaseDeps } from './rpc';
 import { createUrlSigner } from './storage';
 
@@ -36,7 +40,7 @@ export function createDeps(): SupabaseDeps {
   };
 }
 
-/** All 16 repositories on one set of dependencies. */
+/** All 20 repositories on one set of dependencies (the last four are empty until M2d.9). */
 export function createSupabaseRepositories(deps: SupabaseDeps = createDeps()): Repositories {
   return {
     auth: createSupabaseAuthRepository(deps),
@@ -55,5 +59,9 @@ export function createSupabaseRepositories(deps: SupabaseDeps = createDeps()): R
     invitations: createSupabaseInvitationRepository(deps),
     onboarding: createSupabaseOnboardingRepository(deps),
     helpdesk: createSupabaseHelpdeskRepository(deps),
+    people: createSupabasePersonRepository(deps),
+    waves: createSupabaseWaveRepository(deps),
+    claims: createSupabaseClaimRepository(deps),
+    minors: createSupabaseMinorRepository(deps),
   };
 }

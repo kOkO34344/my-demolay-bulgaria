@@ -18,7 +18,8 @@ export default defineConfig({
     environment: 'jsdom',
     globals: false,
     setupFiles: ['./src/test/setup.ts'],
-    include: ['src/**/*.{test,spec}.{ts,tsx}'],
+    // The sysadmin import script (scripts/people-import, M2d.3) keeps its tests next to its code.
+    include: ['src/**/*.{test,spec}.{ts,tsx}', '../../scripts/people-import/**/*.test.ts'],
     // Integration tests need a running stack: `npm run test:integration` (vitest.integration.config.ts).
     exclude: [
       'node_modules',

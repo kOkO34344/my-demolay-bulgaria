@@ -58,13 +58,13 @@ select is((select email_code_hash from public.signup_drafts where id = ((select 
 select is((select consents from public.signup_drafts where id = ((select r ->> 'signupId' from s1))::uuid), '{"privacy":"2026-09","terms":"2026-09"}'::jsonb, 'the signed consent versions are stored (photo declined)');
 
 -- validation
-select is(pg_temp.err(pg_temp.start_sql(pg_temp.pl('{"birthDate":"2012-06-01","email":"a14@example.org","phone":"+359000000912"}'), '10.0.1.2')), 'ok', 'age 14 is accepted');
-select is(pg_temp.err(pg_temp.start_sql(pg_temp.pl('{"birthDate":"2012-06-02","email":"a13@example.org","phone":"+359000000913"}'), '10.0.1.3')), 'PT422:signup.errors.tooYoung', 'age 13 gives PT422 on birthDate');
+select is(pg_temp.err(pg_temp.start_sql(pg_temp.pl('{"birthDate":"2014-06-01","email":"a14@example.org","phone":"+359000000912"}'), '10.0.1.2')), 'ok', 'age 12 is accepted');
+select is(pg_temp.err(pg_temp.start_sql(pg_temp.pl('{"birthDate":"2014-06-02","email":"a13@example.org","phone":"+359000000913"}'), '10.0.1.3')), 'PT422:signup.errors.tooYoung', 'age 11 gives PT422 on birthDate');
 select is(pg_temp.err(pg_temp.start_sql(pg_temp.pl('{"memberType":"advisor","birthDate":"2009-03-03","email":"adv17@example.org","phone":"+359000000914"}'), '10.0.1.4')), 'PT422:signup.errors.adultRequired', 'an advisor of 17 is blocked');
 select is(pg_temp.err(pg_temp.start_sql(pg_temp.pl('{"memberType":"parent","childDemId":"DEM-BG-9003","demId":null,"birthDate":"2009-03-03","email":"par17@example.org","phone":"+359000000915"}'), '10.0.1.5')), 'PT422:signup.errors.adultRequired', 'a parent of 17 is blocked');
 select is(pg_temp.err(pg_temp.start_sql(pg_temp.pl('{"memberType":"active","birthDate":"1990-01-01","email":"old@example.org","phone":"+359000000916"}'), '10.0.1.6')), 'ok', 'an "active" member aged 21 or more is not blocked (the verifier is told)');
 select tests.set_now('2027-06-01T00:00:00Z');
-select is(pg_temp.err(pg_temp.start_sql(pg_temp.pl('{"birthDate":"2012-06-02","email":"a13b@example.org","phone":"+359000000917"}'), '10.0.1.7')), 'ok', 'with the clock a year later the 13-year-old is valid');
+select is(pg_temp.err(pg_temp.start_sql(pg_temp.pl('{"birthDate":"2014-06-02","email":"a13b@example.org","phone":"+359000000917"}'), '10.0.1.7')), 'ok', 'with the clock a year later the 11-year-old is valid');
 select tests.set_now('2026-06-01T00:00:00Z');
 select is(pg_temp.err(pg_temp.start_sql(pg_temp.pl('{"consentVersions":{"privacy":"2026-12","terms":"2026-09","photo":"2026-09"},"email":"stale@example.org","phone":"+359000000918"}'), '10.0.1.8')), 'PT422:signup.errors.consentRequired', 'a stale consent version is refused');
 select is(pg_temp.err(pg_temp.start_sql(pg_temp.pl('{"consents":{"privacy":true,"terms":false,"photo":false},"email":"noterms@example.org","phone":"+359000000919"}'), '10.0.1.9')), 'PT422:signup.errors.consentRequired', 'terms must be accepted');

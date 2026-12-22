@@ -28,14 +28,14 @@
       }
     },
     "memberTypes": {
-      "active": "На възраст от 14 до 21 години, с номер в DeMolay International.",
+      "active": "На възраст от 12 до 21 години, с номер в DeMolay International.",
       "senior": "На 21 или повече години, бивш активен член, с номер в DeMolay International.",
       "advisor": "Пълнолетен съветник на обител, с номер в DeMolay International.",
       "parent": "Родител на член. Ще ви трябва номерът на детето ви в DeMolay International."
     },
     "fields": {
       "memberType": "Присъединявам се като",
-      "birthDateHint": "Членовете трябва да са навършили 14 години.",
+      "birthDateHint": "Членовете трябва да са навършили 12 години.",
       "chapter": "Обител",
       "childChapter": "Обителта на детето ви",
       "chapterPlaceholder": "Изберете обител",
@@ -78,7 +78,7 @@
       "signInWithEmail": "Влизате с имейл адреса си."
     },
     "errors": {
-      "tooYoung": "Членовете трябва да са навършили 14 години.",
+      "tooYoung": "Членовете трябва да са навършили 12 години.",
       "adultRequired": "Съветниците и родителите трябва да са навършили 18 години.",
       "demIdRequired": "Въведете номера си в DeMolay International.",
       "childDemIdRequired": "Въведете номера на детето си в DeMolay International.",

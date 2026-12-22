@@ -61,11 +61,11 @@ describe('SignupPage', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'About you' })).toBeInTheDocument();
   });
 
-  it('refuses members under 14', async () => {
+  it('refuses members under 12', async () => {
     const { user } = renderSignup();
-    await fillDetails(user, { birthDate: bornYearsAgo(12) });
+    await fillDetails(user, { birthDate: bornYearsAgo(11) });
     await user.click(screen.getByRole('button', { name: 'Continue' }));
-    expect(await screen.findByText('Members must be at least 14 years old.')).toBeInTheDocument();
+    expect(await screen.findByText('Members must be at least 12 years old.')).toBeInTheDocument();
   });
 
   it('asks parents for their child’s DeM ID', async () => {

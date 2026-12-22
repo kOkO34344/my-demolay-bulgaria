@@ -27,6 +27,7 @@
     "test:integration": "npm run test:integration -w @demolay-bg/member --",
     "test:e2e:ui": "npm run test:e2e:ui -w @demolay-bg/member",
     "check:bundle": "npm run check:bundle -w @demolay-bg/member",
+    "check:no-real-data": "bash scripts/check-no-real-data.sh",
     "e2e:install": "npm run e2e:install -w @demolay-bg/member",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

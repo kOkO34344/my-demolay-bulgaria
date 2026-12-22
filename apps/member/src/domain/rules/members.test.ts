@@ -17,9 +17,9 @@ describe('membership age rules', () => {
     expect(ageOn(null, NOW)).toBeNull();
   });
 
-  it('requires a date of birth and a minimum age of 14', () => {
-    expect(meetsMinimumAge('2012-10-13', NOW)).toBe(true);
-    expect(meetsMinimumAge('2012-10-14', NOW)).toBe(false);
+  it('requires a date of birth and a minimum age of 12', () => {
+    expect(meetsMinimumAge('2014-10-13', NOW)).toBe(true);
+    expect(meetsMinimumAge('2014-10-14', NOW)).toBe(false);
     expect(meetsMinimumAge(null, NOW)).toBe(false);
   });
 
@@ -44,9 +44,9 @@ describe('membership age rules', () => {
 });
 
 describe('signupAgeProblem', () => {
-  it('blocks anyone under 14, and advisors and parents under 18', () => {
-    expect(signupAgeProblem('active', '2012-10-13', NOW)).toBeNull();
-    expect(signupAgeProblem('active', '2012-10-14', NOW)).toEqual({
+  it('blocks anyone under 12, and advisors and parents under 18', () => {
+    expect(signupAgeProblem('active', '2014-10-13', NOW)).toBeNull();
+    expect(signupAgeProblem('active', '2014-10-14', NOW)).toEqual({
       key: 'signup.errors.tooYoung',
       blocking: true,
     });

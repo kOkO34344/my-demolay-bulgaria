@@ -22,6 +22,7 @@ const NAMESPACES = [
   'admin',
   'integration',
   'helpdeskDb',
+  'peopleDb',
   'messages',
   'events',
   'signup',

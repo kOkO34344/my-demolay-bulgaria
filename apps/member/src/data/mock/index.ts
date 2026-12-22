@@ -9,6 +9,9 @@ import { createMockInvitationRepository } from './repositories/invitationReposit
 import { createMockMemberRepository } from './repositories/memberRepository';
 import { createMockNotificationRepository } from './repositories/notificationRepository';
 import { createMockOnboardingRepository } from './repositories/onboardingRepository';
+import { createMockClaimRepository } from './repositories/claimRepository';
+import { createMockMinorRepository } from './repositories/minorRepository';
+import { createMockPersonRepository } from './repositories/personRepository';
 import { createMockPostRepository } from './repositories/postRepository';
 import { createMockResourceRepository } from './repositories/resourceRepository';
 import { createMockRoleRepository } from './repositories/roleRepository';
@@ -16,6 +19,7 @@ import { createMockSignupRepository } from './repositories/signupRepository';
 import { createMockSyncRepository } from './repositories/syncRepository';
 import { createMockTranslationRepository } from './repositories/translationRepository';
 import { createMockVerificationRepository } from './repositories/verificationRepository';
+import { createMockWaveRepository } from './repositories/waveRepository';
 
 /** All mock repositories backed by the session-scoped store (src/data/store). */
 export function createMockRepositories(): Repositories {
@@ -36,5 +40,9 @@ export function createMockRepositories(): Repositories {
     invitations: createMockInvitationRepository(),
     onboarding: createMockOnboardingRepository(),
     helpdesk: createMockHelpdeskRepository(),
+    people: createMockPersonRepository(),
+    waves: createMockWaveRepository(),
+    claims: createMockClaimRepository(),
+    minors: createMockMinorRepository(),
   };
 }

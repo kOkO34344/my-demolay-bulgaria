@@ -86,11 +86,11 @@ select ok(tests.throws_code('u-national-officer', format('select public.verifica
 select ok(tests.throws_code('u-national-officer', format('select public.verification_decide(%L, ''approve'', '''')', gen_random_uuid()), 'PT404'), 'an unknown id is PT404');
 select ok(tests.throws_code('u-national-officer', format('select public.verification_decide(%L, ''maybe'', '''')', tests.uid('u-s11')), 'PT422'), 'an unknown decision is PT422');
 
--- approve: the 14/13 boundary on the review day
-update public.member_private set birth_date = '2012-06-02' where user_id = tests.uid('u-s11');
-select ok(tests.throws_code('u-national-officer', format('select public.verification_decide(%L, ''approve'', '''')', tests.uid('u-s11')), 'PT422', 'signup.errors.tooYoung'), 'age 13 on the review day: approval refused');
+-- approve: the 12/11 boundary on the review day
+update public.member_private set birth_date = '2014-06-02' where user_id = tests.uid('u-s11');
+select ok(tests.throws_code('u-national-officer', format('select public.verification_decide(%L, ''approve'', '''')', tests.uid('u-s11')), 'PT422', 'signup.errors.tooYoung'), 'age 11 on the review day: approval refused');
 select is((select status from public.members where user_id = tests.uid('u-s11')), 'pending', 'the account stays pending');
-update public.member_private set birth_date = '2012-06-01' where user_id = tests.uid('u-s11');
+update public.member_private set birth_date = '2014-06-01' where user_id = tests.uid('u-s11');
 create temp table ap as select pg_temp.decide('u-national-officer', tests.uid('u-s11'), 'approve', '', '70000000-0000-4000-8000-0000000000aa') as r;
 select is(tests.keys((select r from ap)), array['decision', 'displayName', 'userId'], 'the decision result has the exact keys');
 select is((select status || '/' || dem_id || '/' || joined_at::text from public.members where user_id = tests.uid('u-s11')), 'active/DEM-SEED-1101/2026-06-01', 'the member is active with the claimed DeM ID and a join date');

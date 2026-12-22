@@ -127,7 +127,7 @@ describe('mock signup repository', () => {
     const error = await signup
       .start(
         input({
-          birthDate: bornYearsAgo(13),
+          birthDate: bornYearsAgo(11),
           consents: { privacy: false, terms: true, photo: true },
         }),
       )

@@ -51,6 +51,7 @@ export const ROUTE_ACCESS: Record<RouteId, RouteAccessRule> = {
   notifications: { allOf: ['notification.read'] },
   profile: AUTHENTICATED,
   onboarding: AUTHENTICATED,
+  welcome: AUTHENTICATED,
   more: AUTHENTICATED,
   helpdesk: { allOf: ['helpdesk.create'] },
   helpdeskQueue: { allOf: ['helpdesk.answer'] },
@@ -78,6 +79,8 @@ export const ROUTE_ACCESS: Record<RouteId, RouteAccessRule> = {
       'adminTranslations',
       'adminAudit',
       'adminSync',
+      'adminPeople',
+      'adminWaves',
     ],
   },
   adminMembers: { allOf: ['system.manage', 'member.access.manage'] },
@@ -90,6 +93,8 @@ export const ROUTE_ACCESS: Record<RouteId, RouteAccessRule> = {
   adminTranslations: { anyOf: ['translation.create', 'translation.review'], atNational: true },
   adminAudit: { allOf: ['system.manage', 'audit.read.national'] },
   adminSync: { allOf: ['integration.read'] },
+  adminPeople: { allOf: ['person.read'] },
+  adminWaves: { allOf: ['wave.manage'] },
 };
 
 /** Route-level check (object-level checks still happen inside pages via policy helpers). */
@@ -268,6 +273,8 @@ export const ADMIN_TABS: AdminTab[] = [
   { section: 'translations', routeId: 'adminTranslations', labelKey: 'nav.admin.translations' },
   { section: 'audit', routeId: 'adminAudit', labelKey: 'nav.admin.audit' },
   { section: 'sync', routeId: 'adminSync', labelKey: 'nav.admin.sync' },
+  { section: 'people', routeId: 'adminPeople', labelKey: 'nav.admin.people' },
+  { section: 'waves', routeId: 'adminWaves', labelKey: 'nav.admin.waves' },
 ];
 
 export function visibleAdminTabs(subject: Subject | null | undefined, now?: Date): AdminTab[] {

@@ -1,5 +1,6 @@
 import { LinkIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 
 import { EmptyState } from '@/components/common/EmptyState';
@@ -15,14 +16,26 @@ import { SignupFlow } from '../components/SignupFlow';
 /**
  * Signup from an invitation link (/invite/:token). A link that is unknown, used, revoked or
  * expired gets one explanation, with a way to sign up normally instead.
+ *
+ * Token hygiene: the token is a credential in a URL. It is read from the route once into state,
+ * the preview is requested with it, and then the address is replaced with the token-free signup
+ * route, so the token is not left in the address bar or the history. A reload therefore needs the
+ * link from the email again, which the page says. The token is never put in a query key (the hook
+ * hashes it), a toast, a log or an error.
  */
 export default function InvitationSignupPage() {
   const { t } = useTranslation();
-  const { token = '' } = useParams();
+  const { token: routeToken = '' } = useParams();
+  const [token] = useState(routeToken);
   const preview = useInvitationPreview(token);
   useDocumentTitleOverride(t('invitations.accept.title'));
 
-  if (preview.data) return <SignupFlow invitation={preview.data} />;
+  const settled = preview.isSuccess || preview.isError;
+  useEffect(() => {
+    if (settled) window.history.replaceState(window.history.state, '', paths.signup());
+  }, [settled]);
+
+  if (preview.data) return <SignupFlow invitation={preview.data} invitationToken={token} />;
 
   return (
     <AuthLayout>

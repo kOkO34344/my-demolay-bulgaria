@@ -1,16 +1,48 @@
-import { NotImplementedError } from '@/data/errors';
-import type { VerificationRepository } from '@/data/repositories';
+import { verificationDecisionSchema, verificationListSchema } from '@db/contracts/accounts';
 
-import type { SupabaseDeps } from '../rpc';
+import { NotFoundError } from '@/data/errors';
+import type { VerificationRepository } from '@/data/repositories';
+import type { VerificationRequestView } from '@/domain';
+
+import { isUuid } from '../dto';
+import { callRpc, type SupabaseDeps } from '../rpc';
 
 /**
- * Supabase implementation of `VerificationRepository`. Every method rejects with `NotImplementedError`
- * until the item that owns this domain replaces its stub (docs/milestones/M4a.md); `withTypedErrors`
- * turns the rejection into an `AppError`.
+ * Supabase implementation of `VerificationRepository` (M4a.11). `verification_list` is audited by
+ * SQL on every call (it shows email, phone and birth date), so the hook does not refetch it on
+ * window focus. A parent's child check is `{ found, inVerifierScope }`: the child's name and
+ * chapter arrive only inside the verifier's scope (row S5).
  */
-export function createSupabaseVerificationRepository(_deps: SupabaseDeps): VerificationRepository {
+export function createSupabaseVerificationRepository(deps: SupabaseDeps): VerificationRepository {
   return {
-    list: () => Promise.reject(new NotImplementedError('verifications.list')),
-    decide: () => Promise.reject(new NotImplementedError('verifications.decide')),
+    async list() {
+      const rows = await callRpc(
+        deps,
+        'verification_list',
+        {},
+        { contract: verificationListSchema },
+      );
+      // Every person reference in the rows (inviter, DeM ID holder, child) gets a signed avatar.
+      return deps.signer.signPersonRefs(rows as unknown as VerificationRequestView[]);
+    },
+
+    async decide(input) {
+      if (!isUuid(input.userId)) throw new NotFoundError('member', input.userId);
+      const dto = await callRpc(
+        deps,
+        'verification_decide',
+        {
+          p_user_id: input.userId,
+          p_decision: input.decision,
+          p_reason: input.decision === 'reject' ? input.reason.trim() : '',
+        },
+        {
+          audited: true,
+          entity: { type: 'member', id: input.userId },
+          contract: verificationDecisionSchema,
+        },
+      );
+      return dto;
+    },
   };
 }

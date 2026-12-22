@@ -53,21 +53,29 @@ function useCheckLines(request: VerificationRequestView): CheckLine[] {
       : { id: 'age', tone: 'ok', text: t('verification.checks.ageOk', { age: checks.age }) },
   ];
   if (request.memberType === 'parent') {
-    lines.push(
-      checks.child
-        ? {
-            id: 'child',
-            tone: checks.child.chapterId === request.chapterId ? 'ok' : 'attention',
-            text:
-              checks.child.chapterId === request.chapterId
-                ? t('verification.checks.childFound', { name: text(checks.child.displayName) })
-                : t('verification.checks.childOtherChapter', {
-                    name: text(checks.child.displayName),
-                    chapter: chapterName(checks.child.chapterId) ?? '',
-                  }),
-          }
-        : { id: 'child', tone: 'attention', text: t('verification.checks.childNotFound') },
-    );
+    const child = checks.child;
+    if (!child?.found) {
+      lines.push({ id: 'child', tone: 'attention', text: t('verification.checks.childNotFound') });
+    } else if (!child.inVerifierScope) {
+      lines.push({
+        id: 'child',
+        tone: 'attention',
+        text: t('verification.checks.childOutOfScope'),
+      });
+    } else {
+      const sameChapter = child.chapterId === request.chapterId;
+      const name = child.personRef ? text(child.personRef.displayName) : '';
+      lines.push({
+        id: 'child',
+        tone: sameChapter ? 'ok' : 'attention',
+        text: sameChapter
+          ? t('verification.checks.childFound', { name })
+          : t('verification.checks.childOtherChapter', {
+              name,
+              chapter: chapterName(child.chapterId ?? '') ?? '',
+            }),
+      });
+    }
   } else {
     lines.push(
       checks.demIdHolder
@@ -184,7 +192,7 @@ function ReviewDrawer({
   const lines = useCheckLines(request);
   const name = text(request.displayName);
   const isParent = request.memberType === 'parent';
-  const canApprove = !isParent || request.checks.child !== null;
+  const canApprove = !isParent || request.checks.child?.inVerifierScope === true;
 
   const approve = () =>
     decide.mutateAsync({ userId: request.userId, decision: 'approve', reason: '' }).then(() => {
@@ -231,7 +239,9 @@ function ReviewDrawer({
             description={
               isParent
                 ? t('verification.approve.descriptionParent', {
-                    child: request.checks.child ? text(request.checks.child.displayName) : '',
+                    child: request.checks.child?.personRef
+                      ? text(request.checks.child.personRef.displayName)
+                      : '',
                   })
                 : t('verification.approve.description', { demId: request.claimedDemId ?? '' })
             }
@@ -286,22 +296,26 @@ function ReviewDrawer({
               {
                 id: 'email',
                 label: t('common.labels.email'),
-                value: (
+                value: request.email ? (
                   <VerifiedLine icon={MailCheckIcon}>
                     {request.email}
-                    <span className="sr-only"> ({t('verification.confirmed')})</span>
+                    {request.emailVerifiedAt ? (
+                      <span className="sr-only"> ({t('verification.confirmed')})</span>
+                    ) : null}
                   </VerifiedLine>
-                ),
+                ) : null,
               },
               {
                 id: 'phone',
                 label: t('common.labels.phone'),
-                value: (
+                value: request.phone ? (
                   <VerifiedLine icon={PhoneIcon}>
                     {request.phone}
-                    <span className="sr-only"> ({t('verification.confirmed')})</span>
+                    {request.phoneVerifiedAt ? (
+                      <span className="sr-only"> ({t('verification.confirmed')})</span>
+                    ) : null}
                   </VerifiedLine>
-                ),
+                ) : null,
               },
               {
                 id: 'invitedBy',

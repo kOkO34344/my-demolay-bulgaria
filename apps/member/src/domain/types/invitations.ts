@@ -3,9 +3,9 @@ import type { ID, ISODateTime, LocalizedText, PersonRef } from './common';
 
 /**
  * Invitation by an administrator or officer — the second route in (docs/BRIEF.md › Login,
- * docs/ROADMAP.md §4 "Invite friends"). The invitee finishes the normal signup with the invited
- * details filled in; following the emailed link stands in for the email code, the phone is still
- * confirmed by SMS. When the inviter may approve accounts (account.verify) the account opens at
+ * docs/ROADMAP.md §4 "Invite friends"). The invitee finishes the normal signup; the member type,
+ * email and chapter come from the invitation. Both the email code and the SMS code are still
+ * required. When the inviter may approve accounts (account.verify) the account opens at
  * once, otherwise it joins the verification queue like any signup.
  */
 
@@ -39,12 +39,14 @@ export interface Invitation {
 }
 
 /** Staff view of an invitation (the token is only returned to the inviter's scope). */
-export interface InvitationView extends Omit<Invitation, 'status'> {
+export interface InvitationView extends Omit<Invitation, 'status' | 'token'> {
   status: InvitationStatus;
   inviter: PersonRef;
   chapterName: LocalizedText | null;
-  /** In-app path of the link to share (the prototype sends no email). */
-  link: string;
+  /** Only in the result of `create` and `resend`: the database keeps a hash, never the token. */
+  token?: string;
+  /** In-app path of the link to share; only in the result of `create` and `resend`. */
+  link?: string;
 }
 
 export interface InvitationInput {
@@ -57,18 +59,17 @@ export interface InvitationInput {
   childDemId: string | null;
 }
 
-/** What the person following the link sees before signing up. */
+/**
+ * What the person following the link sees before signing up (logic bug 8: nothing about the
+ * invitee beyond a masked email address). Type, chapter and email come from the invitation at
+ * signup, never from what is typed.
+ */
 export interface InvitationPreview {
-  token: string;
-  email: string;
-  firstName: string;
-  lastName: string;
-  memberType: MemberType;
-  chapterId: ID;
+  valid: true;
   chapterName: LocalizedText;
-  demId: string | null;
-  childDemId: string | null;
+  memberType: MemberType;
   inviterName: LocalizedText;
-  preApproved: boolean;
   expiresAt: ISODateTime;
+  /** The invited address with its local part hidden, e.g. `a***@example.org`. */
+  emailHint: string;
 }

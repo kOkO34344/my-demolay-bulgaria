@@ -20,9 +20,28 @@ describe('InvitationsPage', () => {
     const card = heading.closest('article') as HTMLElement;
     expect(within(card).getByText('Pending')).toBeInTheDocument();
     expect(within(card).getByText(/Invited by Viktor Stoyanov/)).toBeInTheDocument();
+    // The list never carries a link: the database keeps only a hash of the token (row S4).
+    expect(within(card).queryByRole('button', { name: /Copy link/ })).not.toBeInTheDocument();
     expect(
-      within(card).getByRole('button', { name: 'Copy link for Stoyan Marinov' }),
+      within(card).getByRole('button', { name: 'Send again: invitation for Stoyan Marinov' }),
     ).toBeInTheDocument();
+  });
+
+  it('sends a new link and shows it once, with the warning about the old one', async () => {
+    const { user } = renderPage();
+    await screen.findByRole('heading', { level: 2, name: 'Stoyan Marinov' });
+    const before = db.get('invitations', 'inv-demo-1')?.token;
+    await user.click(
+      screen.getByRole('button', { name: 'Send again: invitation for Stoyan Marinov' }),
+    );
+    const confirm = await screen.findByRole('alertdialog');
+    expect(within(confirm).getByText(/old link stops working/)).toBeInTheDocument();
+    await user.click(within(confirm).getByRole('button', { name: 'Send again' }));
+    const ready = await screen.findByRole('dialog', { name: 'New link ready' });
+    const after = db.get('invitations', 'inv-demo-1')?.token;
+    expect(after).not.toBe(before);
+    expect(within(ready).getByText(new RegExp(`/invite/${after}$`))).toBeInTheDocument();
+    expect(within(ready).getByRole('button', { name: 'Copy link' })).toBeInTheDocument();
   });
 
   it('creates an invitation and shows the link to share', async () => {

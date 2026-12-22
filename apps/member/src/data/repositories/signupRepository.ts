@@ -24,14 +24,16 @@ export interface SignupRepository {
 
   /**
    * POST /api/v1/signup/{signup_id}/resend — new codes; the old ones stop working.
-   * @throws NotFoundError when the signup expired or was discarded.
+   * @throws NotFoundError when the signup expired or was discarded,
+   *   ConflictError('accounts.errors.rateLimited') within 60 seconds of the last send or after three resends.
    */
   resend(signupId: ID): Promise<SignupTicket>;
 
   /**
    * POST /api/v1/signup/{signup_id}/verify — creates the pending account when both codes match.
    * @throws ValidationError({ emailCode | phoneCode: 'signup.errors.wrongCode' }),
-   *   NotFoundError when expired or discarded after too many wrong attempts.
+   *   ValidationError({}, 'signup.errors.tooManyAttempts') after the fifth wrong attempt (the draft is
+   *   deleted), NotFoundError when it expired.
    */
   verify(input: SignupVerifyInput): Promise<SignupResult>;
 }

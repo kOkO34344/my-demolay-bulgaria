@@ -169,7 +169,11 @@ export function AdminMembersList() {
       id: 'joined',
       header: t('adminLists.members.table.joined'),
       sortValue: (row) => row.joinedAt,
-      cell: (row) => <DateTime value={`${row.joinedAt}T12:00:00.000Z`} format="date" />,
+      // A pending account has not joined yet: SQL leaves `joined_at` empty until it is approved.
+      cell: (row) =>
+        (row.joinedAt as string | null) ? (
+          <DateTime value={`${row.joinedAt}T12:00:00.000Z`} format="date" />
+        ) : null,
     },
   ];
 

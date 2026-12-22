@@ -40,14 +40,18 @@ import { notifyUsers } from '../services/notify';
  *     one "texted" (returned for on-screen display — nothing is sent).
  *  2. verify: both codes must match within 30 minutes and 5 attempts. The account is then created
  *     as `pending` with the consents recorded (version + time), and verifiers are notified.
- * From an invitation link the email code is skipped (the link proved the address); when the
- * inviter may approve accounts the new account opens at once.
+ * From an invitation link both codes are still required (the email code is never skipped); the
+ * invitation decides the member type, email and chapter, and when the inviter may approve accounts
+ * the new account opens at once.
  * An email that already has an account gets the same answers and no second account, so the flow
  * never reveals who is registered (production would email that owner instead).
  */
 
 export const SIGNUP_CODE_TTL_MINUTES = 30;
 export const MAX_SIGNUP_ATTEMPTS = 5;
+/** Seconds between two sends of the codes, and the most resends one signup gets (row S7). */
+export const SIGNUP_RESEND_COOLDOWN_SECONDS = 60;
+export const MAX_SIGNUP_RESENDS = 3;
 
 const sameText = (value: string): LocalizedText => ({ en: value, bg: value });
 
@@ -57,18 +61,20 @@ function ticketFor(signupId: ID, draft: SignupDraftRecord): SignupTicket {
     email: draft.input.email,
     phone: draft.input.phone,
     delivery: 'simulated',
-    simulatedEmailCode: draft.emailCode,
+    simulatedEmailCode: draft.emailCode ?? undefined,
     simulatedPhoneCode: draft.phoneCode,
     expiresAt: draft.expiresAt,
   };
 }
 
-function freshCodes(
-  withEmailCode: boolean,
-): Pick<SignupDraftRecord, 'emailCode' | 'phoneCode' | 'expiresAt'> {
+function freshCodes(): Pick<
+  SignupDraftRecord,
+  'emailCode' | 'phoneCode' | 'expiresAt' | 'lastSentAt'
+> {
   return {
-    emailCode: withEmailCode ? oneTimeCode() : null,
+    emailCode: oneTimeCode(),
     phoneCode: oneTimeCode(),
+    lastSentAt: clock.nowIso(),
     expiresAt: new Date(clock.now().getTime() + SIGNUP_CODE_TTL_MINUTES * 60_000).toISOString(),
   };
 }
@@ -148,6 +154,7 @@ function createAccount(
     bio: null,
     notificationPreferences: defaultNotificationPreferences(),
     privacy: { showInDirectory: input.memberType !== 'parent', allowMessages: true },
+    language: input.language ?? 'bg',
     private: {
       email: input.email,
       phone: input.phone,
@@ -250,17 +257,26 @@ function acceptInvitation(invitation: Invitation, userId: ID, name: LocalizedTex
   });
 }
 
-/** The invitation a signup claims, checked against what was submitted. */
-function invitationFor(input: SignupInput): Invitation | undefined {
-  if (!input.invitationToken) return undefined;
+/**
+ * The input as the server sees it. From an invitation, the member type, email and chapter come
+ * from the invitation row, and the DeM IDs only from a pre-approved row, never from what was typed
+ * (logic bug 1, row S3). An unknown, used, revoked or expired link is refused.
+ */
+function applyInvitation(input: SignupInput): { input: SignupInput; invitation?: Invitation } {
+  if (!input.invitationToken) return { input };
   const invitation = liveInvitation(input.invitationToken);
   if (!invitation) throw new ValidationError({}, 'invitations.errors.invalidLink');
-  const errors: Record<string, string> = {};
-  if (input.email !== invitation.email) errors.email = 'invitations.errors.emailMismatch';
-  if (input.memberType !== invitation.memberType) errors.memberType = 'invitations.errors.fixed';
-  if (input.chapterId !== invitation.chapterId) errors.chapterId = 'invitations.errors.fixed';
-  if (Object.keys(errors).length > 0) throw new ValidationError(errors);
-  return invitation;
+  return {
+    invitation,
+    input: {
+      ...input,
+      memberType: invitation.memberType,
+      email: invitation.email,
+      chapterId: invitation.chapterId,
+      demId: invitation.preApproved ? invitation.demId : input.demId,
+      childDemId: invitation.preApproved ? invitation.childDemId : input.childDemId,
+    },
+  };
 }
 
 export function createMockSignupRepository(): SignupRepository {
@@ -276,7 +292,11 @@ export function createMockSignupRepository(): SignupRepository {
 
     start: (input) =>
       mockCall((): SignupTicket => {
-        const data = validateInput(signupSchema, input);
+        const { input: effective } = applyInvitation({
+          ...input,
+          invitationToken: input.invitationToken || null,
+        });
+        const data = validateInput(signupSchema, effective);
         const chapter = db.get('chapters', data.chapterId);
         if (!chapter || chapter.status !== 'active') {
           throw new ValidationError({ chapterId: 'messages.validation.unknownChapter' });
@@ -286,13 +306,14 @@ export function createMockSignupRepository(): SignupRepository {
           demId: data.memberType === 'parent' ? null : data.demId,
           childDemId: data.memberType === 'parent' ? data.childDemId : null,
           invitationToken: data.invitationToken || null,
+          language: effective.language === 'en' ? 'en' : 'bg',
         };
-        const invitation = invitationFor(normalized);
         const signupId = createId('signup');
         const draft: SignupDraftRecord = {
           input: normalized,
           failedAttempts: 0,
-          ...freshCodes(!invitation),
+          resendCount: 0,
+          ...freshCodes(),
         };
         saveDraft(signupId, draft);
         return ticketFor(signupId, draft);
@@ -301,10 +322,18 @@ export function createMockSignupRepository(): SignupRepository {
     resend: (signupId) =>
       mockCall((): SignupTicket => {
         const current = liveDraft(signupId);
-        const draft = {
+        const sentAt = Date.parse(current.lastSentAt ?? '') || 0;
+        if (
+          (current.resendCount ?? 0) >= MAX_SIGNUP_RESENDS ||
+          clock.now().getTime() - sentAt < SIGNUP_RESEND_COOLDOWN_SECONDS * 1000
+        ) {
+          throw new ConflictError('accounts.errors.rateLimited');
+        }
+        const draft: SignupDraftRecord = {
           ...current,
-          ...freshCodes(current.emailCode !== null),
+          ...freshCodes(),
           failedAttempts: 0,
+          resendCount: (current.resendCount ?? 0) + 1,
         };
         saveDraft(signupId, draft);
         return ticketFor(signupId, draft);
@@ -334,7 +363,7 @@ export function createMockSignupRepository(): SignupRepository {
           return { status: 'pending_verification', username: draft.input.email };
         }
         // The invitation may have been revoked or used while the codes were open.
-        const invitation = draft.input.invitationToken ? invitationFor(draft.input) : undefined;
+        const { invitation } = applyInvitation(draft.input);
         const status = createAccount(draft.input, invitation);
         return { status, username: draft.input.email };
       }),

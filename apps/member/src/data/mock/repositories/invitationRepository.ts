@@ -39,13 +39,18 @@ function linkToken(): string {
   return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-function toView(invitation: Invitation): InvitationView {
+/**
+ * The staff view. `token` and `link` exist only in the result of `create` and `resend` (the
+ * database keeps a hash, never the token; row S4), never in the list.
+ */
+function toView(invitation: Invitation, withLink = false): InvitationView {
+  const { token, ...rest } = invitation;
   return {
-    ...invitation,
+    ...rest,
     status: invitationStatus(invitation),
     inviter: personRef(invitation.invitedBy),
     chapterName: db.get('chapters', invitation.chapterId)?.name ?? null,
-    link: paths.invite(invitation.token),
+    ...(withLink ? { token, link: paths.invite(token) } : {}),
   };
 }
 
@@ -71,7 +76,7 @@ export function createMockInvitationRepository(): InvitationRepository {
         return db
           .find('invitations', (i) => canInvite(subject, i.chapterId))
           .sort(byNewest((i) => i.createdAt))
-          .map(toView);
+          .map((i) => toView(i));
       }),
 
     create: (input) =>
@@ -106,7 +111,9 @@ export function createMockInvitationRepository(): InvitationRepository {
           demId: data.memberType === 'parent' ? null : data.demId,
           childDemId: data.memberType === 'parent' ? data.childDemId : null,
           invitedBy: subject.userId,
-          preApproved: invitationIsPreApproved(subject, data.chapterId),
+          preApproved:
+            invitationIsPreApproved(subject, data.chapterId) &&
+            (data.memberType === 'parent' ? !!data.childDemId : !!data.demId),
           createdAt: now.toISOString(),
           expiresAt: new Date(now.getTime() + INVITATION_TTL_DAYS * 86_400_000).toISOString(),
           status: 'pending',
@@ -128,7 +135,7 @@ export function createMockInvitationRepository(): InvitationRepository {
             metadata: { memberType: invitation.memberType, preApproved: invitation.preApproved },
           });
         });
-        return toView(invitation);
+        return toView(invitation, true);
       }),
 
     revoke: (invitationId: ID) =>
@@ -161,24 +168,52 @@ export function createMockInvitationRepository(): InvitationRepository {
         return toView(revoked);
       }),
 
+    resend: (invitationId: ID) =>
+      mockCall((): InvitationView => {
+        const subject = requireSubject();
+        const invitation = db.get('invitations', invitationId);
+        if (!invitation || !canInvite(subject, invitation.chapterId)) {
+          throw new NotFoundError('invitation', invitationId);
+        }
+        if (invitation.status !== 'pending') {
+          throw new ConflictError('invitations.errors.notPending');
+        }
+        // A new link replaces the old one, and the invitation is valid for another 14 days.
+        const renewed: Invitation = {
+          ...invitation,
+          token: linkToken(),
+          expiresAt: new Date(
+            clock.now().getTime() + INVITATION_TTL_DAYS * 86_400_000,
+          ).toISOString(),
+        };
+        db.transaction(() => {
+          db.upsert('invitations', renewed);
+          appendAudit(subject, {
+            action: 'invitation.resent',
+            entityType: 'invitation',
+            entityId: invitation.id,
+            chapterId: invitation.chapterId,
+            summary: msg('accounts.audit.invitationResent'),
+            metadata: { memberType: invitation.memberType },
+          });
+        });
+        return toView(renewed, true);
+      }),
+
     preview: (token) =>
       mockCall((): InvitationPreview => {
         const invitation = liveInvitation(token);
         const chapter = invitation ? db.get('chapters', invitation.chapterId) : undefined;
         if (!invitation || !chapter) throw new NotFoundError('invitation', token);
+        // Six fields and nothing about the invitee but a masked email address (logic bug 8, row S2).
+        const [local = '', domain = ''] = invitation.email.split('@');
         return {
-          token: invitation.token,
-          email: invitation.email,
-          firstName: invitation.firstName,
-          lastName: invitation.lastName,
-          memberType: invitation.memberType,
-          chapterId: invitation.chapterId,
+          valid: true,
           chapterName: chapter.name,
-          demId: invitation.demId,
-          childDemId: invitation.childDemId,
+          memberType: invitation.memberType,
           inviterName: displayNameOf(invitation.invitedBy),
-          preApproved: invitation.preApproved,
           expiresAt: invitation.expiresAt,
+          emailHint: `${local.slice(0, 1)}***@${domain}`,
         };
       }),
   };

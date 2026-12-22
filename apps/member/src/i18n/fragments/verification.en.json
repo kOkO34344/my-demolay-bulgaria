@@ -31,14 +31,15 @@
       "demIdInUse": "This DeM ID already belongs to {{name}}.",
       "childFound": "Child found: {{name}}, same chapter.",
       "childOtherChapter": "Child found: {{name}}, but in {{chapter}}.",
-      "childNotFound": "No member has this child's DeM ID."
+      "childNotFound": "No member has this child's DeM ID.",
+      "childOutOfScope": "A member holds this child's DeM ID, but in a chapter outside your scope. A verifier for that chapter has to approve this parent."
     },
     "approve": {
       "action": "Approve",
       "title": "Approve {{name}}?",
       "description": "The account opens and DeM ID {{demId}} is recorded. The member is notified.",
       "descriptionParent": "The account opens and is linked to {{child}}. The parent is notified.",
-      "needsChild": "A parent can be approved once their child's DeM ID matches a member.",
+      "needsChild": "A parent can be approved once their child's DeM ID matches a member in your scope.",
       "done": "{{name}} approved."
     },
     "reject": {

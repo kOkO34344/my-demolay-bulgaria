@@ -2,7 +2,7 @@
 -- service_wave_claim_batch (skips claimed and already invited people, caps at 100, rotates a token on reminder, refuses a
 -- fourth reminder and a reminder within 7 days, returns a token once, keeps one pending invitation per person).
 begin;
-select plan(66);
+select plan(68);
 select tests.set_now('2026-12-22 09:00:00+00');
 
 create function pg_temp.err(p text, q text) returns text language plpgsql as $$
@@ -26,7 +26,7 @@ create function pg_temp.person(k text, over jsonb default '{}') returns uuid lan
 begin
   insert into public.person_records (id, import_key, first_name_en, last_name_en, member_type, chapter_id, source, dem_id, email, birth_date, rollout_wave, is_fictional)
   values (tests.uid(k), k, 'Wave', k, coalesce(over ->> 'memberType', 'active'), coalesce((over ->> 'chapter')::uuid, 'c0a00000-0000-4000-8000-000000000001'), 'manual',
-          case when over ? 'noDem' then null else 'DEM-W-' || k end,
+          case when over ? 'noDem' then null else 'W-' || left(k, 14) end,
           case when over ? 'noEmail' then null else k || '@example.org' end,
           coalesce((over ->> 'birth')::date, '2001-03-03'), coalesce((over ->> 'wave')::smallint, 2::smallint), true);
   return tests.uid(k);
@@ -53,7 +53,7 @@ values (tests.uid('claimed'), 'claimed-w', 'Wave', 'Вълна', 'Claimed', 'Cla
 insert into public.member_private (user_id, email, phone, birth_date) values (tests.uid('claimed'), 'claimed-w@example.org', '+359000000810', '2001-03-03');
 update public.person_records set claimed_user_id = tests.uid('claimed'), claimed_at = now() where id = tests.uid('claimed');
 insert into public.invitations (token_hash, email, first_name, last_name, member_type, chapter_id, invited_by, inviter_name, expires_at, kind, person_id, dem_id, pre_approved)
-values (sha256('prior'::bytea), 'already-invited@example.org', 'Wave', 'Invited', 'active', 'c0a00000-0000-4000-8000-000000000001', tests.uid('u-admin'), 'Admin', now() + interval '20 days', 'claim', tests.uid('already-invited'), 'DEM-W-already-invited', true);
+values (sha256('prior'::bytea), 'already-invited@example.org', 'Wave', 'Invited', 'active', 'c0a00000-0000-4000-8000-000000000001', tests.uid('u-admin'), '{"en":"Admin","bg":"Админ"}'::jsonb, now() + interval '20 days', 'claim', tests.uid('already-invited'), 'DEM-W-already-invited', true);
 
 create temp table audit_mark as select coalesce(max(seq), 0) as seq from public.audit_log;
 create function pg_temp.audit_since(a text) returns int language sql as $$
@@ -90,7 +90,7 @@ select is((select r ->> 'alreadyInvited' from prev), '1', 'one is already invite
 select is((select r ->> 'alreadyClaimed' from prev), '1', 'one has claimed');
 select is((select r ->> 'minorsAmongEligible' from prev), '1', 'one eligible person is a minor');
 select is((select r -> 'perChapter' -> 0 ->> 'eligible' from prev), '2', 'per chapter counts follow');
-select is((select (r::text ~* '(example.org|DEM-W|Wave)') from prev), false, 'the preview names nobody');
+select is((select (r::text ~ '(example\.org|"W-|"Wave")') from prev), false, 'the preview names nobody');
 select is(pg_temp.err('u-admin', 'select public.wave_preview(9::smallint)'), 'PT404|dbCore.errors.notFound', 'an unknown wave is not found');
 select is(pg_temp.audit_since('wave.opened') + pg_temp.audit_since('wave.reminded'), 0, 'previews write nothing');
 
@@ -103,7 +103,7 @@ select is((select count(*)::int from public.invitations i join b1 on true, jsonb
 select is((select count(*)::int from public.invitations i join b1 on true, jsonb_array_elements(b1.r) x where i.token_hash::text like '%' || encode(convert_to(x ->> 'token', 'utf8'), 'hex') || '%'), 0, 'no raw token is stored');
 select is((select i.kind || '/' || i.pre_approved::text || '/' || i.status from public.invitations i where i.person_id = tests.uid('ok-adult') and i.status = 'pending'), 'claim/true/pending', 'the adult''s invitation is a pre-approved claim');
 select is((select i.kind || '/' || i.pre_approved::text from public.invitations i where i.person_id = tests.uid('ok-minor')), 'claim/false', 'the minor''s invitation is not pre-approved');
-select is((select i.expires_at from public.invitations i where i.person_id = tests.uid('ok-adult') and i.status = 'pending'), now() + interval '30 days', 'it expires in 30 days');
+select is((select i.expires_at from public.invitations i where i.person_id = tests.uid('ok-adult') and i.status = 'pending'), internal.now() + interval '30 days', 'it expires in 30 days');
 select is((select i.invited_by from public.invitations i where i.person_id = tests.uid('ok-adult')), tests.uid('u-admin'), 'invited by the actor');
 select is((select claim_send_count::text || '/' || (claim_sent_at is not null)::text from public.person_records where id = tests.uid('ok-adult')), '1/true', 'the record counts one send');
 select is((select status from public.rollout_waves where wave = 2), 'open', 'the wave is open');
@@ -112,7 +112,7 @@ select is((select metadata from public.audit_log l where l.seq > (select seq fro
 select is(jsonb_array_length(pg_temp.run(2)), 0, 'a second call sends nothing: people are already invited, claimed or not eligible');
 select is((select count(*)::int from public.invitations where person_id in (select id from public.person_records where rollout_wave = 2) and status = 'pending' and kind = 'claim'), 3, 'one pending claim invitation per person');
 select throws_ok(format($$ insert into public.invitations (token_hash, email, first_name, last_name, member_type, chapter_id, invited_by, inviter_name, expires_at, kind, person_id)
-  values (sha256('x2'::bytea), 'other@example.org', 'W', 'W', 'active', 'c0a00000-0000-4000-8000-000000000001', %L, 'A', now() + interval '1 day', 'claim', %L) $$,
+  values (sha256('x2'::bytea), 'other@example.org', 'W', 'W', 'active', 'c0a00000-0000-4000-8000-000000000001', %L, '{"en":"A","bg":"А"}'::jsonb, now() + interval '1 day', 'claim', %L) $$,
   tests.uid('u-admin'), tests.uid('ok-adult')), '23505', null, 'a second pending claim invitation for one person is refused by the index');
 select is(pg_temp.err('service', pg_temp.batch(2, '{}', 'u-officer')), 'PT403|dbCore.errors.forbidden', 'a non-sysadmin actor is refused');
 select is(pg_temp.err('service', pg_temp.batch(2, '{"personIds":["a","b"]}')), 'PT422|dbCore.errors.invalidInput', 'a malformed person id is refused');

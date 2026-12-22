@@ -7,7 +7,7 @@ select tests.set_now('2026-06-01T00:00:00Z');
 create function pg_temp.pl(over jsonb default '{}') returns jsonb language sql as $$
   select jsonb_build_object('memberType', 'active', 'firstName', 'Enum', 'lastName', 'Test', 'birthDate', '2009-03-03',
     'chapterId', 'c0a00000-0000-4000-8000-000000000001', 'demId', 'DEM-E-0001', 'email', 'enum.new@example.org', 'phone', '+359000000971',
-    'password', 'Str0ng!Passw0rd', 'consents', jsonb_build_object('privacy', true, 'terms', true, 'photo', false),
+    'password', 'Str0ng!Passw0rd', 'consents', jsonb_build_object('privacy', true, 'terms', true, 'photo', true),
     'consentVersions', jsonb_build_object('privacy', '2026-09', 'terms', '2026-09', 'photo', '2026-09')) || over
 $$;
 create function pg_temp.start_as(pl jsonb, ip text) returns jsonb language sql as $$

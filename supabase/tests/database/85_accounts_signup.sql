@@ -7,7 +7,7 @@ select tests.set_now('2026-06-01T00:00:00Z');
 create function pg_temp.pl(over jsonb default '{}') returns jsonb language sql as $$
   select jsonb_build_object('memberType', 'active', 'firstName', 'Test', 'lastName', 'Applicant', 'birthDate', '2009-03-03',
     'chapterId', 'c0a00000-0000-4000-8000-000000000001', 'demId', 'DEM-T-0001', 'email', 'applicant@example.org', 'phone', '+359000000911',
-    'password', 'Str0ng!Passw0rd', 'consents', jsonb_build_object('privacy', true, 'terms', true, 'photo', false),
+    'password', 'Str0ng!Passw0rd', 'consents', jsonb_build_object('privacy', true, 'terms', true, 'photo', true),
     'consentVersions', jsonb_build_object('privacy', '2026-09', 'terms', '2026-09', 'photo', '2026-09')) || over
 $$;
 create function pg_temp.start_sql(pl jsonb, ip text default '10.0.0.1') returns text language sql as $$
@@ -55,7 +55,7 @@ select is((select r ->> 'expiresAt' from s1), '2026-06-01T00:30:00.000Z', 'the d
 select is((select left(password_hash, 4) from public.signup_drafts where id = ((select r ->> 'signupId' from s1))::uuid), '$2a$', 'the password is stored as a bcrypt hash');
 select is((select count(*)::int from public.signup_drafts d where d::text like '%Str0ng!Passw0rd%'), 0, 'no plaintext password anywhere in the draft table text');
 select is((select email_code_hash from public.signup_drafts where id = ((select r ->> 'signupId' from s1))::uuid), '\xe1'::bytea, 'only the code hash is stored');
-select is((select consents from public.signup_drafts where id = ((select r ->> 'signupId' from s1))::uuid), '{"privacy":"2026-09","terms":"2026-09"}'::jsonb, 'the signed consent versions are stored (photo declined)');
+select is((select consents from public.signup_drafts where id = ((select r ->> 'signupId' from s1))::uuid), '{"privacy":"2026-09","terms":"2026-09","photo":"2026-09"}'::jsonb, 'the signed consent versions are stored (single box: all three)');
 
 -- validation
 select is(pg_temp.err(pg_temp.start_sql(pg_temp.pl('{"birthDate":"2014-06-01","email":"a14@example.org","phone":"+359000000912"}'), '10.0.1.2')), 'ok', 'age 12 is accepted');
@@ -119,7 +119,7 @@ select is((select status || '/' || coalesce(dem_id, 'null') || '/' || is_fiction
 select is((select position('@' in username) from public.members where user_id = '70000000-0000-4000-8000-0000000000b1'), 0, 'the username is never the e-mail');
 select is((select first_name_en || '|' || first_name_bg || '|' || display_name_en || '|' || display_name_bg from public.members where user_id = '70000000-0000-4000-8000-0000000000b1'), 'Test|Test|Test Applicant|Test Applicant', 'the typed name is copied to both languages');
 select is((select email::text || '/' || phone || '/' || birth_date::text from public.member_private where user_id = '70000000-0000-4000-8000-0000000000b1'), 'flow@example.org/+359000000940/2009-03-03', 'the confirmed contact data and birth date are stored');
-select is((select array_agg(kind || ':' || version order by kind) from public.member_consents where user_id = '70000000-0000-4000-8000-0000000000b1'), array['privacy:2026-09', 'terms:2026-09'], 'the signed consents are recorded with their version');
+select is((select array_agg(kind || ':' || version order by kind) from public.member_consents where user_id = '70000000-0000-4000-8000-0000000000b1'), array['photo:2026-09', 'privacy:2026-09', 'terms:2026-09'], 'the signed consents are recorded with their version (single box)');
 select is((select claimed_dem_id from public.signup_requests where user_id = '70000000-0000-4000-8000-0000000000b1'), 'DEM-T-0001', 'the claimed DeM ID waits in signup_requests');
 select is((select count(*)::int from public.audit_log where action = 'account.signup_submitted' and subject_user_id = '70000000-0000-4000-8000-0000000000b1'), 1, 'exactly one account.signup_submitted row');
 select is((select count(*)::int from public.audit_log where subject_user_id = '70000000-0000-4000-8000-0000000000b1' and (metadata::text || summary::text) ~* '(@|Applicant|DEM-T-0001|flow)'), 0, 'the audit row holds no name, e-mail or DeM ID');

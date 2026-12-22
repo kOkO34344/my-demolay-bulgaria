@@ -74,7 +74,7 @@ select is(pg_temp.call('u-officer', 'public.invitation_list()')::text !~ '(token
 
 -- preview (bug 8)
 create temp table pv as select tests.rows_as('anon', 'select public.invitation_preview(''seed-token-pending'') as r') -> 0 -> 'r' as r;
-select is(tests.keys((select r from pv)), array['chapterName', 'emailHint', 'expiresAt', 'inviterName', 'memberType', 'valid'], 'bug 8: the preview has the slim key set');
+select is(tests.keys((select r from pv)), array['chapterName', 'emailHint', 'expiresAt', 'inviterName', 'isMinor', 'kind', 'memberType', 'needsBirthDate', 'requiresParentEmail', 'underParentConsentAge', 'valid'], 'bug 8: the preview has the slim key set');
 select is((select r ->> 'emailHint' from pv), 'p***@example.org', 'bug 8: the e-mail is masked');
 select is((select r::text ~* '(pending\.invitee|Petya|Pending|DEM-SEED|[0-9a-f]{8}-[0-9a-f]{4})' from pv), false, 'bug 8: no invitee e-mail, name, DeM ID or id in the preview');
 select is((select r -> 'inviterName' ->> 'en' from pv), (select display_name_en from public.members where user_id = tests.uid('u-officer')), 'the preview names the inviter');

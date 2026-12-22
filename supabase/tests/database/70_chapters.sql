@@ -16,7 +16,7 @@ select is(
   (select array_agg(column_name::text order by column_name) from information_schema.columns where table_schema = 'public' and table_name = 'public_chapters'),
   array['city_bg', 'city_en', 'description_bg', 'description_en', 'founded_at', 'id', 'image_path', 'name_bg', 'name_en', 'slug'],
   'public_chapters exposes exactly the public columns');
-select is((select count(*)::int from public.public_chapters), (select count(*)::int from public.chapters where status = 'active'), 'public_chapters lists the active chapters');
+select is((select count(*)::int from public.public_chapters), (select count(*)::int from public.chapters where status = 'active' and kind = 'chapter'), 'public_chapters lists the active chapters (not the hidden national placeholders)');
 
 -- a chapter can never be hard-deleted, not even by the owner
 select throws_ok($$ delete from public.chapters where slug = 'sveta-sofia' $$, null, null, 'chapters cannot be deleted');

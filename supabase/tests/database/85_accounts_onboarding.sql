@@ -35,7 +35,7 @@ select is(pg_temp.call('u-s01', 'public.onboarding_mine()') ->> 'state', 'comple
 select is(pg_temp.call('u-officer', 'public.onboarding_mine()') ->> 'state', 'skipped', 'a member who skipped is skipped');
 select is(pg_temp.call('x-senior', 'public.onboarding_mine()') ->> 'state', 'not_started', 'a member without a row is not_started');
 select is(pg_temp.call('u-s01', 'public.onboarding_mine()') -> 'answers' -> 'interests', '["leadership", "service", "sports"]'::jsonb, 'answers are returned in catalogue order');
-select is(pg_temp.call('u-s08', 'public.onboarding_mine()') ->> 'ageBand', '14_17', 'the age band comes from the date of birth');
+select is(pg_temp.call('u-s08', 'public.onboarding_mine()') ->> 'ageBand', '12_17', 'the age band comes from the date of birth');
 select is(pg_temp.call('u-par1', 'public.onboarding_mine()') -> 'questions' -> 'interests', 'null'::jsonb, 'parents are not asked about interests');
 select is(pg_temp.call('u-par1', 'public.onboarding_mine()') -> 'questions' -> 'helpOffers', '["driving", "event_help", "fundraising", "photography"]'::jsonb, 'parents are offered their own ways of helping');
 
@@ -75,7 +75,7 @@ select is((select r -> 'interests' ->> 'service' from ins), '5', 'a cell of exac
 select is((select r -> 'interests' -> 'sports' from ins), 'null'::jsonb, 'bug 7: a cell of four inside a large chapter is null');
 select is((select r -> 'interests' -> 'arts' from ins), 'null'::jsonb, 'bug 7: a cell of three is null');
 select is((select r -> 'helpOffers' ->> 'event_help' from ins), '7', 'parents count in the help offers (six members and one parent)');
-select is((select tests.keys(r -> 'ageBands') from ins), array['14_17', '18_20', '21_29', '30_plus'], 'bug 7: the four age bands are always present, never merged');
+select is((select tests.keys(r -> 'ageBands') from ins), array['12_17', '18_20', '21_29', '30_plus'], 'bug 7: the four age bands are always present, never merged');
 select is((select (select min(n) from unnest(pg_temp.numbers(r -> 'interests') || pg_temp.numbers(r -> 'availability') || pg_temp.numbers(r -> 'ageBands') || pg_temp.numbers(r -> 'helpOffers')) n) >= app.limit('INSIGHTS_MIN_GROUP') from ins), true, 'bug 7: no reported number is below INSIGHTS_MIN_GROUP');
 select is((select (r ->> 'minGroupSize')::int from ins), 5, 'the group size comes from app.limit');
 -- a small population and a chapter with few respondents

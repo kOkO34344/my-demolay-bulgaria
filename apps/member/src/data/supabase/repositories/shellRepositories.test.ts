@@ -141,6 +141,14 @@ describe('all 16 repositories', () => {
     'invitations.preview',
     'verifications.list',
     'verifications.decide',
+    // M4a.12: helpdesk
+    'helpdesk.list',
+    'helpdesk.get',
+    'helpdesk.create',
+    'helpdesk.reply',
+    'helpdesk.close',
+    'helpdesk.reopen',
+    'helpdesk.queueCounts',
     // M4a.7: events
     'events.list',
     'events.get',

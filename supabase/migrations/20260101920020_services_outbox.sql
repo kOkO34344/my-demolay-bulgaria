@@ -14,7 +14,8 @@ revoke all on function internal.member_language(uuid) from public, anon, authent
 -- ---------------------------------------------------------------------------------------------
 -- Due immediate rows, account notices first. A row whose member has no address is skipped. The
 -- member's status is deliberately not checked: a suspension notice is queued while the member is
--- active and sent after the status changed.
+-- active and sent after the status changed. A pending row that already used its five attempts lost its
+-- worker during the last one (no outcome was recorded): it fails here instead of being sent for ever.
 -- ---------------------------------------------------------------------------------------------
 create function public.outbox_claim(p_limit int default 20, p_worker text default 'worker', p_lease_seconds int default 120)
 returns table (id uuid, user_id uuid, category text, key text, params jsonb, attempts int, email text, language text)
@@ -38,13 +39,18 @@ begin
        set state = 'skipped', last_error = 'no_address', locked_by = null, locked_until = null
       from due d
      where o.id = d.id and d.email is null
+  ), exhausted as (
+    update public.email_outbox o
+       set state = 'failed', last_error = coalesce(o.last_error, 'worker_lost'), locked_by = null, locked_until = null
+      from due d
+     where o.id = d.id and d.email is not null and o.attempts >= 5
   ), claimed as (
     update public.email_outbox o
        set locked_by = p_worker,
            locked_until = v_now + pg_catalog.make_interval(secs => greatest(coalesce(p_lease_seconds, 120), 0)),
            attempts = o.attempts + 1
       from due d
-     where o.id = d.id and d.email is not null
+     where o.id = d.id and d.email is not null and o.attempts < 5
     returning o.id, o.user_id, o.category, o.key, o.params, o.attempts, d.email, o.created_at
   )
   select c.id, c.user_id, c.category, c.key, c.params, c.attempts, c.email, internal.member_language(c.user_id)
@@ -85,6 +91,12 @@ begin
      and (o.locked_until is null or o.locked_until < v_now)
      and not exists (select 1 from public.member_private mp
                       where mp.user_id = o.user_id and nullif(pg_catalog.btrim(mp.email::text), '') is not null);
+
+  -- the same end as in outbox_claim for rows whose worker was lost during the fifth attempt
+  update public.email_outbox o
+     set state = 'failed', last_error = coalesce(o.last_error, 'worker_lost'), locked_by = null, locked_until = null
+   where o.state = 'pending' and o.mode = 'digest' and o.attempts >= 5
+     and (o.locked_until is null or o.locked_until < v_now);
 
   for v_member in
     select o.user_id as uid, mp.email::text as address

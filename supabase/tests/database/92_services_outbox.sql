@@ -1,6 +1,6 @@
 -- Services (M4b.1): outbox claim, completion with backoff, and digests.
 begin;
-select plan(35);
+select plan(40);
 select tests.set_now('2026-06-01T00:00:00Z');
 
 delete from public.email_outbox;
@@ -77,6 +77,23 @@ select is(pg_temp.attempt('2026-06-01T00:21:00Z'), 'pending 60', 'attempt 4 wait
 select is(pg_temp.attempt('2026-06-01T01:21:00Z'), 'failed -', 'the fifth failure is final');
 select is((pg_temp.row_of('k.retry')).last_error, 'provider_500', 'the error code is kept');
 
+-- a worker that dies on every attempt never reports an outcome; the row still ends after five
+delete from public.email_outbox;
+select tests.set_now('2026-06-01T00:00:00Z');
+select pg_temp.q('u-member', 'k.crash');
+create function pg_temp.crash(n int) returns int language plpgsql as $$
+declare v_claims int := 0;
+begin
+  for i in 1..n loop
+    perform tests.set_now('2026-06-01T00:00:00Z'::timestamptz + make_interval(mins => 3 * i));
+    v_claims := v_claims + jsonb_array_length(pg_temp.claim());
+  end loop;
+  return v_claims;
+end $$;
+select is(pg_temp.crash(8), 5, 'a row whose worker is lost every time is handed out five times');
+select is((select (pg_temp.row_of('k.crash')).state || ' ' || (pg_temp.row_of('k.crash')).last_error), 'failed worker_lost', 'and then fails');
+select is((pg_temp.row_of('k.crash')).locked_until, null, 'without a lease');
+
 delete from public.email_outbox;
 select tests.set_now('2026-06-01T00:00:00Z');
 select pg_temp.q('u-member', k) from unnest(array['k.perm', 'k.skip', 'k.sent', 'k.rel', 'k.rel2']) k;
@@ -123,6 +140,12 @@ select is((select jsonb_array_length(tests.rows_as('service', 'select * from pub
   'the rest comes in a later call; claimed rows stay locked');
 select is((select array_agg(e ->> 'user_id') from jsonb_array_elements(tests.rows_as('service', 'select * from public.outbox_claim_digests(''weekly'')')) e),
   array[tests.uid('u-officer')::text], 'weekly returns only weekly members');
+
+delete from public.email_outbox;
+select pg_temp.q('u-member', 'd.crash', 'events', 'digest');
+update public.email_outbox set attempts = 5, last_error = 'provider_500' where key = 'd.crash';
+select is(tests.rows_as('service', 'select * from public.outbox_claim_digests(''daily'')'), '[]'::jsonb, 'a digest row out of attempts is not handed out');
+select is((select (pg_temp.row_of('d.crash')).state || ' ' || (pg_temp.row_of('d.crash')).last_error), 'failed provider_500', 'it fails and keeps its last error');
 
 select * from finish();
 rollback;

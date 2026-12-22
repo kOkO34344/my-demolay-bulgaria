@@ -1,6 +1,9 @@
 /// <reference types="node" />
-/** The local mail catcher (Mailpit): wait for a message, read the 6-digit code, clear the box. */
-import { stackEnv } from './env';
+/**
+ * The mail a local stack "sends": wait for a message, read the 6-digit code, clear the box. GoTrue
+ * hands its mail to the `send_email` hook, which stores it in the sink (`dev-sink`), not Mailpit.
+ */
+import { sinkMessages, type SinkMessage } from './sink';
 
 export interface MailSummary {
   ID: string;
@@ -10,7 +13,6 @@ export interface MailSummary {
 
 export interface Mail extends MailSummary {
   Text: string;
-  HTML: string;
 }
 
 /** The first group of exactly six digits in a message (text or subject). */
@@ -28,18 +30,20 @@ export interface WaitOptions {
   ignore?: ReadonlySet<string>;
 }
 
-export function createMailbox(baseUrl: () => string = () => stackEnv().MAIL_URL) {
-  const get = async <T>(path: string): Promise<T> => {
-    const response = await fetch(`${baseUrl()}${path}`);
-    if (!response.ok) throw new Error(`mail catcher ${path}: HTTP ${response.status}`);
-    return (await response.json()) as T;
-  };
-  const list = async (to: string): Promise<MailSummary[]> => {
-    const body = await get<{ messages?: MailSummary[] }>(
-      `/api/v1/search?query=${encodeURIComponent(`to:${to}`)}`,
-    );
-    return body.messages ?? [];
-  };
+const toMail = (item: SinkMessage): Mail => ({
+  ID: String(item.id),
+  Subject: item.subject ?? '',
+  To: [{ Address: item.to }],
+  Text: item.text,
+});
+
+export function createMailbox(read: typeof sinkMessages = sinkMessages) {
+  // The sink cannot be emptied from outside, so `clear` hides everything up to the newest id.
+  let cleared = 0;
+  const list = async (to: string): Promise<Mail[]> =>
+    (await read({ to }))
+      .filter((item) => item.channel === 'email' && item.id > cleared)
+      .map(toMail);
   return {
     list,
     /** Polls until a matching message exists (never a fixed sleep); the newest match wins. */
@@ -51,19 +55,18 @@ export function createMailbox(baseUrl: () => string = () => stackEnv().MAIL_URL)
     }: WaitOptions): Promise<Mail> {
       const deadline = Date.now() + timeoutMs;
       for (;;) {
-        const hits = (await list(to)).filter(
+        const first = (await list(to)).find(
           (m) => (!subjectIncludes || m.Subject.includes(subjectIncludes)) && !ignore?.has(m.ID),
         );
-        const first = hits[0]; // Mailpit lists the newest first.
-        if (first) return get<Mail>(`/api/v1/message/${first.ID}`);
+        if (first) return first;
         if (Date.now() > deadline) throw new Error(`no mail to ${to} within ${timeoutMs} ms`);
         await new Promise((resolve) => setTimeout(resolve, 250));
       }
     },
     codeIn,
     async clear(): Promise<void> {
-      const response = await fetch(`${baseUrl()}/api/v1/messages`, { method: 'DELETE' });
-      if (!response.ok) throw new Error(`mail catcher clear: HTTP ${response.status}`);
+      const [newest] = await read({ limit: 1 });
+      cleared = newest?.id ?? cleared;
     },
   };
 }

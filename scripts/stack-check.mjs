@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Smoke check of a prepared full stack.  node scripts/stack-check.mjs <N>
 // Three personas sign in and my_subject returns the right userId; the locked personas and a user without a member
-// row are refused with HTTP 403 and the reason as message; a reset mail reaches the mail catcher; the four storage
+// row are refused with HTTP 403 and the reason as message; a reset mail reaches the message sink; the four storage
 // buckets exist and `avatars` rejects an anonymous upload.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -80,18 +80,27 @@ async function main() {
     check('a user without a member row can be created', false, `HTTP ${created.status}`);
   }
 
+  // The send_email hook stores every mail in the sink; dev-sink shows it with the fake local token.
   const mailTo = personas['u-member'].email;
+  const sinkToken = /^SINK_VIEW_TOKEN=(.+)$/m
+    .exec(readFileSync(join(ROOT, 'supabase/functions/.env.example'), 'utf8'))?.[1]
+    ?.trim();
+  const sinkIds = async () => {
+    const res = await fetch(
+      `${env.SUPABASE_URL}/functions/v1/dev-sink?to=${encodeURIComponent(mailTo)}&limit=100`,
+      { headers: { 'x-dm-sink-token': sinkToken, apikey: env.SUPABASE_ANON_KEY } },
+    );
+    const body = await res.json().catch(() => ({}));
+    return (body.items ?? []).map((item) => item.id);
+  };
+  const before = new Set(await sinkIds());
   await api(env, '/auth/v1/recover', { method: 'POST', body: { email: mailTo } });
   let delivered = false;
   for (let attempt = 0; attempt < 20 && !delivered; attempt += 1) {
-    const res = await fetch(
-      `${env.MAIL_URL}/api/v1/search?query=${encodeURIComponent(`to:${mailTo}`)}`,
-    );
-    const body = await res.json().catch(() => ({}));
-    delivered = (body.messages ?? []).length > 0;
+    delivered = (await sinkIds()).some((id) => !before.has(id));
     if (!delivered) await new Promise((r) => setTimeout(r, 500));
   }
-  check('a recovery mail reaches the mail catcher', delivered);
+  check('a recovery mail reaches the message sink', delivered);
 
   const buckets = await api(env, '/storage/v1/bucket', { key: env.SUPABASE_SERVICE_ROLE_KEY });
   const ids = Array.isArray(buckets.json) ? buckets.json.map((b) => b.id) : [];

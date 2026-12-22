@@ -52,13 +52,6 @@
       "max_frequency": "1s",
       "otp_length": 6,
       "otp_expiry": 3600,
-      "template": {
-        // The recovery mail carries the 6-digit code, no link (M4a decision 17). The path is relative to the workdir.
-        "recovery": {
-          "subject": "Your password reset code / Код за нова парола",
-          "content_path": "./supabase/templates/recovery.html",
-        },
-      },
     },
     "sms": {
       "enabled": true,
@@ -72,6 +65,18 @@
       "custom_access_token": {
         "enabled": true,
         "uri": "pg-functions://postgres/public/custom_access_token_hook",
+      },
+      // GoTrue hands every mail and SMS to our functions (M4b), which send it in the member's language. The port
+      // is shifted per local slot; the secrets come from the environment (local values are fake).
+      "send_email": {
+        "enabled": true,
+        "uri": "http://host.docker.internal:54321/functions/v1/send-email",
+        "secrets": "env(SEND_EMAIL_HOOK_SECRET)",
+      },
+      "send_sms": {
+        "enabled": true,
+        "uri": "http://host.docker.internal:54321/functions/v1/send-sms",
+        "secrets": "env(SEND_SMS_HOOK_SECRET)",
       },
     },
   },

@@ -139,7 +139,7 @@ Deno.test('a file without a watermark gets a short signed URL of the stored obje
   assertEquals(w.downloads, []);
   // The name is cleaned and encoded: nothing of it becomes part of the query.
   const url = new URL(answer.url);
-  assertEquals(url.searchParams.get('download'), 'Ритуал 1  бележки.pdf');
+  assertEquals(url.searchParams.get('download'), 'Ритуал 1 бележки.pdf');
   assertEquals(url.searchParams.get('token'), 'signed-secret');
   assertEquals([...url.searchParams.keys()], ['token', 'download']);
   const take = w.calls.find((call) => call.fn === 'service_counter_take')!;

@@ -23,6 +23,7 @@ export function safeFileName(name: string): string {
   const cleaned = base
     .normalize('NFC')
     .replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}"<>:|?*#%&;=]/gu, '')
+    .replace(/\s{2,}/g, ' ')
     .replace(/^[\s.]+|[\s.]+$/g, '');
   if (cleaned === '') return 'file';
   const characters = Array.from(cleaned);

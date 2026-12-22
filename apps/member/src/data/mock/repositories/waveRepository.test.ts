@@ -86,9 +86,18 @@ describe('mock wave repository', () => {
     expect(await waves.sendOne(idOf('990023')).catch((e: unknown) => e)).toBeInstanceOf(
       ConflictError,
     );
-    const person = db
+    await waves.open(1, { confirm: true });
+    // Someone who was skipped for want of an email, now given one, is sent a link on their own.
+    const skipped = db
       .list('personRecords')
-      .find((p) => p.rolloutWave === 1 && p.email && !p.claimedUserId && !p.lost)!;
-    expect(person).toBeDefined();
+      .find((p) => p.rolloutWave === 1 && !p.email && !p.claimedUserId);
+    if (skipped) {
+      db.upsert('personRecords', { ...skipped, email: 'late.addition@example.test' });
+      const result = await waves.sendOne(skipped.id);
+      expect(result.sent).toBe(1);
+    }
+    // A person already sent a link is not eligible again.
+    const sent = db.list('personRecords').find((p) => p.rolloutWave === 1 && p.claimSendCount > 0)!;
+    expect(await waves.sendOne(sent.id).catch((e: unknown) => e)).toBeInstanceOf(ConflictError);
   });
 });

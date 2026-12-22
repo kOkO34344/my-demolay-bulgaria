@@ -124,9 +124,9 @@ export const audienceInsightsSchema = z.strictObject({
   interests: counts,
   availability: counts,
   ageBands: z.strictObject({
-    '12_17': z.number().nullable().optional(),
+    '12_17': z.number().nullable().default(null),
     // transitional: the first band was 14_17 before M2d.1; M2d.2 moves the app to 12_17 and removes this key
-    '14_17': z.number().nullable().optional(),
+    '14_17': z.number().nullable().default(null),
     '18_20': z.number().nullable(),
     '21_29': z.number().nullable(),
     '30_plus': z.number().nullable(),

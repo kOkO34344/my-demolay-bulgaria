@@ -453,11 +453,11 @@ The `integration` branch must carry the committed M2g.0 work **and the committed
 | `member` | every active member, senior and advisor | News (`news`), Calendar (`events`), Library (`resources`), Members (`members`), Help (`helpdesk`) |
 | `active_dues` | active members who owe dues (M2f) | Dues (the M2f payer route) |
 | `parent` | parents (and no other set from `member`) | Your son's news (`news`), Dues (the M2f payer route), Consents (`profile`), Help (`helpdesk`) |
-| `ch_mc` | `ch_mc` | Workspace (`workspace`), New event (`eventsNew`), New post (`contentNew`) |
+| `ch_mc` | `ch_mc` | Workspace (`officerWorkspace`), New event (`eventCreate`), New post (`contentCreate`) |
 | `ch_sec` | `ch_sec` | Minutes (the M2e minutes route), Roster (`chapter`) |
 | `ch_treas` | `ch_treas` | Chapter dues (the M2f treasurer route), Record a payment (same route) |
-| `ch_chairman` | `ch_chairman` | Approvals (`workspace`), Minutes and officers (the M2e route) |
-| `national` | `exec_director`, `nat_rep`, `nat_sec`, `nat_coord`, `nat_mc` | National posts and events (`contentNew`), New accounts (`verification`), Invitations (`invitations`) |
+| `ch_chairman` | `ch_chairman` | Approvals (`officerWorkspace`), Minutes and officers (the M2e route) |
+| `national` | `exec_director`, `nat_rep`, `nat_sec`, `nat_coord`, `nat_mc` | National posts and events (`contentCreate`), New accounts (`verification`), Invitations (`invitations`) |
 | `nat_treas` | `nat_treas` | Dues overview (the M2f oversight route) |
 | `sysadmin` | system administrators | Admin console (`admin`), Helpdesk queue (`helpdeskQueue`), Launch waves (`adminWaves`) |
 

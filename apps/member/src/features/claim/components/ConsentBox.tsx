@@ -9,8 +9,7 @@ import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/comp
 import type { ConsentKind } from '@/domain';
 
 /** The four documents the single consent box names. "Data protection" has no version of its own. */
-const CONSENT_DOCUMENTS = ['terms', 'privacy', 'dataProtection', 'photos'] as const;
-type ConsentDocument = (typeof CONSENT_DOCUMENTS)[number];
+type ConsentDocument = 'terms' | 'privacy' | 'dataProtection' | 'photos';
 
 /** Which consent kind's version each document shows. */
 const VERSION_KIND: Record<ConsentDocument, ConsentKind> = {

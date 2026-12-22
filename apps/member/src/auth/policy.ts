@@ -381,10 +381,12 @@ export function canViewAnnouncement(
 ): boolean {
   if (!subject) return false;
   if (post.status !== 'published') {
-    if (post.authorId === subject.userId) return true;
+    // Mirrors app.can_view_post_row: independent of the status, over the post's audience.
+    if (post.authorId === subject.userId && subject.accountStatus === 'active') return true;
     const target = announcementTarget(post);
     return (
-      canEditAnnouncement(subject, post, now) ||
+      can(subject, 'post.update', target, now) ||
+      can(subject, 'post.publish', target, now) ||
       can(subject, 'post.approve', target, now) ||
       can(subject, 'post.archive', target, now)
     );

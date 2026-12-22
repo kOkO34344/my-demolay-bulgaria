@@ -38,3 +38,30 @@ export async function sinkMessages(
   if (!response.ok) throw new Error(`dev-sink: HTTP ${response.status}`);
   return ((await response.json()) as { items: SinkMessage[] }).items;
 }
+
+const CODE = /(?<!\d)\d{6}(?!\d)/;
+
+/**
+ * The newest six-digit code sent to `to`, waiting until one has arrived. Invitation mails are
+ * skipped: their link carries digits that are not a code.
+ */
+export async function codesFor(to: string, { after = 0, timeoutMs = 10_000 } = {}) {
+  const deadline = Date.now() + timeoutMs;
+  for (;;) {
+    const found = (await sinkMessages({ to, limit: 20 }))
+      .filter((message) => message.id > after && !message.text.includes('/invite/'))
+      .map((message) => CODE.exec(message.text)?.[0])
+      .find((code) => code !== undefined);
+    if (found) return found;
+    if (Date.now() > deadline) throw new Error('dev-sink: no code arrived');
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+}
+
+/**
+ * A number no fixture has and GoTrue has no test code for, so its SMS goes through the send hook to
+ * the sink. Random, because two Playwright workers ask at the same moment.
+ */
+export function nextSmsPhone(): string {
+  return `+3590003${String(Math.floor(Math.random() * 100_000)).padStart(5, '0')}`;
+}

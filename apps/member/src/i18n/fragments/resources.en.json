@@ -22,6 +22,7 @@
       "description": "Documents and forms that you can read appear here."
     },
     "ritualsNote": "Rituals are restricted. When downloads are real (a later milestone), every file will be watermarked with the name of the person who downloads it.",
+    "ritualsNoteLive": "Rituals are restricted. Every ritual you download carries your name on each page.",
     "badges": {
       "leadership": "Leadership only",
       "restricted": "Restricted",

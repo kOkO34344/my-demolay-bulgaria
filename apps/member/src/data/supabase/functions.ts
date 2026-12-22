@@ -1,6 +1,12 @@
 import type { ZodType } from 'zod';
 
-import { functionErrorBodySchema, type FunctionErrorBody } from '@db/contracts/functions';
+import {
+  avatarResizeRequestSchema,
+  avatarResizeResponseSchema,
+  functionErrorBodySchema,
+  type AvatarResizeResponse,
+  type FunctionErrorBody,
+} from '@db/contracts/functions';
 
 import {
   ApiUnavailableError,
@@ -146,4 +152,17 @@ export async function invokeFunction<T>(
 function isFunctionErrorBody(body: unknown, status: number): boolean {
   const parsed = functionErrorBodySchema.safeParse(body);
   return parsed.success && parsed.data.error.status === status;
+}
+
+/**
+ * `avatar-resize`: a square copy of an uploaded picture, without EXIF data. The function removes the
+ * original, so the returned path is the one to store.
+ */
+export function resizeAvatar(deps: SupabaseDeps, path: string): Promise<AvatarResizeResponse> {
+  return invokeFunction(
+    deps,
+    'avatar-resize',
+    avatarResizeRequestSchema.parse({ path }),
+    avatarResizeResponseSchema,
+  );
 }

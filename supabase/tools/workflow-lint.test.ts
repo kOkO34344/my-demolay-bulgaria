@@ -22,7 +22,7 @@ describe('e2e-supabase workflow', () => {
     expect(code).toMatch(/^ {2}e2e-supabase:\n {4}name: e2e-supabase$/m);
     expect(code).toContain("DM_SLOT: '1'");
     expect(code).toContain("DM_STACK: 'full'");
-    expect(code).toContain('timeout-minutes: 40');
+    expect(code).toContain('timeout-minutes: 60');
   });
 
   it('has read-only permissions and the expected triggers', () => {
@@ -41,6 +41,8 @@ describe('e2e-supabase workflow', () => {
       'npm run stack:prepare',
       'npm run test:integration',
       'npm run test:e2e:db',
+      'npm run functions:integration',
+      'node scripts/staging-gate.mjs --local',
       'scripts/db-slot.sh down-all',
     ].map((step) => code.indexOf(step));
     expect(order.every((i) => i >= 0)).toBe(true);

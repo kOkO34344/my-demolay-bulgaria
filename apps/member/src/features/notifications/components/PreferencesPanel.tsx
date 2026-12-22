@@ -20,6 +20,7 @@ import {
   type NotificationPreferences,
 } from '@/domain';
 import { labelKeys } from '@/i18n/labels';
+import { env } from '@/lib/env';
 
 function samePreferences(a: NotificationPreferences, b: NotificationPreferences): boolean {
   return (
@@ -33,8 +34,9 @@ function samePreferences(a: NotificationPreferences, b: NotificationPreferences)
 }
 
 /**
- * Per-category in-app and email switches plus the digest. Save sends the whole object. Email is
- * simulated: no address is shown or edited and no browser permission is ever requested.
+ * Per-category in-app and email switches plus the digest. Save sends the whole object. No address is
+ * shown or edited and no browser permission is ever requested. Without the edge functions no email
+ * is sent, and the notice says so.
  */
 export function PreferencesPanel() {
   const { t } = useTranslation();
@@ -94,7 +96,11 @@ export function PreferencesPanel() {
           {t('notifications.preferences.description')}
         </p>
       </div>
-      <InfoNotice tone="demo">{t('notifications.preferences.simulatedNotice')}</InfoNotice>
+      {env.functionsEnabled ? (
+        <InfoNotice tone="info">{t('notifications.preferences.emailNotice')}</InfoNotice>
+      ) : (
+        <InfoNotice tone="demo">{t('notifications.preferences.simulatedNotice')}</InfoNotice>
+      )}
 
       <div className="flex flex-col gap-3">
         {NOTIFICATION_CATEGORIES.map((category) => {

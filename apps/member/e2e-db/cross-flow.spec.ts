@@ -5,20 +5,17 @@ import { expect, test, type Browser, type Page } from '@playwright/test';
 import { AUTH_STORAGE_KEY } from '../src/data/supabase/constants';
 import { collectConsoleProblems } from './support/console';
 import { createUpcomingEvent, uniqueName } from './support/data';
-import { installInvitationEmailFake } from './support/fakes/invitationEmail';
-import { createSignupFake } from './support/fakes/signup';
 import { apiAs, signInAs as signInAsPersona } from './support/session';
 import {
   acceptConsents,
-  applicantContext,
   approve,
   fillAccount,
   fillDetails,
   fullName,
   inviteInBrowser,
-  latestSignup,
   newApplicant,
   signInByEmail,
+  signupCodes,
   typeCodes,
 } from './support/signupFlow';
 
@@ -249,14 +246,12 @@ test.describe('the whole story', () => {
     expect(published.error, published.error?.message).toBeNull();
 
     // 1. The secretary invites in the browser.
-    await installInvitationEmailFake(page.context());
     expect((await (await apiAs('u-officer')).rpc('onboarding_skip')).error).toBeNull();
     await signInAsPersona(page, 'u-officer');
     const { link } = await inviteInBrowser(page, applicant);
 
     // 2. The invitee signs up through the link and confirms both codes.
-    const fake = createSignupFake();
-    const context = await applicantContext(browser, fake);
+    const context = await browser.newContext();
     const invitee = await context.newPage();
     const inviteeProblems = collectConsoleProblems(invitee);
     await invitee.goto(new URL(new URL(link).pathname, page.url()).toString());
@@ -266,7 +261,7 @@ test.describe('the whole story', () => {
     await expect(
       invitee.getByRole('heading', { level: 2, name: /Confirm your email and phone/ }),
     ).toBeVisible();
-    await typeCodes(invitee, latestSignup(fake));
+    await typeCodes(invitee, await signupCodes(applicant));
     await invitee.getByRole('button', { name: 'Confirm' }).click();
     await expect(invitee.getByText('Your account is waiting for verification')).toBeVisible();
 

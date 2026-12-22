@@ -5,12 +5,13 @@ import { expect, test, type Page } from '@playwright/test';
 
 import { collectConsoleProblems } from './support/console';
 import { uniqueName } from './support/data';
-import { installResourceDownloadFake } from './support/fakes/resourceDownload';
+import { installFunctionFake } from './support/functions';
 import { apiAs, signInAs as signInAsPersona } from './support/session';
+import { resetFunctionLimits } from './support/sink';
 
 /**
  * M4a.8 resources against the local stack: an officer uploads a PDF, replaces it with version 1.1,
- * archives and restores it; a member downloads through the test-side function fake and the count
+ * archives and restores it; a member downloads through `resource-download` and the count
  * rises; a chapter officer is never offered rituals and SQL refuses them anyway; a file over 50 MB
  * is refused in the form; the library on a phone. Ids are UUIDs; nothing types a mock id.
  */
@@ -205,14 +206,11 @@ test.describe('library management', () => {
 test.describe('downloads', () => {
   test.skip(({ isMobile }) => isMobile, 'the desktop project runs the full set');
 
-  test('a member downloads through the function fake and the count rises', async ({
-    page,
-    context,
-  }) => {
+  test('a member downloads through the function and the count rises', async ({ page }) => {
     const problems = collectConsoleProblems(page);
     const title = uniqueName('Welcome pack');
     const created = await createResource('u-officer', title);
-    await installResourceDownloadFake(context);
+    resetFunctionLimits();
     await signInAs(page, 'u-member');
     await page.goto(`/resources?q=${encodeURIComponent(title)}`);
     const card = page
@@ -231,11 +229,11 @@ test.describe('downloads', () => {
     expect(problems).toEqual([]);
   });
 
-  test('a ritual download names the reader it is watermarked for', async ({ page, context }) => {
+  test('a ritual download names the reader it is watermarked for', async ({ page }) => {
     const problems = collectConsoleProblems(page);
     const title = uniqueName('Ritual card');
     await createResource('u-national-officer', title, { category: 'rituals', chapterId: null });
-    await installResourceDownloadFake(context);
+    resetFunctionLimits();
     await signInAs(page, 'u-member');
     await page.goto(`/resources?q=${encodeURIComponent(title)}`);
     const [download] = await Promise.all([
@@ -256,7 +254,11 @@ test.describe('downloads', () => {
     const problems = collectConsoleProblems(page);
     const title = uniqueName('Unconnected');
     const created = await createResource('u-officer', title);
-    await installResourceDownloadFake(context, { mode: 'notDeployed' });
+    // The gateway answers 404 for a function that is not deployed.
+    await installFunctionFake(context, 'resource-download', () => ({
+      status: 404,
+      body: { message: 'Requested function was not found' },
+    }));
     await signInAs(page, 'u-member');
     await page.goto(`/resources?q=${encodeURIComponent(title)}`);
     await page.getByRole('button', { name: /^Download / }).click();

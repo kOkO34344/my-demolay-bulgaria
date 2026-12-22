@@ -48,9 +48,9 @@ begin
   return pg_catalog.jsonb_build_object('promotedMembers', v_members, 'promotedPeople', v_people);
 end $$;
 
-create function public.service_senior_transition_run(p_at timestamptz default internal.now()) returns jsonb
+create function public.service_senior_transition_run(p_at timestamptz default null) returns jsonb
 language sql security definer set search_path = '' as $$
-  select internal.senior_transition_run(p_at)
+  select internal.senior_transition_run(coalesce(p_at, internal.now()))
 $$;
 
 revoke all on function internal.senior_transition_run(timestamptz) from public, anon, authenticated;

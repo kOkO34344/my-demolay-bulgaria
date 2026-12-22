@@ -1,4 +1,4 @@
-# M2g: Usage analytics, member library uploads with approval, image and video metadata stripping, the parents section and feed, and the "DeMolay abroad" placeholder
+# M2g: Usage analytics, member library uploads with approval, image and video metadata stripping, the parents section and feed, and the "DeMolay abroad" placeholder, and role tips after the first sign-in
 
 **Branch:** `milestone/M2g-usage-library`, branched from `main` **after M4b, M2d, M2e and M2f have merged** (the band order below puts M2g last; M2g.0 re-verifies every fact it names). Worktree: `.claude/worktrees/milestone-M2g`. M2g touches `apps/member`, `supabase/` (one migration band on **DB slot 8**, pgTAP, one new edge function pair, one ops file), `scripts/` (the band registration and one geo-database script), `docs/` and `.claude/`.
 
@@ -8,6 +8,7 @@
 3. **Strip EXIF and GPS from every uploaded image, and the location from every uploaded video** (avatars, post photos, event images, library images and videos), on the device and again on the server.
 4. Add a **"Contact DeMolay abroad"** placeholder page.
 5. A **parents section**: parents upload into it, and a **parents feed** where parents post proposals, ideas and requests, each approved by an admin before it shows; everyone signed in reads it.
+6. **Role tips** after the first sign-in: a short card tour of the core features for the person's member type and roles, replayable from the profile (M2g.10).
 
 All of it is built on the mock backend behind the existing repository interfaces, as M2c did, plus the SQL and the edge functions that the contract needs. The Supabase repositories for the new calls are written by the adapter owner (see "Hand-over").
 
@@ -22,8 +23,9 @@ All of it is built on the mock backend behind the existing repository interfaces
 | M2g.7 | `supabase/functions`, `scripts` | Edge functions `usage-session` and `image-scrub` (images and video), the self-hosted geo lookup, the scrub sweep and the usage jobs' schedule |
 | M2g.8 | `supabase/` (band 96) | The parents feed in SQL: posts, approval, notifications, moderators' queue (pgTAP `96_parents_*`, including one case for the `parents` resource visibility whose SQL is M2g.3's) |
 | M2g.9 | `/parents` | The parents section: feed, post form, parents' library, and the admin approval queue |
+| M2g.10 | `supabase/` (band 96) and `apps/member/src` | Role tips after the first sign-in: the seen-state table and RPCs, the card sets per member type and role, the tour dialog and its replay |
 
-**Where the owner's brief (2026-12-22) lands:** the Analytics section in M2g.1, M2g.4 and M2g.7; the Library and uploads section in M2g.3, M2g.5, M2g.2 and M2g.7; the parents section in M2g.8 and M2g.9; "Contact DeMolay abroad" in M2g.6. The 12-month retention, the self-hosted city lookup, full IPs for everyone and "admins and sysadmins" are binding and built as written. **Build order, bands and shared names (identical in each spec):** M2d (band 93), M2e (94), M2f (95), **M2g (96)**, each after the previous merged, every database item on **DB slot 8** one after another; pgTAP prefixes `93_people_*`, `94_governance_*`, `95_dues_*`, `96_usage_*`, `96_library_*`, `96_parents_*`; `portBase` 5410, 5510, 5610, **5710**; i18n namespaces: M2g `adminUsage`, `library`, `parents`, `abroad`, `imageScrub`, `usageDb`, `libraryDb`, `parentsDb` (none of M2d, M2e or M2f's); `SCHEMA_VERSION` 9 now, 11 after M2d, 13 after M2e, 14 after M2f, **16 after M2g**; the only SQL seed is M2f's `99_dues`; the role code `exec_director` is titled Executive Officer (EO) from M2d.0 (n).
+**Where the owner's brief (2026-12-22) lands:** the Analytics section in M2g.1, M2g.4 and M2g.7; the Library and uploads section in M2g.3, M2g.5, M2g.2 and M2g.7; the parents section in M2g.8 and M2g.9; "Contact DeMolay abroad" in M2g.6; the role tips (added by the owner on 2026-12-22, after the first draft) in M2g.10. The 12-month retention, the self-hosted city lookup, full IPs for everyone and "admins and sysadmins" are binding and built as written. **Build order, bands and shared names (identical in each spec):** M2d (band 93), M2e (94), M2f (95), **M2g (96)**, each after the previous merged, every database item on **DB slot 8** one after another; pgTAP prefixes `93_people_*`, `94_governance_*`, `95_dues_*`, `96_usage_*`, `96_library_*`, `96_parents_*`, `96_tours_*`; `portBase` 5410, 5510, 5610, **5710**; i18n namespaces: M2g `adminUsage`, `library`, `parents`, `abroad`, `imageScrub`, `usageDb`, `libraryDb`, `parentsDb`, `tours`, `toursDb` (none of M2d, M2e or M2f's); `SCHEMA_VERSION` 9 now, 11 after M2d, 13 after M2e, 14 after M2f, **16 after M2g**; the only SQL seed is M2f's `99_dues`; the role code `exec_director` is titled Executive Officer (EO) from M2d.0 (n).
 
 **Ownership split with the sibling milestones (binding).** M2d owns the people registry, first sign-in and the consent box; M2e officers and minutes; M2f dues. M2g does not redefine any of them. M2g reads `members` (type, chapter, date of birth only to flag a minor) and adds nothing to the registry, the consent record or the minutes. Where M2g needs one of their outputs it uses the route or RPC by name, after M2g.0 has confirmed it. The first-sign-in photo upload of M2d uses the avatar path, which already strips metadata (M2g.2 only adds a test that it still does).
 
@@ -48,7 +50,7 @@ All of it is built on the mock backend behind the existing repository interfaces
 
 - [ ] **M2g.0 Baseline.** Create the branch from `main` after M4b, M2d, M2e and M2f have merged; `npm ci`; run the full check line and `npm run check:bundle -w @demolay-bg/member`; confirm green. Re-read `docs/PROGRESS.md` and the PR descriptions of M2d to M2f for anything they changed.
 - [ ] **M2g.0 Re-verify every shared fact** (record the answers at the top of the PR description; where an answer differs from this spec, fix the spec section before stage 1):
-  - **Band.** `scripts/check-migrations.sh` `KNOWN_BANDS` and the numbering row in `docs/milestones/M3.md`: expected bands 91 (M4a), 92 (M4b) and 93, 94, 95 (M2d, M2e, M2f, in that order). **M2g takes 96.** If the three siblings took other bands, take the next free one and replace `96` everywhere in this file. Add the band to `KNOWN_BANDS`, the pgTAP names `96_usage_*.sql`, `96_library_*.sql` and `96_parents_*.sql` to the pgTAP regex and a row to the numbering table, as M4b.0 (E-c) did.
+  - **Band.** `scripts/check-migrations.sh` `KNOWN_BANDS` and the numbering row in `docs/milestones/M3.md`: expected bands 91 (M4a), 92 (M4b) and 93, 94, 95 (M2d, M2e, M2f, in that order). **M2g takes 96.** If the three siblings took other bands, take the next free one and replace `96` everywhere in this file. Add the band to `KNOWN_BANDS`, the pgTAP names `96_usage_*.sql`, `96_library_*.sql` and `96_parents_*.sql` and `96_tours_*.sql` to the pgTAP regex and a row to the numbering table, as M4b.0 (E-c) did.
   - **Slot.** A free database slot for M2g.1 and M2g.3 (expected 8, free once the siblings have merged) and a full-stack slot for M2g.7 (expected 9).
   - **Resources today (verified by the spec author on 2026-12-22):** `public.resources.status` allows only `active` and `archived` (`supabase/migrations/20260101300010_resources_tables.sql`); `resource_uploads` is a **staging reservation** (reserved id, storage path, declared size, `consumed_at`), **not an approval queue**; there is **no pending state and no approval flow in resources today**. The only approval flow in the repository is the **post workflow** (`20260101100080_content_rpcs_workflow.sql`: `submit_post`, `publish_post`, `return_post`, notifying `post_reviewers` under category `approvals`). M2g.3 therefore **adds** a pending state to resources and copies the post workflow's shape (submit, return with reason, notify reviewers); it does not duplicate a resource flow because none exists. Re-verify nothing in M2d to M2f added one.
   - **Resource read paths that must learn the new states:** the policy `resources_select_member` in `20260101300030_resources_helpers_policies.sql` (its `else` branch shows every non-archived row to `resource.read` holders), `public.list_resources`, `public.get_resource`, `public.request_resource_download` in `20260101300060_resources_rpcs_read_download.sql`, `internal.resource_visible_to`, the `resource_download_counts` policy, and the storage policy `resources_objects_insert_uploader` in `20260101300040_resources_storage.sql`. Each must refuse or hide a `pending` or `rejected` row to everyone except the uploader and the approvers.
@@ -67,13 +69,13 @@ All of it is built on the mock backend behind the existing repository interfaces
   - **S5 Video location removal without transcoding.** Can the function and the browser remove the location from an MP4/MOV-family file **in place and size-preserving** (rename the `©xyz` and `loci` boxes under `moov/udta`, and the `com.apple.quicktime.location.*` items of `moov/meta`, to `free` and zero their payload; box sizes and chunk offsets do not move) and then re-read the whole box tree and prove that no location box, no ISO 6709 string and no timed-metadata (`mebx`, `gpmd`, `text`) track remains? Test with fictional files built at run time. **Fallback:** a file that cannot be proven clean is refused with `libraryDb.errors.videoLocation` and the hint to re-export; the spec never stores a video it could not verify (Decision 14, Q12).
 - [ ] **SCHEMA_VERSION.** M2g.0 bumps it by **two** (the store changes in M2g.4 and the seeds again in M2g.5, M2g.9), from M2f's 14 to **16**; `BASELINE_SCHEMA_VERSION` 14; **items never bump it** (M2g.4 and M2g.5 below no longer do).
 - [ ] **Configurable upload limits.** `domain/limits.ts` `DB_LIMITS` gains `LIBRARY_DOC_MAX_MIB` 25, `LIBRARY_IMAGE_MAX_MIB` 10, `LIBRARY_VIDEO_MAX_MIB` 50 (never above the plan's per-file cap, 50 MiB on the Free plan, M4a decision 37); the generator emits them into `app.limits`; SQL and the client read them. Changing the plan is a limits edit, not a code change.
-- [ ] Complete the **shared edit commit** before the workflow starts (the permissions, grants, member-type grant, routes, nav entry, `ADMIN_TABS` entry, route guards, audit codes and labels, fragment names registered in `supabase/i18n-keys.test.ts` `NAMESPACES` for `usageDb`, `libraryDb` and `parentsDb`, README rows) exactly as listed in "Shared files", then the DECISIONS.md entry and `M2G0_SHA`.
+- [ ] Complete the **shared edit commit** before the workflow starts (the permissions, grants, member-type grant, routes, nav entry, `ADMIN_TABS` entry, route guards, audit codes and labels, fragment names registered in `supabase/i18n-keys.test.ts` `NAMESPACES` for `usageDb`, `libraryDb`, `parentsDb` and `toursDb`, README rows) exactly as listed in "Shared files", then the DECISIONS.md entry and `M2G0_SHA`.
 
 ---
 
 ## Work items (built by the `build-milestone` workflow)
 
-Items run in **four stages**, **two heavy builders at a time** (the heavy-check cap of M4a and M4b). M2g.1, M2g.3 and M2g.8 share one migration band and one database slot, so they run in **different stages**, in sequence: M2g.1 writes sequence numbers 0010 to 0090, M2g.3 writes 0100 to 0190, M2g.8 writes 0200 to 0290, each starting from the merged result of the stage before.
+Items run in **five stages**, **two heavy builders at a time** (the heavy-check cap of M4a and M4b). M2g.1, M2g.3 and M2g.8 share one migration band and one database slot, so they run in **different stages**, in sequence: M2g.1 writes sequence numbers 0010 to 0090, M2g.3 writes 0100 to 0190, M2g.8 writes 0200 to 0290, M2g.10 writes 0300 to 0390, each starting from the merged result of the stage before.
 
 | Stage | Items | Why |
 |---|---|---|
@@ -81,8 +83,9 @@ Items run in **four stages**, **two heavy builders at a time** (the heavy-check 
 | 2 | M2g.3 `library-db`, M2g.4 `analytics` | M2g.3 is database only (slot 8, band 96, 0100 and up). M2g.4 is the admin usage UI and its mock, coded against the RPC signatures in this spec. |
 | 3 | M2g.5 `library`, M2g.8 `parents-db`, M2g.6 `abroad` | M2g.5 needs M2g.2's scrubber and the contract M2g.3 pins. M2g.8 is database only (slot 8, band 96, 0200 and up). M2g.6 is a light placeholder page with no heavy checks and rides along. |
 | 4 | M2g.7 `edge`, M2g.9 `parents` | M2g.7 needs M2g.1 and M2g.3's service-only RPC signatures and M4b's `_shared` core (full stack on its own slot). M2g.9 needs the contract M2g.8 pins and shares no file with M2g.7. |
+| 5 | M2g.10 `tours` | Its card sets point at the screens M2d to M2g built, and it adds SQL on slot 8 after M2g.8. It runs alone, so its hunks in the app shell, Profile and More pages cannot conflict. |
 
-Workflow `items` argument: `[{id:'M2g.1',slug:'usage-db',title:'Usage tracking (database)',stage:1,extra:'<DB extra>',checks:'<DB block>'},{id:'M2g.2',slug:'scrub',title:'Client image scrubber',stage:1},{id:'M2g.3',slug:'library-db',title:'Library approval (database)',stage:2,extra:'<DB extra>',checks:'<DB block>'},{id:'M2g.4',slug:'analytics',title:'Usage dashboards',stage:2},{id:'M2g.5',slug:'library',title:'Member uploads and approval queue',stage:3},{id:'M2g.6',slug:'abroad',title:'Contact DeMolay abroad',stage:3},{id:'M2g.8',slug:'parents-db',title:'Parents feed (database)',stage:3,extra:'<DB extra>',checks:'<DB block>'},{id:'M2g.7',slug:'edge',title:'Edge functions, geo lookup, scrub sweep',stage:4,extra:'<edge extra>',checks:'<edge block>'},{id:'M2g.9',slug:'parents',title:'Parents section and feed',stage:4}]`.
+Workflow `items` argument: `[{id:'M2g.1',slug:'usage-db',title:'Usage tracking (database)',stage:1,extra:'<DB extra>',checks:'<DB block>'},{id:'M2g.2',slug:'scrub',title:'Client image scrubber',stage:1},{id:'M2g.3',slug:'library-db',title:'Library approval (database)',stage:2,extra:'<DB extra>',checks:'<DB block>'},{id:'M2g.4',slug:'analytics',title:'Usage dashboards',stage:2},{id:'M2g.5',slug:'library',title:'Member uploads and approval queue',stage:3},{id:'M2g.6',slug:'abroad',title:'Contact DeMolay abroad',stage:3},{id:'M2g.8',slug:'parents-db',title:'Parents feed (database)',stage:3,extra:'<DB extra>',checks:'<DB block>'},{id:'M2g.7',slug:'edge',title:'Edge functions, geo lookup, scrub sweep',stage:4,extra:'<edge extra>',checks:'<edge block>'},{id:'M2g.9',slug:'parents',title:'Parents section and feed',stage:4},{id:'M2g.10',slug:'tours',title:'Role tips after the first sign-in',stage:5,extra:'<DB extra>',checks:'<the M2g.10 checks>'}]`.
 
 Every agent passes `model: 'sonnet'`. The args object (`repo`, `milestone`, `spec`, `branch`, `diffBase`, `checks` and `e2e` are required by `.claude/workflows/build-milestone.js`; the workflow adds `E2E_PORT` itself: `portBase` **5710** is distinct from M2d 5410, M2e 5510 and M2f 5610 and from every earlier milestone; item ports are `portBase` + the item number, the integration and fix agents `portBase` − 10 and − 9):
 
@@ -103,7 +106,7 @@ Every agent passes `model: 'sonnet'`. The args object (`repo`, `milestone`, `spe
 }
 ```
 
-- **DB `extra` (M2g.1, M2g.3 and M2g.8):** "export DM_SLOT=<slot from M2g.0>. Read CLAUDE.md, docs/milestones/M3.md sections 'Conventions every M3 domain builder follows', 'RPC pattern', 'Audit helper usage' and 'Notify helper usage', and your section (heading M2g.1, M2g.3 or M2g.8 in docs/milestones/M2g.md). Add files only in band 96 (M2g.1: sequence 0010 to 0090; M2g.3: 0100 to 0190; M2g.8: 0200 to 0290) and pgTAP files `96_usage_*` (M2g.1), `96_library_*` (M2g.3) or `96_parents_*` (M2g.8). Run `scripts/check-migrations.sh --base $M2G0_SHA --band 96 --lint`. Never edit an applied migration, apps/member, package.json or package-lock.json. Replace another band's object only where your section lists it, by `create or replace` or `drop policy` plus `create policy` in your own migration, with the old body copied and the diff reported."
+- **DB `extra` (M2g.1, M2g.3, M2g.8 and M2g.10):** "export DM_SLOT=<slot from M2g.0>. Read CLAUDE.md, docs/milestones/M3.md sections 'Conventions every M3 domain builder follows', 'RPC pattern', 'Audit helper usage' and 'Notify helper usage', and your section (heading M2g.1, M2g.3, M2g.8 or M2g.10 in docs/milestones/M2g.md). Add files only in band 96 (M2g.1: sequence 0010 to 0090; M2g.3: 0100 to 0190; M2g.8: 0200 to 0290; M2g.10: 0300 to 0390) and pgTAP files `96_usage_*` (M2g.1), `96_library_*` (M2g.3), `96_parents_*` (M2g.8) or `96_tours_*` (M2g.10). Run `scripts/check-migrations.sh --base $M2G0_SHA --band 96 --lint`. Never edit an applied migration, apps/member, package.json or package-lock.json. Replace another band's object only where your section lists it, by `create or replace` or `drop policy` plus `create policy` in your own migration, with the old body copied and the diff reported."
 - **DB `checks`:** `export DM_SLOT=<slot> && scripts/db-slot.sh up && scripts/db-slot.sh reset && scripts/db-slot.sh reset && scripts/db-slot.sh test && npm run db:gen:check && npm run db:shape && scripts/check-migrations.sh --base $M2G0_SHA --band 96 --lint && npm test -w @demolay-bg/supabase && scripts/db-slot.sh down`. The orchestrator substitutes `$M2G0_SHA` and the slot. `scripts/db-slot.sh down-all` runs before the workflow, between the stages and after it, also on failure.
 - **Edge `extra` (M2g.7):** "export DM_SLOT=<full-stack slot>. Read CLAUDE.md, docs/milestones/M4b.md sections 'Behaviour: avatar-resize' and the function contract table, and your section. Functions are thin: SQL decides. The service-role key never reaches apps/member. No real data in fixtures; generate images at run time."
 - **Edge `checks`:** the Deno test and lint commands M4b.0 registered (`npm run functions:test`, `npm run functions:lint`, re-verified in M2g.0), then the DB block above for the stack's own slot only if M2g.7 changed SQL (it must not).
@@ -432,9 +435,86 @@ The `integration` branch must carry the committed M2g.0 work **and the committed
 
 ---
 
+### M2g.10 `tours`: role tips after the first sign-in (stage 5, database and app)
+
+**Item id:** M2g.10. **Slug:** `tours`. **Item branch:** `m2g/tours`. **Slot:** as M2g.8 (slot 8), band 96, sequence **0300 to 0390**, pgTAP `96_tours_*`. It runs alone in stage 5, so the few shared hunks it lists cannot conflict.
+
+**Why (owner, 2026-12-22):** "tips for the different types of users logging in the first time, so they can see the core functionalities of the app for their role". Each person sees a short card tour, once, after the M2d.5 `/welcome` wizard and the questionnaire, chosen by their member type **and** the roles they hold. It can be replayed.
+
+**SQL (band 96, 0300 to 0390):**
+- `public.tours_seen`: the per-user key exactly as `public.onboarding_answers` keys its rows (M2g.0 records the column), `tour_key text not null check (tour_key ~ '^[a-z_]{2,40}$')`, `seen_at timestamptz not null default internal.now()`, primary key (user, `tour_key`). RLS enabled and forced, no grant to `authenticated`; the rows go when the account is erased (cascade).
+- RPCs, security definer, `search_path` pinned, own rows only: `tours_seen_mine() returns text[]`; `tours_mark_seen(p_keys text[])` (1 to 20 keys, each must be in the allowlist `internal.tour_keys()`, idempotent, so a repeat is a no-op); `tours_reset_mine()` (deletes the caller's rows, for "Show the tour again"). A suspended or pending account gets the usual refusal. **No audit row and no notification:** this is self-service UI state, like M2d's enrichment.
+- `internal.tour_keys()` returns the ten set keys below. pgTAP `96_tours_*`: own-row isolation, the allowlist, idempotence, reset, the refusal for a suspended account, and no direct table access.
+
+**Card sets** (`features/tours/tourSets.ts`; keys are fixed and match `internal.tour_keys()`):
+
+| Set key | Shown to | Cards (target route id) |
+|---|---|---|
+| `member` | every active member, senior and advisor | News (`news`), Calendar (`events`), Library (`resources`), Members (`members`), Help (`helpdesk`) |
+| `active_dues` | active members who owe dues (M2f) | Dues (the M2f payer route) |
+| `parent` | parents (and no other set from `member`) | Your son's news (`news`), Dues (the M2f payer route), Consents (`profile`), Help (`helpdesk`) |
+| `ch_mc` | `ch_mc` | Workspace (`workspace`), New event (`eventsNew`), New post (`contentNew`) |
+| `ch_sec` | `ch_sec` | Minutes (the M2e minutes route), Roster (`chapter`) |
+| `ch_treas` | `ch_treas` | Chapter dues (the M2f treasurer route), Record a payment (same route) |
+| `ch_chairman` | `ch_chairman` | Approvals (`workspace`), Minutes and officers (the M2e route) |
+| `national` | `exec_director`, `nat_rep`, `nat_sec`, `nat_coord`, `nat_mc` | National posts and events (`contentNew`), New accounts (`verification`), Invitations (`invitations`) |
+| `nat_treas` | `nat_treas` | Dues overview (the M2f oversight route) |
+| `sysadmin` | system administrators | Admin console (`admin`), Helpdesk queue (`helpdeskQueue`), Launch waves (`adminWaves`) |
+
+M2g.0 records the route ids M2e and M2f actually shipped, and replaces the "(the M2e/M2f … route)" entries above with them. **Card text** (fragment `tours`, en and bg, real Bulgarian; the owner's draft wording, to be polished by the i18n lens):
+
+| Card | EN | BG |
+|---|---|---|
+| News | Your chapter's and the national news, in one feed. | Новините на обителта и националните – на едно място. |
+| Calendar | Meetings and events; say whether you're coming. | Срещи и събития; отбележи дали идваш. |
+| Library | Documents, the seven obligatory days and the ritual for your degree. | Документи, седемте задължителни дни и ритуалът според степента ти. |
+| Members | Find a brother in any chapter. | Намери брат от всяка обител. |
+| Help | Something wrong? Raise a ticket. | Нещо не е наред? Пиши ни. |
+| Dues (member) | See what you owe and pay by transfer with your reference. | Виж колко дължиш и плати с превод с твоето основание. |
+| Your son's news | His chapter's feed and calendar. | Новините и календарът на неговата обител. |
+| Dues (parent) | His balance and how to pay. | Неговото салдо и как се плаща. |
+| Consents | Review the consents you gave for him. | Прегледайте съгласията, дадени за него. |
+| Workspace | Your chapter's to-dos in one place. | Задачите на обителта на едно място. |
+| New event | Create the chapter's meetings and events. | Създавай срещите и събитията на обителта. |
+| New post | Publish chapter news. | Публикувай новини на обителта. |
+| Minutes | Write the meeting minutes and attendance. | Води протокола и присъствения лист. |
+| Roster | Keep the chapter's member list current. | Поддържай списъка на членовете. |
+| Chapter dues | Who has paid and who hasn't. | Кой е платил и кой не. |
+| Record a payment | A transfer, or an exceptional cash payment with its invoice. | Превод или, по изключение, плащане в брой с фактура. |
+| Approvals | Approve your chapter's posts and events. | Одобрявай публикациите и събитията на обителта. |
+| Minutes and officers | Approve the minutes and record the Scribe and Treasurer. | Одобрявай протоколите и определяй Секретаря и Ковчежника. |
+| National posts and events | Publish for the whole jurisdiction. | Публикувай за цялата юрисдикция. |
+| New accounts | Approve the people waiting to join. | Одобрявай чакащите. |
+| Invitations | Invite someone to the platform. | Покани някого в платформата. |
+| Dues overview | All chapters, balances and arrears. | Всички обители, салда и просрочия. |
+| Admin console | Roles, chapters, translations and the audit log. | Роли, обители, преводи и одит. |
+| Helpdesk queue | Answer members' tickets. | Отговаряй на заявките. |
+| Launch waves | Send the sign-in links wave by wave. | Изпращай връзките за вход на вълни. |
+
+**Behaviour:**
+- **When:** the app shell opens `TourDialog` once per session when the person is signed in, has finished `/welcome` and the questionnaire (the `OnboardingGate` lets them through), and at least one applicable set is not in `tours_seen_mine()`. Never over `/login`, `/signup`, `/invite/:token`, the M2d claim page, `/welcome` or `/onboarding`.
+- **Which cards:** the sets that apply and are unseen. The member-type set comes first, then one set per role in the table's order. Duplicate cards are removed (same target route), and a card whose route the person may not open (`routeAccess`) is dropped. **At most 7 cards:** when there are more, each role set keeps its first card. A role given later (a new Treasurer) makes only that set unseen, so the person sees only its cards at the next sign-in.
+- **The dialog** (`ResponsiveDialog`): a progress line ("2 / 5"), the title, one sentence, an "Open" button (marks the shown sets seen, closes, navigates), Back and Next, Done on the last card, and "Skip" (marks the shown sets seen). Closing with Escape marks nothing, so the tour comes back at the next sign-in.
+- **Replay:** "Show the tour again" on the Profile page and the More page calls `tours_reset_mine()` and opens the dialog at once.
+- **No device storage**, no cookie: the state lives only in `tours_seen` (as M2g Decision 1).
+
+**Files owned:** the band 96 migrations 0300 to 0390 and `supabase/tests/96_tours_*.sql`; `supabase/contracts/tours.ts`; `apps/member/src/features/tours/{tourSets.ts,components/TourDialog.tsx,components/TourCard.tsx}` (+ tests); `data/repositories/tourRepository.ts`, `data/mock/repositories/tourRepository.ts` (+ test), `data/hooks/tours.ts`, the stub `createApiTourRepository` in `data/api/repositories.ts`; fragments `tours.{en,bg}.json` and `toursDb.{en,bg}.json`; `e2e/tours.spec.ts`. **Listed hunks** (stage 5 runs alone): one mount line in the app shell, the replay link on `ProfilePage` and the More page. The mock seed adds nothing (every persona starts unseen), so `SCHEMA_VERSION` is unchanged.
+
+**Per persona:** `member.demo` sees `member` and `active_dues`; `parent.demo` sees `parent` only; `officer.demo` sees `member` plus its chapter role sets; `treasurer.demo` sees `member` plus `ch_treas`; `advisor.demo` sees `member` plus `ch_chairman` if it holds it; `admin.demo` sees `member`, `national` and `sysadmin`, capped at 7 cards.
+
+**Acceptance criteria:**
+1. A new persona sees the tour once after `/welcome` and the questionnaire. "Skip", "Done" and "Open" each stop it from returning; Escape does not. "Show the tour again" brings it back.
+2. The sets and the order follow the table, with duplicates and forbidden routes dropped and the 7-card cap kept. A role given later shows only its set.
+3. Nothing is written to `localStorage`, `sessionStorage` or a cookie. The RPCs refuse another user's rows and any key outside the allowlist.
+4. Keyboard only: focus is trapped and returned, and the progress is announced. Reflow at 320 and 390 px; axe clean in both languages, light and dark.
+
+**Checks:** the DB block (slot 8, `--band 96`), then `npm run typecheck && npm run lint && npm run format:check && npm test`, then `CI= npm run test:e2e -- e2e/tours.spec.ts`.
+
+---
+
 ## Shared files and how conflicts are avoided
 
-**M2g.0's shared commit (before the workflow; no item edits these):** `apps/member/src/auth/permissions.ts` (new `resource.submit`, `resource.approve`, `analytics.read`, `analytics.user.read`, `parents.read`, `parents.post`, `parents.moderate`, with `plannedPhase` unset), `roles.ts` and `memberTypes.ts` (the grants of Decision 11), `routeAccess.ts` (`abroad`, `parents`, `adminUsage`, the `admin` rule's `anyRoute` list, `ADMIN_TABS`), `lib/routes.ts`, `app/routes.ts` (lazy imports of the three page files, with placeholder pages if the items have not built them), the nav config and `NavIcon`, `domain/types/common.ts` (`FILE_TYPES` gains `webp`), `domain/types/audit.ts` (`AUDIT_ACTIONS` gains `resource.submitted`, `resource.approved`, `resource.rejected`, `resource.withdrawn`, `usage.user_viewed`, `parent_post.submitted`, `parent_post.approved`, `parent_post.rejected`, `parent_post.withdrawn`; `ENTITY_TYPES` gains `parent_post`) and the `auditActions.*` labels, `supabase/i18n-keys.test.ts` `NAMESPACES` (`usageDb`, `libraryDb`, `parentsDb`), `scripts/check-migrations.sh` (band 96 added to `KNOWN_BANDS` on the merged line, and the pgTAP names `96_usage_*`, `96_library_*`, `96_parents_*`), `domain/types/common.ts` (resource category `parents` and visibility `parents`), the regenerated authz reference (`npm run db:gen`), `README.md` (persona table, status rows) and `docs/DECISIONS.md`.
+**M2g.0's shared commit (before the workflow; no item edits these):** `apps/member/src/auth/permissions.ts` (new `resource.submit`, `resource.approve`, `analytics.read`, `analytics.user.read`, `parents.read`, `parents.post`, `parents.moderate`, with `plannedPhase` unset), `roles.ts` and `memberTypes.ts` (the grants of Decision 11), `routeAccess.ts` (`abroad`, `parents`, `adminUsage`, the `admin` rule's `anyRoute` list, `ADMIN_TABS`), `lib/routes.ts`, `app/routes.ts` (lazy imports of the three page files, with placeholder pages if the items have not built them), the nav config and `NavIcon`, `domain/types/common.ts` (`FILE_TYPES` gains `webp`), `domain/types/audit.ts` (`AUDIT_ACTIONS` gains `resource.submitted`, `resource.approved`, `resource.rejected`, `resource.withdrawn`, `usage.user_viewed`, `parent_post.submitted`, `parent_post.approved`, `parent_post.rejected`, `parent_post.withdrawn`; `ENTITY_TYPES` gains `parent_post`) and the `auditActions.*` labels, `supabase/i18n-keys.test.ts` `NAMESPACES` (`usageDb`, `libraryDb`, `parentsDb`, `toursDb`), `scripts/check-migrations.sh` (band 96 added to `KNOWN_BANDS` on the merged line, and the pgTAP names `96_usage_*`, `96_library_*`, `96_parents_*`, `96_tours_*`), `domain/types/common.ts` (resource category `parents` and visibility `parents`), the regenerated authz reference (`npm run db:gen`), `README.md` (persona table, status rows) and `docs/DECISIONS.md`.
 
 | File or area | Edited by | Rule |
 |---|---|---|
@@ -446,6 +526,7 @@ The `integration` branch must carry the committed M2g.0 work **and the committed
 | `SubmitResourceDialog` and the resource list components | M2g.5 only | M2g.9 imports them read-only (stage 4 builds after stage 3 merged). |
 | `images.ts`, `avatar.ts`, the two pickers | M2g.2 only | M2g.7's hunks call the function from the pickers' upload path **after** M2g.2 has merged. |
 | `supabase/functions/_shared` | M2g.7 only (`geo.ts`, `ua.ts`) | Additions only; M4b's files are not edited. |
+| The app shell mount, `ProfilePage` and the More page (one hunk each) | M2g.10 only | Stage 5 runs alone, after every other item merged. |
 | App hunks of M2g.7 (`useTrackPage`, the `usageRepository` API implementation, the picker calls) | M2g.7 only | Listed and reported. |
 
 ## Decisions this milestone records (DECISIONS.md, "open to correction by the product owner")
@@ -468,6 +549,7 @@ The `integration` branch must carry the committed M2g.0 work **and the committed
 16. **Retention:** raw sessions, events and addresses 12 months; the purge runs only on days already rolled up. A member's erasure request deletes their raw rows at once (the foreign key cascades).
 17. **Who approves uploads.** The **chapter advisor (the Chairman) approves the chapter's own items; a system administrator approves any item, and every national and parents' item.** Nobody approves their own submission. Approvers receive an in-app notification and an e-mail for each pending upload and **cannot switch the e-mail off** (the owner's answer).
 18. **The parents' section and feed.** Parents upload into a parents section of the library (category and visibility `parents`) and post ideas, requests and proposals to a **parents feed**. A system administrator approves each upload; an admin or a system administrator approves each post; **everyone signed in reads both** (the owner's final answer). Posts are plain text, are shown with the author's display name, have no replies and no child's name (Q13 to Q15).
+19. **Role tips are cards in a dialog, not highlights on the real screen.** They are chosen by member type and role, shown once after `/welcome` and the questionnaire, capped at 7 cards, and replayable from the profile. The seen state is stored server-side in `tours_seen`, not on the device (Decision 1). The owner asked for them on 2026-12-22; the defaults in Q16 to Q18 are open to correction.
 
 ## Questions for the product owner (each has a default; the spec already follows it)
 
@@ -479,6 +561,9 @@ The owner answered Q1 (admins and sysadmins), Q2 (Free plan), Q4 (no switch-off)
 - **Q13.** May every signed-in member read the parents' library files (not only the parents' feed)? **Default:** yes, as the owner said everyone reads the parents section.
 - **Q14.** Is the parent's display name shown on a feed post? **Default:** yes, display name only; the form warns against naming a child.
 - **Q15.** Replies, comments or reactions on parents' posts? **Default:** none; a parent who wants to answer posts a new item or writes to the author's chapter leaders.
+- **Q16.** Role tips: cards in a dialog, or highlights that point at the real menu items? **Default:** cards (simpler, and the same on a phone).
+- **Q17.** Do seniors and advisors see the same `member` cards as active members, without the dues card? **Default:** yes.
+- **Q18.** Is 7 cards the right cap for a person with many roles? **Default:** 7, keeping each role's first card.
 
 ## Out of scope
 
@@ -496,13 +581,13 @@ The owner answered Q1 (admins and sysadmins), Q2 (Free plan), Q4 (no switch-off)
 ## Done after the workflow (orchestrator checklist)
 
 - [ ] Complete **M2g.0** (re-verification, spikes, the shared commit, DECISIONS entries, `M2G0_SHA`) before the workflow starts; record the answers at the top of the PR description.
-- [ ] Run `build-milestone` with the four stages and the seven lenses. Every agent on `sonnet`. `scripts/db-slot.sh down-all` before, between the stages and after, also on failure. Record the run id and results in PROGRESS.md (on `docs/progress-tracker` only).
+- [ ] Run `build-milestone` with the five stages and the seven lenses. Every agent on `sonnet`. `scripts/db-slot.sh down-all` before, between the stages and after, also on failure. Record the run id and results in PROGRESS.md (on `docs/progress-tracker` only).
 - [ ] Merge the stage branches into `milestone/M2g-usage-library` in id order.
 - [ ] Run the full check line (`npm run typecheck && npm run lint && npm run format:check && npm test && CI= npm run test:e2e`), `npm run check:bundle -w @demolay-bg/member` (mock code, the usage seed and fictional names must not leak into the production bundle; the europe outline stays in the admin chunk), the database block once on the merged tree on the milestone's slot, and the Deno and full-stack checks of M2g.7.
 - [ ] **Privacy pass:** read the stored rows after a demo sign-in on the stack: only a session row with the address, city and user agent family; no cookie and no storage entry in the browser (devtools); no outbound request except the project's own origin (network panel); a library image uploaded from a phone-like fixture with GPS comes back with none; the approver e-mail in the sink carries no name, title or file name.
-- [ ] **Keyboard pass and viewport sweep** (scripts from `.claude/plans/m2a-m3/`, extended): the usage tab, the per-user drawer, the submit dialog, the review drawer, the reject dialog and `/abroad` at 320, 360, 390 and 1280 px, light and dark, plus Bulgarian at 360 and 1280.
+- [ ] **Keyboard pass and viewport sweep** (scripts from `.claude/plans/m2a-m3/`, extended): the usage tab, the per-user drawer, the submit dialog, the review drawer, the reject dialog, the tour dialog and `/abroad` at 320, 360, 390 and 1280 px, light and dark, plus Bulgarian at 360 and 1280.
 - [ ] Update README (persona table, the Usage tab, the library rows, `/abroad`) as M2g.0 listed.
 - [ ] **Hand-over to the adapter owner:** the RPC and function contracts (`supabase/contracts/usage.ts`, `library.ts`, the two function rows), the mock differences kept, the app hunks of M2g.7, and the owner questions still open.
-- [ ] Hand the owner questions Q3, Q6 and Q12 to Q15 to the product owner and the lawyer questions (Q3) to counsel; ask counsel to confirm the privacy notice names the usage records, the IP address, the retention and the library rules.
+- [ ] Hand the owner questions Q3, Q6 and Q12 to Q18 to the product owner and the lawyer questions (Q3) to counsel; ask counsel to confirm the privacy notice names the usage records, the IP address, the retention and the library rules.
 - [ ] Open the **M2g PR** (one PR; branch `milestone/M2g-usage-library`): name the milestone, list the checks and results, point at the DECISIONS.md entries and the questions. Never push to `main`; the product owner merges.
 - [ ] After merge: delete the integration worktree and the `m2g/*` item branches.

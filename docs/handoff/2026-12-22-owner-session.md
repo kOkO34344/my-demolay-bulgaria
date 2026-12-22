@@ -96,6 +96,9 @@ These are binding. The full record is the DECISIONS.md entry "2026-12-22: Owner 
 - Upload limits follow the current Supabase plan, Free for now.
 - A placeholder page "Contact DeMolay abroad" is added; its content is to be decided.
 
+### Role tips at first sign-in
+- Every person sees a short tour of the core features **for their member type and roles**, once, after the welcome wizard and the questionnaire. They can replay it from the profile. A person given a new role later sees only that role's tips. This is M2g.10.
+
 ### Legal
 - The texts are drafted for **ФОНДАЦИЯ ДЬО МОЛЕ БЪЛГАРИЯ**, ЕИК 207264054, Sofia 1680, ж.к. Борово, ул. Невестина скала № 16:
   - a privacy notice;
@@ -114,7 +117,7 @@ These are binding. The full record is the DECISIONS.md entry "2026-12-22: Owner 
 | **M2d** | `docs/milestones/M2d.md` | People registry (pre-loaded records and restricted data); claim links; rollout waves; first sign-in wizard; minors and parents review; minimum age 12; automatic senior with the congratulation email; the sysadmin's handoff import script (dry run by default, conflict report, nothing real committed) | 93 |
 | **M2e** | `docs/milestones/M2e.md` | Offices and terms under DI 317; who records what; first-login gap questions; minutes (Протокол) and attendance; three-absence flag | 94 |
 | **M2f** | `docs/milestones/M2f.md` | Dues ledger and periods; bank transfers and receipts; Stripe behind a switch; reminders; treasurer oversight; old debts kept separate | 95 |
-| **M2g** | `docs/milestones/M2g.md` | Usage analytics; member and parent uploads with approval; parents' feed; stripping location from photos and videos; "DeMolay abroad" placeholder | 96 |
+| **M2g** | `docs/milestones/M2g.md` | Usage analytics; member and parent uploads with approval; parents' feed; stripping location from photos and videos; "DeMolay abroad" placeholder; role tips after the first sign-in | 96 |
 
 **Build order:** M4a must merge first. Then M2d → M2e → M2f → M2g, one after another, because their database items share DB slot 8. M4b (koko) can run in parallel with them. M2d's Supabase adapter item and M2f's Stripe functions plug into M4b once it has merged.
 

@@ -1,0 +1,444 @@
+import { assert, assertEquals } from '@std/assert';
+
+import { sendOutboxResponseSchema } from '../../contracts/functions.ts';
+import type { OutboxClaimRow, OutboxDigestRow } from '../../contracts/services.ts';
+import { createLogger } from '../_shared/core/log.ts';
+import { resendEmailProvider } from '../_shared/core/providers/emailResend.ts';
+import type { EmailMessage, EmailProvider, EmailResult } from '../_shared/core/providers/types.ts';
+import { sendOutboxHandler, type Database } from './handler.ts';
+import {
+  runOutbox,
+  TIME_BUDGET_MS,
+  type CompleteOptions,
+  type WorkerConfig,
+  type WorkerDeps,
+} from './worker.ts';
+
+const config: WorkerConfig = {
+  appBaseUrl: 'https://app.example.org',
+  EMAIL_DAILY_MAX: 90,
+  EMAIL_SYSTEM_RESERVE: 40,
+  OUTBOX_BATCH: 20,
+  CODE_HMAC_PEPPER: 'test-pepper',
+};
+const RESETS = '2026-12-23T00:00:00.000Z';
+
+let serial = 0;
+const uuid = () => `00000000-0000-4000-8000-${String(++serial).padStart(12, '0')}`;
+
+function row(overrides: Partial<OutboxClaimRow> = {}): OutboxClaimRow {
+  return {
+    id: uuid(),
+    user_id: uuid(),
+    category: 'announcements',
+    key: 'messages.notifications.postPublished',
+    params: { title: { en: 'Meeting', bg: 'Сбирка' }, summary: { en: 'Soon', bg: 'Скоро' } },
+    attempts: 1,
+    email: 'member@example.org',
+    language: 'bg',
+    ...overrides,
+  };
+}
+
+/** The counters of one UTC day, as `service_counter_take` keeps them. */
+function counterStore() {
+  const hits = new Map<string, number>();
+  return {
+    hits,
+    take(kind: string, subject: string, max: number) {
+      const key = `${kind}:${subject}`;
+      const current = hits.get(key) ?? 0;
+      const allowed = current < max;
+      if (allowed) hits.set(key, current + 1);
+      return Promise.resolve({ allowed, hits: current + Number(allowed), max, resetsAt: RESETS });
+    },
+  };
+}
+
+interface Completed {
+  ids: string[];
+  outcome: string;
+  options: CompleteOptions;
+}
+
+function fakes(
+  options: {
+    batches?: OutboxClaimRow[][];
+    digests?: OutboxDigestRow[][];
+    send?: (message: EmailMessage) => Promise<EmailResult>;
+    counters?: ReturnType<typeof counterStore>;
+    clock?: () => number;
+  } = {},
+) {
+  const batches = [...(options.batches ?? [])];
+  const digests = [...(options.digests ?? [])];
+  const sent: EmailMessage[] = [];
+  const completed: Completed[] = [];
+  const claims: number[] = [];
+  const lines: string[] = [];
+  const counters = options.counters ?? counterStore();
+  const send = options.send ?? (() => Promise.resolve({ ok: true as const, providerId: 'p1' }));
+  const deps: WorkerDeps = {
+    claim(limit) {
+      claims.push(limit);
+      return Promise.resolve(batches.shift() ?? []);
+    },
+    claimDigests(_period, limit) {
+      claims.push(limit);
+      return Promise.resolve(digests.shift() ?? []);
+    },
+    complete(ids, outcome, completeOptions = {}) {
+      completed.push({ ids, outcome, options: completeOptions });
+      return Promise.resolve();
+    },
+    counter: (kind, subject, max) => counters.take(kind, subject, max),
+    emailProvider: {
+      send(message) {
+        sent.push(message);
+        return send(message);
+      },
+    },
+    clock: options.clock ?? (() => 0),
+    log: createLogger({}, (line) => lines.push(line)),
+  };
+  return { deps, sent, completed, claims, lines, counters };
+}
+
+const immediate = (deps: WorkerDeps, overrides: Partial<WorkerConfig> = {}) =>
+  runOutbox(deps, { ...config, ...overrides }, { mode: 'immediate' });
+
+Deno.test('each member is written in their own language and the row is marked sent', async () => {
+  const bg = row();
+  const en = row({ language: 'en', email: 'parent@example.org' });
+  const f = fakes({ batches: [[bg, en]] });
+  const result = await immediate(f.deps);
+  sendOutboxResponseSchema.parse(result);
+  assertEquals(result, { claimed: 2, sent: 2, retried: 0, failed: 0, skipped: 0, capped: false });
+  assertEquals(
+    f.sent.map((m) => [m.to, m.subject, m.idempotencyKey]),
+    [
+      ['member@example.org', 'My DeMolay: Ново съобщение: Сбирка', `outbox:${bg.id}`],
+      ['parent@example.org', 'My DeMolay: New announcement: Meeting', `outbox:${en.id}`],
+    ],
+  );
+  assertEquals(f.completed[0], { ids: [bg.id], outcome: 'sent', options: { providerId: 'p1' } });
+  assertEquals(
+    f.lines.some((line) => /example\.org|Сбирка|Meeting/.test(line)),
+    false,
+  );
+});
+
+Deno.test(
+  'provider answers 429, 500 and a network error are transient, 422 permanent',
+  async () => {
+    const answers: (() => Promise<Response>)[] = [
+      () => Promise.resolve(new Response('{}', { status: 429, headers: { 'retry-after': '2' } })),
+      () => Promise.resolve(new Response('{}', { status: 500 })),
+      () => Promise.reject(new TypeError('network')),
+      () => Promise.resolve(new Response('{"name":"validation_error"}', { status: 422 })),
+    ];
+    const rows = answers.map(() => row());
+    const resend = resendEmailProvider(
+      { apiKey: 'fake', from: 'a@example.org' },
+      { fetch: () => answers.shift()!() },
+    );
+    const f = fakes({ batches: [rows], send: (message) => resend.send(message) });
+    const result = await immediate(f.deps);
+    assertEquals([result.sent, result.retried, result.failed], [0, 3, 1]);
+    assertEquals(
+      f.completed.map((c) => [c.outcome, c.options.error]),
+      [
+        ['transient', 'http_429'],
+        ['transient', 'http_500'],
+        ['transient', 'network'],
+        ['permanent', 'validation_error'],
+      ],
+    );
+  },
+);
+
+Deno.test(
+  'the fifth transient failure counts as failed and a throwing provider is transient',
+  async () => {
+    const f = fakes({
+      batches: [[row({ attempts: 5 }), row()]],
+      send: () => Promise.reject(new Error('boom')),
+    });
+    const result = await immediate(f.deps);
+    assertEquals([result.failed, result.retried], [1, 1]);
+    assertEquals(
+      f.completed.map((c) => c.options.error),
+      ['provider_error', 'provider_error'],
+    );
+  },
+);
+
+Deno.test('an unknown key or bad params fail for good without using the budget', async () => {
+  const rows = [row({ key: 'messages.notifications.nothing' }), row({ params: null as never })];
+  const f = fakes({ batches: [rows] });
+  const result = await immediate(f.deps);
+  assertEquals(result.failed, 2);
+  assertEquals(f.sent, []);
+  assertEquals(
+    f.completed.map((c) => [c.outcome, c.options.error]),
+    [
+      ['permanent', 'no_template'],
+      ['permanent', 'no_template'],
+    ],
+  );
+  assertEquals(f.counters.hits.size, 0);
+});
+
+Deno.test(
+  'at the cap the rest is released until the reset, after the account notices',
+  async () => {
+    const rows = [
+      row({ category: 'account', key: 'dbCore.notifications.accountSuspended' }),
+      row(),
+      row(),
+    ];
+    const f = fakes({ batches: [rows, [row()]] });
+    const result = await immediate(f.deps, {
+      EMAIL_DAILY_MAX: 2,
+      EMAIL_SYSTEM_RESERVE: 1,
+      OUTBOX_BATCH: 3,
+    });
+    assertEquals(result, { claimed: 3, sent: 1, retried: 0, failed: 0, skipped: 0, capped: true });
+    assertEquals(f.completed[1], {
+      ids: [rows[1]!.id, rows[2]!.id],
+      outcome: 'release',
+      options: { error: 'daily_cap', retryAt: RESETS },
+    });
+    assertEquals(f.claims.length, 1);
+  },
+);
+
+Deno.test(
+  'system and outbox mail together never pass the daily maximum, in either order',
+  async () => {
+    const counters = counterStore();
+    const subjects = fakes({ counters, batches: [[row()]] });
+    await immediate(subjects.deps);
+    const total = [...counters.hits.keys()].find((key) => key.startsWith('email_day_total:'))!;
+    const subject = total.slice('email_day_total:'.length);
+    // What the signup and hook functions do: they take only the shared total.
+    const system = async (n: number) => {
+      let allowed = 0;
+      for (let i = 0; i < n; i += 1) {
+        if ((await counters.take('email_day_total', subject, 90)).allowed) allowed += 1;
+      }
+      return allowed;
+    };
+    const outbox = async () => {
+      const f = fakes({
+        counters,
+        batches: Array.from({ length: 5 }, () => Array.from({ length: 20 }, () => row())),
+      });
+      await immediate(f.deps);
+      return f.sent.length;
+    };
+
+    for (const systemFirst of [true, false]) {
+      counters.hits.clear();
+      const [first, second] = systemFirst
+        ? [await system(200), await outbox()]
+        : [await outbox(), await system(200)];
+      assertEquals(first + second, 90);
+      assertEquals(systemFirst ? second : first, systemFirst ? 0 : 50);
+    }
+  },
+);
+
+Deno.test('claims stop after five, on a short batch and when nothing is due', async () => {
+  const full = () => Array.from({ length: 2 }, () => row());
+  const many = fakes({ batches: Array.from({ length: 9 }, full) });
+  assertEquals((await immediate(many.deps, { OUTBOX_BATCH: 2 })).claimed, 10);
+  assertEquals(many.claims.length, 5);
+
+  const short = fakes({ batches: [[row()], [row()]] });
+  await immediate(short.deps);
+  assertEquals(short.claims, [20]);
+
+  const none = fakes();
+  assertEquals((await immediate(none.deps)).claimed, 0);
+  assertEquals(none.completed, []);
+
+  const limited = fakes({ batches: [full()] });
+  await runOutbox(limited.deps, config, { mode: 'immediate', limit: 2 });
+  assertEquals(limited.claims, [2]);
+});
+
+Deno.test('out of time the claimed rows are released at once', async () => {
+  let now = 0;
+  const rows = [row(), row(), row()];
+  const f = fakes({
+    batches: [rows],
+    clock: () => now,
+    send: () => {
+      now += TIME_BUDGET_MS;
+      return Promise.resolve({ ok: true });
+    },
+  });
+  const result = await immediate(f.deps);
+  assertEquals(result.sent, 1);
+  assertEquals(f.completed[1]!.ids, [rows[1]!.id, rows[2]!.id]);
+  assertEquals(f.completed[1]!.outcome, 'release');
+  assertEquals(f.completed[1]!.options.retryAt, new Date(now).toISOString());
+});
+
+Deno.test('a crash between send and complete sends again with the same key', async () => {
+  const again = row();
+  const first = fakes({ batches: [[again]] });
+  first.deps.complete = () => Promise.reject(new Error('connection lost'));
+  await immediate(first.deps).catch(() => {});
+  // The lease ran out: the next worker claims the row again.
+  const second = fakes({ batches: [[{ ...again, attempts: 2 }]] });
+  await immediate(second.deps);
+  assertEquals(first.sent[0]!.idempotencyKey, second.sent[0]!.idempotencyKey);
+});
+
+Deno.test('two runs at once take different rows and send each once', async () => {
+  const rows = [row(), row(), row(), row()];
+  const shared = [rows.slice(0, 2), rows.slice(2)];
+  const counters = counterStore();
+  const a = fakes({ counters });
+  const b = fakes({ counters });
+  for (const f of [a, b]) f.deps.claim = () => Promise.resolve(shared.shift() ?? []);
+  await Promise.all([immediate(a.deps), immediate(b.deps)]);
+  const keys = [...a.sent, ...b.sent].map((m) => m.idempotencyKey).sort();
+  assertEquals(keys, rows.map((r) => `outbox:${r.id}`).sort());
+});
+
+function digest(language: 'bg' | 'en'): OutboxDigestRow {
+  const item = (category: string, key: string, title: string) => ({
+    id: uuid(),
+    category,
+    key,
+    params: { title: { en: title, bg: title } },
+    createdAt: '2026-12-22T01:00:00.000Z',
+  });
+  const items = [
+    item('announcements', 'messages.notifications.postPublished', 'One'),
+    item('events', 'messages.notifications.eventPublished', 'Two'),
+    item('announcements', 'messages.notifications.postPublished', 'Three'),
+  ];
+  return {
+    user_id: uuid(),
+    email: 'member@example.org',
+    language,
+    ids: items.map((i) => i.id),
+    items,
+  };
+}
+
+const daily = (deps: WorkerDeps, overrides: Partial<WorkerConfig> = {}) =>
+  runOutbox(deps, { ...config, ...overrides }, { mode: 'digest', period: 'daily' });
+
+Deno.test('a digest is one email, counted once and completed together', async () => {
+  const member = digest('en');
+  const f = fakes({ digests: [[member]] });
+  const result = await daily(f.deps);
+  assertEquals([result.claimed, result.sent, f.sent.length], [3, 3, 1]);
+  assertEquals(f.sent[0]!.subject, 'My DeMolay: Your daily summary');
+  assert(f.sent[0]!.text.includes('- New event: Two'));
+  assertEquals(f.completed, [{ ids: member.ids, outcome: 'sent', options: { providerId: 'p1' } }]);
+  assertEquals([...f.counters.hits.values()], [1, 1]);
+});
+
+Deno.test('a digest item without a template fails alone and the others are sent', async () => {
+  const member = digest('bg');
+  member.items[1]!.key = 'messages.notifications.nothing';
+  const f = fakes({ digests: [[member]] });
+  const result = await daily(f.deps);
+  assertEquals([result.sent, result.failed], [2, 1]);
+  assertEquals(f.completed[0]!.ids, [member.ids[1]!]);
+  assertEquals(f.completed[1]!.ids, [member.ids[0]!, member.ids[2]!]);
+});
+
+Deno.test('the cap releases every claimed digest until the reset', async () => {
+  const members = [digest('bg'), digest('en'), digest('en')];
+  const f = fakes({ digests: [members] });
+  const result = await daily(f.deps, { EMAIL_DAILY_MAX: 2, EMAIL_SYSTEM_RESERVE: 1 });
+  assert(result.capped);
+  assertEquals(f.completed[1]!.ids, [...members[1]!.ids, ...members[2]!.ids]);
+  assertEquals(f.completed[1]!.options.retryAt, RESETS);
+});
+
+const env = {
+  DM_ENV: 'local',
+  APP_ORIGINS: 'http://localhost:5009',
+  CODE_HMAC_PEPPER: 'test-pepper',
+  CRON_SECRET: 'test-cron',
+  SCHEDULER_KEY: 'test-scheduler',
+};
+
+function handler(rows: OutboxClaimRow[]) {
+  const calls: [string, Record<string, unknown>][] = [];
+  let connected = 0;
+  const database: Database = {
+    rpc(name, args) {
+      calls.push([name, args]);
+      const data =
+        name === 'outbox_claim'
+          ? rows
+          : name === 'service_counter_take'
+            ? { allowed: true, hits: 1, max: 1, resetsAt: RESETS }
+            : 1;
+      return Promise.resolve({ data, error: null });
+    },
+  };
+  const emailProvider: EmailProvider = { send: () => Promise.resolve({ ok: true }) };
+  const run = sendOutboxHandler(
+    env,
+    () => {
+      connected += 1;
+      return { database, emailProvider };
+    },
+    () => {},
+  );
+  const post = (key: string | null, body: string) =>
+    run(
+      new Request('http://localhost/send-outbox', {
+        method: 'POST',
+        headers: key === null ? {} : { 'x-dm-cron-key': key },
+        body,
+      }),
+    );
+  return { post, calls, connected: () => connected };
+}
+
+Deno.test('a wrong or missing key never reaches the database', async () => {
+  const h = handler([]);
+  for (const key of [null, '', 'wrong', 'test-cron2']) {
+    for (const body of ['{"mode":"immediate"}', 'nonsense']) {
+      const response = await h.post(key, body);
+      assertEquals(response.status, 401);
+      assertEquals((await response.json()).error.key, 'edgeErrors.errors.unauthorized');
+    }
+  }
+  assertEquals([h.connected(), h.calls.length], [0, 0]);
+});
+
+Deno.test('the cron and scheduler keys run the service functions of M4b.1', async () => {
+  for (const key of ['test-cron', 'test-scheduler']) {
+    const h = handler([row()]);
+    const response = await h.post(key, '{"mode":"immediate"}');
+    assertEquals(response.status, 200);
+    assertEquals(sendOutboxResponseSchema.parse(await response.json()).sent, 1);
+    assertEquals(
+      h.calls.map(([name]) => name),
+      ['outbox_claim', 'service_counter_take', 'service_counter_take', 'outbox_complete'],
+    );
+    assertEquals(h.calls[1]![1].p_unit, 'day');
+    assertEquals(h.calls[1]![1].p_max, 50);
+    assertEquals(h.calls[2]![1].p_max, 90);
+  }
+});
+
+Deno.test('a malformed request is refused', async () => {
+  const h = handler([]);
+  for (const body of ['', '{}', '{"mode":"digest"}', '{"mode":"immediate","limit":0}']) {
+    assertEquals((await h.post('test-cron', body)).status, 422);
+  }
+  assertEquals(h.calls.length, 0);
+});

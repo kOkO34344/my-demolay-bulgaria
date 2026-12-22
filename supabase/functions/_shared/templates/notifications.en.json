@@ -1,0 +1,226 @@
+{
+  "dbCore.notifications.emailChanged": {
+    "title": "Your e-mail address was changed",
+    "body": "The e-mail address of your account was changed. If this was not you, contact your chapter officers."
+  },
+  "dbCore.notifications.phoneChanged": {
+    "title": "Your phone number was changed",
+    "body": "The phone number of your account was changed. If this was not you, contact your chapter officers."
+  },
+  "dbCore.notifications.statusChanged": {
+    "title": "Your account status changed",
+    "body": "Your account status changed. Open the app for details."
+  },
+  "dbCore.notifications.accountSuspended": {
+    "title": "Your account was suspended",
+    "body": "Your account was suspended. Contact your chapter officers for details."
+  },
+  "dbCore.notifications.accountExpelled": {
+    "title": "Your account was expelled",
+    "body": "Your account was expelled. Contact the national officers for details."
+  },
+  "dbCore.notifications.accountReinstated": {
+    "title": "Your account was reactivated",
+    "body": "Your account is active again."
+  },
+  "messages.notifications.postPublished": {
+    "title": "New announcement: {{title}}",
+    "body": "{{summary}}"
+  },
+  "messages.notifications.postPublishedAuthor": {
+    "title": "Published: {{title}}",
+    "body": "Your announcement is now visible to its audience."
+  },
+  "messages.notifications.postSubmitted": {
+    "title": "Review requested: {{title}}",
+    "body": "{{author}} submitted an announcement for review."
+  },
+  "messages.notifications.postReturned": {
+    "title": "Changes requested: {{title}}",
+    "body": "{{reviewer}}: {{note}}"
+  },
+  "messages.notifications.eventPublished": {
+    "title": "New event: {{title}}",
+    "body": "{{date}}. {{summary}}"
+  },
+  "messages.notifications.eventUpdated": {
+    "title": "Event updated: {{title}}",
+    "body": "The organizers changed the details. Check the date, time and place before you go."
+  },
+  "messages.notifications.eventCancelled": {
+    "title": "Event cancelled: {{title}}",
+    "body": "Reason: {{reason}}"
+  },
+  "messages.notifications.eventReminder": {
+    "title": "Reply soon: {{title}}",
+    "body": "Registration closes on {{date}}."
+  },
+  "messages.notifications.eventAlmostFull": {
+    "title": "Almost full: {{title}}",
+    "body_one": "Only {{count}} place is left.",
+    "body_other": "Only {{count}} places are left."
+  },
+  "messages.notifications.eventFull": {
+    "title": "Fully booked: {{title}}",
+    "body": "All places are taken. Members can still reply Maybe or Not going."
+  },
+  "messages.notifications.eventNewReplies": {
+    "title": "New replies: {{title}}",
+    "body_one": "{{count}} member replied in the last few days.",
+    "body_other": "{{count}} members replied in the last few days."
+  },
+  "messages.notifications.attendanceMissing": {
+    "title": "Attendance not recorded: {{title}}",
+    "body": "Record who attended so the chapter's records stay complete."
+  },
+  "messages.notifications.resourceAdded": {
+    "title": "New resource: {{title}}",
+    "body": "{{description}}"
+  },
+  "messages.notifications.messageReceived": {
+    "title": "New message from {{name}}",
+    "body": "{{subject}}"
+  },
+  "messages.notifications.accountActivated": {
+    "title": "Your account is active",
+    "body": "You can now sign in and use your account."
+  },
+  "messages.notifications.accountSuspended": {
+    "title": "Your account has been suspended",
+    "body": "Contact your chapter if you have questions."
+  },
+  "messages.notifications.accountPending": {
+    "title": "Your account is waiting for activation",
+    "body": "We will let you know once it has been checked."
+  },
+  "messages.notifications.memberStatusChanged": {
+    "title": "Account status changed: {{name}}",
+    "body": "New status: {{status}}."
+  },
+  "messages.notifications.pendingAccount": {
+    "title": "Account awaiting activation: {{name}}",
+    "body": "A new member account in your chapter is waiting to be activated."
+  },
+  "messages.notifications.roleChanged": {
+    "title": "Your access has changed",
+    "body": "Your application role is now {{role}} ({{scope}})."
+  },
+  "messages.notifications.specialAssignmentGranted": {
+    "title": "Special permission granted",
+    "body": "{{permission}}, from {{start}} until {{end}}."
+  },
+  "messages.notifications.specialAssignmentRevoked": {
+    "title": "Special permission revoked",
+    "body": "{{permission}}: {{reason}}"
+  },
+  "messages.notifications.specialAssignmentNotice": {
+    "title": "Special permission for {{name}}",
+    "body": "{{permission}}, until {{end}}."
+  },
+  "messages.notifications.positionUpdated": {
+    "title": "Your imported position was updated",
+    "body": "The member registry now lists you as {{position}} (demo data)."
+  },
+  "messages.notifications.syncSucceeded": {
+    "title": "Registry import finished",
+    "body": "Updated: {{updated}} · Errors: {{errors}} · New exceptions: {{exceptions}}"
+  },
+  "messages.notifications.syncPartial": {
+    "title": "Registry import finished with warnings",
+    "body": "Updated: {{updated}} · Errors: {{errors}} · New exceptions: {{exceptions}}"
+  },
+  "messages.notifications.syncFailed": {
+    "title": "Registry import failed",
+    "body": "{{reason}}"
+  },
+  "messages.notifications.syncException": {
+    "title": "New registry exception",
+    "body": "{{details}}"
+  },
+  "messages.notifications.translationsWaiting": {
+    "title": "Translations waiting for review",
+    "body_one": "{{count}} item needs a translation or a language review.",
+    "body_other": "{{count}} items need a translation or a language review."
+  },
+  "messages.notifications.chapterUpdated": {
+    "title": "Chapter details updated: {{chapter}}",
+    "body": "The meeting information was changed."
+  },
+  "messages.notifications.mappingDeactivated": {
+    "title": "Mapping rule deactivated: {{position}}",
+    "body": "Members holding this position now fall back to the next active rule."
+  },
+  "messages.notifications.newSignIn": {
+    "title": "New sign-in to your account",
+    "body": "If this wasn't you, change your password in your profile."
+  },
+  "messages.notifications.failedSignIns": {
+    "title": "Failed sign-in attempts",
+    "body_one": "{{count}} failed attempt to sign in to your account. If this wasn't you, change your password.",
+    "body_other": "{{count}} failed attempts to sign in to your account. If this wasn't you, change your password."
+  },
+  "messages.notifications.maintenance": {
+    "title": "Scheduled maintenance (simulated)",
+    "body": "The portal will be read-only for one hour on Sunday morning. No action is needed."
+  },
+  "messages.notifications.accountExpelled": {
+    "title": "Your membership has ended",
+    "body": "Contact your chapter if you have questions."
+  },
+  "messages.notifications.roleRemoved": {
+    "title": "A role has ended",
+    "body": "You no longer hold the role {{role}} ({{scope}})."
+  },
+  "messages.notifications.signupSubmitted": {
+    "title": "New account to verify: {{name}}",
+    "body": "Someone signed up for {{chapter}}. Check them against the member list."
+  },
+  "messages.notifications.accountVerified": {
+    "title": "Your account has been verified",
+    "body": "Welcome to My DeMolay Bulgaria. The member area is now open to you."
+  },
+  "messages.notifications.invitationAccepted": {
+    "title": "{{name}} accepted your invitation",
+    "body": "They have signed up. Accounts you cannot approve yourself wait in Account verification."
+  },
+  "messages.notifications.postPublicSignOff": {
+    "title": "Approve for the public site: {{title}}",
+    "body": "{{author}} is under 18, so an adult has to approve this post before it goes on the public news page."
+  },
+  "messages.notifications.postPublicApproved": {
+    "title": "On the public site: {{title}}",
+    "body": "{{approver}} approved your post for the public news page."
+  },
+  "comms.notifications.broadcast": {
+    "title": "{{title}}",
+    "body": "{{body}}"
+  },
+  "admin.notifications.importSucceeded": {
+    "title": "Registry import finished",
+    "body": "New: {{imported}} · Updated: {{updated}} · Open exceptions: {{exceptions}}"
+  },
+  "admin.notifications.importWaiting": {
+    "title": "Registry import waiting to be applied",
+    "body": "Checked and ready for a system administrator · Rows: {{rows}} · Open exceptions: {{exceptions}}"
+  },
+  "helpdeskDb.notifications.newTicket": {
+    "title": "A new helpdesk ticket is waiting",
+    "body": "Open the queue to read and answer it."
+  },
+  "helpdeskDb.notifications.staffReplied": {
+    "title": "Your helpdesk ticket has an answer",
+    "body": "Open the ticket to read it and reply."
+  },
+  "helpdeskDb.notifications.requesterReplied": {
+    "title": "A helpdesk ticket has a new message",
+    "body": "Open the queue to read and answer it."
+  },
+  "helpdeskDb.notifications.closed": {
+    "title": "Your helpdesk ticket was closed",
+    "body": "You can reopen it from the ticket if you still need help."
+  },
+  "helpdeskDb.notifications.reopened": {
+    "title": "A helpdesk ticket was reopened",
+    "body": "Open the ticket to read it."
+  }
+}

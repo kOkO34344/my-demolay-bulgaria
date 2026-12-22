@@ -15,6 +15,7 @@ import { clock } from '@/lib/clock';
 import { createId } from '@/lib/ids';
 
 import { startSessionForUser } from './repositories/authRepository';
+import { runSeniorTransition } from './services/seniorTransition';
 
 /**
  * Test-only helpers for the mock backend (imported by *.test.ts files only — never by app code).
@@ -100,4 +101,12 @@ export function auditEntries(action: AuditAction, entityId?: ID) {
   return db
     .find('auditLog', (e) => e.action === action && (!entityId || e.entityId === entityId))
     .sort((a, b) => b.at.localeCompare(a.at) || b.id.localeCompare(a.id));
+}
+
+/**
+ * Runs the senior job as if `now` were today (the scheduled job of R2, M2d.9 in production):
+ * every active member aged 21 or more on that Sofia date becomes a senior. Returns the counts.
+ */
+export function advanceSeniorTransition(now: Date) {
+  return runSeniorTransition(now);
 }

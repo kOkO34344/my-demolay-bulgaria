@@ -19,6 +19,10 @@ export interface ConsentRecord {
   /** Version of the signed document, e.g. "2026-09". */
   version: string;
   acceptedAt: ISODateTime;
+  /** The three consents of one box share a batch id (M2d). Absent on older rows. */
+  batchId?: string;
+  /** The parent who gave the consent for a child under 14; absent when the member gave it. */
+  givenByUserId?: ID | null;
 }
 
 /** Login account (credentials are never exposed to the client). */
@@ -52,7 +56,7 @@ export interface MemberPrivateFields {
    * through a change count as verified at `joinedAt`.
    */
   phoneVerifiedAt: ISODateTime | null;
-  /** Mandatory for active members (minimum age 14; senior transition at 21). */
+  /** Mandatory for active members (minimum age 12; senior transition at 21). */
   birthDate: ISODate | null;
   address: string | null;
   consents: ConsentRecord[];
@@ -77,6 +81,8 @@ export interface MemberProfile {
   /** Imported organizational position (demo data) — not editable by the member. */
   importedPosition: ImportedPosition | null;
   joinedAt: ISODate;
+  /** The day the automatic move to senior at 21 happened (M2d); absent for everyone else. */
+  seniorSince?: ISODate | null;
   bio: string | null;
   notificationPreferences: NotificationPreferences;
   privacy: PrivacySettings;

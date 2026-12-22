@@ -34,6 +34,11 @@ export interface DatabaseOptions {
   seed: () => DatabaseState;
   /** Persist to sessionStorage (default true). */
   persist?: boolean;
+  /**
+   * Runs once after the state is loaded or seeded (the registry's senior job at start-up). It may
+   * read and write the database: the state is already in place.
+   */
+  afterLoad?: () => void;
 }
 
 interface PersistedSnapshot {
@@ -62,11 +67,13 @@ export class Database {
       const snapshot = sessionStore.getJSON<PersistedSnapshot>(storageKey);
       if (snapshot && snapshot.version === version && snapshot.state?.collections) {
         this.state = this.withAllCollections(snapshot.state);
+        this.options.afterLoad?.();
         return this.state;
       }
     }
     this.state = this.withAllCollections(this.options.seed());
     this.persist();
+    this.options.afterLoad?.();
     return this.state;
   }
 
@@ -104,6 +111,7 @@ export class Database {
     this.state = this.withAllCollections(this.options.seed());
     if (session) this.state.meta.session = session;
     this.persist();
+    this.options.afterLoad?.();
     const change: DatabaseChange = { type: 'reset', collections: [...COLLECTION_NAMES] };
     this.listeners.forEach((listener) => listener(change));
   }

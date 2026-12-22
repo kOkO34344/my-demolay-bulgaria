@@ -1,0 +1,72 @@
+import { db, type MemberRecord } from '@/data/store';
+import type { ID, SignupRequest } from '@/domain';
+import { ageOn } from '@/domain/rules';
+import { needsParentConsent } from '@/domain/rules/people';
+import type { MinorReviewItem, MinorReviewStatus } from '@/domain/types/people';
+import { clock } from '@/lib/clock';
+
+import { domainOf } from './claims';
+
+/** The parent account linked to a child: by a `linkedMemberIds` entry, or through the child's `minor_claim` invitation. */
+export function parentOfChild(childId: ID): MemberRecord | undefined {
+  const linked = db.find(
+    'members',
+    (m) => m.memberType === 'parent' && m.linkedMemberIds.includes(childId),
+  )[0];
+  if (linked) return linked;
+  const invitation = db.find(
+    'invitations',
+    (i) =>
+      i.kind === 'minor_claim' &&
+      i.childUserId === childId &&
+      i.status === 'accepted' &&
+      i.acceptedUserId !== null,
+  )[0];
+  return invitation?.acceptedUserId ? db.get('members', invitation.acceptedUserId) : undefined;
+}
+
+/** The three consents of an under-14 exist, given by a parent. */
+export function parentConsentGiven(child: MemberRecord): boolean {
+  return child.private.consents.some((c) => !!c.givenByUserId);
+}
+
+export function reviewItemOf(
+  child: MemberRecord,
+  request: SignupRequest,
+  status?: MinorReviewStatus,
+): MinorReviewItem {
+  const now = clock.now();
+  const parent = parentOfChild(child.userId);
+  const under14 = needsParentConsent(child.private.birthDate, now);
+  const consent = parentConsentGiven(child);
+  const derived: MinorReviewStatus = !parent
+    ? 'waiting_parent'
+    : under14 && !consent
+      ? 'waiting_consent'
+      : 'ready';
+  return {
+    childId: child.userId,
+    childName: child.displayName,
+    childChapterId: child.chapterId,
+    childAge: ageOn(child.private.birthDate, now),
+    parentId: parent?.userId ?? null,
+    parentName: parent?.displayName ?? null,
+    parentChapterId: parent?.chapterId ?? null,
+    parentAccountExists: !!parent,
+    parentConsentGiven: consent,
+    parentEmailDomain: request.parentEmail ? domainOf(request.parentEmail) : null,
+    status: status ?? derived,
+    submittedAt: request.submittedAt,
+  };
+}
+
+/** Ends a pending signup the way a verifier's rejection does: the account and its personal data go. */
+export function eraseSignup(userId: ID): void {
+  db.remove('signupRequests', userId);
+  db.remove('credentials', userId);
+  db.remove('members', userId);
+  db.remove('users', userId);
+  for (const notification of db.find('notifications', (n) => n.userId === userId)) {
+    db.remove('notifications', notification.id);
+  }
+}

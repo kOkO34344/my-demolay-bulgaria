@@ -31,6 +31,16 @@ import type {
   TicketSummary,
   User,
 } from '@/domain';
+import type {
+  ClaimStep,
+  EnrichmentAnswers,
+  PersonMemberType,
+  PersonPosition,
+  PersonRestricted,
+  PersonSource,
+  RolloutWave,
+  WaveNumber,
+} from '@/domain/types/people';
 
 /**
  * Bump whenever the seed data or record shapes change: stale sessionStorage snapshots with a
@@ -147,6 +157,89 @@ export interface RegistryChapterCodeRecord {
   createdAt: ISODateTime;
 }
 
+/**
+ * A pre-loaded person (the registry of M2d). Organisation-owned fields; for a claimed person the
+ * account owns the contact fields and the repositories read them from the member row instead.
+ */
+export interface PersonRecordRow {
+  id: ID;
+  /** Issued only by DeMolay International; null until then. */
+  demId: string | null;
+  /** The import's upsert key: the DeM ID, or `ledger-row-<n>`. Never changes. */
+  importKey: string;
+  firstNameEn: string;
+  middleNameEn: string | null;
+  lastNameEn: string;
+  firstNameBg: string | null;
+  middleNameBg: string | null;
+  lastNameBg: string | null;
+  /** The class as imported. */
+  memberType: PersonMemberType;
+  diStatus: string | null;
+  advisorStatus: string | null;
+  chapterId: ID;
+  chapterCode: string | null;
+  majorityOn: string | null;
+  birthDate: string | null;
+  birthDateSelfDeclared: boolean;
+  email: string | null;
+  phone: string | null;
+  addressLine: string | null;
+  city: string | null;
+  postalCode: string | null;
+  country: string | null;
+  positions: PersonPosition[];
+  rolloutWave: WaveNumber | null;
+  waveAssignedBy: ID | null;
+  /** No reference to `members`: a rejected claim erases the account and the record survives. */
+  claimedUserId: ID | null;
+  claimedAt: ISODateTime | null;
+  claimSentAt: ISODateTime | null;
+  claimSendCount: number;
+  source: PersonSource;
+  ledgerMatched: boolean;
+  /** A claimant's correction note (never applied). */
+  corrections: string | null;
+  claimStep: ClaimStep;
+  isFictional: boolean;
+  createdAt: ISODateTime;
+  updatedAt: ISODateTime;
+}
+
+/** The restricted record, 1:1 with a person (`id` = the person id). Read only through audited calls. */
+export interface PersonRestrictedRow extends PersonRestricted {
+  id: ID;
+}
+
+/** The three rollout waves (reference rows); `people` is derived, so it is not stored. */
+export interface RolloutWaveRow extends Omit<RolloutWave, 'people'> {
+  /** = String(wave) */
+  id: ID;
+}
+
+/** A member's enrichment answers (`id` = user id). */
+export interface EnrichmentRecord extends EnrichmentAnswers {
+  id: ID;
+  userId: ID;
+  updatedAt: ISODateTime;
+}
+
+/** An email the mock "queued" (nothing is sent). Holds the key and the first name only. */
+export interface MailOutboxRecord {
+  id: ID;
+  /** The member the mail is for, when the recipient has an account. */
+  userId: ID | null;
+  /** Domain only for a recipient without an account (a parent invited before sign-up). */
+  recipientDomain: string | null;
+  /** Template key, e.g. `seniorCongrats` or `parentInvite`. */
+  key: string;
+  mode: 'immediate';
+  /** The recipient's language, or `both` when none is known. */
+  language: 'bg' | 'en' | 'both';
+  params: Record<string, string>;
+  createdAt: ISODateTime;
+}
+
 /** A helpdesk ticket as stored: the requester is an id, the summary fields are derived. */
 export type TicketRecord = Omit<TicketSummary, 'requester' | 'messageCount' | 'lastSide'> & {
   requesterId: ID;
@@ -181,6 +274,11 @@ export interface DatabaseCollections {
   onboarding: Record<ID, OnboardingRecord>;
   tickets: Record<ID, TicketRecord>;
   ticketMessages: Record<ID, TicketMessage>;
+  personRecords: Record<ID, PersonRecordRow>;
+  personRestricted: Record<ID, PersonRestrictedRow>;
+  rolloutWaves: Record<ID, RolloutWaveRow>;
+  memberEnrichment: Record<ID, EnrichmentRecord>;
+  mailOutbox: Record<ID, MailOutboxRecord>;
 }
 
 export type CollectionName = keyof DatabaseCollections;
@@ -214,6 +312,11 @@ export const COLLECTION_NAMES: CollectionName[] = [
   'onboarding',
   'tickets',
   'ticketMessages',
+  'personRecords',
+  'personRestricted',
+  'rolloutWaves',
+  'memberEnrichment',
+  'mailOutbox',
 ];
 
 export interface SessionRecord {
@@ -296,6 +399,11 @@ export function emptyCollections(): DatabaseCollections {
     onboarding: {},
     tickets: {},
     ticketMessages: {},
+    personRecords: {},
+    personRestricted: {},
+    rolloutWaves: {},
+    memberEnrichment: {},
+    mailOutbox: {},
   };
 }
 

@@ -29,12 +29,6 @@ export const invitationPreviewSchema = z.strictObject({
   inviterName: localized,
   expiresAt: iso,
   emailHint: z.string(),
-  // added by M2d.1 (claim invitations); optional so older mocks still parse
-  kind: z.enum(['staff', 'claim', 'minor_claim']).optional(),
-  needsBirthDate: z.boolean().optional(),
-  isMinor: z.boolean().optional(),
-  underParentConsentAge: z.boolean().optional(),
-  requiresParentEmail: z.boolean().optional(),
 });
 
 export const invitationViewSchema = z.strictObject({
@@ -124,9 +118,7 @@ export const audienceInsightsSchema = z.strictObject({
   interests: counts,
   availability: counts,
   ageBands: z.strictObject({
-    '12_17': z.number().nullable().default(null),
-    // transitional: the first band was 14_17 before M2d.1; M2d.2 moves the app to 12_17 and removes this key
-    '14_17': z.number().nullable().default(null),
+    '12_17': z.number().nullable(),
     '18_20': z.number().nullable(),
     '21_29': z.number().nullable(),
     '30_plus': z.number().nullable(),

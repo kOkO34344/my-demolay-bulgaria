@@ -13,6 +13,7 @@ import { ago, at, type SeedContext } from './context';
 import { seedDemoAccounts } from './demoAccounts';
 import { seedHelpdesk } from './helpdesk';
 import { seedOnboarding } from './onboarding';
+import { seedPersonRegistry } from './personRegistry';
 import { MOCK_REGISTRY_SALT, lastSeededSyncFinishedAt, seededJobFinishedAt } from './sync';
 
 /**
@@ -128,6 +129,14 @@ export function buildSeedState(now: Date): DatabaseState {
     collections.onboarding[record.id] = record;
   }
 
+  // The registry of pre-loaded people (fictional), the rollout waves and the demo claim links.
+  const registry = seedPersonRegistry(ctx, collections.members);
+  put('personRecords', registry.people);
+  put('personRestricted', registry.restricted);
+  put('rolloutWaves', registry.waves);
+  put('invitations', registry.invitations);
+  put('memberEnrichment', registry.enrichment);
+
   const helpdesk = seedHelpdesk(ctx, (userId) => collections.members[userId]?.chapterId ?? null);
   put('tickets', helpdesk.tickets);
   put('ticketMessages', helpdesk.messages);
@@ -142,3 +151,4 @@ export const DEMO_INVITATION_TOKEN = '5eed1a7e000000000000000000000001';
 
 export type { SeedContext } from './context';
 export { SEED_IDS } from './ids';
+export { DEMO_CLAIM_TOKENS } from './personRegistry';

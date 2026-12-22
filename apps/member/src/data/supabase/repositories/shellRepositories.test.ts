@@ -62,7 +62,7 @@ describe('all 20 repositories', () => {
       (n, repo) => n + Object.keys(repo).length,
       0,
     );
-    expect(count).toBe(124);
+    expect(count).toBe(147);
   });
 
   const implemented = new Set([
@@ -522,7 +522,7 @@ describe('notifications', () => {
 describe('onboarding.mine', () => {
   const status = {
     state: 'not_started',
-    ageBand: '14_17',
+    ageBand: '12_17',
     memberType: 'active',
     answers: null,
     questions: { interests: [], availability: [], helpOffers: [] },

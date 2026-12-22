@@ -68,11 +68,23 @@ describe('mock verification repository', () => {
   });
 
   it('flags a DeM ID that already belongs to someone and an age that does not fit', async () => {
-    const userId = await signUp({ demId: 'DEM-BG-10421', birthDate: bornYearsAgo(25) });
+    const userId = await signUp({
+      memberType: 'senior',
+      demId: 'DEM-BG-10421',
+      birthDate: bornYearsAgo(19),
+    });
     signInAs('sysadmin');
     const row = (await verifications.list()).find((r) => r.userId === userId);
     expect(row?.checks.demIdHolder?.id).toBe('u-member');
-    expect(row?.checks.ageProblem).toBe('signup.checks.activeTooOld');
+    expect(row?.checks.ageProblem).toBe('signup.checks.seniorTooYoung');
+  });
+
+  it('no longer flags an active signup aged 21 or more: the rule makes them a senior (R3)', async () => {
+    const userId = await signUp({ birthDate: bornYearsAgo(25) });
+    signInAs('sysadmin');
+    const row = (await verifications.list()).find((r) => r.userId === userId);
+    expect(row?.checks.ageProblem).toBeNull();
+    expect(row?.memberType).toBe('senior');
   });
 
   it('approves: the account opens, the DeM ID is recorded and the member is told', async () => {

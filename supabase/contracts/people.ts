@@ -23,7 +23,13 @@ const maybeLocalized = z.strictObject({ en: z.string().nullable(), bg: z.string(
 const iso = z.string();
 
 export const memberTypeSchema = z.enum(['active', 'senior', 'advisor']);
-export const claimStateSchema = z.enum(['unclaimed', 'invited', 'claimed', 'minor_waiting', 'lost']);
+export const claimStateSchema = z.enum([
+  'unclaimed',
+  'invited',
+  'claimed',
+  'minor_waiting',
+  'lost',
+]);
 export const chapterKindSchema = z.enum(['chapter', 'at_large', 'national_staff']);
 export const claimStepSchema = z.enum([
   'confirm',

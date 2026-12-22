@@ -9,7 +9,6 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@/data/errors';
 import type { Repositories } from '@/data/repositories';
 import { idempotent } from '@/data/requestId';
-import { adminClient } from '@/test/stack/client';
 import { e2eCredentials, personaTable, stackEnv } from '@/test/stack/env';
 
 import { createSupabaseClient, createSwitchableStorage } from '../client';
@@ -83,16 +82,14 @@ describe('helpdesk against the stack', () => {
     // An answerer reading another's ticket is audited, with ids only.
     const seen = await answerer.helpdesk.get(created.id);
     expect(seen.messages[0]?.body).toBe(secret);
-    const audit = await adminClient()
-      .from('audit_log')
-      .select('action, metadata, summary')
-      .eq('entity_id', created.id);
-    expect(audit.error).toBeNull();
-    const actions = (audit.data ?? []).map((row) => row.action as string);
+    const entries = await answerer.audit.list({ action: 'helpdesk.', pageSize: 100 });
+    const own = entries.items.filter((entry) => entry.entityId === created.id);
+    const actions = own.map((entry) => entry.action);
     expect(actions).toContain('helpdesk.ticket_viewed');
     expect(actions).toContain('helpdesk.ticket_created');
-    expect(JSON.stringify(audit.data)).not.toContain(secret);
-    expect(JSON.stringify(audit.data)).not.toContain(subject);
+    // No ticket text anywhere in the audit rows.
+    expect(JSON.stringify(own)).not.toContain(secret);
+    expect(JSON.stringify(own)).not.toContain(subject);
 
     const replied = await idempotent(() =>
       answerer.helpdesk.reply(created.id, { body: 'Here is the answer.' }),
@@ -137,7 +134,10 @@ describe('helpdesk against the stack', () => {
   it('the sixth open ticket is refused and a parent sees only their own', async () => {
     const parent = await signIn('u-parent');
     const ids: string[] = [];
-    for (let i = 0; i < 5; i += 1) {
+    const waiting = (await parent.helpdesk.list({ scope: 'mine' })).filter(
+      (t) => t.status !== 'closed',
+    ).length;
+    for (let i = waiting; i < 5; i += 1) {
       const t = await idempotent(() => parent.helpdesk.create(newTicket(unique('Cap'))));
       ids.push(t.id);
     }

@@ -26,11 +26,11 @@ Working rules (agreed 2026-11-30):
 
 | | |
 |---|---|
-| Last updated | 2026-12-22 (**M4a reviewed and fixed**, pushed as `f59b474`; Vercel and Supabase reconnected to the organisation) |
-| Current milestones | **M4a** Supabase repositories: built, merged with `main`, reviewed (18 confirmed findings, all fixed); [#57](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/57) is open but **not ready to merge** until the orchestrator checklist is done. **M4b** follows. The specs of **M2d to M2g** are on `main` (#55) |
-| Branches | `milestone/M4a-supabase-repositories` (worktree `.claude/worktrees/milestone-M4a`, `f59b474`, pushed). `feature/agents-sonnet-5-6` (#59). The tracker is on `docs/progress-tracker` in the main checkout (#58) |
+| Last updated | 2026-12-22 (**M4a finished**: checklist done, `dbf1e89`, waiting for the owner on [#57](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/57)) |
+| Current milestones | **M4a** Supabase repositories: built, reviewed, fixed and checked; [#57](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/57) waits for the owner. **M4b** and **M2d to M2g** have merged specs and are not started |
+| Branches | `milestone/M4a-supabase-repositories` (worktree `.claude/worktrees/milestone-M4a`, `dbf1e89`, pushed). `feature/agents-sonnet-5-6` (#59). The tracker is on `docs/progress-tracker` in the main checkout (#58) |
 | Launch target | **Phase 1 (M6) in February 2027** (owner, 2026-12-13); 50 to 150 users in year one. M4a, M4b, M5 and M6 remain; the owed external items below are the main schedule risk |
-| In flight | M4a orchestrator checklist: the keyboard pass, the viewport sweep and the manual pass on a stack-backed preview, README and `.env.example`, the M4b hand-over, then a real description for #57 |
+| In flight | Nothing is running. Open PRs for the owner: #57 (M4a), #59 (agents on Sonnet 5.6), #56 (Dependabot), #58 (this tracker) |
 | Next | (1) The M4a build, then the orchestrator checklist (full checks, stack block, keyboard and viewport passes, manual pass) and the M4a PR. (2) M4b after M4a merges; staging needs the owner's Supabase staging project (Free, Frankfurt) and Vercel project. (4) Owed before testers and launch: Resend account and DNS (early January recommended), an SMS provider and DPA, privacy texts, the DI export, named sysadmins, the production plans |
 
 ## Architecture (decided 2026-11-30)
@@ -105,18 +105,22 @@ Working rules (agreed 2026-11-30):
 - [x] No error reporting. **Fixed in M1:** Sentry EU (opt-in by DSN) and React root error hooks.
 - [x] `VITE_DEMO_MODE` defaults on. **Fixed in M1:** it now defaults to `DEV`.
 - [x] Seed data and plaintext demo passwords ship in every bundle. **Fixed in M1** for non-mock builds; CI's `bundle` job checks it.
-- [ ] The API layer (`src/data/api/*`) targets FastAPI REST rather than Supabase. It will be replaced in M4.
+- [x] The API layer (`src/data/api/*`) targets FastAPI REST rather than Supabase. **Replaced in M4a** (#57, waiting for the owner).
 
 **Logic bugs to fix in the real backend (M3/M4), not port:** (M3, #32, merged 2026-12-13, fixed the database side of 1–9, each with pgTAP tests; the app side moves with M4.)
-1. [ ] Pre-approved invitations trust the DeM IDs the invitee types in, so a parent could link to any minor. Take the IDs from the invitation row, and enforce unique DeM IDs.
+1. [x] Pre-approved invitations trust the DeM IDs the invitee types in, so a parent could link to any minor. Take the IDs from the invitation row, and enforce unique DeM IDs. **Fixed:** the database side in M3, the app side in M4a (#57).
 2. [x] Rosters leak email addresses, because `username` is the email. **Fixed in the mock** (M2a, #29); the real fix is M3's.
 3. [x] Expelled accounts can sign in. **Fixed in the mock** (M2a, #29); the real fix is M3's.
-4. [ ] RSVP capacity check is read-then-write, so events can be overbooked. Needs an atomic RPC.
+4. [x] RSVP capacity check is read-then-write, so events can be overbooked. Needs an atomic RPC. **Fixed:** the database side in M3, the app side in M4a (#57).
 5. [x] `boundPolicy.checkAssignRole` passes `currentRole` instead of `currentRoles[]`. **Fixed:** the policy takes the array, M3 checks all open roles server-side, and the M2c screens (#47) pass every open role of the target (spec row S9).
 6. [x] A changed phone number in `updateOwnProfile` isn't re-verified by SMS. **Fixed in the mock** (M2a, #29); the real fix is M3's.
-7. [ ] Onboarding insights have no minimum group size, so small chapters can reveal individual minors.
-8. [ ] Public `invitations.preview(token)` exposes email, names and DeM IDs.
+7. [x] Onboarding insights have no minimum group size, so small chapters can reveal individual minors. **Fixed:** the database side in M3, the app side in M4a (#57).
+8. [x] Public `invitations.preview(token)` exposes email, names and DeM IDs. **Fixed:** the database side in M3, the app side in M4a (#57).
 9. [x] 1:1 adult–minor messages exist with no audit. Hide them until Phase 3. **Fixed in the mock** (M2a, #29); the real fix is M3's.
+
+**Found in the M4a passes (2026-12-22), older than M4a, for a later PR that touches these screens:**
+- [ ] A person with some administration rights who opens a section they may not see gets two main headings ("Administration" and "You don't have access"). Only reachable by typing the address.
+- [ ] Some buttons have a spoken name that does not contain their visible text (WCAG 2.5.3), so voice control cannot find them: "End role", "Create mapping", the chapter's "Members" button, and the account menu.
 
 ## Blockers and owed items
 
@@ -173,6 +177,16 @@ Working rules (agreed 2026-11-30):
 ---
 
 ## Session log
+
+### 2026-12-22 (late night): M4a checklist finished; #57 ready for the owner
+
+- **Viewport sweep** on a Supabase build: 7 personas, 31 pages, 4 widths, light and dark, English and Bulgarian (444 page loads, 2,220 views): no horizontal scroll, no missing heading, no wrong `lang`, no unexpected console error. The first run did not count: the preview ran without `E2E_SUPABASE_ORIGIN`, so every page showed the sign-in screen. The sweep now stops when that happens.
+- **Keyboard-only pass** at 1280 and 390 px over sign-in, password reset, phone change, uploads, pickers, invitations and signup. It found four places where the focus was lost, all fixed with tests: after a phone change, after picking an event image, after revoking an invitation (the shared dialog helper now goes to the page heading when the opener is gone), and between the signed-out pages.
+- **Manual pass:** wrong password, suspended and pending accounts, a real upload, a signed image (refused without its signature), only the session in the browser's storage, nothing from the database in the service worker cache.
+- **README, `.env.example`, CLAUDE.md** describe the Supabase source and the local stack. The spec has a section "Handed to M4b (as built)".
+- **Checks on the final tree (`dbf1e89`):** static checks and bundle pass; unit 2388; mock e2e 290 passed, 8 skipped; integration 168; stack e2e 108. CI on `f59b474`: all six jobs green (`e2e-supabase` 6 min 49 s).
+- Two older accessibility findings on the administration pages are listed under "Known issues".
+- **Next:** the owner merges #59 and #57. Then: `e2e-supabase` becomes a required check after its first green run on `main`, the `m4a/*` branches and the worktree go, and the next milestone starts (M4b or M2d; the owner decides the order).
 
 ### 2026-12-22 (night): M4a reviewed and fixed; Vercel and Supabase reconnected
 

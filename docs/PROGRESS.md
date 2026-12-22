@@ -26,12 +26,12 @@ Working rules (agreed 2026-11-30):
 
 | | |
 |---|---|
-| Last updated | 2026-12-22 (**M4a merged**, [#57](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/57); **M4b.0 started**) |
-| Current milestones | **M4b** edge functions, services and staging (`kOkO34344`): M4b.0 in progress. **M2d** member registry (`gio-atp`): in progress on their own branch. M2i, M2e, M2f, M2g and M2h follow M2d, also by `gio-atp` |
-| Branches | `milestone/M4b-edge-staging` (worktree `.claude/worktrees/milestone-M4b`, from `main` `7712529`). `milestone/M2d-member-registry` and `docs/m2i-feed-members` (#64) belong to `gio-atp`; this side does not touch them. The tracker is on `docs/progress-tracker` in the main checkout |
+| Last updated | 2026-12-22 (**M4a merged**, [#57](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/57); **M4b.0 done, build stage 1 started**) |
+| Current milestones | **M4b** edge functions, services and staging (`kOkO34344`): M4b.0 done, the four-stage build is running. **M2d** member registry (`gio-atp`): in progress on their own branch. M2i, M2e, M2f, M2g and M2h follow M2d, also by `gio-atp` |
+| Branches | `milestone/M4b-edge-staging` (worktree `.claude/worktrees/milestone-M4b`, from `main` `7712529`). `milestone/M2d-member-registry` belongs to `gio-atp`; this side does not touch it. The tracker is on `docs/progress-tracker` in the main checkout |
 | Launch target | **Phase 1 (M6) in February 2027** (owner, 2026-12-13); 50 to 150 users in year one. M4b, M5, M6 and M2d to M2i remain; the owed external items below are the main schedule risk |
-| In flight | M4b.0 (baseline, re-verified facts, spikes, shared edits). Open PRs: [#64](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/64) (`gio-atp`, M2i amendments) and this tracker |
-| Next | (1) M4b.0, then the M4b build, review, orchestrator checklist and PR. (2) Staging with the owner: Supabase token and database password, Vercel settings, GitHub `staging` environment, then the staging gate. (3) Owed before testers and launch: Resend account and DNS (early January), an SMS provider and DPA, privacy texts, named sysadmins, the production plans |
+| In flight | M4b build, stage 1 of 4 (service SQL; function core). Open PR: this tracker ([#65](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/65)) |
+| Next | (1) The M4b build, review, orchestrator checklist and PR. (2) Staging with the owner: Supabase token and database password, Vercel settings, GitHub `staging` environment, then the staging gate. (3) Owed before testers and launch: Resend account and DNS (early January), an SMS provider and DPA, privacy texts, named sysadmins, the production plans |
 
 ## Architecture (decided 2026-11-30)
 
@@ -112,7 +112,7 @@ Working rules (agreed 2026-11-30):
 - [x] No error reporting. **Fixed in M1:** Sentry EU (opt-in by DSN) and React root error hooks.
 - [x] `VITE_DEMO_MODE` defaults on. **Fixed in M1:** it now defaults to `DEV`.
 - [x] Seed data and plaintext demo passwords ship in every bundle. **Fixed in M1** for non-mock builds; CI's `bundle` job checks it.
-- [x] The API layer (`src/data/api/*`) targets FastAPI REST rather than Supabase. **Replaced in M4a** (#57, waiting for the owner).
+- [x] The API layer (`src/data/api/*`) targets FastAPI REST rather than Supabase. **Replaced in M4a** (#57, merged 2026-12-22).
 
 **Logic bugs to fix in the real backend (M3/M4), not port:** (M3, #32, merged 2026-12-13, fixed the database side of 1–9, each with pgTAP tests; the app side moves with M4.)
 1. [x] Pre-approved invitations trust the DeM IDs the invitee types in, so a parent could link to any minor. Take the IDs from the invitation row, and enforce unique DeM IDs. **Fixed:** the database side in M3, the app side in M4a (#57).
@@ -196,7 +196,17 @@ Working rules (agreed 2026-11-30):
 - **Owner answers (2026-12-22):** start M4b; keep the `main` ruleset with 0 approvals; private messages in M2h, adult to minor included, are approved as specified (the spec's note for counsel stays).
 - **Found while planning M4b:** as written, M4b commits `supabase/.remote-applied` at the first staging apply, and `check-migrations.sh` then refuses band-numbered migrations. M2d to M2i use bands 93 to 98, so they could not merge afterwards. M4b will rebuild staging on every apply instead (fictional data only) and write the marker at the first production apply (M6). Tester data on staging is lost at each rebuild.
 - **Cleanup:** the 15 merged M4a worktrees and their local branches are gone, and the remote branches `milestone/M4a-supabase-repositories` and `feature/agents-sonnet-5-6`. `wip/m2b0-routes-nav` is kept.
-- **Next:** M4b.0 on `milestone/M4b-edge-staging`: baseline, facts, spikes, shared edits. Then the build, with a private copy of the workflow that stops when an integration skips a branch (the M4a lesson) and runs two builders at a time.
+- **M4b.0, baseline of `main` on this machine:** all green (unit 2,355 + 40, pgTAP 3,194, integration 169, both e2e suites).
+- **M4b.0, what the spikes settled** (details in the spec, "Verified facts"):
+  - GoTrue accepts our password hash at signup, so no SQL workaround is needed. An email change is one hook call with two codes; real payloads are committed as test fixtures.
+  - Deno comes from npm, so there is nothing to install by hand. The Lato font had to be unpacked for the PDF watermark; Cyrillic names read back correctly from every page.
+  - The trustworthy client-address header differs between local and hosted, so it is a setting, and the staging gate will prove it.
+  - 26 of the 30 seeded resources have ids a strict check refuses; the function contracts now accept every Postgres id.
+  - A full stack with the edge runtime needs about 0.6 GB, so two builders can each run one.
+- **M4b.0, shared edits:** ten function stubs, contracts for all ten functions, `edgeErrors` texts in bg and en, the sink table, band 92, `db-slot.sh` with the edge runtime, `sync`, `logs` and a limit of two full stacks.
+- **Known flaky test:** `PositionMappingPage.test.tsx` ("creates NAT_INSPECTOR...") timed out once in CI on this docs-only branch; the same code passed on `main`. It nests async waits under a 1 s limit. Not fixed here, because M2d works on that screen.
+- **M4b.0 committed** (`a072c1e`, merged with `main` after #64 as `644905e`). Checks: typecheck, lint, format, unit 2,355 + 49, `functions:ci`, mock e2e 290 passed and 8 skipped, bundle; database block on slot 8 (pgTAP 3,194); full stack with the edge runtime: integration 169, e2e 108. Vite allows one preview per checkout, so the two e2e suites cannot run at once in one worktree.
+- **Next:** the M4b build in four stages, with a private copy of the workflow that stops when an integration skips a branch (the M4a lesson) and runs two builders at a time.
 
 ### 2026-12-22 (late night): M4a checklist finished; #57 ready for the owner
 

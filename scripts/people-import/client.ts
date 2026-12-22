@@ -47,11 +47,8 @@ export function createServiceClient(env: ServiceEnv): ServiceClient {
     async rpc(fn, args) {
       const { data, error } = await supabase.rpc(fn, args);
       if (error) {
-        // The message names the failure, not the payload.
-        throw new ImportAbort(`The database refused ${fn}`, [
-          error.code ?? 'no code',
-          error.message,
-        ]);
+        // Only the code: a database message can quote the rejected row.
+        throw new ImportAbort(`The database refused ${fn}`, [error.code ?? 'no code']);
       }
       return data;
     },

@@ -5,7 +5,12 @@ import { directorySchema, memberDetailSchema, memberListSchema } from '@db/contr
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@/data/errors';
 import { idempotent } from '@/data/requestId';
 
-import { createFakeSupabase, fail, type FakeSupabase } from '../testing/fakeClient';
+import {
+  createFakeSupabase,
+  fail,
+  functionHttpError,
+  type FakeSupabase,
+} from '../testing/fakeClient';
 import {
   CHAPTER_ID,
   NOW_ISO,
@@ -182,6 +187,71 @@ describe('members.updateOwnProfile', () => {
       c.kind === 'rpc' ? c.name : `${c.kind}:${c.kind === 'storage' ? c.method : ''}`,
     );
     expect(order.indexOf('storage:upload')).toBeLessThan(order.indexOf('update_own_profile'));
+  });
+
+  describe('the resized copy (avatar-resize)', () => {
+    const COPY = `${USER_ID}/avatar/copy.webp`;
+    const update = (fake: FakeSupabase) => {
+      withAuth(fake, {});
+      return createSupabaseMemberRepository(fake.deps).updateOwnProfile({ avatarUrl: PNG });
+    };
+    const uploadedPath = (fake: FakeSupabase) => {
+      const upload = fake.calls.find((c) => c.kind === 'storage' && c.method === 'upload');
+      return upload?.kind === 'storage' ? (upload.args[0] as string) : '';
+    };
+    const sentChanges = (fake: FakeSupabase) =>
+      fake.rpcCalls('update_own_profile')[0]?.args.p_changes;
+    const build = (answer: () => unknown, functionsEnabled = true) =>
+      createFakeSupabase({
+        env: { functionsEnabled },
+        rpc: { get_me: () => meFixture(), update_own_profile: () => meFixture() },
+        functions: { 'avatar-resize': answer },
+      });
+    const copy = () => ({ path: COPY, width: 512, height: 512, bytes: 100 });
+
+    it('sends the uploaded path to the function and saves the path it answers', async () => {
+      const fake = build(copy);
+      await update(fake);
+      const call = fake.calls.find((c) => c.kind === 'function');
+      expect(call).toMatchObject({ name: 'avatar-resize', body: { path: uploadedPath(fake) } });
+      expect(sentChanges(fake)).toEqual({ avatarUrl: COPY });
+    });
+
+    it('keeps the upload when the functions are off or not deployed', async () => {
+      const off = build(copy, false);
+      await update(off);
+      expect(off.calls.some((c) => c.kind === 'function')).toBe(false);
+      expect(sentChanges(off)).toEqual({ avatarUrl: uploadedPath(off) });
+
+      const missing = build(() => functionHttpError(404, { message: 'Function not found' }));
+      await update(missing);
+      expect(sentChanges(missing)).toEqual({ avatarUrl: uploadedPath(missing) });
+    });
+
+    it('removes the upload and saves nothing when the function refuses the picture', async () => {
+      const fake = build(() =>
+        functionHttpError(422, {
+          error: { status: 422, key: 'edgeErrors.errors.imageUnreadable' },
+        }),
+      );
+      await expect(update(fake)).rejects.toBeInstanceOf(ValidationError);
+      expect(fake.rpcCalls('update_own_profile')).toEqual([]);
+      const removed = fake.calls.find((c) => c.kind === 'storage' && c.method === 'remove');
+      expect(removed).toMatchObject({ args: [[uploadedPath(fake)]] });
+    });
+
+    it('removes the resized copy when the write fails', async () => {
+      const fake = createFakeSupabase({
+        rpc: {
+          get_me: () => meFixture(),
+          update_own_profile: () => fail({ code: 'PT422', message: 'dbCore.errors.invalidInput' }),
+        },
+        functions: { 'avatar-resize': copy },
+      });
+      await expect(update(fake)).rejects.toBeInstanceOf(ValidationError);
+      const removed = fake.calls.find((c) => c.kind === 'storage' && c.method === 'remove');
+      expect(removed).toMatchObject({ args: [[COPY]] });
+    });
   });
 
   it('removes the upload again when the write fails', async () => {

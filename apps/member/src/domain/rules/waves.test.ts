@@ -68,7 +68,11 @@ describe('previewWave', () => {
         person(),
         person({ isMinor: true, chapterId: 'ch-2' }),
         person({ hasEmail: false }),
-        person({ claimState: 'invited', claimSentAt: new Date(NOW.getTime() - 9 * DAY).toISOString(), claimSendCount: 1 }),
+        person({
+          claimState: 'invited',
+          claimSentAt: new Date(NOW.getTime() - 9 * DAY).toISOString(),
+          claimSendCount: 1,
+        }),
         person({ claimState: 'claimed' }),
         person({ claimState: 'minor_waiting' }),
         person({ wave: 2 }),

@@ -1,11 +1,5 @@
 import { appendAudit, db, type PersonRecordRow } from '@/data/store';
-import {
-  CLAIM_TTL_DAYS,
-  type ID,
-  type Invitation,
-  type MemberType,
-  type Subject,
-} from '@/domain';
+import { CLAIM_TTL_DAYS, type ID, type Invitation, type Subject } from '@/domain';
 import { isMinor } from '@/domain/rules/people';
 import {
   WAVE_BATCH_MAX,
@@ -70,7 +64,7 @@ function createClaimInvitation(person: PersonRecordRow, actor: Subject, now: Dat
     email: contact.email ?? '',
     firstName: person.firstNameEn,
     lastName: person.lastNameEn,
-    memberType: person.memberType as MemberType,
+    memberType: person.memberType,
     chapterId: person.chapterId,
     demId: person.demId,
     childDemId: null,
@@ -144,8 +138,8 @@ export function sendClaimBatch(subject: Subject, options: SendOptions): WaveSend
       summary: single
         ? auditText('Sent a claim link', 'Изпратена връзка за заявяване')
         : options.reminder
-        ? auditText('Sent a wave reminder', 'Изпратено напомняне за вълна')
-        : auditText('Opened a rollout wave', 'Отворена вълна на пускане'),
+          ? auditText('Sent a wave reminder', 'Изпратено напомняне за вълна')
+          : auditText('Opened a rollout wave', 'Отворена вълна на пускане'),
       metadata: { wave: options.wave, count: links.length },
     });
   });

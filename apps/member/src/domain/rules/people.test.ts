@@ -16,7 +16,12 @@ import {
 const NOW = new Date('2026-10-13T10:00:00.000Z'); // 13 October 2026, Sofia
 
 describe('claimState', () => {
-  const base = { claimedUserId: null, accountStatus: null, hasPendingInvitation: false, isMinor: false };
+  const base = {
+    claimedUserId: null,
+    accountStatus: null,
+    hasPendingInvitation: false,
+    isMinor: false,
+  };
   it('derives each of the five states', () => {
     expect(claimState(base)).toBe('unclaimed');
     expect(claimState({ ...base, hasPendingInvitation: true })).toBe('invited');
@@ -27,7 +32,9 @@ describe('claimState', () => {
     ).toBe('minor_waiting');
     // A rejected or erased account leaves the record claimable again.
     expect(claimState({ ...base, claimedUserId: 'u', accountStatus: null })).toBe('lost');
-    expect(claimState({ ...base, claimedUserId: 'u', accountStatus: null, hasPendingInvitation: true })).toBe('lost');
+    expect(
+      claimState({ ...base, claimedUserId: 'u', accountStatus: null, hasPendingInvitation: true }),
+    ).toBe('lost');
   });
 
   it('says which states can still be sent a link', () => {
@@ -95,12 +102,20 @@ describe('effectiveMemberType', () => {
 describe('suggestedWave', () => {
   it('suggests 1 for advisors, 2 for a current Master Councilor and 3 for everyone else', () => {
     expect(suggestedWave({ memberType: 'advisor', positions: [] })).toBe(1);
-    expect(suggestedWave({ memberType: 'active', positions: [{ title: 'Master Councilor' }] })).toBe(2);
-    expect(suggestedWave({ memberType: 'active', positions: [{ title: 'Главен съветник' }] })).toBe(2);
-    expect(suggestedWave({ memberType: 'active', positions: [{ title: 'Senior Councilor' }] })).toBe(3);
+    expect(
+      suggestedWave({ memberType: 'active', positions: [{ title: 'Master Councilor' }] }),
+    ).toBe(2);
+    expect(suggestedWave({ memberType: 'active', positions: [{ title: 'Главен съветник' }] })).toBe(
+      2,
+    );
+    expect(
+      suggestedWave({ memberType: 'active', positions: [{ title: 'Senior Councilor' }] }),
+    ).toBe(3);
     expect(suggestedWave({ memberType: 'senior', positions: [] })).toBe(3);
     // An advisor who is also a Master Councilor is still wave 1.
-    expect(suggestedWave({ memberType: 'advisor', positions: [{ title: 'Master Councilor' }] })).toBe(1);
+    expect(
+      suggestedWave({ memberType: 'advisor', positions: [{ title: 'Master Councilor' }] }),
+    ).toBe(1);
   });
 
   it('never takes a deputy or national title for a Master Councilor', () => {
@@ -120,8 +135,8 @@ describe('missingClaimFields', () => {
     expect(
       missingClaimFields({ birthDate: '2000-01-01', phone: '+359 000 000 001', addressLine: 'x' }),
     ).toEqual([]);
-    expect(missingClaimFields({ birthDate: '2000-01-01', phone: ' ', addressLine: null, city: 'Y' })).toEqual([
-      'phone',
-    ]);
+    expect(
+      missingClaimFields({ birthDate: '2000-01-01', phone: ' ', addressLine: null, city: 'Y' }),
+    ).toEqual(['phone']);
   });
 });

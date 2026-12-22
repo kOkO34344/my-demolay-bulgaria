@@ -31,14 +31,17 @@ function filesUnder(folder: string): string[] {
   return readdirSync(folder).flatMap((name) => {
     const full = path.join(folder, name);
     if (statSync(full).isDirectory()) return filesUnder(full);
-    return /\.(ts|tsx|json|csv|sql|txt|md)$/.test(name) && !/\.test\.tsx?$/.test(name) ? [full] : [];
+    return /\.(ts|tsx|json|csv|sql|txt|md)$/.test(name) && !/\.test\.tsx?$/.test(name)
+      ? [full]
+      : [];
   });
 }
 
 function findings(text: string): string[] {
   const out: string[] = [];
   for (const match of text.matchAll(EMAIL)) {
-    if (!FICTIONAL_EMAIL_DOMAIN.test(match[1] ?? '')) out.push('email outside the fictional domains');
+    if (!FICTIONAL_EMAIL_DOMAIN.test(match[1] ?? ''))
+      out.push('email outside the fictional domains');
   }
   for (const match of text.matchAll(DEM_ID_ASSIGNMENT)) {
     const id = Number(match[1]);

@@ -1,14 +1,7 @@
 import { can } from '@/auth/policy';
 import { ForbiddenError } from '@/data/errors';
 import { db, type MemberRecord, type PersonRecordRow } from '@/data/store';
-import type {
-  ChapterKind,
-  ID,
-  ISODate,
-  LocalizedMessage,
-  LocalizedText,
-  Subject,
-} from '@/domain';
+import type { ChapterKind, ID, ISODate, LocalizedMessage, LocalizedText, Subject } from '@/domain';
 import { ageBandOf, ageOn } from '@/domain/rules';
 import {
   claimState,
@@ -46,7 +39,8 @@ export function assertNational(
   subject: Subject,
   permission: 'person.read' | 'person.restricted.read' | 'person.manage' | 'wave.manage',
 ): void {
-  if (!can(subject, permission, NATIONAL)) throw new ForbiddenError('permission_denied', permission);
+  if (!can(subject, permission, NATIONAL))
+    throw new ForbiddenError('permission_denied', permission);
 }
 
 export function chapterKindOf(chapterId: ID): ChapterKind {
@@ -61,7 +55,10 @@ export function personNames(person: PersonRecordRow): {
   display: LocalizedText;
 } {
   const first = { en: person.firstNameEn, bg: person.firstNameBg ?? person.firstNameEn };
-  const middle = { en: person.middleNameEn ?? '', bg: person.middleNameBg ?? person.middleNameEn ?? '' };
+  const middle = {
+    en: person.middleNameEn ?? '',
+    bg: person.middleNameBg ?? person.middleNameEn ?? '',
+  };
   const last = { en: person.lastNameEn, bg: person.lastNameBg ?? person.lastNameEn };
   return {
     first,

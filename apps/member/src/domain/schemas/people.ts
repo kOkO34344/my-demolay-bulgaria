@@ -113,7 +113,9 @@ export const claimConfirmSchema = z.object({
 const enrichmentAnswer = z
   .string()
   .trim()
-  .max(ENRICHMENT_MAX_LENGTH, { error: vmsg('validation.tooLong', { count: ENRICHMENT_MAX_LENGTH }) })
+  .max(ENRICHMENT_MAX_LENGTH, {
+    error: vmsg('validation.tooLong', { count: ENRICHMENT_MAX_LENGTH }),
+  })
   .transform((value) => (value === '' ? null : value))
   .nullable()
   .refine((value) => value === null || value.length >= ENRICHMENT_MIN_LENGTH, {
@@ -134,7 +136,9 @@ export const enrichmentInputSchema = z
     preferredEventType: enrichmentAnswer.default(null),
     socialMedia: z
       .array(socialAccountSchema)
-      .max(SOCIAL_MEDIA_MAX, { error: vmsg('validation.selectAtMost', { count: SOCIAL_MEDIA_MAX }) })
+      .max(SOCIAL_MEDIA_MAX, {
+        error: vmsg('validation.selectAtMost', { count: SOCIAL_MEDIA_MAX }),
+      })
       .default([]),
   })
   .refine(

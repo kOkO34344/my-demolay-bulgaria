@@ -85,7 +85,11 @@ export function needsParentConsent(birthDate: ISODate | null, now: Date): boolea
   return age !== null && age < DB_LIMITS.PARENT_CONSENT_AGE;
 }
 
-const MASTER_COUNCILOR_TITLES = new Set(['master councilor', 'master councillor', 'главен съветник']);
+const MASTER_COUNCILOR_TITLES = new Set([
+  'master councilor',
+  'master councillor',
+  'главен съветник',
+]);
 
 /** A current Master Councilor position (not the Senior or Junior Councilor, not a deputy). */
 export function isMasterCouncilorPosition(position: { code?: string; title: string }): boolean {

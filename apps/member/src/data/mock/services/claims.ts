@@ -1,9 +1,5 @@
 import { appendAudit, db, type MemberRecord, type PersonRecordRow } from '@/data/store';
-import {
-  CLAIM_TTL_DAYS,
-  type Invitation,
-  type ISODate,
-} from '@/domain';
+import { CLAIM_TTL_DAYS, type Invitation, type ISODate } from '@/domain';
 import { clock } from '@/lib/clock';
 import { createId } from '@/lib/ids';
 import { paths } from '@/lib/routes';
@@ -51,7 +47,11 @@ function accountWithEmail(email: string): MemberRecord | undefined {
  * same parent email gets none: an administrator links the sibling), none when the parent already
  * has an account. Writes `parent.invited` (counts only) and queues the parent's email.
  */
-export function inviteParent(child: MemberRecord, parentEmail: string, childDemId: string | null): void {
+export function inviteParent(
+  child: MemberRecord,
+  parentEmail: string,
+  childDemId: string | null,
+): void {
   const email = parentEmail.trim().toLowerCase();
   if (pendingParentInvitation(email) || accountWithEmail(email)) return;
   const now = clock.now();

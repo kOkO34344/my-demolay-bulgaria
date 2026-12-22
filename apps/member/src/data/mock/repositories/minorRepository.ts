@@ -68,10 +68,15 @@ function parentActor(): MemberRecord {
 }
 
 function assertMayVerify(subject: Subject): void {
-  if (!can(subject, 'account.verify')) throw new ForbiddenError('permission_denied', 'account.verify');
+  if (!can(subject, 'account.verify'))
+    throw new ForbiddenError('permission_denied', 'account.verify');
 }
 
-function assertBothChapters(subject: Subject, child: MemberRecord, parent: MemberRecord | undefined): void {
+function assertBothChapters(
+  subject: Subject,
+  child: MemberRecord,
+  parent: MemberRecord | undefined,
+): void {
   if (!canVerifyAccount(subject, child) || (parent && !canVerifyAccount(subject, parent))) {
     throw new ForbiddenError('permission_denied', 'account.verify');
   }
@@ -186,7 +191,8 @@ export function createMockMinorRepository(): MinorRepository {
         const { member: child } = pendingChild(subject, childId);
         assertBothChapters(subject, child, parent);
         const status = db.get('users', parentId)?.status;
-        if (status !== 'pending' && status !== 'active') throw new NotFoundError('member', parentId);
+        if (status !== 'pending' && status !== 'active')
+          throw new NotFoundError('member', parentId);
         db.transaction(() => {
           db.update('members', parentId, (m) => ({
             ...m,

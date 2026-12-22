@@ -25,7 +25,12 @@ export function runSeniorTransition(now: Date): SeniorTransitionResult {
   const result: SeniorTransitionResult = { promotedMembers: 0, promotedPeople: 0 };
   db.transaction(() => {
     for (const member of db.list('members')) {
-      if (!isDueForSeniorTransition({ memberType: member.memberType, birthDate: member.private.birthDate }, now)) {
+      if (
+        !isDueForSeniorTransition(
+          { memberType: member.memberType, birthDate: member.private.birthDate },
+          now,
+        )
+      ) {
         continue;
       }
       db.upsert('members', { ...member, memberType: 'senior', seniorSince: today });

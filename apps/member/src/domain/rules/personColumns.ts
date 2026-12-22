@@ -167,8 +167,8 @@ export const HEADER_ALIASES: Readonly<Record<string, string>> = {
   'Positions (eScribe)': 'Positions',
   'Date of Birth': 'Birth Date',
   'DeM ID': 'DeMolay ID',
-  'Email': 'Preferred Email',
-  'Phone': 'Preferred Phone',
+  Email: 'Preferred Email',
+  Phone: 'Preferred Phone',
 };
 
 /** Case, spaces, underscores, hyphens and punctuation do not matter when headers are matched. */

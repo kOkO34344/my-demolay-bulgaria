@@ -12,11 +12,7 @@ import {
   type LocalizedText,
   type Subject,
 } from '@/domain';
-import {
-  effectiveMemberType,
-  needsParentConsent,
-  presumedMinor,
-} from '@/domain/rules/people';
+import { effectiveMemberType, needsParentConsent, presumedMinor } from '@/domain/rules/people';
 import { clock } from '@/lib/clock';
 import { createId } from '@/lib/ids';
 import { paths } from '@/lib/routes';
@@ -67,11 +63,16 @@ export function createMockInvitationRepository(): InvitationRepository {
       mockCall((): InvitationView[] => {
         const subject = requireSubject();
         assertMayInviteAnywhere(subject);
-        return db
-          // Claim links (waves) and parent invitations belong to the people screens, not this list.
-          .find('invitations', (i) => (i.kind ?? 'staff') === 'staff' && canInvite(subject, i.chapterId))
-          .sort(byNewest((i) => i.createdAt))
-          .map((i) => toView(i));
+        return (
+          db
+            // Claim links (waves) and parent invitations belong to the people screens, not this list.
+            .find(
+              'invitations',
+              (i) => (i.kind ?? 'staff') === 'staff' && canInvite(subject, i.chapterId),
+            )
+            .sort(byNewest((i) => i.createdAt))
+            .map((i) => toView(i))
+        );
       }),
 
     create: (input) =>
@@ -229,7 +230,8 @@ export function createMockInvitationRepository(): InvitationRepository {
           kind,
           needsBirthDate,
           isMinor: isMinorNow,
-          underParentConsentAge: !!person && birthDate !== null && needsParentConsent(birthDate, now),
+          underParentConsentAge:
+            !!person && birthDate !== null && needsParentConsent(birthDate, now),
           requiresParentEmail: !!person && isMinorNow,
           firstName: person ? person.firstNameEn : null,
         };

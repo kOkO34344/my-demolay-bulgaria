@@ -11,7 +11,7 @@ import {
 } from './personColumns';
 
 describe('the eScribe header table', () => {
-  it('has the owner\'s 73 headers, each once, in order', () => {
+  it("has the owner's 73 headers, each once, in order", () => {
     expect(ESCRIBE_COLUMNS).toHaveLength(73);
     const normalized = ESCRIBE_COLUMNS.map((c) => normalizeHeader(c.header));
     expect(new Set(normalized).size).toBe(73);
@@ -56,7 +56,7 @@ describe('resolveHeader', () => {
     expect(resolveHeader('preferred email')?.header).toBe('Preferred Email');
   });
 
-  it('accepts the second export\'s variants', () => {
+  it("accepts the second export's variants", () => {
     expect(resolveHeader('Age')?.header).toBe('Age (limited profiles)');
     expect(resolveHeader('Positions (eScribe)')?.header).toBe('Positions');
   });

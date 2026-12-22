@@ -44,7 +44,14 @@ export const PERSON_SOURCES = ['di_csv', 'ledger', 'manual'] as const;
 export type PersonSource = (typeof PERSON_SOURCES)[number];
 
 /** The steps of the first sign-in wizard; `chapter` is reserved for M2e.5. */
-export const CLAIM_STEPS = ['confirm', 'photo', 'enrichment', 'chapter', 'questionnaire', 'done'] as const;
+export const CLAIM_STEPS = [
+  'confirm',
+  'photo',
+  'enrichment',
+  'chapter',
+  'questionnaire',
+  'done',
+] as const;
 export type ClaimStep = (typeof CLAIM_STEPS)[number];
 
 /** Fields a claimant may be asked for when the record lacks them. */

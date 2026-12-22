@@ -70,7 +70,8 @@ function suppliedBirthDate(
   if (!meetsMinimumAge(value, clock.now())) {
     throw new ValidationError({ birthDate: 'signup.errors.tooYoung' });
   }
-  if ((ageOn(value, clock.now()) ?? 0) > 110) throw new ValidationError({ birthDate: 'validation.invalidDate' });
+  if ((ageOn(value, clock.now()) ?? 0) > 110)
+    throw new ValidationError({ birthDate: 'validation.invalidDate' });
   void person;
   return value;
 }
@@ -162,7 +163,8 @@ export function createMockClaimRepository(): ClaimRepository {
       mockCall((): void => {
         const subject = requireSubject();
         const person = ownPerson(subject.userId);
-        if (!CLAIM_STEPS.includes(step)) throw new ValidationError({ step: 'validation.selectOption' });
+        if (!CLAIM_STEPS.includes(step))
+          throw new ValidationError({ step: 'validation.selectOption' });
         db.upsert('personRecords', { ...person, claimStep: step });
       }),
 

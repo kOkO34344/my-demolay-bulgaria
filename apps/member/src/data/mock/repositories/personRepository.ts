@@ -4,11 +4,7 @@ import type { PersonRepository } from '@/data/repositories';
 import { appendAudit, db, mockCall, requireSubject, type PersonRecordRow } from '@/data/store';
 import type { ID, PageQuery, Paginated } from '@/domain';
 import { WAVE_ASSIGN_MAX } from '@/domain/rules/waves';
-import {
-  personQuerySchema,
-  personUpdateSchema,
-  waveAssignSchema,
-} from '@/domain/schemas/people';
+import { personQuerySchema, personUpdateSchema, waveAssignSchema } from '@/domain/schemas/people';
 import type {
   ChapterPerson,
   EnrichmentView,
@@ -48,9 +44,7 @@ function personOrThrow(id: ID): PersonRecordRow {
 }
 
 function compareByName(a: PersonSummary, b: PersonSummary): number {
-  return (
-    a.displayName.en.localeCompare(b.displayName.en, 'en') || a.id.localeCompare(b.id, 'en')
-  );
+  return a.displayName.en.localeCompare(b.displayName.en, 'en') || a.id.localeCompare(b.id, 'en');
 }
 
 function matches(person: PersonRecordRow, summary: PersonSummary, query: PersonQuery): boolean {
@@ -109,7 +103,10 @@ function restrictedOf(personId: ID): PersonRestricted {
   return { ...rest, personId };
 }
 
-function applyUpdate(person: PersonRecordRow, input: ReturnType<typeof personUpdateSchema.parse>): {
+function applyUpdate(
+  person: PersonRecordRow,
+  input: ReturnType<typeof personUpdateSchema.parse>,
+): {
   next: PersonRecordRow;
   fields: string[];
 } {
@@ -160,7 +157,9 @@ export function createMockPersonRepository(): PersonRepository {
           .map(({ summary }) => summary);
         const sorted = rows.sort(
           data.sort === 'chapter'
-            ? (a, b) => a.chapterId.localeCompare(b.chapterId, 'en', { numeric: true }) || compareByName(a, b)
+            ? (a, b) =>
+                a.chapterId.localeCompare(b.chapterId, 'en', { numeric: true }) ||
+                compareByName(a, b)
             : data.sort === 'wave'
               ? (a, b) => (a.wave ?? 9) - (b.wave ?? 9) || compareByName(a, b)
               : compareByName,
@@ -222,7 +221,8 @@ export function createMockPersonRepository(): PersonRepository {
         }
         if (data.chapterId !== undefined) {
           const chapter = db.get('chapters', data.chapterId);
-          if (!chapter) throw new ValidationError({ chapterId: 'messages.validation.unknownChapter' });
+          if (!chapter)
+            throw new ValidationError({ chapterId: 'messages.validation.unknownChapter' });
         }
         if (data.demId) {
           const taken = db.find('personRecords', (p) => p.demId === data.demId && p.id !== id);
@@ -261,7 +261,8 @@ export function createMockPersonRepository(): PersonRepository {
         const subject = requireSubject();
         assertNational(subject, 'person.manage');
         const data = validateInput(waveAssignSchema, { ids, wave });
-        if (data.ids.length > WAVE_ASSIGN_MAX) throw new ValidationError({}, 'common.errors.validation');
+        if (data.ids.length > WAVE_ASSIGN_MAX)
+          throw new ValidationError({}, 'common.errors.validation');
         const targets = [...new Set(data.ids)]
           .map((id) => db.get('personRecords', id))
           .filter((p): p is PersonRecordRow => !!p);

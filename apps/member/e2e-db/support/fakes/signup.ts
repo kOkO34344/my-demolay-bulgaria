@@ -1,11 +1,12 @@
 import { createHmac, randomInt } from 'node:crypto';
 
 import type { BrowserContext } from '@playwright/test';
-import type { SupabaseClient } from '@supabase/supabase-js';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
 import { signupRequestSchema } from '@db/contracts/functions';
 
 import { adminClient } from '../../../src/test/stack/client';
+import { stackEnv } from '../../../src/test/stack/env';
 import { installFunctionFake, type FunctionFakeResult } from '../functions';
 
 /**
@@ -98,7 +99,12 @@ export function createSignupFake(admin: SupabaseClient = adminClient()): SignupF
   const codes = new Map<string, SignupCodes>();
 
   async function currentConsentVersions(): Promise<Record<string, string>> {
-    const { data, error } = await admin.rpc('signup_options');
+    // `signup_options` is granted to the anonymous roles, not to `service_role`: read it as the app does.
+    const env = stackEnv();
+    const anon = createClient(env.SUPABASE_URL, env.SUPABASE_ANON_KEY, {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    });
+    const { data, error } = await anon.rpc('signup_options');
     if (error) throw new Error(`signup_options: ${error.message}`);
     return (data as { consentVersions: Record<string, string> }).consentVersions;
   }

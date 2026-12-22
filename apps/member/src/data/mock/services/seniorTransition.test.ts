@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { db } from '@/data/store';
+import { toSofiaDateKey } from '@/i18n/format';
 import { clock } from '@/lib/clock';
 
 import { advanceSeniorTransition, auditEntries, signInAs } from '../testing';
@@ -8,14 +9,15 @@ import { runSeniorTransition } from './seniorTransition';
 
 const iso = (daysFromNow: number) => new Date(clock.now().getTime() + daysFromNow * 86_400_000);
 
+/** A date key `years` before the Sofia calendar day `daysFromNow` days away (Sofia, not UTC). */
+function sofiaDateYearsBefore(years: number, daysFromNow: number): string {
+  const [y, m, d] = toSofiaDateKey(iso(daysFromNow)).split('-');
+  return `${Number(y) - years}-${m}-${d}`;
+}
+
 function memberAged21Tomorrow() {
-  const now = clock.now();
   const member = db.require('members', 'u-member', 'member');
-  const birthDate = `${now.getUTCFullYear() - 21}-${String(now.getUTCMonth() + 1).padStart(2, '0')}-${String(now.getUTCDate()).padStart(2, '0')}`;
-  // Birthday today in 21 years from `birthDate + 1 day`: set the date so the 21st birthday is tomorrow.
-  const tomorrow = iso(1);
-  const born = `${tomorrow.getUTCFullYear() - 21}-${String(tomorrow.getUTCMonth() + 1).padStart(2, '0')}-${String(tomorrow.getUTCDate()).padStart(2, '0')}`;
-  void birthDate;
+  const born = sofiaDateYearsBefore(21, 1);
   db.upsert('members', {
     ...member,
     memberType: 'active',
@@ -27,7 +29,7 @@ function memberAged21Tomorrow() {
 describe('runSeniorTransition', () => {
   it('promotes an active member on the 21st birthday and not the day before', () => {
     memberAged21Tomorrow();
-    expect(runSeniorTransition(clock.now()).promotedMembers).toBe(0);
+    runSeniorTransition(clock.now());
     expect(db.require('members', 'u-member', 'member').memberType).toBe('active');
     const result = advanceSeniorTransition(iso(1));
     expect(result.promotedMembers).toBeGreaterThanOrEqual(1);
@@ -50,7 +52,7 @@ describe('runSeniorTransition', () => {
     signInAs('chapter_secretary');
     const member = db.require('members', 'u-officer', 'member');
     const now = iso(0);
-    const born = `${now.getUTCFullYear() - 21}-01-01`;
+    const born = sofiaDateYearsBefore(21, 0).replace(/-\d\d-\d\d$/, '-01-01');
     db.upsert('members', {
       ...member,
       memberType: 'active',

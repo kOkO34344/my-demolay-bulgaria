@@ -31,6 +31,8 @@ export default defineConfig({
     ],
     css: false,
     restoreMocks: true,
+    // Room for several waits of up to four seconds (src/test/setup.ts) before the test itself is stopped.
+    testTimeout: 20_000,
     // SHELL: Vitest 5's persistent transform cache keeps stale `import.meta.glob` results, so i18n
     // fragments added after the first run (src/i18n/resources.ts) were invisible to tests.
     fsModuleCache: false,

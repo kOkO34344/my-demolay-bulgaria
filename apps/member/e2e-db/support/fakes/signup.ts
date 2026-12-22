@@ -1,11 +1,12 @@
 import { createHmac, randomInt } from 'node:crypto';
 
 import type { BrowserContext } from '@playwright/test';
-import type { SupabaseClient } from '@supabase/supabase-js';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
 import { signupRequestSchema } from '../../../../../supabase/contracts/functions';
 
 import { adminClient } from '../../../src/test/stack/client';
+import { stackEnv } from '../../../src/test/stack/env';
 import { installFunctionFake, type FunctionFakeResult } from '../functions';
 
 /**
@@ -94,6 +95,22 @@ export interface SignupFake {
  * The function logic without Playwright, so the integration test uses the very same HMAC code and
  * the same calls. `admin` is the service-role client.
  */
+/** The consent document versions the app shows, read as the anonymous sign-up page reads them. */
+export async function currentConsentVersions(): Promise<{
+  privacy: string;
+  terms: string;
+  photo: string;
+}> {
+  const env = stackEnv();
+  const anon = createClient(env.SUPABASE_URL, env.SUPABASE_ANON_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  });
+  const answer = await anon.rpc('signup_options');
+  if (answer.error) throw new Error(`signup_options: ${answer.error.message}`);
+  return (answer.data as { consentVersions: { privacy: string; terms: string; photo: string } })
+    .consentVersions;
+}
+
 export function createSignupFake(admin: SupabaseClient = adminClient()): SignupFake {
   const codes = new Map<string, SignupCodes>();
 

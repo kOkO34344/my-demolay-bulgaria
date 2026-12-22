@@ -23,6 +23,13 @@ playwright/.cache
 .env*.local
 .env.local
 
+# Supabase and edge function environments (only .env.example is committed)
+supabase/.env
+supabase/.env.*
+supabase/functions/.env
+supabase/functions/.env.*
+!supabase/functions/.env.example
+
 # Logs & OS / editor noise
 *.log
 npm-debug.log*

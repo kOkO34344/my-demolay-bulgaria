@@ -56,6 +56,40 @@ export type Database = {
           },
         ];
       };
+      audit_checkpoints: {
+        Row: {
+          chain_ok: boolean;
+          delivered_at: string | null;
+          delivery: string | null;
+          first_bad_seq: number | null;
+          id: number;
+          row_hash: string;
+          seq: number;
+          taken_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          chain_ok: boolean;
+          delivered_at?: string | null;
+          delivery?: string | null;
+          first_bad_seq?: number | null;
+          id?: never;
+          row_hash: string;
+          seq: number;
+          taken_at?: string;
+        };
+        Update: {
+          chain_ok?: boolean;
+          delivered_at?: string | null;
+          delivery?: string | null;
+          first_bad_seq?: number | null;
+          id?: never;
+          row_hash?: string;
+          seq?: number;
+          taken_at?: string;
+        };
+        Relationships: [];
+      };
       audit_log: {
         Row: {
           action: string;
@@ -198,7 +232,6 @@ export type Database = {
           id: string;
           image_path: string | null;
           is_fictional: boolean;
-          kind: string;
           name_bg: string;
           name_en: string;
           slug: string;
@@ -216,7 +249,6 @@ export type Database = {
           id?: string;
           image_path?: string | null;
           is_fictional?: boolean;
-          kind?: string;
           name_bg: string;
           name_en: string;
           slug: string;
@@ -233,7 +265,6 @@ export type Database = {
           id?: string;
           image_path?: string | null;
           is_fictional?: boolean;
-          kind?: string;
           name_bg?: string;
           name_en?: string;
           slug?: string;
@@ -275,12 +306,15 @@ export type Database = {
           id: string;
           key: string;
           last_error: string | null;
+          locked_by: string | null;
+          locked_until: string | null;
           mode: string;
+          next_attempt_at: string;
           params: NonNullable<Json>;
+          provider_id: string | null;
           sent_at: string | null;
           state: string;
-          to_email: string | null;
-          user_id: string | null;
+          user_id: string;
         };
         ComputedFields: never;
         Insert: {
@@ -290,12 +324,15 @@ export type Database = {
           id?: string;
           key: string;
           last_error?: string | null;
+          locked_by?: string | null;
+          locked_until?: string | null;
           mode: string;
+          next_attempt_at?: string;
           params?: NonNullable<Json>;
+          provider_id?: string | null;
           sent_at?: string | null;
           state?: string;
-          to_email?: string | null;
-          user_id?: string | null;
+          user_id: string;
         };
         Update: {
           attempts?: number;
@@ -304,12 +341,15 @@ export type Database = {
           id?: string;
           key?: string;
           last_error?: string | null;
+          locked_by?: string | null;
+          locked_until?: string | null;
           mode?: string;
+          next_attempt_at?: string;
           params?: NonNullable<Json>;
+          provider_id?: string | null;
           sent_at?: string | null;
           state?: string;
-          to_email?: string | null;
-          user_id?: string | null;
+          user_id?: string;
         };
         Relationships: [
           {
@@ -641,20 +681,17 @@ export type Database = {
           accepted_user_id: string | null;
           chapter_id: string;
           child_dem_id: string | null;
-          child_user_id: string | null;
           create_request_id: string | null;
           created_at: string;
           dem_id: string | null;
           email: string;
           expires_at: string;
-          first_name: string | null;
+          first_name: string;
           id: string;
           invited_by: string;
           inviter_name: NonNullable<Json>;
-          kind: string;
-          last_name: string | null;
+          last_name: string;
           member_type: string;
-          person_id: string | null;
           pre_approved: boolean;
           revoked_at: string | null;
           status: string;
@@ -667,20 +704,17 @@ export type Database = {
           accepted_user_id?: string | null;
           chapter_id: string;
           child_dem_id?: string | null;
-          child_user_id?: string | null;
           create_request_id?: string | null;
           created_at?: string;
           dem_id?: string | null;
           email: string;
           expires_at: string;
-          first_name?: string | null;
+          first_name: string;
           id?: string;
           invited_by: string;
           inviter_name: NonNullable<Json>;
-          kind?: string;
-          last_name?: string | null;
+          last_name: string;
           member_type: string;
-          person_id?: string | null;
           pre_approved?: boolean;
           revoked_at?: string | null;
           status?: string;
@@ -692,20 +726,17 @@ export type Database = {
           accepted_user_id?: string | null;
           chapter_id?: string;
           child_dem_id?: string | null;
-          child_user_id?: string | null;
           create_request_id?: string | null;
           created_at?: string;
           dem_id?: string | null;
           email?: string;
           expires_at?: string;
-          first_name?: string | null;
+          first_name?: string;
           id?: string;
           invited_by?: string;
           inviter_name?: NonNullable<Json>;
-          kind?: string;
-          last_name?: string | null;
+          last_name?: string;
           member_type?: string;
-          person_id?: string | null;
           pre_approved?: boolean;
           revoked_at?: string | null;
           status?: string;
@@ -734,21 +765,37 @@ export type Database = {
             referencedRelation: 'members';
             referencedColumns: ['user_id'];
           },
-          {
-            foreignKeyName: 'invitations_person_id_fkey';
-            columns: ['person_id'];
-            isOneToOne: false;
-            referencedRelation: 'person_records';
-            referencedColumns: ['id'];
-          },
         ];
+      };
+      job_runs: {
+        Row: {
+          finished_at: string;
+          id: number;
+          job: string;
+          ok: boolean;
+          summary: NonNullable<Json>;
+        };
+        ComputedFields: never;
+        Insert: {
+          finished_at?: string;
+          id?: never;
+          job: string;
+          ok: boolean;
+          summary?: NonNullable<Json>;
+        };
+        Update: {
+          finished_at?: string;
+          id?: never;
+          job?: string;
+          ok?: boolean;
+          summary?: NonNullable<Json>;
+        };
+        Relationships: [];
       };
       member_consents: {
         Row: {
           accepted_at: string;
-          batch_id: string | null;
           created_at: string;
-          given_by_user_id: string | null;
           granted: boolean;
           id: string;
           kind: string;
@@ -758,9 +805,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           accepted_at?: string;
-          batch_id?: string | null;
           created_at?: string;
-          given_by_user_id?: string | null;
           granted?: boolean;
           id?: string;
           kind: string;
@@ -769,9 +814,7 @@ export type Database = {
         };
         Update: {
           accepted_at?: string;
-          batch_id?: string | null;
           created_at?: string;
-          given_by_user_id?: string | null;
           granted?: boolean;
           id?: string;
           kind?: string;
@@ -783,57 +826,6 @@ export type Database = {
             foreignKeyName: 'member_consents_user_id_fkey';
             columns: ['user_id'];
             isOneToOne: false;
-            referencedRelation: 'members';
-            referencedColumns: ['user_id'];
-          },
-        ];
-      };
-      member_enrichment: {
-        Row: {
-          completed_at: string | null;
-          created_at: string;
-          interests_text: string | null;
-          is_fictional: boolean;
-          preferred_event_type: string | null;
-          skills_to_develop: string | null;
-          skipped_at: string | null;
-          social_media: NonNullable<Json>;
-          study_work_field: string | null;
-          updated_at: string;
-          user_id: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          completed_at?: string | null;
-          created_at?: string;
-          interests_text?: string | null;
-          is_fictional?: boolean;
-          preferred_event_type?: string | null;
-          skills_to_develop?: string | null;
-          skipped_at?: string | null;
-          social_media?: NonNullable<Json>;
-          study_work_field?: string | null;
-          updated_at?: string;
-          user_id: string;
-        };
-        Update: {
-          completed_at?: string | null;
-          created_at?: string;
-          interests_text?: string | null;
-          is_fictional?: boolean;
-          preferred_event_type?: string | null;
-          skills_to_develop?: string | null;
-          skipped_at?: string | null;
-          social_media?: NonNullable<Json>;
-          study_work_field?: string | null;
-          updated_at?: string;
-          user_id?: string;
-        };
-        Relationships: [
-          {
-            foreignKeyName: 'member_enrichment_user_id_fkey';
-            columns: ['user_id'];
-            isOneToOne: true;
             referencedRelation: 'members';
             referencedColumns: ['user_id'];
           },
@@ -1270,256 +1262,6 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: 'members';
             referencedColumns: ['user_id'];
-          },
-        ];
-      };
-      person_records: {
-        Row: {
-          address_line: string | null;
-          advisor_status: string | null;
-          birth_date: string | null;
-          birth_date_self_declared: boolean;
-          chapter_code: string | null;
-          chapter_id: string;
-          city: string | null;
-          claim_confirmed_at: string | null;
-          claim_send_count: number;
-          claim_sent_at: string | null;
-          claim_step: string;
-          claimed_at: string | null;
-          claimed_user_id: string | null;
-          corrections: string | null;
-          country: string | null;
-          created_at: string;
-          dem_id: string | null;
-          di_status: string | null;
-          email: string | null;
-          first_name_bg: string | null;
-          first_name_en: string;
-          id: string;
-          import_key: string;
-          is_fictional: boolean;
-          last_name_bg: string | null;
-          last_name_en: string;
-          ledger_matched: boolean;
-          majority_on: string | null;
-          member_type: string;
-          middle_name_bg: string | null;
-          middle_name_en: string | null;
-          minor_review_note: string | null;
-          parent_email: string | null;
-          phone: string | null;
-          positions: NonNullable<Json>;
-          postal_code: string | null;
-          rollout_wave: number | null;
-          source: string;
-          source_hash: string | null;
-          updated_at: string;
-          wave_assigned_by: string | null;
-        };
-        ComputedFields: never;
-        Insert: {
-          address_line?: string | null;
-          advisor_status?: string | null;
-          birth_date?: string | null;
-          birth_date_self_declared?: boolean;
-          chapter_code?: string | null;
-          chapter_id: string;
-          city?: string | null;
-          claim_confirmed_at?: string | null;
-          claim_send_count?: number;
-          claim_sent_at?: string | null;
-          claim_step?: string;
-          claimed_at?: string | null;
-          claimed_user_id?: string | null;
-          corrections?: string | null;
-          country?: string | null;
-          created_at?: string;
-          dem_id?: string | null;
-          di_status?: string | null;
-          email?: string | null;
-          first_name_bg?: string | null;
-          first_name_en: string;
-          id?: string;
-          import_key: string;
-          is_fictional?: boolean;
-          last_name_bg?: string | null;
-          last_name_en: string;
-          ledger_matched?: boolean;
-          majority_on?: string | null;
-          member_type: string;
-          middle_name_bg?: string | null;
-          middle_name_en?: string | null;
-          minor_review_note?: string | null;
-          parent_email?: string | null;
-          phone?: string | null;
-          positions?: NonNullable<Json>;
-          postal_code?: string | null;
-          rollout_wave?: number | null;
-          source: string;
-          source_hash?: string | null;
-          updated_at?: string;
-          wave_assigned_by?: string | null;
-        };
-        Update: {
-          address_line?: string | null;
-          advisor_status?: string | null;
-          birth_date?: string | null;
-          birth_date_self_declared?: boolean;
-          chapter_code?: string | null;
-          chapter_id?: string;
-          city?: string | null;
-          claim_confirmed_at?: string | null;
-          claim_send_count?: number;
-          claim_sent_at?: string | null;
-          claim_step?: string;
-          claimed_at?: string | null;
-          claimed_user_id?: string | null;
-          corrections?: string | null;
-          country?: string | null;
-          created_at?: string;
-          dem_id?: string | null;
-          di_status?: string | null;
-          email?: string | null;
-          first_name_bg?: string | null;
-          first_name_en?: string;
-          id?: string;
-          import_key?: string;
-          is_fictional?: boolean;
-          last_name_bg?: string | null;
-          last_name_en?: string;
-          ledger_matched?: boolean;
-          majority_on?: string | null;
-          member_type?: string;
-          middle_name_bg?: string | null;
-          middle_name_en?: string | null;
-          minor_review_note?: string | null;
-          parent_email?: string | null;
-          phone?: string | null;
-          positions?: NonNullable<Json>;
-          postal_code?: string | null;
-          rollout_wave?: number | null;
-          source?: string;
-          source_hash?: string | null;
-          updated_at?: string;
-          wave_assigned_by?: string | null;
-        };
-        Relationships: [
-          {
-            foreignKeyName: 'person_records_chapter_id_fkey';
-            columns: ['chapter_id'];
-            isOneToOne: false;
-            referencedRelation: 'chapters';
-            referencedColumns: ['id'];
-          },
-          {
-            foreignKeyName: 'person_records_chapter_id_fkey';
-            columns: ['chapter_id'];
-            isOneToOne: false;
-            referencedRelation: 'public_chapters';
-            referencedColumns: ['id'];
-          },
-        ];
-      };
-      person_restricted: {
-        Row: {
-          advisory_council_history: NonNullable<Json>;
-          awards: NonNullable<Json>;
-          belief_answer: string | null;
-          children: NonNullable<Json>;
-          created_at: string;
-          degree_dates: NonNullable<Json>;
-          di_history: NonNullable<Json>;
-          di_sessions: NonNullable<Json>;
-          employer_city: string | null;
-          employer_name: string | null;
-          extra_columns: NonNullable<Json>;
-          is_fictional: boolean;
-          is_mason: boolean | null;
-          job_title: string | null;
-          lcc_courses: NonNullable<Json>;
-          ledger_import: NonNullable<Json>;
-          parent1_name: string | null;
-          parent1_status: string | null;
-          parent2_name: string | null;
-          parent2_status: string | null;
-          person_id: string;
-          social_networks: NonNullable<Json>;
-          sponsor_lodge: string | null;
-          sponsor_lodge_town: string | null;
-          sponsor_names: string[] | null;
-          spouse_job: string | null;
-          spouse_name: string | null;
-          updated_at: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          advisory_council_history?: NonNullable<Json>;
-          awards?: NonNullable<Json>;
-          belief_answer?: string | null;
-          children?: NonNullable<Json>;
-          created_at?: string;
-          degree_dates?: NonNullable<Json>;
-          di_history?: NonNullable<Json>;
-          di_sessions?: NonNullable<Json>;
-          employer_city?: string | null;
-          employer_name?: string | null;
-          extra_columns?: NonNullable<Json>;
-          is_fictional?: boolean;
-          is_mason?: boolean | null;
-          job_title?: string | null;
-          lcc_courses?: NonNullable<Json>;
-          ledger_import?: NonNullable<Json>;
-          parent1_name?: string | null;
-          parent1_status?: string | null;
-          parent2_name?: string | null;
-          parent2_status?: string | null;
-          person_id: string;
-          social_networks?: NonNullable<Json>;
-          sponsor_lodge?: string | null;
-          sponsor_lodge_town?: string | null;
-          sponsor_names?: string[] | null;
-          spouse_job?: string | null;
-          spouse_name?: string | null;
-          updated_at?: string;
-        };
-        Update: {
-          advisory_council_history?: NonNullable<Json>;
-          awards?: NonNullable<Json>;
-          belief_answer?: string | null;
-          children?: NonNullable<Json>;
-          created_at?: string;
-          degree_dates?: NonNullable<Json>;
-          di_history?: NonNullable<Json>;
-          di_sessions?: NonNullable<Json>;
-          employer_city?: string | null;
-          employer_name?: string | null;
-          extra_columns?: NonNullable<Json>;
-          is_fictional?: boolean;
-          is_mason?: boolean | null;
-          job_title?: string | null;
-          lcc_courses?: NonNullable<Json>;
-          ledger_import?: NonNullable<Json>;
-          parent1_name?: string | null;
-          parent1_status?: string | null;
-          parent2_name?: string | null;
-          parent2_status?: string | null;
-          person_id?: string;
-          social_networks?: NonNullable<Json>;
-          sponsor_lodge?: string | null;
-          sponsor_lodge_town?: string | null;
-          sponsor_names?: string[] | null;
-          spouse_job?: string | null;
-          spouse_name?: string | null;
-          updated_at?: string;
-        };
-        Relationships: [
-          {
-            foreignKeyName: 'person_restricted_person_id_fkey';
-            columns: ['person_id'];
-            isOneToOne: true;
-            referencedRelation: 'person_records';
-            referencedColumns: ['id'];
           },
         ];
       };
@@ -2716,46 +2458,6 @@ export type Database = {
           },
         ];
       };
-      rollout_waves: {
-        Row: {
-          created_at: string;
-          is_fictional: boolean;
-          label_bg: string;
-          label_en: string;
-          opened_at: string | null;
-          opened_by: string | null;
-          opens_on: string | null;
-          status: string;
-          updated_at: string;
-          wave: number;
-        };
-        ComputedFields: never;
-        Insert: {
-          created_at?: string;
-          is_fictional?: boolean;
-          label_bg: string;
-          label_en: string;
-          opened_at?: string | null;
-          opened_by?: string | null;
-          opens_on?: string | null;
-          status?: string;
-          updated_at?: string;
-          wave: number;
-        };
-        Update: {
-          created_at?: string;
-          is_fictional?: boolean;
-          label_bg?: string;
-          label_en?: string;
-          opened_at?: string | null;
-          opened_by?: string | null;
-          opens_on?: string | null;
-          status?: string;
-          updated_at?: string;
-          wave?: number;
-        };
-        Relationships: [];
-      };
       rsvps: {
         Row: {
           event_chapter_id: string | null;
@@ -2796,6 +2498,25 @@ export type Database = {
           },
         ];
       };
+      service_counters: {
+        Row: {
+          hits: number;
+          key: string;
+          window_start: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          hits: number;
+          key: string;
+          window_start: string;
+        };
+        Update: {
+          hits?: number;
+          key?: string;
+          window_start?: string;
+        };
+        Relationships: [];
+      };
       signup_drafts: {
         Row: {
           birth_date: string;
@@ -2815,7 +2536,6 @@ export type Database = {
           last_name: string;
           last_sent_at: string;
           member_type: string;
-          parent_email: string | null;
           password_hash: string;
           phone: string;
           phone_code_hash: string;
@@ -2842,7 +2562,6 @@ export type Database = {
           last_name: string;
           last_sent_at: string;
           member_type: string;
-          parent_email?: string | null;
           password_hash: string;
           phone: string;
           phone_code_hash: string;
@@ -2868,7 +2587,6 @@ export type Database = {
           last_name?: string;
           last_sent_at?: string;
           member_type?: string;
-          parent_email?: string | null;
           password_hash?: string;
           phone?: string;
           phone_code_hash?: string;
@@ -3447,6 +3165,8 @@ export type Database = {
         };
         Returns: Json;
       };
+      audit_checkpoint_mark: { Args: { p_delivery: string; p_id: number }; Returns: undefined };
+      audit_checkpoint_take: { Args: Record<PropertyKey, never>; Returns: Json };
       audit_export: { Args: { p_query?: Json }; Returns: Json };
       audit_for_entity: { Args: { p_entity_id: string; p_entity_type: string }; Returns: Json };
       audit_for_member: { Args: { p_user_id: string }; Returns: Json };
@@ -3467,15 +3187,11 @@ export type Database = {
       };
       chapter_get: { Args: { p_chapter_id: string }; Returns: Json };
       chapter_list: { Args: Record<PropertyKey, never>; Returns: Json };
-      chapter_people_list: { Args: { p_chapter: string; p_query?: Json }; Returns: Json };
       chapter_summaries: { Args: Record<PropertyKey, never>; Returns: Json };
       check_assign_role: {
         Args: { p_role: string; p_scope: Json; p_target: string };
         Returns: Json;
       };
-      claim_confirm: { Args: { p: Json; p_request_id?: string }; Returns: Json };
-      claim_mine: { Args: Record<PropertyKey, never>; Returns: Json };
-      claim_set_step: { Args: { p_step: string }; Returns: Json };
       close_ticket: { Args: { p_request_id?: string; p_ticket_id: string }; Returns: Json };
       consent_set: {
         Args: { p_accepted: boolean; p_kind: string; p_request_id?: string };
@@ -3513,10 +3229,6 @@ export type Database = {
         Args: { p_assignment_id: string; p_reason: string; p_request_id?: string };
         Returns: Json;
       };
-      enrichment_list: { Args: { p_query?: Json }; Returns: Json };
-      enrichment_mine: { Args: Record<PropertyKey, never>; Returns: Json };
-      enrichment_skip: { Args: Record<PropertyKey, never>; Returns: Json };
-      enrichment_submit: { Args: { p: Json }; Returns: Json };
       event_attendance_sheet: { Args: { p_event_id: string }; Returns: Json[] };
       event_participants: { Args: { p_event_id: string }; Returns: Json[] };
       get_event: { Args: { p_event_id: string }; Returns: Json };
@@ -3536,6 +3248,10 @@ export type Database = {
       invitation_preview: { Args: { p_token: string }; Returns: Json };
       invitation_resend: { Args: { p_id: string; p_request_id?: string }; Returns: Json };
       invitation_revoke: { Args: { p_id: string; p_request_id?: string }; Returns: Json };
+      job_run_record: {
+        Args: { p_job: string; p_ok: boolean; p_summary?: Json };
+        Returns: undefined;
+      };
       list_events: { Args: { p_query?: Json }; Returns: Json };
       list_imported_positions: { Args: Record<PropertyKey, never>; Returns: Json[] };
       list_members: {
@@ -3578,11 +3294,6 @@ export type Database = {
         };
         Returns: Json;
       };
-      minor_review_decide: {
-        Args: { p_child_id: string; p_decision: string; p_reason: string; p_request_id?: string };
-        Returns: Json;
-      };
-      minor_review_list: { Args: Record<PropertyKey, never>; Returns: Json };
       my_linked_children: { Args: Record<PropertyKey, never>; Returns: Json };
       my_subject: { Args: Record<PropertyKey, never>; Returns: Json };
       notification_broadcast: {
@@ -3613,24 +3324,50 @@ export type Database = {
         Args: { p_availability: string[]; p_help_offers: string[]; p_interests: string[] };
         Returns: Json;
       };
-      parent_consent_give: { Args: { p_child_id: string; p_request_id?: string }; Returns: Json };
-      parent_link_add: {
-        Args: { p_child_id: string; p_parent_id: string; p_request_id?: string };
-        Returns: Json;
+      outbox_claim: {
+        Args: { p_lease_seconds?: number; p_limit?: number; p_worker?: string };
+        Returns: {
+          attempts: number;
+          category: string;
+          email: string;
+          id: string;
+          key: string;
+          language: string;
+          params: Json;
+          user_id: string;
+        }[];
       };
-      people_list: { Args: { p_query?: Json }; Returns: Json };
-      person_get: { Args: { p_id: string }; Returns: Json };
-      person_restricted_get: { Args: { p_id: string }; Returns: Json };
-      person_set_wave: {
-        Args: { p_ids: string[]; p_request_id?: string; p_wave: number };
-        Returns: Json;
+      outbox_claim_digests: {
+        Args: {
+          p_lease_seconds?: number;
+          p_limit_users?: number;
+          p_period: string;
+          p_worker?: string;
+        };
+        Returns: {
+          email: string;
+          ids: string[];
+          items: Json;
+          language: string;
+          user_id: string;
+        }[];
       };
-      person_update: { Args: { p: Json; p_id: string; p_request_id?: string }; Returns: Json };
+      outbox_complete: {
+        Args: {
+          p_error?: string;
+          p_ids: string[];
+          p_outcome: string;
+          p_provider_id?: string;
+          p_retry_at?: string;
+        };
+        Returns: number;
+      };
       post_unread_count: { Args: Record<PropertyKey, never>; Returns: number };
       preview_position_mapping: { Args: { p_position_code: string }; Returns: Json };
       publish_event: { Args: { p_event_id: string; p_request_id?: string }; Returns: Json };
       publish_post: { Args: { p_id: string; p_request_id?: string }; Returns: Json };
       purge_expired_accounts_data: { Args: Record<PropertyKey, never>; Returns: Json };
+      purge_service_data: { Args: Record<PropertyKey, never>; Returns: Json };
       queue_counts: { Args: Record<PropertyKey, never>; Returns: Json };
       reapply_position_mappings: {
         Args: { p_position_code?: string; p_request_id?: string };
@@ -3675,6 +3412,14 @@ export type Database = {
         };
         Returns: Json;
       };
+      resource_uploads_expired: {
+        Args: { p_limit?: number };
+        Returns: {
+          id: string;
+          storage_path: string;
+        }[];
+      };
+      resource_uploads_forget: { Args: { p_ids: string[] }; Returns: number };
       restore_post: { Args: { p_id: string; p_request_id?: string }; Returns: Json };
       restore_resource: { Args: { p_id: string; p_request_id?: string }; Returns: Json };
       return_post: { Args: { p_id: string; p_note: string; p_request_id?: string }; Returns: Json };
@@ -3687,15 +3432,20 @@ export type Database = {
         Returns: Json;
       };
       rsvp_set: { Args: { p_event_id: string; p_status: string }; Returns: Json };
-      service_person_import: {
-        Args: { p: Json; p_actor: string; p_request_id?: string };
+      service_counter_take: {
+        Args: { p_kind: string; p_max: number; p_subject: string; p_unit?: string };
         Returns: Json;
       };
-      service_senior_transition_run: { Args: { p_at?: string }; Returns: Json };
-      service_wave_claim_batch: {
-        Args: { p_actor: string; p_filter?: Json; p_request_id?: string; p_wave: number };
-        Returns: Json;
+      service_gate_probe: { Args: { p_user_id: string }; Returns: Json };
+      service_invitation_email: { Args: { p_token: string }; Returns: string };
+      service_invitation_get: { Args: { p_id: string; p_token: string }; Returns: Json };
+      service_member_exists: { Args: { p_user_id: string }; Returns: boolean };
+      service_member_language: { Args: { p_user_id: string }; Returns: string };
+      service_orphan_auth_user_ids: {
+        Args: { p_limit?: number; p_older_than?: string };
+        Returns: string[];
       };
+      service_purge_registry_rows: { Args: Record<PropertyKey, never>; Returns: number };
       set_event_capacity: {
         Args: { p_capacity: number; p_event_id: string; p_request_id?: string };
         Returns: Json;
@@ -3736,6 +3486,10 @@ export type Database = {
       signup_verify: {
         Args: { p_email_code_hash: string; p_phone_code_hash: string; p_signup_id: string };
         Returns: Json;
+      };
+      storage_orphans: {
+        Args: { p_bucket: string; p_limit?: number; p_min_age?: string };
+        Returns: string[];
       };
       submit_post: { Args: { p_id: string; p_request_id?: string }; Returns: Json };
       update_chapter: {
@@ -3780,9 +3534,7 @@ export type Database = {
         Returns: Json;
       };
       verification_list: { Args: Record<PropertyKey, never>; Returns: Json };
-      wave_close: { Args: { p_request_id?: string; p_wave: number }; Returns: Json };
-      wave_preview: { Args: { p_filter?: Json; p_wave: number }; Returns: Json };
-      waves_list: { Args: Record<PropertyKey, never>; Returns: Json };
+      watermark_leftovers: { Args: { p_limit?: number; p_min_age?: string }; Returns: string[] };
       withdraw_post: { Args: { p_id: string; p_request_id?: string }; Returns: Json };
     };
     Enums: {

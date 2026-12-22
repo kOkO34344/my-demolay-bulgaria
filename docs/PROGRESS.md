@@ -17,7 +17,7 @@ Where this file lives:
 
 Working rules (agreed 2026-11-30):
 - **One PR per milestone.** Nobody pushes to `main`, and the product owner approves every merge.
-- **Every subagent and workflow agent runs on Sonnet 5.5** (`model: 'sonnet'`).
+- **Every subagent and workflow agent runs on Sonnet 5.6** (owner, 2026-12-22; 5.5 before).
 - Decisions go in [DECISIONS.md](DECISIONS.md) (append only). Each milestone's spec goes in `docs/milestones/M#.md`.
 
 ---
@@ -26,12 +26,12 @@ Working rules (agreed 2026-11-30):
 
 | | |
 |---|---|
-| Last updated | 2026-12-21 (**M4a and M4b specs in PR [#51](https://github.com/kOkO34344/my-demolay-bulgaria/pull/51)**, waiting for the owner) |
-| Current milestones | **M4a** Supabase repositories and **M4b** edge functions, services and staging: **specs in PR #51**, waiting for the owner's review and answers. **M2c merged** 2026-12-15 (#47, `31c2a03`) |
-| Branches | `docs/m4-specs` (PR #51, worktree `.claude/worktrees/docs-m4-specs`), `feature/build-milestone-trailer` (PR #53, worktree `.claude/worktrees/fix-trailer`), Dependabot #50 (worktree `.claude/worktrees/pr50`). No milestone branch open. The tracker is on `docs/progress-tracker` in the main checkout |
-| Launch target | **Phase 1 (M6) in February 2027** (owner, 2026-12-13); 50 to 150 users in year one. M4a, M4b, M5 and M6 remain; the owed external items below are the main schedule risk |
-| In flight | Spec PR #51: the owner's review. Four questions answered 2026-12-21 (production plans later, fictional testers only, Resend in early January, SMS provider later); the other 24 keep their defaults unless the owner says otherwise |
-| Next | (1) The owner's review of #51 and answers; apply them to the specs. (2) After #51 merges: M4a.0 (baseline, spike V1 to V19, shared edits), then build M4a (`build-milestone`, two builders at a time). (3) M4b after M4a merges; staging needs the owner's Supabase staging project (Free, Frankfurt) and Vercel project. (4) Owed before testers and launch: Resend account and DNS (early January recommended), an SMS provider and DPA, privacy texts, the DI export, named sysadmins, the production plans |
+| Last updated | 2026-12-22 (**M4a merged**, [#57](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/57); **M4b.0 and build stages 1 to 3 done, stage 4 started; stages 1 and 2 are already on `main`**, [#67](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/67)) |
+| Current milestones | **M4b** edge functions, services and staging (`kOkO34344`): M4b.0 done, the four-stage build is running. **M2d** member registry (`gio-atp`): in progress on their own branch. M2i, M2e, M2f, M2g and M2h follow M2d, also by `gio-atp` |
+| Branches | `milestone/M4b-edge-staging` (worktree `.claude/worktrees/milestone-M4b`, from `main` `7712529`). `milestone/M2d-member-registry` belongs to `gio-atp`; this side does not touch it. The tracker is on `docs/progress-tracker` in the main checkout |
+| Launch target | **Phase 1 (M6) in February 2027** (owner, 2026-12-13); 50 to 150 users in year one. M4b, M5, M6 and M2d to M2i remain; the owed external items below are the main schedule risk |
+| In flight | M4b build, stage 4 of 4 (full-stack flow tests and the staging gate; staging scripts, deploy workflow and docs), then the review round. Open PR: this tracker |
+| Next | (1) The M4b build, review, orchestrator checklist and PR. (2) Staging with the owner: Supabase token and database password, Vercel settings, GitHub `staging` environment, then the staging gate. (3) Owed before testers and launch: Resend account and DNS (early January), an SMS provider and DPA, privacy texts, named sysadmins, the production plans |
 
 ## Architecture (decided 2026-11-30)
 
@@ -61,8 +61,14 @@ Working rules (agreed 2026-11-30):
 | M2b | Screens: event editor, attendance sheet, seven obligatory days, officer workspace, helpdesk (domain, mock, screens), global search | M1 | **Merged** 2026-12-14 (`710b8c9`) (build `wf_b4f10504-c1e`, closing `wf_552041a0-5fd`). Spec [milestones/M2b.md](milestones/M2b.md) (#34, #36): 7 items, 3 stages, DB item for the helpdesk and the obligatory-day tag; built first | [#40](https://github.com/kOkO34344/my-demolay-bulgaria/pull/40) (spec in #34, #36) |
 | M2c | Admin console: roles and special assignments, audit log, chapters, translations, DI-export CSV import (replacing "sync") | M1 | **Spec merged** ([milestones/M2c.md](milestones/M2c.md), #34); owner answers in #36: 9 items, 3 stages, one DB item (M2c.9, the import apply gate); built 2026-12-14 (`wf_3268ec70-6e5`); **Merged** 2026-12-15 (`31c2a03`) | [#47](https://github.com/kOkO34344/my-demolay-bulgaria/pull/47) (spec in [#34](https://github.com/kOkO34344/my-demolay-bulgaria/pull/34), #36) |
 | M3 | Supabase core: schema, generated grants, `can()`, RLS, RPCs, audit, storage, auth hooks, fixes for logic bugs 1–9, pgTAP and parity tests | M1 | **Merged** 2026-12-13 (build `wf_39a6e7b7-5c5`) | [#32](https://github.com/kOkO34344/my-demolay-bulgaria/pull/32) (spec in [#28](https://github.com/kOkO34344/my-demolay-bulgaria/pull/28)) |
-| M4a | Supabase repositories: the app talks to Supabase (all 16 repositories, GoTrue sign-in, error mapping, storage links), e2e on a local Supabase. No external account needed | M2a–c, M3 | **Spec in PR #51** (split from M4 by the owner, 2026-12-20): 13 items, 8 stages, one DB item (M4a.2) | [#51](https://github.com/kOkO34344/my-demolay-bulgaria/pull/51) (spec) |
-| M4b | Edge functions and services (email, SMS codes, invitation email, ritual watermark, avatar resize, cleanup jobs, audit checkpoint) and staging live | M4a | **Spec in PR #51** (split from M4 by the owner, 2026-12-20): 9 items, 4 stages, one DB item (M4b.1) | [#51](https://github.com/kOkO34344/my-demolay-bulgaria/pull/51) (spec) |
+| M4a | Supabase repositories: the app talks to Supabase (all 16 repositories, GoTrue sign-in, error mapping, storage links), e2e on a local Supabase. No external account needed | M2a–c, M3 | **Merged** 2026-12-22 (`3302745`; build `wf_27060466-130`, review `wf_4363a096-cac`); six more review fixes by `gio-atp` in [#61](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/61). Spec [milestones/M4a.md](milestones/M4a.md) | [#57](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/57) (spec in [#51](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/51)) |
+| M4b | Edge functions and services (email, SMS codes, invitation email, ritual watermark, avatar resize, cleanup jobs, audit checkpoint) and staging live. Built by `kOkO34344` | M4a | **In progress** since 2026-12-22 (M4b.0). Spec [milestones/M4b.md](milestones/M4b.md): 9 items plus M4b.10 and M4b.11, 4 stages, one DB item (M4b.1, band 92). Stages 1 and 2 on `main` with #67; the rest comes with the closing M4b PR | spec in [#51](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/51) |
+| M2d | People registry, claim links, first sign-in, minors and parents. Built by `gio-atp`, like the five rows below | M4a | **In progress** (`milestone/M2d-member-registry`). Spec [milestones/M2d.md](milestones/M2d.md), band 93 | spec in [#55](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/55) |
+| M2i | Launch content and open calendar, legal texts in the app, feed for seniors and parents | M2d | Spec merged ([milestones/M2i.md](milestones/M2i.md), band 98) | spec in [#63](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/63), amended in [#64](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/64) (open) |
+| M2e | Officers, terms and minutes | M2i | Spec merged ([milestones/M2e.md](milestones/M2e.md), band 94) | spec in [#55](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/55) |
+| M2f | Dues, bank transfers and receipts | M2e | Spec merged ([milestones/M2f.md](milestones/M2f.md), band 95) | spec in [#55](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/55) |
+| M2g | Usage analytics, uploads with approval, parents' feed, role tips | M2f | Spec merged ([milestones/M2g.md](milestones/M2g.md), band 96) | spec in [#55](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/55) |
+| M2h | Messages, group chats, comments, help center, application form, calendar import | M2g | Spec merged ([milestones/M2h.md](milestones/M2h.md), band 97) | spec in [#62](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/62) |
 | M5 | Public site (`apps/web`): sections, news from `public_posts`, chapters, programmes, charity, enquiry form with Turnstile, SEO | M1, M3 | Not started | |
 | M6 | Launch readiness (Phase 1 gate): GDPR export and erase, retention, backups, security scan, RLS attack run, data import, cutover, testers | M4a, M4b, M5 | Not started | |
 | M7–M10 | Phase 2: event payments, dues and ledger, recurring donations, mass email | M6 + Stripe | Not started | |
@@ -74,7 +80,7 @@ Working rules (agreed 2026-11-30):
 - [x] M1.0 Workspace move: the app is in `apps/member`, the root `package.json` has npm workspaces, versions are unchanged, 784/784 unit and 12/12 e2e pass
 - [x] M1.6 Agent setup:
   - `CLAUDE.md`
-  - `.claude/settings.json` (subagent model Sonnet 5.5, worktrees from HEAD)
+  - `.claude/settings.json` (subagent model Sonnet 5.5, since 2026-12-22 Sonnet 5.6, worktrees from HEAD)
   - `.claude/agents/*` (Sonnet)
   - `.claude/workflows/build-milestone.js`
   - `E2E_PORT` for parallel e2e runs
@@ -84,7 +90,7 @@ Working rules (agreed 2026-11-30):
 - [x] M1.3 `bundle`: demo mode defaults to `DEV` (off in production builds), build-time env validation, mock/seed/credentials out of `api` builds, `npm run check:bundle`
 - [x] M1.4 `monitoring`: Sentry (EU only) loaded only with a DSN, PII scrubbing of events, breadcrumbs and spans, React root error hooks
 - [x] Review and fix (workflow `wf_5919c521-252`, plus one orchestrator fix); PROGRESS.md updated; M1 PR opened
-- [x] Protect `main`: ruleset 28409370 (PR, 1 approval + code owner, owner may bypass only through a PR, no force push or deletion)
+- [x] Protect `main`: ruleset 28409370 (PR, 1 approval + code owner, owner may bypass only through a PR, no force push or deletion). The bypass was lost in the move to `DeMolayBG` on 2026-12-22 and restored the same day
 - [x] Add the required checks `quality`, `e2e`, `bundle` to ruleset 28409370. **Done 2026-12-12** after the repo became public (GitHub Actions app 15368; branches need not be up to date with `main`).
 - [x] Add `db` to the required checks. **Done 2026-12-13** after its first green run on `main` (run 49113082028). `db.yml` runs on every pull request, with no path filter, so no PR can wait on a check that never starts.
 
@@ -96,6 +102,7 @@ Working rules (agreed 2026-11-30):
 - **M3** (PR #32, merged 2026-12-13; spec in #28): Supabase core. 71 migrations, 56 pgTAP files with 2723 tests, `db` CI green on `main`.
 - **M2b** (PR #40, merged 2026-12-14; spec in #34, #36): officer screens. 1379/1379 unit plus 9/9 supabase, e2e 188 passed (8 skipped, 0 failed), 62 pgTAP files with 2991 tests, `check:bundle` clean.
 - **M2c** (PR #47, merged 2026-12-15; spec in #34, #36): admin console. 1806/1806 unit plus 9/9 supabase, e2e 290 passed (8 skipped, 0 failed), 63 pgTAP files with 3075 tests, `check:bundle` clean.
+- **M4a** (PR #57, merged 2026-12-22; spec in #51): Supabase repositories. 2388 unit, mock e2e 290 passed (8 skipped), integration 168, stack e2e 108, pgTAP 66 files with 3189 tests, `check:bundle` clean.
 
 ## Known issues to fix (from the 2026-11-30 audit)
 
@@ -105,24 +112,30 @@ Working rules (agreed 2026-11-30):
 - [x] No error reporting. **Fixed in M1:** Sentry EU (opt-in by DSN) and React root error hooks.
 - [x] `VITE_DEMO_MODE` defaults on. **Fixed in M1:** it now defaults to `DEV`.
 - [x] Seed data and plaintext demo passwords ship in every bundle. **Fixed in M1** for non-mock builds; CI's `bundle` job checks it.
-- [ ] The API layer (`src/data/api/*`) targets FastAPI REST rather than Supabase. It will be replaced in M4.
+- [x] The API layer (`src/data/api/*`) targets FastAPI REST rather than Supabase. **Replaced in M4a** (#57, merged 2026-12-22).
 
 **Logic bugs to fix in the real backend (M3/M4), not port:** (M3, #32, merged 2026-12-13, fixed the database side of 1–9, each with pgTAP tests; the app side moves with M4.)
-1. [ ] Pre-approved invitations trust the DeM IDs the invitee types in, so a parent could link to any minor. Take the IDs from the invitation row, and enforce unique DeM IDs.
+1. [x] Pre-approved invitations trust the DeM IDs the invitee types in, so a parent could link to any minor. Take the IDs from the invitation row, and enforce unique DeM IDs. **Fixed:** the database side in M3, the app side in M4a (#57).
 2. [x] Rosters leak email addresses, because `username` is the email. **Fixed in the mock** (M2a, #29); the real fix is M3's.
 3. [x] Expelled accounts can sign in. **Fixed in the mock** (M2a, #29); the real fix is M3's.
-4. [ ] RSVP capacity check is read-then-write, so events can be overbooked. Needs an atomic RPC.
+4. [x] RSVP capacity check is read-then-write, so events can be overbooked. Needs an atomic RPC. **Fixed:** the database side in M3, the app side in M4a (#57).
 5. [x] `boundPolicy.checkAssignRole` passes `currentRole` instead of `currentRoles[]`. **Fixed:** the policy takes the array, M3 checks all open roles server-side, and the M2c screens (#47) pass every open role of the target (spec row S9).
 6. [x] A changed phone number in `updateOwnProfile` isn't re-verified by SMS. **Fixed in the mock** (M2a, #29); the real fix is M3's.
-7. [ ] Onboarding insights have no minimum group size, so small chapters can reveal individual minors.
-8. [ ] Public `invitations.preview(token)` exposes email, names and DeM IDs.
+7. [x] Onboarding insights have no minimum group size, so small chapters can reveal individual minors. **Fixed:** the database side in M3, the app side in M4a (#57).
+8. [x] Public `invitations.preview(token)` exposes email, names and DeM IDs. **Fixed:** the database side in M3, the app side in M4a (#57).
 9. [x] 1:1 adult–minor messages exist with no audit. Hide them until Phase 3. **Fixed in the mock** (M2a, #29); the real fix is M3's.
+
+**Found in the M4a passes (2026-12-22), older than M4a, for a later PR that touches these screens:**
+- [ ] A person with some administration rights who opens a section they may not see gets two main headings ("Administration" and "You don't have access"). Only reachable by typing the address.
+- [ ] Some buttons have a spoken name that does not contain their visible text (WCAG 2.5.3), so voice control cannot find them: "End role", "Create mapping", the chapter's "Members" button, and the account menu.
+
+**Flaky CI job (2026-12-22):** `db (slot copy fallback)` failed once on `main` (run 51119933386) because port 55322 was already taken on the GitHub runner. The required `db` job passed in the same run, and the next run on `main` was green.
 
 ## Blockers and owed items
 
 **To provision (only DNS for demolay.bg exists today). Decided 2026-12-14: the owner creates and pays for the accounts, with a step-by-step checklist from Claude. Changed 2026-12-20: free plans for now; staging is needed for M4b:**
-- [x] Supabase account, **Free plan** (owner, 2026-12-20). Still to check: a staging project in Frankfurt. The Free plan has no backups, pauses idle projects and caps uploads, so the production plan is an open owner question before M6
-- [x] Vercel account, **Hobby (free) plan** (owner, 2026-12-20). Hobby is for non-commercial personal use, so the production plan is an open owner question before M6
+- [x] Supabase account, **Free plan** (owner, 2026-12-20). **Staging project `my-demolay-bulgaria`, ref `vxsecjnmlfxlwfnjycqo`, Central EU (Frankfurt)** (created by the owner 2026-12-21, replacing an Ireland project), linked to the GitHub repository with "Deploy to production" off; public sign-ups off. Fictional data only; never the production project The Free plan has no backups, pauses idle projects and caps uploads, so the production plan is an open owner question before M6
+- [x] Vercel account, **Hobby (free) plan** (owner, 2026-12-20). The owner connected the GitHub repository to Vercel project `zappy3/my-demolay-bulgaria` (2026-12-21); Claude fixed its build settings; builds are paused ("Don't build anything") until M4b points production at the `staging` branch (see the session log). Hobby is for non-commercial personal use, so the production plan is an open owner question before M6
 - [ ] Resend account and sending domain on demolay.bg (DNS records): the owner sets them up in **early January 2027** (2026-12-21); Claude provides the step-by-step checklist then
 - [ ] SMS provider, with a DPA: **decided later** (2026-12-21); M4b builds a Twilio adapter and keeps SMS in the development inbox until then
 - [ ] Sentry, EU region: none yet (2026-12-20)
@@ -131,7 +144,7 @@ Working rules (agreed 2026-11-30):
 - Running cost estimate: €55–75 a month, against the €100 cap.
 
 **Dependabot PRs (2026-12-21):**
-- [ ] #50 minor-and-patch group (18 updates, including TypeScript 7.1.2, typescript-eslint 8.76, Playwright 1.66.1 and Supabase CLI 3.7.0). Its `quality` check failed on one lint error: typescript-eslint 8.76 reports `eventReadyIssues(input as never)` in `features/events/eventForm.ts` as an unnecessary assertion. Fixed on the Dependabot branch (`5ba5213`, the cast removed; Dependabot no longer rebases this PR by itself). Locally: typecheck, lint, format:check pass; unit 1806/1806 plus supabase 9/9; e2e 290 passed, 8 skipped, 0 failed; `check:bundle` clean. **CI green on `5ba5213`** (all five checks); waiting for the owner's approval. After the merge run `npm run e2e:install` once.
+- [x] #50 minor-and-patch group, **merged by the owner** 2026-12-21 (`159c60e`) (18 updates, including TypeScript 7.1.2, typescript-eslint 8.76, Playwright 1.66.1 and Supabase CLI 3.7.0). Its `quality` check failed on one lint error: typescript-eslint 8.76 reports `eventReadyIssues(input as never)` in `features/events/eventForm.ts` as an unnecessary assertion. Fixed on the Dependabot branch (`5ba5213`, the cast removed; Dependabot no longer rebases this PR by itself). Locally: typecheck, lint, format:check pass; unit 1806/1806 plus supabase 9/9; e2e 290 passed, 8 skipped, 0 failed; `check:bundle` clean. **CI green on `5ba5213`** (all five checks). `npm run e2e:install` was run on this machine for Playwright 1.66.1.
 
 **Dependabot PRs (2026-12-14):**
 - [x] #38 minor-and-patch group (20 updates), **merged by the owner** (`ad24ff9`).
@@ -150,9 +163,11 @@ Working rules (agreed 2026-11-30):
 
 **Branch protection (decided 2026-12-12):**
 - [x] The owner made the repository **public** (2026-12-12), so ruleset 28409370 is now enforced on `main`, with the required checks `quality`, `e2e` and `bundle`. Before the switch, the whole history (81 commits) was scanned: no credentials, keys or tokens; all emails are example domains or test Sentry hosts; phone numbers are placeholders. The only real address is the owner's commit email, which was public before 2026-11-30 too. CI uses `pull_request` (not `pull_request_target`), has an explicit permissions block, and the repo has no Actions secrets.
+- [x] **Changed 2026-12-22 (18:38, by `gio-atp`):** ruleset 28409370 asks for 0 approvals, no code-owner review and no approval of the last push. A pull request, the four required checks and resolved conversations are still required. **Kept by the owner (2026-12-22):** either organisation owner may merge without a review. This differs from brief constraint 10 ("the product owner approves every merge").
+- [ ] `e2e-supabase` is not a required check yet (it is green on `main`). It would also apply to `gio-atp`'s PRs, so the two owners decide.
 
 **Collaborators (decided 2026-11-30):**
-- The repo stays on `kOkO34344`'s account.
+- The repo stays on `kOkO34344`'s account. **Changed 2026-12-22:** it is in the organisation `DeMolayBG`, owned by `kOkO34344` and `gio-atp`.
 - The owner (`kOkO34344`) is the product owner who approves merges.
 - [x] `AleksandarYosifov` invited with Write access (2026-11-30, invitation 347455474; expires after 7 days if not accepted).
 - [x] `joro2404` and `gio-atp` invited with Write access (2026-12-12, invitations 351274507 and 351274508; expire after 7 days if not accepted).
@@ -173,6 +188,108 @@ Working rules (agreed 2026-11-30):
 ---
 
 ## Session log
+
+### 2026-12-22 (night, later): M4a merged; M4b started
+
+- **Start:** `main` `7712529`, every check green. Merged since the last entry: #57 (M4a) and #58 (tracker) by `gio-atp`, #59 (agents on Sonnet 5.6) by the owner, then #56 (Dependabot), #60 (CODEOWNERS now lists `@kOkO34344` and `@gio-atp`), #61 (six M4a review fixes), #62 (M2h spec) and #63 (M2i spec) by `gio-atp`. #64 (M2i amendments) is open.
+- **Who builds what:** `kOkO34344` builds M4b; `gio-atp` builds M2d, M2i, M2e, M2f, M2g and M2h, in that order. **The owner's instruction: this side does not touch `gio-atp`'s work** (branches, PRs, specs), nor the shared ruleset and `build-milestone.js` that their builds use.
+- **Owner answers (2026-12-22):** start M4b; keep the `main` ruleset with 0 approvals; private messages in M2h, adult to minor included, are approved as specified (the spec's note for counsel stays).
+- **Found while planning M4b:** as written, M4b commits `supabase/.remote-applied` at the first staging apply, and `check-migrations.sh` then refuses band-numbered migrations. M2d to M2i use bands 93 to 98, so they could not merge afterwards. M4b will rebuild staging on every apply instead (fictional data only) and write the marker at the first production apply (M6). Tester data on staging is lost at each rebuild.
+- **Cleanup:** the 15 merged M4a worktrees and their local branches are gone, and the remote branches `milestone/M4a-supabase-repositories` and `feature/agents-sonnet-5-6`. `wip/m2b0-routes-nav` is kept.
+- **M4b.0, baseline of `main` on this machine:** all green (unit 2,355 + 40, pgTAP 3,194, integration 169, both e2e suites).
+- **M4b.0, what the spikes settled** (details in the spec, "Verified facts"):
+  - GoTrue accepts our password hash at signup, so no SQL workaround is needed. An email change is one hook call with two codes; real payloads are committed as test fixtures.
+  - Deno comes from npm, so there is nothing to install by hand. The Lato font had to be unpacked for the PDF watermark; Cyrillic names read back correctly from every page.
+  - The trustworthy client-address header differs between local and hosted, so it is a setting, and the staging gate will prove it.
+  - 26 of the 30 seeded resources have ids a strict check refuses; the function contracts now accept every Postgres id.
+  - A full stack with the edge runtime needs about 0.6 GB, so two builders can each run one.
+- **M4b.0, shared edits:** ten function stubs, contracts for all ten functions, `edgeErrors` texts in bg and en, the sink table, band 92, `db-slot.sh` with the edge runtime, `sync`, `logs` and a limit of two full stacks.
+- **Known flaky test:** `PositionMappingPage.test.tsx` ("creates NAT_INSPECTOR...") timed out once in CI on this docs-only branch; the same code passed on `main`. A second run failed on another test. Cause: slow GitHub runners (the same suite takes 190 to 310 s) and a wait limit of 1 s. **Fixed by [#66](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/66)** (limit 4 s), merged by the owner.
+- **M4b.0 committed** (`a072c1e`, merged with `main` after #64 as `644905e`). Checks: typecheck, lint, format, unit 2,355 + 49, `functions:ci`, mock e2e 290 passed and 8 skipped, bundle; database block on slot 8 (pgTAP 3,194); full stack with the edge runtime: integration 169, e2e 108. Vite allows one preview per checkout, so the two e2e suites cannot run at once in one worktree.
+- **M4b stage 1** (run `wf_c4d4dc08-af9`, 3 agents, 21 minutes): M4b.1 (19 service-only SQL functions, three closed tables) and M4b.2 (function core, providers, sinks, `health`, `dev-sink`) merged with no conflict and no lost item. Claude read the SQL and the core. One fix: a mail whose worker crashes five times now ends as failed instead of being retried for ever. Checks on the merged tree: pgTAP 3,340, unit 2,355 + 150, Deno 21, integration 169, both functions answer through the real gateway.
+- **M4b stage 2** (run `wf_c2fcdd5c-718`, 4 agents, 26 minutes): M4b.3 (outbox worker, notification emails from the app's own texts), M4b.4 (GoTrue email and SMS hooks, M4a's mail helpers moved to the sink) and M4b.5 (signup codes, verify and finalize, invitation emails) merged with no conflict. Checks on the merged tree: unit 2,355 + 196, Deno 80, hooks against real GoTrue 6, integration 169, full-stack e2e 108.
+- **Found by Claude's reading of stage 2, now items M4b.10 and M4b.11:** the limit of texts per phone number was counted under two spellings; a repeated confirmation could lose a signup; anyone could trigger sign-in codes the app does not use; a digest that could not be sent waited for the next day or week; notifications show `chapter_secretary` instead of the role's name (in the app since M4a, and now in emails).
+- **M4b stage 3** (run `wf_8424f2de-739`, 5 agents, 29 minutes): M4b.6 (ritual watermark, signed links, profile pictures), M4b.7 (four scheduled jobs and the schedule SQL), M4b.10 and M4b.11 merged with no conflict. Checks on the merged tree: unit 2,360 + 263, Deno 167, pgTAP 3,348, full-stack e2e 108.
+- **After stage 3 (Claude):** the hooks test left an unfinished phone change on the demo member and made two app integration tests fail when it ran first; it now cleans up after itself (hooks 6, integration 169, hooks again 6: green). Downloads have their own rate limit. The code `mapping_changed` no longer shows in the audit log.
+- **#65, #66 and #67 merged by `kOkO34344` on 2026-12-22.** #67 was the unfinished `milestone/M4b-edge-staging` branch (M4b.0, stages 1 and 2). `main` is green on all four workflows and the app does not call the functions yet (`VITE_FUNCTIONS_ENABLED` is off), so nothing is reverted. Two consequences: band 92 migrations up to `20260101920040` are fixed now (the digest retry moved to its own file, `20260101920050`), and the review round compares against `main` before #67 (`739c282`), so it still covers all of M4b.
+- **For M2d to M2i:** the nightly sweep deletes files in `post-photos`, `avatars` and `event-images` that no known column references. A migration that stores such a path in a new column or table must extend `storage_orphans` (DECISIONS, M4b item 40).
+- **Next:** the M4b build in four stages, with a private copy of the workflow that stops when an integration skips a branch (the M4a lesson) and runs two builders at a time.
+
+### 2026-12-22 (late night): M4a checklist finished; #57 ready for the owner
+
+- **Viewport sweep** on a Supabase build: 7 personas, 31 pages, 4 widths, light and dark, English and Bulgarian (444 page loads, 2,220 views): no horizontal scroll, no missing heading, no wrong `lang`, no unexpected console error. The first run did not count: the preview ran without `E2E_SUPABASE_ORIGIN`, so every page showed the sign-in screen. The sweep now stops when that happens.
+- **Keyboard-only pass** at 1280 and 390 px over sign-in, password reset, phone change, uploads, pickers, invitations and signup. It found four places where the focus was lost, all fixed with tests: after a phone change, after picking an event image, after revoking an invitation (the shared dialog helper now goes to the page heading when the opener is gone), and between the signed-out pages.
+- **Manual pass:** wrong password, suspended and pending accounts, a real upload, a signed image (refused without its signature), only the session in the browser's storage, nothing from the database in the service worker cache.
+- **README, `.env.example`, CLAUDE.md** describe the Supabase source and the local stack. The spec has a section "Handed to M4b (as built)".
+- **Checks on the final tree (`dbf1e89`):** static checks and bundle pass; unit 2388; mock e2e 290 passed, 8 skipped; integration 168; stack e2e 108. CI on `f59b474`: all six jobs green (`e2e-supabase` 6 min 49 s).
+- Two older accessibility findings on the administration pages are listed under "Known issues".
+- **Next:** the owner merges #59 and #57. Then: `e2e-supabase` becomes a required check after its first green run on `main`, the `m4a/*` branches and the worktree go, and the next milestone starts (M4b or M2d; the owner decides the order).
+
+### 2026-12-22 (night): M4a reviewed and fixed; Vercel and Supabase reconnected
+
+- **Merged by the owner:** [#55](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/55) (`04e7d37`, the M2d to M2g specs), after the wording about the product owner was corrected on the branch. Issue #54 closed by the owner. The ruleset's admin bypass (only through a PR) is restored.
+- **Vercel and Supabase reconnected** on the owner's request. Both GitHub Apps are installed on `DeMolayBG` for this repository only.
+  - Vercel project `zappy3/my-demolay-bulgaria` relinked by itself; the Ignored Build Step is still "Don't build anything".
+  - Supabase staging `vxsecjnmlfxlwfnjycqo` is linked with **"Deploy to production" off** (checked after a reload; the form turns it on by default when a repository is picked).
+  - **Open for M4b:** the owner's Vercel team is on Hobby. Vercel's Limits page says Hobby cannot connect to a repository of an organisation, its Git page excludes only private ones; the link was accepted for our public repository, but no build has run yet. The Git page also says that on Hobby the author of a deployed commit must be the owner of the team, so commits by `gio-atp` would not deploy. Try one build at the start of M4b.
+- **Agents on Sonnet 5.6** (owner): [#59](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/59), CI green, waiting for the owner. The same change is on the M4a branch.
+- **M4a merged with `main`** (`20eb308`) and checked: unit 2369, pgTAP 3189 (66 files), integration 167, stack e2e 107 passed and 1 skipped, mock e2e 290 passed and 8 skipped, all static checks. The 8 stack failures of the morning came from two suites building into the same `dist` folder.
+- **Review of the whole M4a diff** (`wf_4363a096-cac`, 18 agents on Sonnet 5.6): 18 confirmed findings (1 high, 12 medium, 5 low), 1 unsure, 1 refuted. No finding in the SQL. **All fixed** in `f59b474`, the unsure one and the build folder included. Two worth knowing:
+  - Opening a parent fetched each child's full record: private data of minors reached the browser of staff and a false "private data viewed" audit row was written. Only names are read now.
+  - The invitee story in the stack suite was an empty placeholder. It is a real test now: invite, sign up, approval, first event and first post.
+- One more bug found on the way: a failed reload of a post dropped the typed text. Fixed with a test.
+- **Checks on the fixes:** typecheck, lint, format, bundle; unit and mock e2e (290 passed, 8 skipped); integration 168; stack e2e 108. Two of the new stack tests failed on their first run because of the tests themselves (they read tables that are closed even to the service key); corrected and re-run alone. The full suites run again in CI on `f59b474`. The DB block was not repeated: no SQL changed.
+- DECISIONS.md: six entries dated 2026-12-22 (M4a, after the review), one of them a correction: a language change **is** audited, with the field name only.
+- **Next:** the rest of the orchestrator checklist, then #57 is ready for the owner.
+
+### 2026-12-22 (evening): repository moved to the `DeMolayBG` organisation
+
+- **Moved on the owner's instruction:** `kOkO34344/my-demolay-bulgaria` is now **[`DeMolayBG/my-demolay-bulgaria`](https://github.com/DeMolayBG/my-demolay-bulgaria)** (public, organisation on the Free plan). Old links redirect. Every other clone should run `git remote set-url origin https://github.com/DeMolayBG/my-demolay-bulgaria.git`.
+- **Checked after the move:** issues, PRs, Actions workflows, CODEOWNERS and ruleset 28409370 (active, same four rule types) are there.
+- **Changed by the move:**
+  - **The ruleset's admin bypass is gone** (`bypass_actors` is empty; before, the admin role could bypass through a PR). CODEOWNERS lists only `@kOkO34344`, and nobody can approve their own PR, so PRs opened from that account (M4a included) cannot be merged until the bypass is restored or a second code owner is added.
+  - `kOkO34344` and `gio-atp` are both organisation owners, so `gio-atp` is now Admin on the repository. `AleksandarYosifov` keeps Write.
+  - No GitHub App is installed on the organisation, so the Vercel and Supabase links to the repository need reconnecting before M4b.
+- **M4a branch pushed** as a backup (`55dfa3b`, 57 commits; scanned first: no secrets or real data). No PR yet; the final checks and the review are still to do.
+- **#55 is not merged.** It gained a commit (`dd70a21`, second round of answers; CI green). It still names `gio-atp` as the product owner; the owner said not to make them that, so the wording is to be settled first.
+- Next: the owner decides on the bypass and on #55's wording.
+
+### 2026-12-22 (later): PR #55 from `gio-atp` read; awaiting the owner
+
+- **[#55](https://github.com/kOkO34344/my-demolay-bulgaria/pull/55)** ("M2d–M2g specs, owner decisions and handoff", branch `docs/m2d-m2g-specs`, docs only, CI green) was opened by `gio-atp` (Write access). It adds four milestone specs: M2d people registry and first sign-in (band 93), M2e officers and minutes (94), M2f dues and receipts (95), M2g analytics, uploads, parents and role tips (96). They are to build after M4a, one after another on DB slot 8. It also adds a DECISIONS.md entry of 18 decisions that reverses or narrows earlier ones, including brief constraint 1 (minimum age 14 becomes 12, the senior move becomes automatic), and a handoff file, `docs/handoff/2026-12-22-owner-session.md`.
+- **Not acted on, pending the owner (`kOkO34344`):** the PR, the handoff and issue [#54](https://github.com/kOkO34344/my-demolay-bulgaria/issues/54) call `gio-atp` the product owner and ask for Admin on GitHub, a CODEOWNERS entry, Owner in the Supabase organisation and Vercel access. This tracker and CODEOWNERS record `kOkO34344` as the product owner. Nothing was merged, approved or granted; the M4a branch was not pushed.
+- Next: the owner decides on #54 and #55. M4a carries on as planned (final checks, review, fix round, PR).
+
+### 2026-12-22: M4a build finished; three skipped merges repaired
+
+- **Workflow `wf_27060466-130` finished** (39 agents, all Sonnet, 0 errors, about 9.9 hours including a usage-limit pause at 23:20). All 13 builders were green in their own worktrees except M4a.7 (two cumulative stack specs: a stale "Username" label in the foundation spec, fixed at integration, and one flaky auth spec). Stages 1 to 5 integrated green (stage 5: unit 2200 plus 38, mock e2e 290).
+- **What went wrong:** an `npm install` during an integration step (local npm 11.4) dropped the lockfile's `libc` fields and left `package-lock.json` modified in the milestone worktree. The stage 6 and 7 integration agents found the tree not clean and, as told, did not keep their merges: **M4a.10 admin, M4a.11 accounts and M4a.12 helpdesk were never merged** (stage 8 merged M4a.13 parity on top). The review then found eight stub repositories, and the fix round wrote stand-in implementations of the three items in one commit (`5a9879f`, 72 files), edited DECISIONS.md and the spec (agents may not), deferred rows S5 and S7, and reported green. Separately, the workflow's `diffBase` was the local `main`, which had not moved since PR #33, so the review lenses read a much larger diff than M4a's.
+- **Repair by the orchestrator (2026-12-22):** local `main` reset to `origin/main` (`e433d43`); the lockfile churn discarded; `5a9879f` reverted (`5f95543`, which also removes its DECISIONS and spec edits); `m4a/admin`, `m4a/accounts`, `m4a/helpdesk` merged in id order (`2c55dcf`, `74c405e`, `c0181ef`; one additive conflict in the shell method list); the one confirmed review finding the stand-in fixed (resource upload: stale server file error and focus to the file input) re-applied (`9cad403`); M4a.13's pending-stub lists removed and `check_assign_role` documented as unused (`29e42f5`). Typecheck clean; final checks running.
+- **Lessons for the next milestones:** pass `diffBase: 'origin/main'` (or update the local `main`); keep the local npm from rewriting the lockfile (npm 12 needs Node 24.15 or later; or the integration step skips `npm install` when no `package.json` changed); an integration agent that finds a dirty tree should stop the run, not continue.
+- Next: final checks and the stack block, then a review of the whole M4a diff with all nine lenses and a fix round, then the orchestrator checklist and the PR.
+
+### 2026-12-21: #50 to #53 merged; M4a started
+
+- **Start:** the owner merged #50 (Dependabot group, `159c60e`), #51 (M4a and M4b specs, `9ed5706`), #52 (tracker, `b47dee3`) and #53 (workflow credit line, `e433d43`). The worktrees `docs-m4-specs`, `fix-trailer` and `pr50` and their local and remote branches were removed; the tracker branch was fast-forwarded to `main` `e433d43`.
+- Docker Desktop was not running; started (10 CPUs, 8 GB VM, engine 29.10.1). `caffeinate -is -w <claude pid>` still runs.
+- **M4a.0 started:** branch `milestone/M4a-supabase-repositories` from `main` `e433d43` (`M4A0_BASE`), worktree `.claude/worktrees/milestone-M4a`, `npm ci` clean.
+- **M4a.0 baseline** (`M4A0_BASE` `e433d43`): typecheck, lint, format:check; unit 1806/1806 plus supabase 9/9; mock e2e 290 passed, 8 skipped; `check:bundle` clean; DB block on slot 0 green (two resets, pgTAP 63 files 3075 tests, `db:gen:check`, `db:shape`, `check-migrations.sh --lint`, parity 9/9, supabase 9/9).
+- **M4a.0 spike** (full stack on slot 9 by hand; CLI 3.7.0, GoTrue 2.199, supabase-js 2.121), all 19 questions answered in the spec ("Verified facts"). The ones that changed the plan:
+  - A full stack is six containers, about 0.4 GB in the Docker VM; start 52 s, reset 28 s; a member build peaks at 0.8 GB on the host. Two builders per stage stay the default.
+  - Seeded users need four NULL token columns blanked before GoTrue can read them; no identities row is needed.
+  - Hook refusals arrive as HTTP 403 with the reason as the message; the recovery code works under PKCE; `createUser` accepts the stored bcrypt hash; Chromium does not upgrade loopback requests, so the e2e preview keeps `upgrade-insecure-requests`.
+  - The CLI has no SMS code lifetime setting (local GoTrue keeps 6000 s); the hosted project gets 30 minutes in M4b.
+  - **GoTrue stores phones without `+`** while SQL stores them with it: a confirmed phone change lost its `+`, and after an M4b signup a later account update would have written a false "phone changed" audit row. M4a.2 gets a third rule (decision 43).
+  - The root `test:e2e` script dropped `--workers=2` (npm read it as its own flag), so the e2e cap was never applied; fixed with a trailing `--`.
+- **M4a.0 shared edits (a) to (k)** committed; DECISIONS "2026-12-21: M4a Supabase repositories" (43 decisions) and "2026-12-21: M4a.0 build" (10) appended.
+- **Checks on the M4a.0 commits:** `npm ci` (lockfile written with npm 12, which keeps the `libc` fields), typecheck, lint, format:check; unit 1824/1824 plus supabase 25/25; mock e2e 290 passed, 8 skipped (8.5 min: with the cap really applied, two workers instead of the default); `check:bundle` clean; `db:types` and `db:types:check` on slot 8; `check-migrations.sh --band 91` accepts band 91.
+- `M4A0_SHA` = `6ce0d608f63a452225a8974e5763efb09d964510` (written into M4a.2's `extra` and `checks` in the workflow arguments).
+- **M4a build started: workflow `wf_27060466-130`** (13 items in 8 stages, two builders per stage on full stacks 9 and 10, M4a.2 on slot 8; 9 review lenses with two refuters per finding; up to 3 fix rounds; every agent on Sonnet). A Docker memory watch runs beside it (stops the run above 6 GB).
+- **Platforms connected by the owner (2026-12-21) and checked by Claude in the dashboards:**
+  - **Vercel** (`zappy3/my-demolay-bulgaria`, Hobby): every build failed because the Root Directory was the repository root (`No Output Directory named "dist"`). Set: Root Directory `apps/member` (so `apps/member/vercel.json` with its build, rewrites and security headers applies), "Include files outside the root directory" kept on (workspace install, `supabase/` contracts), "Skip deployments when no changes" turned off (the app bundles `supabase/` code through `@db`), Node.js 24.x (was 26.x; `.nvmrc` and CI use 24). Vercel Authentication (Standard Protection) is on; no environment variables yet. A manual redeploy asked for an email code (owner only), so the next push tests the settings.
+  - **Supabase** (`qxorqbqnrhvberfccdpx`, Free): GitHub integration "Deploy to production" was **on** for `main`, which would have applied all migrations automatically when M4a merges: turned **off** until M4b's first apply. Branching needs Pro (off). "Allow new users to sign up" was **on** although the project address is visible in the public repository's checks: turned **off** (our design creates accounts only through the signup function); "Confirm email" stays on. The project is in **West EU (Ireland)** with the default name, while the architecture decision and M4b say Frankfurt: open owner question.
+  - **Owner answers (2026-12-21):** recreate the Supabase project in Frankfurt; pause Vercel builds until M4b. The owner created **`my-demolay-bulgaria` (ref `vxsecjnmlfxlwfnjycqo`, `eu-central-1`, Free, Nano)**, linked it to the repository with "Deploy to production" off, and deleted the Ireland project. Claude turned public sign-ups off there too and checked both settings after a reload. Vercel: the production branch cannot be `staging` before that branch exists ("Branch not found"), so production stays on `main` and the Ignored Build Step is **"Don't build anything"**; the preview built with the new settings before the pause succeeded (`d86b876`). M4b's owner checklist (steps 4 to 6 and 10) creates `staging`, points production at it, sets "Only build production" or the plan's command, the environment variables, and turns Vercel Authentication off for the staging address.
+  - Not installed on purpose: Supabase's **Vercel integration** (it would copy service keys into Vercel; M4b decision 22 keeps them out). The owner is turning on **2FA** on both accounts.
 
 ### 2026-12-20: M4 scoping answers; M4a and M4b planning started
 

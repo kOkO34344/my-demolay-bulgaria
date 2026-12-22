@@ -143,8 +143,9 @@ Recorded in the specs as "Answered (owner, 2026-12-22)", where "owner" means `gi
 | **M2e** | `docs/milestones/M2e.md` | Offices and terms under DI 317; who records what; first-login gap questions; minutes (Протокол) and attendance; three-absence flag | 94 |
 | **M2f** | `docs/milestones/M2f.md` | Dues ledger and periods; bank transfers and receipts; Stripe behind a switch; reminders; treasurer oversight; old debts kept separate | 95 |
 | **M2g** | `docs/milestones/M2g.md` | Usage analytics; member and parent uploads with approval; parents' feed; stripping location from photos and videos; "DeMolay abroad" placeholder; role tips after the first sign-in | 96 |
+| **M2h** | `docs/milestones/M2h.md` | Private messages (including adult to minor, with a Report button and an audited read only after a report) and chapter and national group chats with Chairman and sysadmin moderation, kept 48 months; comments on news and parents' posts; the help center FAQ; the application form for new members with ballot and initiation; the 2026–27 calendar import script | 97 |
 
-**Build order:** M4a must merge first. Then M2d → M2e → M2f → M2g, one after another, because their database items share DB slot 8. M4b (koko) can run in parallel with them. M2d's Supabase adapter item and M2f's Stripe functions plug into M4b once it has merged.
+**Build order:** M4a must merge first. Then **M2d → M2i → M2e → M2f → M2g → M2h**, one after another (M2i, launch content and open calendar, is band 98 and is built right after M2d; see `docs/milestones/M2i.md`), because their database items share DB slot 8. M4b (koko) can run in parallel with them. M2d's Supabase adapter item and M2f's Stripe functions plug into M4b once it has merged.
 
 **Timeline:** dues accrue from 1 January 2027, while the app launches later. Until launch, members pay by bank transfer and the Treasurer keeps track. Reminders start when the sysadmin switches them on at launch.
 

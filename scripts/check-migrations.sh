@@ -24,7 +24,7 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-KNOWN_BANDS="00 10 20 30 40 50 60 70 80 90 91 93"
+KNOWN_BANDS="00 10 20 30 40 50 60 70 80 90 91 92 93"
 fail=0
 err() { echo "check-migrations: $*" >&2; fail=1; }
 
@@ -119,7 +119,7 @@ if [ "$LINT" = "1" ]; then
   # seed and test file names follow the numbering table
   for f in supabase/seeds/*.sql; do
     b="$(basename "$f" .sql)"
-    [[ "$b" =~ ^(00_env|10_tests_helpers|20_fixtures_core|30_content|40_events|50_resources|60_comms_audit|70_accounts|80_admin|90_integration|95_helpdesk|96_event_days)$ ]] || err "$f: seed name is not in the numbering table"
+    [[ "$b" =~ ^(00_env|10_tests_helpers|20_fixtures_core|30_content|40_events|50_resources|60_comms_audit|70_accounts|80_admin|90_integration|95_helpdesk|96_event_days|97_services)$ ]] || err "$f: seed name is not in the numbering table"
   done
   for f in supabase/tests/database/*; do
     b="$(basename "$f")"
@@ -129,6 +129,7 @@ if [ "$LINT" = "1" ]; then
       || "$b" =~ ^87_integration_[a-z0-9_]+\.sql$ \
       || "$b" =~ ^89_registry_[a-z0-9_]+\.sql$ \
       || "$b" =~ ^93_people_[a-z0-9_]+\.sql$ \
+      || "$b" =~ ^92_services_[a-z0-9_]+\.sql$ \
       || "$b" =~ ^88_(helpdesk|event_days)_[a-z0-9_]+\.sql$ ]] || err "$f: pgTAP file name is not in the numbering table (non-test files live outside supabase/tests/database)"
   done
 

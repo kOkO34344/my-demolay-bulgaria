@@ -10,8 +10,10 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['**/*.test.ts'],
-    exclude: ['node_modules', 'tests/**'],
+    exclude: ['node_modules', 'tests/**', 'functions/**/*.deno.test.ts'],
     globals: false,
+    // Script tests spawn shells and Node processes (supabase/scripts-tests).
+    testTimeout: 30_000,
     restoreMocks: true,
     fsModuleCache: false,
     env: { VITE_DEMO_MODE: 'true', VITE_DATA_SOURCE: 'mock', VITE_MOCK_LATENCY_MS: '0' },

@@ -74,8 +74,9 @@ test('a password reset mail arrives with a 6-digit code', async () => {
   expect(error).toBeNull();
   const mail = await mailbox.waitForMail({ to: email, ignore: known });
   expect(codeIn(mail)).toMatch(/^[0-9]{6}$/);
+  // One language: the member's (u-parent reads English).
   expect(mail.Text).toContain('60 minutes');
-  expect(mail.Text).toContain('60 минути');
+  expect(mail.Text).not.toContain('минути');
 });
 
 test('console problems are collected and unique names differ', async ({ page }) => {

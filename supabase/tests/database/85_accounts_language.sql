@@ -3,6 +3,8 @@
 begin;
 select plan(32);
 select tests.set_now('2026-06-01T00:00:00Z');
+-- The services seed (M4b.1) sets u-parent to en; this file starts from the column default for everyone.
+update public.members set language = 'bg' where user_id = tests.uid('u-parent');
 
 create function pg_temp.err(p text, q text) returns text language plpgsql as $$
 declare v_state text; v_msg text; v_detail text;

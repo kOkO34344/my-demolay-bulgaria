@@ -5,7 +5,16 @@ import type { LocalizedMessage, MessageParam } from '@/domain/types/common';
 import type { Locale } from './config';
 import { localizeText } from './localize';
 
-function resolveParam(param: MessageParam, lang: Locale): string | number {
+/**
+ * A notification param can also be `null` or a boolean when it comes from the database (a missing
+ * value, a flag): those render as an empty string and as "true" or "false".
+ */
+export function resolveParam(
+  param: MessageParam | boolean | null | undefined,
+  lang: Locale,
+): string | number {
+  if (param === null || param === undefined) return '';
+  if (typeof param === 'boolean') return String(param);
   return typeof param === 'object' ? localizeText(param, lang) : param;
 }
 

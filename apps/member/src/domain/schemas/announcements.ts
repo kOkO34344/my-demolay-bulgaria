@@ -52,11 +52,12 @@ export const attachmentSchema = z.object({
 });
 
 /**
- * Browser-made JPEG/PNG/WebP data URLs, or seeded images under the app's own /images/ folder. Each
- * path segment is a plain name, so no '..', no '//' and no other host.
+ * Browser-made JPEG/PNG/WebP data URLs, seeded images under the app's own /images/ folder, or an
+ * `https:` URL (a signed Storage URL of a saved photo; `http:` is the local stack). Each /images/ path segment is a plain name,
+ * so no '..', no '//' and no other host.
  */
 const PHOTO_SRC =
-  /^(?:data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+|\/images(?:\/[A-Za-z0-9_-]+)+\.(?:jpe?g|png|webp))$/;
+  /^(?:data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+|\/images(?:\/[A-Za-z0-9_-]+)+\.(?:jpe?g|png|webp)|https?:\/\/[^\s]+)$/;
 
 const photoEdgeSchema = z
   .number({ error: 'validation.invalidNumber' })
@@ -66,6 +67,7 @@ const photoEdgeSchema = z
 
 export const postPhotoSchema = z.object({
   id: idSchema,
+  storagePath: z.string().optional(),
   src: z
     .string()
     .max(LIMITS.photoSrc, { error: 'messages.validation.photoTooLarge' })

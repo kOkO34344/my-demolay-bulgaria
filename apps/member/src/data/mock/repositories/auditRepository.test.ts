@@ -151,7 +151,7 @@ describe('audit repository — scope filtering', () => {
       entityId: '',
       chapterId: null,
       summary: { kind: 'key', key: 'comms.audit.auditExported', params: { count: entries.length } },
-      metadata: { filterKeys: 'action,chapterId', rowCount: entries.length },
+      metadata: { filterKeys: ['action', 'chapterId'], rowCount: entries.length },
     });
   });
 

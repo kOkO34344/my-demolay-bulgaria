@@ -147,6 +147,7 @@ export function toMemberProfile(record: MemberRecord): MemberProfile {
 export function toCurrentMember(record: MemberRecord): CurrentMember {
   return {
     ...toMemberProfile(record),
+    language: record.language ?? 'bg',
     account: db.require('users', record.userId, 'user'),
     private: privateFieldsOf(record),
     pendingPhone: pendingPhoneView(record),

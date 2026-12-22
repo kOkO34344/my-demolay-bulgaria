@@ -73,7 +73,7 @@ export function activateAccount(input: ActivationInput): void {
       metadata: {
         memberType: member.memberType,
         demId: input.claimedDemId,
-        linkedMemberIds: linkedMemberIds.join(','),
+        linkedChildIds: linkedMemberIds,
         via: input.via,
       },
     });

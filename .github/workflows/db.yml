@@ -44,6 +44,8 @@ jobs:
       # Database side: reset twice (idempotent), pgTAP, shape conformance, concurrency scripts.
       - run: scripts/db-slot.sh up
       - run: scripts/db-slot.sh reset
+      - name: Generated database types are up to date
+        run: npm run db:types:check
       - run: scripts/db-slot.sh reset
       - run: scripts/db-slot.sh test
       - run: npm run db:shape

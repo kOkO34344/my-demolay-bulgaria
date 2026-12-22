@@ -2,7 +2,7 @@ import { can, canUpdateChapter, canViewRoster } from '@/auth/policy';
 import { ConflictError, ForbiddenError, NotFoundError } from '@/data/errors';
 import type { ChapterRepository } from '@/data/repositories';
 import { appendAudit, db, mockCall, requireSubject } from '@/data/store';
-import { reduceChapterSummary, summarizeChapter } from '@/domain/rules/chapters';
+import { summarizeChapter } from '@/domain/rules/chapters';
 import { compareDirectoryEntries } from '@/domain/rules/directory';
 import { chapterInputSchema } from '@/domain/schemas';
 import type { Chapter, ChapterDetail, ChapterInput, ChapterSummary, ID, Subject } from '@/domain';
@@ -23,7 +23,7 @@ function assertSlugFree(slug: string, exceptId: ID | null): void {
   }
 }
 
-function changedFields(before: Chapter, after: ChapterInput): string {
+function changedFields(before: Chapter, after: ChapterInput): string[] {
   const keys: Array<keyof ChapterInput> = [
     'slug',
     'name',
@@ -34,7 +34,7 @@ function changedFields(before: Chapter, after: ChapterInput): string {
     'status',
     'imageUrl',
   ];
-  return keys.filter((k) => JSON.stringify(before[k]) !== JSON.stringify(after[k])).join(',');
+  return keys.filter((k) => JSON.stringify(before[k]) !== JSON.stringify(after[k]));
 }
 
 /** `chapter_list` order: English name, then id. */
@@ -63,12 +63,8 @@ function chapterDetail(chapter: Chapter, subject: Subject): ChapterDetail {
   return {
     ...chapter,
     leaders,
-    memberCount: db.count(
-      'members',
-      (m) =>
-        m.chapterId === chapter.id &&
-        (canViewRoster(subject, chapter.id) || activeIds.has(m.userId)),
-    ),
+    // Active members of every type, whoever asks (`chapter_get`, alignment C4).
+    memberCount: db.count('members', (m) => m.chapterId === chapter.id && activeIds.has(m.userId)),
   };
 }
 
@@ -93,23 +89,26 @@ export function createMockChapterRepository(): ChapterRepository {
     summaries: () =>
       mockCall((): ChapterSummary[] => {
         const subject = requireSubject();
+        // As `chapter_summaries`: refused without `chapter.directory.read`, and only the chapters
+        // that grant covers (alignment C5). Ordinary members read the chapter page without it.
+        if (!can(subject, 'chapter.directory.read')) {
+          throw new ForbiddenError('permission_denied', 'chapter.directory.read');
+        }
         const now = clock.now();
         const users = new Map(db.list('users').map((u) => [u.id, u.status]));
         const members = db.list('members').map((m) => ({
           chapterId: m.chapterId,
           status: users.get(m.userId) ?? 'pending',
           isLeader: isLeaderFor(m.userId, m.chapterId, now),
+          memberType: m.memberType,
         }));
         const events = db.list('events');
         const announcements = db.list('announcements');
         return db
           .list('chapters')
-          .filter((c) => can(subject, 'chapter.read', { chapterId: c.id }))
+          .filter((c) => canViewRoster(subject, c.id))
           .sort(compareChapters)
-          .map((chapter) => {
-            const summary = summarizeChapter({ chapter, members, events, announcements, now });
-            return canViewRoster(subject, chapter.id) ? summary : reduceChapterSummary(summary);
-          });
+          .map((chapter) => summarizeChapter({ chapter, members, events, announcements, now }));
       }),
 
     create: (input) =>

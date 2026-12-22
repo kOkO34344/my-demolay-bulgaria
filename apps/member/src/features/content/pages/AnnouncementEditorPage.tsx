@@ -44,7 +44,8 @@ export default function AnnouncementEditorPage() {
       </>
     );
   }
-  if ((postId && (query.isError || !query.data)) || chapters.isError) {
+  // A reload that fails keeps the editor (and what is typed in it) as long as the post was read once.
+  if ((postId && !query.data) || (chapters.isError && !chapters.data)) {
     return (
       <>
         <PageHeader title={pageTitle} backLink={backLink} />

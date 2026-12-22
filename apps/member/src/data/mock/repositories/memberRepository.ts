@@ -3,7 +3,6 @@ import {
   canChangeMemberStatus,
   canEditMemberProfile,
   canManageMember,
-  canVerifyAccount,
   canViewDirectory,
 } from '@/auth/policy';
 import { maxRoleRank } from '@/auth/roles';
@@ -75,6 +74,9 @@ function visibleMember(subject: Subject, userId: ID): MemberRecord {
   return record;
 }
 
+/** The keys `update_own_profile` accepts; any other key is `notEditable` in SQL. */
+const EDITABLE_PROFILE_KEYS = ['bio', 'avatarUrl', 'privacy', 'language'];
+
 /** A phone-change code is valid for 30 minutes and may be tried 5 times (as the signup codes). */
 export const PHONE_CODE_TTL_MINUTES = 30;
 export const PHONE_CODE_ATTEMPTS = 5;
@@ -106,6 +108,13 @@ export function createMockMemberRepository(): MemberRepository {
         }
         // The schema only knows bio, avatar and privacy (the phone has its own verified flow): chapter, imported position,
         // role and scope can never be changed here, whatever the client sends.
+        // SQL rejects any other key with `notEditable` (alignment A4); the mock does the same.
+        const unknown = Object.keys(input).filter((key) => !EDITABLE_PROFILE_KEYS.includes(key));
+        if (unknown.length > 0) {
+          throw new ValidationError(
+            Object.fromEntries(unknown.map((key) => [key, 'dbCore.errors.invalidInput'])),
+          );
+        }
         const data = validateInput(ownProfileUpdateSchema, input);
         const changed: string[] = [];
         const updated = db.update(
@@ -123,7 +132,11 @@ export function createMockMemberRepository(): MemberRepository {
             }
             if (data.avatarUrl !== undefined) {
               next.avatarUrl = data.avatarUrl;
-              changed.push('avatar');
+              changed.push('avatarUrl');
+            }
+            if (data.language !== undefined) {
+              next.language = data.language;
+              changed.push('language');
             }
             if (data.privacy) {
               if (data.privacy.showInDirectory !== undefined) {
@@ -131,11 +144,12 @@ export function createMockMemberRepository(): MemberRepository {
                   throw new ForbiddenError('permission_denied', 'member.profile.update');
                 }
                 next.privacy.showInDirectory = data.privacy.showInDirectory;
+                changed.push('privacy.showInDirectory');
               }
               if (data.privacy.allowMessages !== undefined) {
                 next.privacy.allowMessages = data.privacy.allowMessages;
+                changed.push('privacy.allowMessages');
               }
-              changed.push('privacy');
             }
             return next;
           },
@@ -147,7 +161,7 @@ export function createMockMemberRepository(): MemberRepository {
           entityId: subject.userId,
           chapterId: updated.chapterId,
           summary: msg('messages.audit.profileUpdated'),
-          metadata: { fields: changed.join(',') },
+          metadata: { fields: changed },
         });
         return toCurrentMember(updated);
       }),
@@ -180,13 +194,14 @@ export function createMockMemberRepository(): MemberRepository {
           chapterId: record.chapterId,
           summary: msg('messages.audit.profileUpdated'),
           // Field names only, never the number.
-          metadata: { fields: 'phone_change_requested' },
+          metadata: { fields: ['phone_change_requested'] },
         });
         return {
           phone: data.phone,
           expiresAt,
           attemptsLeft: PHONE_CODE_ATTEMPTS,
           simulatedCode: code,
+          delivery: 'simulated',
         };
       }),
 
@@ -237,7 +252,7 @@ export function createMockMemberRepository(): MemberRepository {
           entityId: subject.userId,
           chapterId: updated.chapterId,
           summary: msg('messages.audit.profileUpdated'),
-          metadata: { fields: 'phone_verified' },
+          metadata: { fields: ['phone_verified'] },
         });
         return toCurrentMember(updated);
       }),
@@ -298,27 +313,24 @@ export function createMockMemberRepository(): MemberRepository {
         const record = visibleMember(subject, data.userId);
         if (record.userId === subject.userId) throw new ForbiddenError('self_action');
         const user = db.require('users', record.userId, 'user');
+        if (!canManageMember(subject, record)) {
+          throw new ForbiddenError('permission_denied', 'member.access.manage');
+        }
+        // As `set_member_status`: verification is the only way out of "pending" (A2), and a move to
+        // the same status is not a move.
         if (!isKnownTransition(user.status, data.status)) {
           throw new ForbiddenError('invalid_transition');
         }
-        // Activating a pending account is the administrator verification step.
-        if (user.status === 'pending') {
-          if (!canVerifyAccount(subject, record)) {
-            throw new ForbiddenError('permission_denied', 'account.verify');
-          }
-        } else if (!canManageMember(subject, record)) {
-          throw new ForbiddenError('permission_denied', 'member.access.manage');
-        }
         const targetAssignments = assignmentsFor(record.userId);
-        const systemManager = can(subject, 'member.access.manage', { level: 'national' });
-        if (
-          user.status !== 'pending' &&
-          !systemManager &&
-          maxRoleRank(targetAssignments) >= maxRoleRank(subject.roles)
-        ) {
+        // Only `system.manage` skips the expelled and rank rules; a national manager obeys (A1).
+        const systemManager = can(subject, 'system.manage');
+        if (user.status === 'expelled' && !systemManager) {
+          throw new ForbiddenError('permission_denied', 'system.manage');
+        }
+        if (!systemManager && maxRoleRank(targetAssignments) >= maxRoleRank(subject.roles)) {
           throw new ForbiddenError('role_escalation');
         }
-        // The shared predicate has the last word (for example expelled -> active is national only).
+        // The shared predicate has the last word.
         if (
           !canChangeMemberStatus(
             subject,
@@ -365,7 +377,7 @@ export function createMockMemberRepository(): MemberRepository {
             metadata: {
               from: user.status,
               to: data.status,
-              rolesEnded: revokes ? targetAssignments.map((a) => a.role).join(',') : '',
+              rolesEnded: revokes ? targetAssignments.map((a) => a.role) : [],
               specialAssignmentsEnded: revokes ? specialToEnd.length : 0,
             },
           });

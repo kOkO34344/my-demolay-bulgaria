@@ -381,10 +381,12 @@ export function canViewAnnouncement(
 ): boolean {
   if (!subject) return false;
   if (post.status !== 'published') {
-    if (post.authorId === subject.userId) return true;
+    // Mirrors app.can_view_post_row: independent of the status, over the post's audience.
+    if (post.authorId === subject.userId && subject.accountStatus === 'active') return true;
     const target = announcementTarget(post);
     return (
-      canEditAnnouncement(subject, post, now) ||
+      can(subject, 'post.update', target, now) ||
+      can(subject, 'post.publish', target, now) ||
       can(subject, 'post.approve', target, now) ||
       can(subject, 'post.archive', target, now)
     );
@@ -674,7 +676,9 @@ export function canManageMember(
  * permission for the member's chapter (`account.verify` for pending rows, `member.access.manage`
  * otherwise) and the rank rule: chapter staff may only act on people who hold a strictly lower
  * role rank than their own highest role (`assignments` are the target's active role assignments;
- * every one of the subject's roles counts, not just the first). National managers skip the rank rule.
+ * every one of the subject's roles counts, not just the first). Only `system.manage` skips the rank
+ * rule and may leave `expelled`, as `set_member_status` does (alignment A1, A2); a national
+ * `member.access.manage` holder obeys the rank rule like everyone else.
  */
 export function canChangeMemberStatus(
   subject: Subject | null | undefined,
@@ -684,10 +688,9 @@ export function canChangeMemberStatus(
   now: Date = clock.now(),
 ): boolean {
   if (!subject || member.userId === subject.userId) return false;
-  const national = can(subject, 'member.access.manage', { level: 'national' }, now);
+  const national = can(subject, 'system.manage', undefined, now);
   const verifier = canVerifyAccount(subject, member, now);
   if (!isStatusTransitionAllowed(member.status, nextStatus, { national, verifier })) return false;
-  if (member.status === 'pending') return true;
   if (!canManageMember(subject, member, now)) return false;
   return national || maxRoleRank(assignments) < maxRoleRank(subject.roles);
 }

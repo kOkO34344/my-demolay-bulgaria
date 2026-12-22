@@ -118,6 +118,9 @@
     "errors": {
       "notFoundTitle": "Member not found",
       "notFoundDescription": "This member does not exist or is outside the chapters you manage."
+    },
+    "account": {
+      "lastLoginNone": "Not recorded"
     }
   }
 }

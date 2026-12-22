@@ -50,7 +50,9 @@
       "created": "Resource added.",
       "updated": "Resource saved.",
       "archived": "Resource archived.",
-      "restored": "Resource restored."
+      "restored": "Resource restored.",
+      "downloadStarted": "Download started.",
+      "downloadStartedWatermarked": "Download started. The file is watermarked for {{name}}."
     },
     "archive": {
       "title": "Archive this resource?",
@@ -65,7 +67,7 @@
     "form": {
       "createTitle": "New resource",
       "editTitle": "Edit resource",
-      "description": "Only the name, size and type of the file are recorded. Nothing is uploaded in the demo.",
+      "description": "Describe the document in English, Bulgarian or both, and choose the file.",
       "english": "English",
       "bulgarian": "Bulgarian",
       "title": "Title",
@@ -89,7 +91,8 @@
     "errors": {
       "unknownExtension": "This file type is not accepted. Use PDF, Word, Excel, PowerPoint, an image, ZIP, MP4 or text.",
       "fileName": "The file name must not contain slashes or control characters.",
-      "fileRequired": "Choose a file."
+      "fileRequired": "Choose a file.",
+      "tooLarge": "The file is too large. Choose a file of at most {{max}} MB."
     },
     "audit": {
       "downloaded": "Downloaded the ritual “{{title}}”"

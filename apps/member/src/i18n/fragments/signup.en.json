@@ -67,12 +67,15 @@
       "phoneCodeLabel": "Code sent to {{phone}}",
       "confirm": "Confirm",
       "resend": "Send new codes",
-      "startAgain": "Start again"
+      "startAgain": "Start again",
+      "sentTitle": "Codes sent",
+      "sentBody": "We sent one code by email and one by SMS. Enter both below."
     },
     "done": {
       "confirmation": "Your account is waiting for verification",
       "next": "An administrator will check your details against the DeMolay International member list and we will email you when your account is ready. Until then you cannot sign in.",
-      "username": "Your username will be {{username}}."
+      "username": "Your username will be {{username}}.",
+      "signInWithEmail": "You sign in with your email address."
     },
     "errors": {
       "tooYoung": "Members must be at least 14 years old.",
@@ -84,7 +87,8 @@
       "wrongCode": "This code is not correct.",
       "tooManyAttempts": "Too many wrong codes. Start again to get new ones.",
       "expired": "These codes have expired. Start again to get new ones.",
-      "childNotFound": "No member has this DeM ID, so the parent cannot be linked yet."
+      "childNotFound": "No member has this DeM ID, so the parent cannot be linked yet.",
+      "notConnected": "Signup is not connected yet. Please try again later."
     },
     "checks": {
       "activeTooOld": "Aged {{age}}: active members are under 21. Should this be a senior account?",

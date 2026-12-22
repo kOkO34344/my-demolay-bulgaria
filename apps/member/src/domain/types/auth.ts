@@ -48,6 +48,10 @@ export interface Session {
 }
 
 export interface LoginInput {
+  /**
+   * What the person types in the sign-in field: the username in demo builds (the mock), the email
+   * address in supabase builds (GoTrue signs in by email).
+   */
   username: string;
   password: string;
   /** Visual only in the prototype — sessions are always session-scoped. */
@@ -60,15 +64,21 @@ export interface PasswordChangeInput {
 }
 
 export interface PasswordResetRequestInput {
-  /** Username (the prototype never reveals whether it exists). */
+  /**
+   * Username in demo builds, the email address in supabase builds. Neither flow reveals whether an
+   * account exists.
+   */
   identifier: string;
 }
 
-/** Simulated recovery ticket: the code is shown on screen instead of being emailed. */
+/**
+ * Recovery ticket. `simulated` (demo builds): the code is shown on screen instead of being emailed.
+ * `email` (supabase builds): the code was emailed, so the ticket carries none.
+ */
 export interface PasswordResetTicket {
   identifier: string;
-  delivery: 'simulated';
-  simulatedCode: string;
+  delivery: 'simulated' | 'email';
+  simulatedCode?: string;
   expiresAt: ISODateTime;
 }
 

@@ -38,7 +38,7 @@ async function signUp(overrides: Partial<SignupInput> = {}): Promise<string> {
   await signup.verify({
     signupId: ticket.signupId,
     emailCode: ticket.simulatedEmailCode ?? '',
-    phoneCode: ticket.simulatedPhoneCode,
+    phoneCode: ticket.simulatedPhoneCode ?? '',
   });
   db.setMeta('session', session);
   return db.find('credentials', (c) => c.username === email)[0]?.id ?? '';
@@ -60,7 +60,11 @@ describe('mock verification repository', () => {
     expect(member?.checks).toMatchObject({ ageProblem: null, demIdHolder: null, child: null });
     expect(member?.checks.age).toBe(14);
     expect(parent?.memberType).toBe('parent');
-    expect(parent?.checks.child).toMatchObject({ id: 'u-t03' });
+    expect(parent?.checks.child).toMatchObject({
+      found: true,
+      inVerifierScope: true,
+      personRef: { id: 'u-t03' },
+    });
   });
 
   it('flags a DeM ID that already belongs to someone and an age that does not fit', async () => {
@@ -95,6 +99,10 @@ describe('mock verification repository', () => {
     signInAs('sysadmin');
     await verifications.decide({ userId: 'u-par4', decision: 'approve', reason: '' });
     expect(db.get('members', 'u-par4')?.linkedMemberIds).toEqual(['u-t03']);
+    // The same metadata key and type as `internal.approve_account` writes.
+    expect(auditEntries('account.approved', 'u-par4')[0]?.metadata).toMatchObject({
+      linkedChildIds: ['u-t03'],
+    });
     expect(db.get('users', 'u-par4')?.status).toBe('active');
   });
 
@@ -107,7 +115,7 @@ describe('mock verification repository', () => {
     });
     signInAs('sysadmin');
     const row = (await verifications.list()).find((r) => r.userId === userId);
-    expect(row?.checks.child).toBeNull();
+    expect(row?.checks.child).toEqual({ found: false, inVerifierScope: false });
     const error = await verifications
       .decide({ userId, decision: 'approve', reason: '' })
       .catch((e: unknown) => e);

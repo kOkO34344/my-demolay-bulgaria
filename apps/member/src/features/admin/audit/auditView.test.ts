@@ -205,6 +205,20 @@ describe('metadata allowlist', () => {
     expect(JSON.stringify(rows)).not.toMatch(/u-9|ra-1|ch-2|imp-1|people\.csv|abc/);
   });
 
+  it('shows lists that SQL writes as arrays one value after another', () => {
+    const rows = auditMetadataRows(
+      entry({ metadata: { fields: ['phone', 'bio'], filterKeys: ['action', 'from'], count: 2 } }),
+      en,
+    );
+    expect(rows.map((row) => `${row.key}=${row.value}`)).toEqual([
+      'count=2',
+      'filterKeys=action, from',
+      'fields=phone, bio',
+    ]);
+    const roles = auditMetadataRows(entry({ metadata: { role: ['ch_sc', 'not-a-role'] } }), en);
+    expect(roles[0]?.value).toBe(`${en('roles.ch_sc.name')}, not-a-role`);
+  });
+
   it('shows the helpdesk and attendance metadata with labels and no ticket text', () => {
     const ticket = auditMetadataRows(
       entry({ action: 'helpdesk.ticket_viewed', metadata: { category: 'account' } }),

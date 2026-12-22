@@ -47,7 +47,7 @@ select is_empty($$ select table_name || '.' || column_name from information_sche
     and grantee in ('authenticated', 'anon') and privilege_type in ('INSERT', 'UPDATE', 'REFERENCES') $$, 'no column-level write grant on the band tables');
 select is_empty($$ select policyname from pg_policies where tablename in ('resources', 'resource_download_counts', 'resource_uploads', 'resource_download_log')
   and policyname !~ '^(resources|resource_download_counts|resource_uploads|resource_download_log)_select_[a-z]+$' $$, 'policies are named <table>_<cmd>_<who> and only select exists');
-select is((select count(*)::int from pg_policies where schemaname = 'storage' and policyname like 'resources\_%'), 1, 'the bucket has exactly one policy (insert)');
+select is((select count(*)::int from pg_policies where schemaname = 'storage' and policyname like 'resources\_%'), 2, 'the bucket has exactly two policies (insert, and select while the reservation is open)');
 
 -- column secrecy
 select ok(tests.throws_code('u-officer', 'select storage_path from public.resources', '42501'), 'storage_path is not readable by authenticated');

@@ -1,11 +1,13 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 
 import { repositories } from '@/data/registry';
+import { idempotent } from '@/data/requestId';
 import type {
   AnnouncementFeedQuery,
   AnnouncementInput,
   AnnouncementView,
   ID,
+  ISODateTime,
   ManagedAnnouncementQuery,
 } from '@/domain';
 
@@ -75,30 +77,45 @@ function usePostCommand<V>(fn: (variables: V) => Promise<AnnouncementView>) {
   });
 }
 
-/** Creates a draft. */
+/** Creates a draft. `onDraft` gets its id before the photos are written (see the repository). */
 export const useCreatePost = () =>
-  usePostCommand((input: AnnouncementInput) => repositories.posts.create(input));
+  usePostCommand(
+    ({ input, onDraft }: { input: AnnouncementInput; onDraft?: (postId: ID) => void }) =>
+      idempotent(() => repositories.posts.create(input, onDraft ? { onDraft } : {})),
+  );
+/** `updatedAt` is the version being edited: a newer one in the database is a stale write. */
 export const useUpdatePost = () =>
-  usePostCommand(({ postId, input }: { postId: ID; input: AnnouncementInput }) =>
-    repositories.posts.update(postId, input),
+  usePostCommand(
+    ({
+      postId,
+      input,
+      updatedAt,
+    }: {
+      postId: ID;
+      input: AnnouncementInput;
+      updatedAt?: ISODateTime;
+    }) =>
+      idempotent(() =>
+        repositories.posts.update(postId, input, updatedAt ? { expectedUpdatedAt: updatedAt } : {}),
+      ),
   );
 export const useSubmitPost = () =>
-  usePostCommand((postId: ID) => repositories.posts.submit(postId));
+  usePostCommand((postId: ID) => idempotent(() => repositories.posts.submit(postId)));
 export const useWithdrawPost = () =>
-  usePostCommand((postId: ID) => repositories.posts.withdraw(postId));
+  usePostCommand((postId: ID) => idempotent(() => repositories.posts.withdraw(postId)));
 export const usePublishPost = () =>
-  usePostCommand((postId: ID) => repositories.posts.publish(postId));
+  usePostCommand((postId: ID) => idempotent(() => repositories.posts.publish(postId)));
 export const useReturnPostToDraft = () =>
   usePostCommand(({ postId, note }: { postId: ID; note: string }) =>
-    repositories.posts.returnToDraft(postId, note),
+    idempotent(() => repositories.posts.returnToDraft(postId, note)),
   );
 export const useArchivePost = () =>
-  usePostCommand((postId: ID) => repositories.posts.archive(postId));
+  usePostCommand((postId: ID) => idempotent(() => repositories.posts.archive(postId)));
 export const useRestorePost = () =>
-  usePostCommand((postId: ID) => repositories.posts.restore(postId));
+  usePostCommand((postId: ID) => idempotent(() => repositories.posts.restore(postId)));
 /** An adult approver signs a published post off for the public news page. */
 export const useApprovePublicPost = () =>
-  usePostCommand((postId: ID) => repositories.posts.approvePublic(postId));
+  usePostCommand((postId: ID) => idempotent(() => repositories.posts.approvePublic(postId)));
 
 /** Marks a post read (optimistic: flips isRead on the cached detail and feeds). */
 export function useMarkPostRead() {

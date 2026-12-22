@@ -1,6 +1,6 @@
 # My DeMolay Bulgaria
 
-The bilingual (Bulgarian and English) member area of DeMolay Bulgaria. Today it runs entirely in the browser on fictional demo data, using a mock backend that sits behind the same repository interfaces the real API will implement.
+The bilingual (Bulgarian and English) member area of DeMolay Bulgaria. It runs on one of two backends behind the same repository interfaces: a mock in the browser with fictional demo data (the default), or Supabase. The database, its access rules and the app's Supabase adapter are built and tested on a local stack; nothing is deployed yet.
 
 The project's direction is set by these documents:
 
@@ -16,7 +16,7 @@ The first four are imported from the original project repository and change only
 
 ## Status
 
-Phase 1 (identity and content). "Backend" is the mock repository layer in `src/data/mock` (the contract the real API will implement) with its React Query hooks. "Screens" are the pages a member uses.
+Phase 1 (identity and content). "Backend" is the repository layer: the mock in `src/data/mock`, the Supabase adapter in `src/data/supabase` and the database in `supabase/`. "Screens" are the pages a member uses.
 
 | Feature | Backend | Screens |
 |---|---|---|
@@ -28,8 +28,8 @@ Phase 1 (identity and content). "Backend" is the mock repository layer in `src/d
 | Member directory and chapter pages | Done: staff-only roster, directory without contact details, reduced chapter summaries for members | Done: `/chapter` (My Chapter, leaders, directory, chapter switcher for national roles) and `/members` (roster, member drawer, audited status changes) |
 | Administration console and audit log | Done: audit log with filters and CSV export, chapters, translations with review, and the registry import of the DeMolay International member export (the Executive Director and the National Secretary upload and check a file; only a system administrator applies it) | Done: `/admin`, with a tab for each area the person may open: members, chapters, content and events lists, roles, permissions, position mapping, translations, the audit log and the registry import |
 | Profile and notifications | Done: verified phone change, password change, notification preferences (account notices cannot be switched off in the app) | Done: `/profile` (details, phone, privacy, password, consents) and `/notifications` (list, filters, preferences) |
-| Signup, verification queue, consent capture | Done: email and phone codes (simulated), consents with version and time, automatic checks, approve or reject with audit | Done: `/signup` and `/verification` |
-| Invitations by administrators and officers | Done: link instead of email code, pre-approved when the inviter may approve accounts | Done: `/invitations` and `/invite/<token>` |
+| Signup, verification queue, consent capture | Done: email and phone codes (simulated in the demo; the function that sends them comes with M4b), consents with version and time, automatic checks, approve or reject with audit | Done: `/signup` and `/verification` |
+| Invitations by administrators and officers | Done: link instead of email code, pre-approved when the inviter may approve accounts; the email with the link comes with M4b | Done: `/invitations` and `/invite/<token>` |
 | Onboarding questionnaire | Done: questions by member type, age band from date of birth, totals for planners | Done: `/onboarding` after first sign-in, Home reminder, audience panel on Events for planners |
 | Helpdesk | Done: tickets with a thread, five open per person, audited staff reads, no ticket text in notifications or the audit log; database tables and RPCs in `supabase/` | Done: `/helpdesk` for everyone and `/helpdesk/queue` for the system administrators, the Executive Director and the National Coordinator |
 | Officer workspace | n/a (built on the existing reads) | Done: `/workspace`, cards gated by permission (review, drafts, attendance to record, accounts, invitations, documents, helpdesk) |
@@ -38,7 +38,9 @@ Phase 1 (identity and content). "Backend" is the mock repository layer in `src/d
 
 Pages that are not built yet show a "being built" placeholder.
 
-The production stack (Next.js, Supabase in Frankfurt, Vercel, Stripe, Resend) applies to the real backend. Here, `VITE_DATA_SOURCE=mock` selects the in-memory repositories in `src/data/mock`.
+The production stack (Next.js, Supabase in Frankfurt, Vercel, Stripe, Resend) applies to the real backend.
+
+Data sources: `VITE_DATA_SOURCE=mock` (the default) selects the in-memory repositories in `src/data/mock` with the fictional demo data and demo accounts. `VITE_DATA_SOURCE=supabase` talks to a Supabase project: people sign in with their email address, access rules are enforced by the database, and files come through signed links. A `supabase` build never includes demo mode, the mock code or the seed data. Signup codes, invitation emails and resource downloads need three edge functions that milestone M4b adds; until then those flows say "not connected yet".
 
 ## Tech stack
 
@@ -74,16 +76,19 @@ Only `VITE_*` variables reach the browser, so never put secrets in them. See `ap
 | Variable | Default | Purpose |
 |---|---|---|
 | `VITE_DEMO_MODE` | `true` in `npm run dev` and tests, `false` in production builds | Shows the demo login cards and the role switcher. An explicit `true` or `false` wins. Production builds without it leave the demo credentials out of the bundle. |
-| `VITE_DATA_SOURCE` | `mock` | `mock` uses the in-memory repositories; `api` uses the placeholder API client and leaves all mock code and seed data out of the bundle. |
-| `VITE_API_BASE_URL` | empty | Base URL of the backend. Required (a valid http(s) URL) when `VITE_DATA_SOURCE=api`; `vite build` fails otherwise. |
+| `VITE_DATA_SOURCE` | `mock` | `mock` uses the in-memory repositories; `supabase` uses the Supabase project below and leaves all mock code and seed data out of the bundle. |
+| `VITE_SUPABASE_URL` | empty | The Supabase API URL. Required with `VITE_DATA_SOURCE=supabase`: `https`, or plain `http` only for a local stack on `localhost` or `127.0.0.1`. |
+| `VITE_SUPABASE_ANON_KEY` | empty | The project's publishable (anon) key. Required with `supabase`. A build fails on a secret or service-role key in any `VITE_*` value, and on any `VITE_*` name containing `SERVICE` or `SECRET`. |
+| `VITE_CONTRACT_CHECK` | `true` in `npm run dev` and tests, `false` in production builds | Checks every database result against its contract in `supabase/contracts`; a mismatch is a console error. |
+| `VITE_FUNCTIONS_ENABLED` | `false` | Calls the edge functions (signup codes, invitation emails, downloads). Off until M4b deploys them; those flows then say "not connected yet". |
 | `VITE_MOCK_LATENCY_MS` | `250-450` | Simulated network latency for mock data, as a number or a range. `0` makes it instant. |
 | `VITE_SENTRY_DSN` | empty | Optional Sentry DSN on an EU ingest host (`*.ingest.de.sentry.io`). Unset means no error reporting and no Sentry code loaded. Also `VITE_SENTRY_ENVIRONMENT` and `VITE_SENTRY_TRACES_SAMPLE_RATE`. |
 
-`vite build` fails on a malformed value of any of these. `npm run check:bundle -w @demolay-bg/member` builds with `VITE_DATA_SOURCE=api VITE_DEMO_MODE=false` and fails if demo credentials, seed data or mock code are in the output.
+`vite build` fails on a malformed value of any of these, and on `VITE_DEMO_MODE=true` together with `VITE_DATA_SOURCE=supabase`. `npm run check:bundle -w @demolay-bg/member` builds with `VITE_DATA_SOURCE=supabase VITE_DEMO_MODE=false` and fails if demo credentials, seed data or mock code are in the output.
 
 ### Scripts
 
-Root scripts run in every workspace that defines them (today only `apps/member`).
+Root scripts run in every workspace that defines them (`apps/member` and `supabase`).
 
 | Script | Purpose |
 |---|---|
@@ -96,10 +101,30 @@ Root scripts run in every workspace that defines them (today only `apps/member`)
 | `npm test` | Unit and component tests (Vitest) |
 | `npm run test:watch` / `test:coverage` | Vitest in watch mode / with coverage |
 | `npm run test:e2e` / `test:e2e:ui` | Playwright smoke tests / with the UI runner |
+| `npm run test:integration` / `test:e2e:db` | Adapter integration tests and the Playwright suite against a local full Supabase stack (see "Local Supabase stack") |
+| `npm run stack:prepare` / `stack:check` | Give the fixture personas their local test password and smoke-test the stack of `DM_SLOT` |
+| `npm run db:types` / `db:types:check` | Write or check `supabase/generated/database.types.ts` from a running, reset database slot |
 | `npm run e2e:install` | Install Chromium for Playwright, with its system libraries (`--with-deps`; needs sudo on Linux) |
 | `npm run check:bundle` | Build with demo mode off and fail if demo or mock code is in the output |
 
+### Local Supabase stack
+
+The database tests and the Supabase adapter run against local stacks in Docker, one per numbered slot, so several can run side by side. Slots 1 to 8 are database only; slots 9 to 11 also start sign-in, the REST API, storage and a mail catcher. No Supabase account is needed.
+
+```sh
+export DM_SLOT=9 DM_STACK=full
+scripts/db-slot.sh up && scripts/db-slot.sh reset   # migrations and fictional test data
+npm run stack:prepare                                # sign-in passwords for the test people
+npm run test:integration                             # adapter against the stack
+npm run test:e2e:db -- --workers=2                   # browser tests against the stack
+scripts/db-slot.sh down
+```
+
+`stack:prepare` writes the stack's address and keys to `.db-slots/9/stack.env` and the test people's emails to `.db-slots/9/personas.json` (both ignored by git); their shared password is in `supabase/fixtures/e2e-credentials.json`. It works on local stacks only. The browser tests build into `dist-db-<slot>`, so they can run next to the mock suite.
+
 ## Demo accounts
+
+These accounts exist only in the mock (`VITE_DATA_SOURCE=mock`). With Supabase there are no demo accounts and no role switcher.
 
 Demo mode (`VITE_DEMO_MODE=true`, the default) shows sign-in cards on the login page and a role switcher in the app. All people, chapters' meeting details and content are fictional.
 
@@ -124,14 +149,15 @@ For posts, sign in as `officer.demo`, open Content and write a post: it saves as
 ```
 ├── apps/
 │   └── member/             The member area (Vite SPA), deployed to my.demolay.bg
-│       ├── e2e/            Playwright end-to-end tests
+│       ├── e2e/            Playwright end-to-end tests on the mock
+│       ├── e2e-db/         Playwright end-to-end tests on a local Supabase stack
 │       ├── public/         Static assets: brand logos, images, favicon, offline page
 │       ├── src/
 │       │   ├── app/        Providers, query client, route table and router
 │       │   ├── auth/       Auth provider, roles, permissions, policy and route guards
 │       │   ├── components/ common/ (shared), layout/ (app shell), ui/ (shadcn/ui primitives)
-│       │   ├── data/       api/, hooks/ (TanStack Query), mock/ (mock backend), repositories/
-│       │   │               (interfaces), store/ (in-memory database in sessionStorage)
+│       │   ├── data/       hooks/ (TanStack Query), repositories/ (interfaces), supabase/ (Supabase
+│       │   │               adapter), mock/ (mock backend), store/ (its database in sessionStorage)
 │       │   ├── domain/     Types, Zod schemas and business rules
 │       │   ├── features/   Feature pages (home, news, events, content, members, admin, ...)
 │       │   ├── i18n/       Bulgarian and English translations and helpers
@@ -140,11 +166,13 @@ For posts, sign in as `officer.demo`, open Content and write a post: it saves as
 │       │   └── test/       Test setup
 │       ├── vite.config.ts, vitest.config.ts, playwright.config.ts, eslint.config.js
 │       └── vercel.json     Vercel build, rewrites and security headers
+├── supabase/               Migrations, access rules, contracts, test data and database tests
+├── scripts/                Database slots and local stack tooling
 ├── docs/                   Brief, roadmap, decisions and PROGRESS.md (the production tracker)
 └── package.json            npm workspaces root; Prettier config is shared from here
 ```
 
-Planned: `apps/web` (Next.js public website, M5), `packages/*` (shared domain and brand code) and `supabase/` (database, RLS and edge functions, M3). See [docs/PROGRESS.md](docs/PROGRESS.md).
+Planned: `supabase/functions` (edge functions, M4b), `apps/web` (Next.js public website, M5) and `packages/*` (shared domain and brand code). See [docs/PROGRESS.md](docs/PROGRESS.md).
 
 ## Deployment
 

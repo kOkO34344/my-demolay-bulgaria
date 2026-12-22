@@ -1,7 +1,13 @@
 import { useCallback, useMemo, type ReactNode } from 'react';
 
 import { ForbiddenError } from '@/data/errors';
-import { useLogin, useLogout, useSession, useSwitchDemoRole } from '@/data/hooks/auth';
+import {
+  useAuthEvents,
+  useLogin,
+  useLogout,
+  useSession,
+  useSwitchDemoRole,
+} from '@/data/hooks/auth';
 import type { DemoPersonaId, LoginInput } from '@/domain';
 
 import { personaOfUser } from './demoPersonas';
@@ -21,6 +27,8 @@ interface AuthProviderProps {
  */
 export function AuthProvider({ children, demoMode }: AuthProviderProps) {
   const sessionQuery = useSession();
+  // A sign-out elsewhere, a locked account or a refused refresh empties the session (session_ended).
+  useAuthEvents();
   const loginMutation = useLogin();
   const logoutMutation = useLogout();
   const switchMutation = useSwitchDemoRole();

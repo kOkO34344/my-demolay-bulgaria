@@ -24,7 +24,7 @@ export function AccountInfoCard({ member }: { member: CurrentMember }) {
             value: account.lastLoginAt ? (
               <DateTime value={account.lastLoginAt} format="dateTime" />
             ) : (
-              t('profile.account.never')
+              t('members.account.lastLoginNone')
             ),
           },
         ]}

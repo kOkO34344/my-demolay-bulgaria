@@ -160,13 +160,15 @@ function MemberDetailBody({ detail }: { detail: MemberDetail }) {
               value: detail.account.lastLoginAt ? (
                 <DateTime value={detail.account.lastLoginAt} format="dateTime" />
               ) : (
-                t('common.states.never')
+                t('members.account.lastLoginNone')
               ),
             },
             {
               id: 'joined',
               label: t('members.drawer.joined'),
-              value: <DateTime value={dateOnly(detail.joinedAt)} format="dateLong" />,
+              value: (detail.joinedAt as string | null) ? (
+                <DateTime value={dateOnly(detail.joinedAt)} format="dateLong" />
+              ) : null,
             },
             { id: 'bio', label: t('members.drawer.bio'), value: detail.bio, hidden: !detail.bio },
           ]}
@@ -271,29 +273,32 @@ function MemberDetailBody({ detail }: { detail: MemberDetail }) {
         )}
       </Section>
 
-      <Section title={t('members.drawer.history')} headingLevel={3}>
-        {history.isError ? (
-          <p role="alert" className="text-sm text-destructive">
-            {t('members.drawer.historyLoadError')}
-          </p>
-        ) : statusHistory.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t('members.drawer.noHistory')}</p>
-        ) : (
-          <ol className="flex flex-col gap-3 text-sm">
-            {statusHistory.map((entry) => (
-              <li key={entry.id} className="flex flex-col gap-0.5 border-l-2 pl-3">
-                <span className="text-xs text-muted-foreground">
-                  <DateTime value={entry.at} format="dateTime" />
-                  {entry.actor
-                    ? ` · ${t('members.drawer.historyBy', { name: text(entry.actor.displayName) })}`
-                    : ''}
-                </span>
-                <span>{format(entry.summary)}</span>
-              </li>
-            ))}
-          </ol>
-        )}
-      </Section>
+      {/* Chapter staff get no history from the database (decision 30): then there is no section. */}
+      {history.isError || (history.data ?? []).length > 0 ? (
+        <Section title={t('members.drawer.history')} headingLevel={3}>
+          {history.isError ? (
+            <p role="alert" className="text-sm text-destructive">
+              {t('members.drawer.historyLoadError')}
+            </p>
+          ) : statusHistory.length === 0 ? (
+            <p className="text-sm text-muted-foreground">{t('members.drawer.noHistory')}</p>
+          ) : (
+            <ol className="flex flex-col gap-3 text-sm">
+              {statusHistory.map((entry) => (
+                <li key={entry.id} className="flex flex-col gap-0.5 border-l-2 pl-3">
+                  <span className="text-xs text-muted-foreground">
+                    <DateTime value={entry.at} format="dateTime" />
+                    {entry.actor
+                      ? ` · ${t('members.drawer.historyBy', { name: text(entry.actor.displayName) })}`
+                      : ''}
+                  </span>
+                  <span>{format(entry.summary)}</span>
+                </li>
+              ))}
+            </ol>
+          )}
+        </Section>
+      ) : null}
     </div>
   );
 }

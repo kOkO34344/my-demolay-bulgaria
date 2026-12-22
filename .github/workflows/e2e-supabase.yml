@@ -1,0 +1,62 @@
+name: e2e-supabase
+
+# Member app against a local full Supabase stack (GoTrue, PostgREST, Storage, Mailpit in Docker), M4a.
+#
+# Forks and secrets: this job uses no secrets and no remote project (stack-prepare, stack-check and the harness read
+# the API URL and keys only from the local stack's own `supabase status`). A pull request from a fork therefore
+# runs exactly like one from this repository.
+#
+# Docker rate limits: the images are pulled from public registries without credentials. `scripts/db-slot.sh up` is
+# retried once when the first attempt fails (a pull that hits a rate limit); a second failure fails the job and the
+# step prints the container logs. The runner's own image cache is reused between steps of the job.
+#
+# The job is not a required check until it has run green once on main (as `db` was in M1).
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: e2e-supabase-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  e2e-supabase:
+    name: e2e-supabase
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      DM_SLOT: '1'
+      DM_STACK: 'full'
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run e2e:install
+
+      - name: Start the full stack (one retry for a registry rate limit)
+        run: scripts/db-slot.sh up || { echo "first attempt failed, retrying once"; sleep 20; scripts/db-slot.sh up; }
+      - run: scripts/db-slot.sh reset
+      - run: npm run stack:prepare
+      - run: npm run test:integration
+      - run: npm run test:e2e:db
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report-supabase
+          path: apps/member/playwright-report-db
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Stop the stack
+        if: always()
+        run: scripts/db-slot.sh down-all

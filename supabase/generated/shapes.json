@@ -73,6 +73,7 @@
     "firstName",
     "importedPosition",
     "joinedAt",
+    "language",
     "lastName",
     "linkedMemberIds",
     "memberType",

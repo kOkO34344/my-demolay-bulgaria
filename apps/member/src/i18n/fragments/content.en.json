@@ -167,6 +167,10 @@
         "description": "How members will see the post.",
         "feed": "In the feed",
         "page": "On its own page"
+      },
+      "stale": {
+        "reload": "Reload the latest version",
+        "reloaded": "Latest version loaded. Your unsaved changes were dropped."
       }
     }
   }

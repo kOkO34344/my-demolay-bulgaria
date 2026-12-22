@@ -1,8 +1,17 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
+import { ApiUnavailableError } from '@/data/errors';
+import { repositories } from '@/data/registry';
 import { db } from '@/data/store';
 import { clock } from '@/lib/clock';
-import { axeViolations, renderWithProviders, screen, summarizeViolations, within } from '@/test';
+import {
+  axeViolations,
+  renderWithProviders,
+  screen,
+  summarizeViolations,
+  waitFor,
+  within,
+} from '@/test';
 
 import SignupPage from './SignupPage';
 
@@ -109,6 +118,56 @@ describe('SignupPage', () => {
     expect(screen.getByText('Your username will be kalin.petrov@example.org.')).toBeInTheDocument();
     const credential = db.find('credentials', (c) => c.username === 'kalin.petrov@example.org')[0];
     expect(db.get('users', credential?.id ?? '')?.status).toBe('pending');
+  });
+
+  it('says signup is not connected yet when the function is missing', async () => {
+    vi.spyOn(repositories.signup, 'start').mockRejectedValue(new ApiUnavailableError('signup'));
+    const { user } = renderSignup();
+    await fillDetails(user);
+    await user.click(screen.getByRole('button', { name: 'Continue' }));
+    await fillAccount(user);
+    await user.click(screen.getByRole('button', { name: 'Continue' }));
+    await user.click(await screen.findByRole('checkbox', { name: /privacy notice/ }));
+    await user.click(screen.getByRole('checkbox', { name: /terms of use/ }));
+    await user.click(screen.getByRole('button', { name: 'Create account' }));
+    expect(
+      await screen.findByText('Signup is not connected yet. Please try again later.'),
+    ).toBeInTheDocument();
+  });
+
+  it('sends the interface language with the signup (decision 42)', async () => {
+    const start = vi.spyOn(repositories.signup, 'start');
+    const { user } = renderSignup('en');
+    await fillDetails(user);
+    await user.click(screen.getByRole('button', { name: 'Continue' }));
+    await fillAccount(user);
+    await user.click(screen.getByRole('button', { name: 'Continue' }));
+    await user.click(await screen.findByRole('checkbox', { name: /privacy notice/ }));
+    await user.click(screen.getByRole('checkbox', { name: /terms of use/ }));
+    await user.click(screen.getByRole('button', { name: 'Create account' }));
+    await waitFor(() => expect(start).toHaveBeenCalled());
+    expect(start.mock.calls[0]?.[0]).toMatchObject({ language: 'en', invitationToken: null });
+  });
+
+  it('shows no codes when they were really sent by email and SMS', async () => {
+    vi.spyOn(repositories.signup, 'start').mockResolvedValue({
+      signupId: 'signup-1',
+      email: 'kalin.petrov@example.org',
+      phone: '+359888000111',
+      delivery: 'email_sms',
+      expiresAt: new Date(clock.now().getTime() + 30 * 60_000).toISOString(),
+    });
+    const { user } = renderSignup();
+    await fillDetails(user);
+    await user.click(screen.getByRole('button', { name: 'Continue' }));
+    await fillAccount(user);
+    await user.click(screen.getByRole('button', { name: 'Continue' }));
+    await user.click(await screen.findByRole('checkbox', { name: /privacy notice/ }));
+    await user.click(screen.getByRole('checkbox', { name: /terms of use/ }));
+    await user.click(screen.getByRole('button', { name: 'Create account' }));
+    expect(await screen.findByText('Codes sent')).toBeInTheDocument();
+    expect(screen.queryByText('Simulated codes')).not.toBeInTheDocument();
+    expect(screen.getAllByRole('textbox')).toHaveLength(2);
   });
 
   it('renders in Bulgarian', () => {

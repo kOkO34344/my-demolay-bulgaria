@@ -113,11 +113,15 @@ describe('resource repository', () => {
   it('simulated downloads count, and archived files cannot be downloaded', async () => {
     signInAs('active_member');
     const before = db.require('resources', R.chapterSpecific).downloadCount;
-    const ticket = await resources.simulateDownload(R.chapterSpecific);
-    expect(ticket).toMatchObject({ resourceId: R.chapterSpecific, simulated: true });
+    const ticket = await resources.download(R.chapterSpecific);
+    expect(ticket).toMatchObject({
+      resourceId: R.chapterSpecific,
+      simulated: true,
+      url: null,
+    });
     expect(db.require('resources', R.chapterSpecific).downloadCount).toBe(before + 1);
     signInAs('sysadmin');
-    await expect(resources.simulateDownload(R.archived)).rejects.toMatchObject({
+    await expect(resources.download(R.archived)).rejects.toMatchObject({
       reason: 'invalid_transition',
     });
   });
@@ -126,7 +130,7 @@ describe('resource repository', () => {
     signInAs('active_member');
     const spy = vi.spyOn(db, 'update');
     const transaction = vi.spyOn(db, 'transaction');
-    await resources.simulateDownload(R.chapterSpecific);
+    await resources.download(R.chapterSpecific);
     const call = spy.mock.calls.find((c) => c[0] === 'resources' && c[1] === R.chapterSpecific);
     expect(typeof call?.[2]).toBe('function');
     expect(transaction).toHaveBeenCalled();
@@ -134,16 +138,16 @@ describe('resource repository', () => {
     transaction.mockRestore();
     // Smoke test: N downloads add N.
     const before = db.require('resources', R.chapterSpecific).downloadCount;
-    await Promise.all([1, 2, 3].map(() => resources.simulateDownload(R.chapterSpecific)));
+    await Promise.all([1, 2, 3].map(() => resources.download(R.chapterSpecific)));
     expect(db.require('resources', R.chapterSpecific).downloadCount).toBe(before + 3);
   });
 
   it('a ritual download is audited and carries the reader the file is watermarked for', async () => {
     signInAs('active_member');
-    const ticket = await resources.simulateDownload('res-ritual-initiatory');
+    const ticket = await resources.download('res-ritual-initiatory');
     expect(ticket.watermarkedFor).toMatchObject({ en: 'Martin Georgiev' });
     expect(auditEntries('resource.downloaded', 'res-ritual-initiatory')).toHaveLength(1);
-    const plain = await resources.simulateDownload(R.chapterSpecific);
+    const plain = await resources.download(R.chapterSpecific);
     expect(plain.watermarkedFor).toBeNull();
     expect(auditEntries('resource.downloaded', R.chapterSpecific)).toHaveLength(0);
   });
@@ -171,9 +175,16 @@ describe('resource repository', () => {
   it('a leadership resource is not found (not forbidden) for a member', async () => {
     signInAs('active_member');
     await expect(resources.get(R.leadershipOnly)).rejects.toBeInstanceOf(NotFoundError);
-    await expect(resources.simulateDownload(R.leadershipOnly)).rejects.toBeInstanceOf(
-      NotFoundError,
-    );
+    await expect(resources.download(R.leadershipOnly)).rejects.toBeInstanceOf(NotFoundError);
     await expect(resources.update(R.leadershipOnly, input())).rejects.toBeInstanceOf(NotFoundError);
+  });
+
+  it('create and update accept a picked file and ignore it', async () => {
+    signInAs('chapter_secretary');
+    const file = new File(['%PDF-1.4'], 'autumn-rota.pdf', { type: 'application/pdf' });
+    const created = await resources.create(input(), file);
+    expect(created).toMatchObject({ fileName: 'autumn-rota.xlsx', fileSize: 18_432 });
+    const updated = await resources.update(created.id, input({ version: '1.1' }), file);
+    expect(updated).toMatchObject({ version: '1.1', fileName: 'autumn-rota.xlsx' });
   });
 });

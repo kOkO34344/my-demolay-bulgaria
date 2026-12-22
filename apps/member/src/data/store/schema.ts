@@ -47,6 +47,8 @@ export interface MemberRecord extends MemberProfile {
   phoneVerifiedAt?: ISODateTime;
   /** A requested but unconfirmed phone change. The stored number does not change until confirmed. */
   pendingPhone?: PendingPhoneRecord;
+  /** Message language of emails and text messages; absent reads as `bg` (decision 42). */
+  language?: 'bg' | 'en';
 }
 
 export interface PendingPhoneRecord {
@@ -234,12 +236,16 @@ export interface PasswordResetRecord {
 /** Signup details waiting for the email and phone codes (no account exists yet). */
 export interface SignupDraftRecord {
   input: SignupInput;
-  /** null when signing up from an invitation (the link confirmed the email address). */
+  /** Always set: the email code is required also for invitations (row S1). */
   emailCode: string | null;
   phoneCode: string;
   expiresAt: ISODateTime;
   /** Wrong code pairs so far; the draft is discarded at the limit. */
   failedAttempts: number;
+  /** When the codes were last sent (the resend cooldown, row S7); absent reads as "at creation". */
+  lastSentAt?: ISODateTime;
+  /** Resends so far (at most three, row S7). */
+  resendCount?: number;
 }
 
 /** Singleton values (not collections). */

@@ -78,4 +78,5 @@ export {
   type DemoCredential,
 } from './demoCredentials';
 export * from './schemas';
+export { useLoginIdentifierKind } from './useLoginIdentifierKind';
 export { SPECIAL_ASSIGNABLE_PERMISSIONS, isSpecialAssignable } from './specialAssignments';

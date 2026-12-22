@@ -55,6 +55,9 @@ describe('EventImagePicker', () => {
     );
     await vi.waitFor(() => expect(container.querySelector('img')).not.toBeNull());
     expect(container.querySelector('img')).toHaveAttribute('alt', '');
+    await vi.waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Replace the image' })).toHaveFocus(),
+    );
     expect(summarizeViolations(await axeViolations(container))).toEqual([]);
     await user.click(screen.getByRole('button', { name: 'Remove the image' }));
     expect(container.querySelector('img')).toBeNull();

@@ -1,3 +1,4 @@
+import type { SessionEvent } from '@/data/supabase/session';
 import type {
   LoginInput,
   PasswordChangeInput,
@@ -7,6 +8,13 @@ import type {
   DemoPersonaId,
   Session,
 } from '@/domain';
+
+/**
+ * What the session layer reports: the user signed out (here or in another tab), the account was
+ * locked while a token was live, or the token was refreshed (a different user id means somebody
+ * else is signed in now). Defined with the Supabase session code (M4a.3) and re-exported here.
+ */
+export type { SessionEvent } from '@/data/supabase/session';
 
 /**
  * Authentication & session. In production the session is an HttpOnly, Secure, SameSite cookie set by
@@ -35,7 +43,9 @@ export interface AuthRepository {
 
   /**
    * POST /api/v1/auth/password/reset-request — always succeeds (no enumeration). The prototype
-   * returns the one-time code to display on screen instead of emailing it.
+   * (`delivery: 'simulated'`) returns the one-time code to display on screen instead of emailing it;
+   * the Supabase adapter emails it (`delivery: 'email'`, no code on the ticket).
+   * @throws RateLimitedError, NetworkError
    */
   requestPasswordReset(input: PasswordResetRequestInput): Promise<PasswordResetTicket>;
 
@@ -44,6 +54,13 @@ export interface AuthRepository {
    * @throws ValidationError({ code: 'common.errors.invalidResetCode' } | { newPassword: key })
    */
   resetPassword(input: PasswordResetInput): Promise<void>;
+
+  /**
+   * Optional: subscribes to session events (sign-out in another tab, a locked account, a token
+   * refresh). Returns the unsubscribe function. Only the Supabase adapter implements it; the mock
+   * session never ends on its own.
+   */
+  onSessionEvent?(listener: (event: SessionEvent) => void): () => void;
 
   /**
    * PROTOTYPE ONLY — no production endpoint. Acts as a demo persona: overrides the effective member

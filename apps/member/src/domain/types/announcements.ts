@@ -40,12 +40,18 @@ export interface AnnouncementTranslation {
 
 /**
  * A photo shown with the post in the member area (never on the public site). `src` is a downscaled
- * JPEG data URL made in the browser, or an app-relative path for seeded images. `alt` describes the
+ * JPEG data URL made in the browser, an app-relative path for seeded images, or a signed `https:` URL. `alt` describes the
  * photo for screen readers; a post that is submitted or published needs it in both languages.
  */
 export interface PostPhoto {
   id: ID;
   src: string;
+  /**
+   * Storage path in the `post-photos` bucket (`<postId>/<uuid>.<ext>`). Set by the database
+   * adapter, where `src` is a short-lived signed URL; absent for a photo that has not been saved
+   * (a data URL in `src`) and in demo mode.
+   */
+  storagePath?: string;
   width: number;
   height: number;
   alt: LocalizedText;

@@ -17,7 +17,7 @@ My DeMolay Bulgaria: a bilingual (Bulgarian/English) member area and public webs
 
 ## Rules that are not negotiable
 
-- **Every subagent and workflow agent runs on Sonnet 5.5.**
+- **Every subagent and workflow agent runs on Sonnet 5.6.**
   - Pass `model: 'sonnet'` on every Agent call and every workflow `agent()` call.
   - `.claude/settings.json` also sets `CLAUDE_CODE_SUBAGENT_MODEL`.
 - **Never push to `main`.**
@@ -37,6 +37,8 @@ My DeMolay Bulgaria: a bilingual (Bulgarian/English) member area and public webs
 
 ```
 apps/member/   Vite + React 19 SPA (member area), React Router data router, TanStack Query
+supabase/      migrations, RLS, contracts, seeds and fixtures (fictional), pgTAP tests, email templates
+scripts/       db-slot.sh (one local Supabase stack per slot), stack-prepare, type generation
 docs/          BRIEF, ROADMAP, ROLES-AND-PERMISSIONS, DESIGN-SYSTEM (imported, change only with the source),
                DECISIONS (append only), PROGRESS (tracker), milestones/ (specs)
 .claude/       settings, agents/ (reviewers), workflows/build-milestone.js
@@ -44,7 +46,7 @@ docs/          BRIEF, ROADMAP, ROLES-AND-PERMISSIONS, DESIGN-SYSTEM (imported, c
 
 Planned:
 - `apps/web`: Next.js public site, M5.
-- `supabase/`: migrations, RLS, pgTAP, edge functions, M3.
+- `supabase/functions`: edge functions, M4b.
 - `packages/*`: shared domain and brand code, extracted when a second consumer appears.
 
 ## Commands (run from the repo root)
@@ -58,15 +60,21 @@ npm run format:check   # prettier (config at the root)
 npm test               # vitest (jsdom, axe checks in component tests)
 npm run test:e2e       # playwright: builds + previews on :4173, desktop + mobile projects
 npm run e2e:install    # once per machine: playwright chromium
+
+# against a local Supabase stack in Docker (slots 9 to 11; slot 8 is database only)
+export DM_SLOT=9 DM_STACK=full
+scripts/db-slot.sh up && scripts/db-slot.sh reset && npm run stack:prepare
+npm run test:integration && npm run test:e2e:db -- --workers=2
+scripts/db-slot.sh down
 ```
 
-A change is done only when typecheck, lint, format:check, test and test:e2e all pass.
+A change is done only when typecheck, lint, format:check, test and test:e2e all pass. A change to the Supabase adapter or the database also needs the stack commands.
 
 ## Member app conventions (`apps/member/src`)
 
 - **Data layering:** screens use hooks (`data/hooks`), hooks use the `repositories` registry (`data/registry.ts`), and repositories implement the interfaces in `data/repositories`.
-  - UI code must not import `data/mock`, `data/store`, `data/api` or the registry directly. ESLint enforces this.
-  - The mock backend (`data/mock`) is the contract that the Supabase implementation will match.
+  - UI code must not import `data/mock`, `data/store`, `data/supabase` or the registry directly. ESLint enforces this.
+  - There are two implementations: the mock (`data/mock`, the default) and Supabase (`data/supabase`). A change to one needs the same change in the other. For security, SQL is the source of truth.
 - **Permissions:**
   - Gate UI with `useCan()`, `<Can>` or `usePolicy()` from `src/auth`. Never branch on role names (ESLint enforces this).
   - The matrix in `docs/ROLES-AND-PERMISSIONS.md` §4 is pinned by `src/auth/policy.test.ts`.

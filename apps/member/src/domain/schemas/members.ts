@@ -36,6 +36,7 @@ export const ownProfileUpdateSchema = z.object({
   privacy: z
     .object({ showInDirectory: z.boolean().optional(), allowMessages: z.boolean().optional() })
     .optional(),
+  language: z.enum(['bg', 'en'], { error: 'validation.selectOption' }).optional(),
 });
 
 /** A phone change is requested with the new number (it cannot be cleared: the number is mandatory). */

@@ -1,6 +1,7 @@
 import { toast } from 'sonner';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { ConflictError, ForbiddenError, NetworkError } from '@/data/errors';
 import { repositories } from '@/data/registry';
 import { db } from '@/data/store';
 import type { DemoPersonaId } from '@/domain';
@@ -31,6 +32,7 @@ vi.mock('@/lib/images', async (importActual) => {
 // Sonner replays toasts still on screen to the next test's Toaster; start every test clean.
 afterEach(() => {
   toast.dismiss();
+  vi.restoreAllMocks();
 });
 
 function renderContent(persona: DemoPersonaId, route = '/content', lang: 'en' | 'bg' = 'en') {
@@ -234,6 +236,65 @@ describe('AnnouncementEditorPage', () => {
     expect(await screen.findByText('Submitted for review')).toBeInTheDocument();
     expect(db.get('announcements', saved?.id ?? '')?.status).toBe('submitted');
     expect(screen.getByText(/This post is waiting for review/)).toBeInTheDocument();
+  });
+
+  it('completes the stored draft when only the photos of a new post failed', async () => {
+    const realCreate = repositories.posts.create.bind(repositories.posts);
+    const create = vi
+      .spyOn(repositories.posts, 'create')
+      .mockImplementationOnce(async (input, options) => {
+        const draft = await realCreate(input);
+        options?.onDraft?.(draft.id);
+        throw new NetworkError();
+      });
+    const update = vi.spyOn(repositories.posts, 'update');
+    const { user } = renderEditor('/content/new');
+    await screen.findByRole('heading', { level: 1, name: 'New post' });
+    await screen.findByRole('textbox', { name: /^Title/ });
+    await fill(user, contentFields().title, 'Lantern evening');
+    const save = () => within(actions()).getByRole('button', { name: 'Save draft' });
+    await user.click(save());
+    await waitFor(() => expect(create).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(save()).toBeEnabled());
+    expect(screen.queryByText('Draft saved.')).not.toBeInTheDocument();
+
+    await user.click(save());
+    expect(await screen.findByText('Draft saved.')).toBeInTheDocument();
+    expect(create).toHaveBeenCalledTimes(1);
+    expect(update).toHaveBeenCalledTimes(1);
+    expect(
+      db.find('announcements', (a) => a.translations.en?.title === 'Lantern evening'),
+    ).toHaveLength(1);
+  });
+
+  it('after a stale save, loads the latest version, puts focus on the title and reports a failed load', async () => {
+    const { user } = renderEditor('/content/new');
+    await screen.findByRole('heading', { level: 1, name: 'New post' });
+    await screen.findByRole('textbox', { name: /^Title/ });
+    await fill(user, contentFields().title, 'Winter walk');
+    await user.click(within(actions()).getByRole('button', { name: 'Save draft' }));
+    await screen.findByRole('heading', { level: 1, name: 'Edit post' });
+
+    vi.spyOn(repositories.posts, 'update').mockRejectedValueOnce(
+      new ConflictError('postsDb.errors.stale'),
+    );
+    await user.clear(contentFields().title);
+    await fill(user, contentFields().title, 'Winter walk, my version');
+    await user.click(within(actions()).getByRole('button', { name: 'Save draft' }));
+    const reload = await screen.findByRole('button', { name: 'Reload the latest version' });
+
+    // The load fails: the edits and the button stay.
+    vi.spyOn(repositories.posts, 'get').mockRejectedValueOnce(
+      new ForbiddenError('permission_denied'),
+    );
+    await user.click(reload);
+    expect(await screen.findByText(/don't have permission/i)).toBeInTheDocument();
+    expect(contentFields().title).toHaveValue('Winter walk, my version');
+
+    await user.click(screen.getByRole('button', { name: 'Reload the latest version' }));
+    expect(await screen.findByText(/Latest version loaded/)).toBeInTheDocument();
+    expect(contentFields().title).toHaveValue('Winter walk');
+    await waitFor(() => expect(contentFields().title).toHaveFocus());
   });
 
   it('shows officers their submitted post read-only, with Withdraw', async () => {

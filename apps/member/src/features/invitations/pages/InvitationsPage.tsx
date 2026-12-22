@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { CopyIcon, MailPlusIcon, SendIcon } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { CopyIcon, MailPlusIcon, RefreshCwIcon, SendIcon } from 'lucide-react';
+import { useMemo, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -28,6 +28,7 @@ import {
   useChapters,
   useCreateInvitation,
   useInvitations,
+  useResendInvitation,
   useRevokeInvitation,
 } from '@/data/hooks';
 import {
@@ -74,7 +75,29 @@ const EMPTY_FORM: InvitationFormValues = {
   childDemId: '',
 };
 
-/** "Invite someone": the form, then the link to share (the prototype sends no email). */
+/** The link of a new or renewed invitation. It is shown once: the database keeps only a hash. */
+function InvitationLink({ link }: { link: string }) {
+  const { t } = useTranslation();
+  return (
+    <div className="flex flex-col gap-2">
+      <span className="text-sm font-medium" id="invite-link-label">
+        {t('invitations.created.link')}
+      </span>
+      <code
+        aria-labelledby="invite-link-label"
+        className="rounded-md border bg-muted px-3 py-2 text-sm break-all"
+      >
+        {absoluteLink(link)}
+      </code>
+      <Button variant="outline" className="self-start" onClick={() => void copyLink(link, t)}>
+        <CopyIcon aria-hidden="true" />
+        {t('invitations.copyLink')}
+      </Button>
+    </div>
+  );
+}
+
+/** "Invite someone": the form, then the link to share (shown once). */
 function InviteDialog({
   open,
   onOpenChange,
@@ -154,26 +177,8 @@ function InviteDialog({
     >
       {created ? (
         <div className="flex flex-col gap-4">
-          <InfoNotice tone="demo">{t('invitations.created.simulated')}</InfoNotice>
-          <div className="flex flex-col gap-2">
-            <span className="text-sm font-medium" id="invite-link-label">
-              {t('invitations.created.link')}
-            </span>
-            <code
-              aria-labelledby="invite-link-label"
-              className="rounded-md border bg-muted px-3 py-2 text-sm break-all"
-            >
-              {absoluteLink(created.link)}
-            </code>
-            <Button
-              variant="outline"
-              className="self-start"
-              onClick={() => void copyLink(created.link, t)}
-            >
-              <CopyIcon aria-hidden="true" />
-              {t('invitations.copyLink')}
-            </Button>
-          </div>
+          <InfoNotice>{t('invitations.created.shownOnce')}</InfoNotice>
+          {created.link ? <InvitationLink link={created.link} /> : null}
           <p className="text-sm text-muted-foreground">
             {created.preApproved
               ? t('invitations.created.preApproved')
@@ -260,6 +265,9 @@ function InvitationCard({ invitation }: { invitation: InvitationView }) {
   const { t } = useTranslation();
   const { text } = useLocalized();
   const revoke = useRevokeInvitation();
+  const resend = useResendInvitation();
+  const [renewed, setRenewed] = useState<InvitationView | null>(null);
+  const resendRef = useRef<HTMLButtonElement>(null);
   const name = `${invitation.firstName} ${invitation.lastName}`;
   return (
     <article className="flex flex-col gap-3 rounded-lg border bg-card p-4 shadow-xs sm:p-5">
@@ -288,15 +296,23 @@ function InvitationCard({ invitation }: { invitation: InvitationView }) {
       </p>
       {invitation.status === 'pending' ? (
         <div className="flex flex-wrap gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => void copyLink(invitation.link, t)}
-            aria-label={t('invitations.copyLinkFor', { name })}
-          >
-            <CopyIcon aria-hidden="true" />
-            {t('invitations.copyLink')}
-          </Button>
+          <ConfirmDialog
+            trigger={
+              <Button
+                ref={resendRef}
+                variant="outline"
+                size="sm"
+                aria-label={t('invitations.resend.for', { name })}
+              >
+                <RefreshCwIcon aria-hidden="true" />
+                {t('invitations.resend.action')}
+              </Button>
+            }
+            title={t('invitations.resend.for', { name })}
+            description={t('invitations.resend.warning')}
+            confirmLabel={t('invitations.resend.action')}
+            onConfirm={() => resend.mutateAsync(invitation.id).then(setRenewed)}
+          />
           <ConfirmDialog
             trigger={
               <Button variant="ghost" size="sm" aria-label={t('invitations.revokeFor', { name })}>
@@ -315,13 +331,27 @@ function InvitationCard({ invitation }: { invitation: InvitationView }) {
           />
         </div>
       ) : null}
+      <ResponsiveDialog
+        open={renewed !== null}
+        openerRef={resendRef}
+        onOpenChange={(open) => (open ? undefined : setRenewed(null))}
+        title={t('invitations.created.resentTitle')}
+        description={t('invitations.created.resentDescription', { name })}
+        footer={<Button onClick={() => setRenewed(null)}>{t('common.actions.done')}</Button>}
+      >
+        <div className="flex flex-col gap-4">
+          <InfoNotice>{t('invitations.created.shownOnce')}</InfoNotice>
+          {renewed?.link ? <InvitationLink link={renewed.link} /> : null}
+          <p className="text-sm text-muted-foreground">{t('invitations.resend.warning')}</p>
+        </div>
+      </ResponsiveDialog>
     </article>
   );
 }
 
 /**
  * Invitations to join (docs/ROADMAP.md §4 "Invite friends"): roster managers and account approvers
- * invite people to their chapters and share the link; the invitee finishes a normal signup.
+ * invite people to their chapters and share the link (shown once); the invitee finishes a normal signup.
  */
 export default function InvitationsPage() {
   const { t } = useTranslation();

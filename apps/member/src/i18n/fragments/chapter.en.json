@@ -13,7 +13,8 @@
       "venue": "Venue",
       "address": "Address",
       "notes": "Notes",
-      "fictional": "Demo data: this chapter and its details are fictional."
+      "fictional": "Demo data: this chapter and its details are fictional.",
+      "meetingHidden": "Meeting details are shown to members of the chapter."
     },
     "leaders": {
       "title": "Leaders",

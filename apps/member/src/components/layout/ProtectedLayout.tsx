@@ -2,6 +2,7 @@ import { Navigate } from 'react-router';
 
 import { RequireAuth, useAuth } from '@/auth';
 import { FullPageLoader } from '@/components/common/LoadingSkeletons';
+import { useSessionEnded } from '@/data/hooks';
 import { paths } from '@/lib/routes';
 
 import { AppLayout } from './AppLayout';
@@ -17,6 +18,11 @@ import { useIsSigningOut } from './signOutState';
 export function ProtectedLayout() {
   const { status } = useAuth();
   const signingOut = useIsSigningOut();
+  const sessionEnded = useSessionEnded();
+  // A session cut short (another tab, a locked account) says so on the login screen.
+  if (sessionEnded && status === 'anonymous') {
+    return <Navigate to={`${paths.login()}?reason=session_ended`} replace />;
+  }
   if (signingOut && status === 'anonymous') return <Navigate to={paths.login()} replace />;
   return (
     <RequireAuth loadingFallback={<FullPageLoader />}>

@@ -105,14 +105,18 @@ export function MemberRoster({
         row.lastLoginAt ? (
           <DateTime value={row.lastLoginAt} format="date" />
         ) : (
-          <span className="text-muted-foreground">{t('common.states.never')}</span>
+          <span className="text-muted-foreground">{t('members.account.lastLoginNone')}</span>
         ),
     },
     {
       id: 'joined',
       header: t('members.table.joined'),
       sortValue: (row) => row.joinedAt,
-      cell: (row) => <DateTime value={`${row.joinedAt}T12:00:00.000Z`} format="date" />,
+      // A pending account has not joined yet: SQL leaves `joined_at` empty until it is approved.
+      cell: (row) =>
+        (row.joinedAt as string | null) ? (
+          <DateTime value={`${row.joinedAt}T12:00:00.000Z`} format="date" />
+        ) : null,
     },
   ];
 

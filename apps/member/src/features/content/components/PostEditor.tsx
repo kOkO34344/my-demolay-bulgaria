@@ -11,7 +11,7 @@ import {
   Undo2Icon,
   UploadIcon,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useForm, useFormState, useWatch, type FieldPath, type Resolver } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
@@ -33,12 +33,13 @@ import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { Spinner } from '@/components/ui/spinner';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { errorMessageKey, isValidationError } from '@/data/errors';
+import { errorMessageKey, isConflict, isValidationError } from '@/data/errors';
 import {
   useApprovePublicPost,
   useArchivePost,
   useChapters,
   useCreatePost,
+  usePost,
   usePublishPost,
   useRestorePost,
   useReturnPostToDraft,
@@ -137,6 +138,11 @@ export function PostEditor({ post }: { post: AnnouncementView | null }) {
   const [language, setLanguage] = useState<Locale>('en');
   const [busy, setBusy] = useState<Busy>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
+  // Someone else saved the post first: offer to load their version (the edits here are dropped).
+  const [stale, setStale] = useState(false);
+  const latest = usePost(post?.id, { enabled: false });
+  // A new post whose text was stored but whose photos were not: saving again completes this draft.
+  const unfinishedDraft = useRef<string | null>(null);
 
   const create = useCreatePost();
   const update = useUpdatePost();
@@ -172,6 +178,7 @@ export function PostEditor({ post }: { post: AnnouncementView | null }) {
       if (locale) setLanguage(locale);
       return;
     }
+    setStale(isConflict(caught) && caught.reasonKey === 'postsDb.errors.stale');
     const { key, params } = errorMessageKey(caught);
     form.setError('root', { type: 'server', message: t(key, params) });
   };
@@ -201,9 +208,19 @@ export function PostEditor({ post }: { post: AnnouncementView | null }) {
     if (!(await form.trigger())) return null;
     const input = toInput(form.getValues());
     try {
-      const saved = post
-        ? await update.mutateAsync({ postId: post.id, input })
-        : await create.mutateAsync(input);
+      let saved: AnnouncementView;
+      if (post) {
+        saved = await update.mutateAsync({ postId: post.id, input, updatedAt: post.updatedAt });
+      } else if (unfinishedDraft.current) {
+        saved = await update.mutateAsync({ postId: unfinishedDraft.current, input });
+      } else {
+        saved = await create.mutateAsync({
+          input,
+          onDraft: (postId) => {
+            unfinishedDraft.current = postId;
+          },
+        });
+      }
       form.reset(postToForm(saved));
       return saved;
     } catch (caught) {
@@ -234,6 +251,22 @@ export function PostEditor({ post }: { post: AnnouncementView | null }) {
     } finally {
       setBusy(null);
     }
+  };
+
+  const onReload = async () => {
+    const result = await latest.refetch();
+    if (result.isError || !result.data) {
+      // The cached post is the old version: keep the edits and the button, say what went wrong.
+      const { key, params } = errorMessageKey(result.error);
+      toast.error(t(key, params));
+      return;
+    }
+    form.reset(postToForm(result.data));
+    form.clearErrors();
+    setStale(false);
+    toast.success(t('content.editor.stale.reloaded'));
+    // The button that had focus is gone now (WCAG 2.4.3): go on from the title.
+    requestAnimationFrame(() => form.setFocus(`translations.${language}.title`));
   };
 
   const onSave = async () => {
@@ -312,6 +345,13 @@ export function PostEditor({ post }: { post: AnnouncementView | null }) {
         ) : null}
         {readOnlyNotice ? <InfoNotice tone="info">{readOnlyNotice}</InfoNotice> : null}
         <FormErrorAlert message={errors.root?.message} />
+        {stale ? (
+          <div>
+            <Button type="button" variant="outline" onClick={() => void onReload()}>
+              {t('content.editor.stale.reload')}
+            </Button>
+          </div>
+        ) : null}
 
         <Section title={t('content.editor.sections.audience')} headingLevel={2}>
           <AudienceFields

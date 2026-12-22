@@ -7,6 +7,7 @@ import type {
   SignupRequest,
   Subject,
   VerificationChecks,
+  VerificationChildCheck,
   VerificationDecisionResult,
   VerificationRequestView,
 } from '@/domain';
@@ -15,7 +16,7 @@ import { verificationDecisionSchema } from '@/domain/schemas';
 import { clock } from '@/lib/clock';
 
 import { msg, personRef, validateInput } from '../helpers';
-import { activateAccount, memberWithDemId } from '../services/accounts';
+import { activateAccount, childOf, memberWithDemId } from '../services/accounts';
 
 /**
  * Verification queue — emulated FastAPI endpoints. Holders of account.verify (national scope:
@@ -26,20 +27,51 @@ import { activateAccount, memberWithDemId } from '../services/accounts';
  * deletes the account and its personal data, keeping only the audited decision.
  */
 
-function checksFor(member: MemberRecord, request: SignupRequest, now: Date): VerificationChecks {
+/**
+ * The child check of a parent (row S5): whether a member holds the child DeM ID and whether the
+ * verifier may act over that member's chapter; the person and chapter show only inside the scope.
+ * Null for everyone who is not a parent.
+ */
+function childCheck(
+  subject: Subject,
+  member: MemberRecord,
+  request: SignupRequest,
+): VerificationChildCheck | null {
+  if (member.memberType !== 'parent') return null;
+  const child = childOf(request.childDemId, member.userId);
+  if (!child) return { found: false, inVerifierScope: false };
+  if (!canVerifyAccount(subject, child)) return { found: true, inVerifierScope: false };
+  return {
+    found: true,
+    inVerifierScope: true,
+    personRef: personRef(child.userId),
+    chapterId: child.chapterId,
+  };
+}
+
+function checksFor(
+  subject: Subject,
+  member: MemberRecord,
+  request: SignupRequest,
+  now: Date,
+): VerificationChecks {
   const holder = request.claimedDemId
     ? memberWithDemId(request.claimedDemId, member.userId)
     : undefined;
-  const child = request.childDemId ? memberWithDemId(request.childDemId, member.userId) : undefined;
   return {
     age: ageOn(member.private.birthDate, now),
     ageProblem: signupAgeProblem(member.memberType, member.private.birthDate, now)?.key ?? null,
     demIdHolder: holder ? personRef(holder.userId) : null,
-    child: child ? { ...personRef(child.userId), chapterId: child.chapterId } : null,
+    child: childCheck(subject, member, request),
   };
 }
 
-function toView(member: MemberRecord, request: SignupRequest, now: Date): VerificationRequestView {
+function toView(
+  subject: Subject,
+  member: MemberRecord,
+  request: SignupRequest,
+  now: Date,
+): VerificationRequestView {
   return {
     userId: member.userId,
     displayName: member.displayName,
@@ -55,7 +87,7 @@ function toView(member: MemberRecord, request: SignupRequest, now: Date): Verifi
     emailVerifiedAt: request.emailVerifiedAt,
     phoneVerifiedAt: request.phoneVerifiedAt,
     invitedBy: request.invitedBy ? personRef(request.invitedBy) : null,
-    checks: checksFor(member, request, now),
+    checks: checksFor(subject, member, request, now),
   };
 }
 
@@ -95,7 +127,7 @@ export function createMockVerificationRepository(): VerificationRepository {
               canVerifyAccount(subject, row.member),
           )
           .sort((a, b) => a.request.submittedAt.localeCompare(b.request.submittedAt))
-          .map(({ member, request }) => toView(member, request, now));
+          .map(({ member, request }) => toView(subject, member, request, now));
       }),
 
     decide: (input) =>
@@ -137,6 +169,13 @@ export function createMockVerificationRepository(): VerificationRepository {
           return result;
         }
 
+        // A parent is approved over the child's chapter as well (row S5).
+        if (member.memberType === 'parent') {
+          const child = childOf(request.childDemId, member.userId);
+          if (child && !canVerifyAccount(subject, child)) {
+            throw new ForbiddenError('permission_denied', 'account.verify');
+          }
+        }
         activateAccount({
           member,
           claimedDemId: request.claimedDemId,

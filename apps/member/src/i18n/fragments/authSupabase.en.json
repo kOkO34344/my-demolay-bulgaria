@@ -1,0 +1,27 @@
+{
+  "authSupabase": {
+    "email": {
+      "label": "Email address",
+      "help": "The email address you signed up with."
+    },
+    "login": {
+      "subtitle": "Use the email address you signed up with and your password.",
+      "awaitingApproval": "Your registration is waiting for approval from your chapter.",
+      "sessionEndedTitle": "You were signed out",
+      "sessionEnded": "Your session has ended. Please sign in again to continue."
+    },
+    "forgot": {
+      "requestDescription": "Enter your email address and we'll send you a one-time reset code.",
+      "checkEmailTitle": "Check your email",
+      "codeSent": "We sent a 6-digit code to your email address."
+    },
+    "errors": {
+      "emailRequired": "Enter a valid email address.",
+      "invalidCredentials": "Incorrect email address or password."
+    },
+    "signup": {
+      "emailHint": "You will sign in with this email address.",
+      "accountDescription": "You will sign in with your email address. We confirm both your email and your phone."
+    }
+  }
+}

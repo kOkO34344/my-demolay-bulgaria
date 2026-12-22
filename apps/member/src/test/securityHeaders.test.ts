@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import html from '../../index.html?raw';
 import vercelRaw from '../../vercel.json?raw';
 
+import { addOriginToCsp, loopbackOrigin, withPreviewOrigin } from '@/lib/previewHeaders';
+
 const vercel = JSON.parse(vercelRaw) as {
   headers: { source: string; headers: { key: string; value: string }[] }[];
 };
@@ -73,5 +75,64 @@ describe('security headers (vercel.json)', () => {
 
   it('has no header block for the unused registerSW.js', () => {
     expect(vercel.headers.some((block) => block.source === '/registerSW.js')).toBe(false);
+  });
+
+  it('loads signed images from Supabase and connects to it, and nothing else remote', () => {
+    expect(directive(csp, 'img-src')).toEqual([
+      "'self'",
+      'data:',
+      'blob:',
+      'https://*.supabase.co',
+    ]);
+    expect(directive(csp, 'connect-src')).toEqual([
+      "'self'",
+      'https://*.supabase.co',
+      'wss://*.supabase.co',
+      'https://*.ingest.de.sentry.io',
+    ]);
+  });
+
+  it('sends no referrer from invitation links, after the catch-all block', () => {
+    const sources = vercel.headers.map((block) => block.source);
+    const invite = vercel.headers.find((block) => block.source === '/invite/(.*)');
+    expect(invite?.headers).toEqual([{ key: 'Referrer-Policy', value: 'no-referrer' }]);
+    expect(sources.indexOf('/invite/(.*)')).toBeGreaterThan(sources.indexOf('/(.*)'));
+  });
+});
+
+describe('preview headers for the stack e2e suite (M4a decision 14)', () => {
+  const headers = {
+    'Content-Security-Policy': globalHeaders['Content-Security-Policy'] ?? '',
+    X: 'y',
+  };
+  const origin = 'http://127.0.0.1:63321';
+
+  it('adds the local origin to connect-src and img-src only, and keeps the rest', () => {
+    const csp = withPreviewOrigin(headers, origin)['Content-Security-Policy'] ?? '';
+    expect(directive(csp, 'connect-src')).toContain(origin);
+    expect(directive(csp, 'img-src')).toContain(origin);
+    expect(directive(csp, 'script-src')).not.toContain(origin);
+    expect(directive(csp, 'default-src')).toEqual(["'self'"]);
+    expect(csp).toContain('upgrade-insecure-requests');
+    expect(withPreviewOrigin(headers, origin).X).toBe('y');
+  });
+
+  it('leaves the headers alone without an origin', () => {
+    expect(withPreviewOrigin(headers, undefined)).toBe(headers);
+    expect(withPreviewOrigin(headers, '  ')).toBe(headers);
+  });
+
+  it('accepts loopback origins only', () => {
+    expect(loopbackOrigin('http://localhost:54321')).toBe('http://localhost:54321');
+    expect(loopbackOrigin('http://127.0.0.1:63321/')).toBe('http://127.0.0.1:63321');
+    expect(() => loopbackOrigin('https://abc.supabase.co')).toThrow(/local stack/);
+    expect(() => loopbackOrigin('http://127.0.0.1:63321/rest/v1')).toThrow(/without a path/);
+    expect(() => loopbackOrigin('ftp://127.0.0.1')).toThrow(/local stack/);
+    expect(() => loopbackOrigin('nope')).toThrow(/not a URL/);
+  });
+
+  it('does not add an origin twice', () => {
+    const once = addOriginToCsp("img-src 'self'; connect-src 'self'", origin);
+    expect(addOriginToCsp(once, origin)).toBe(once);
   });
 });

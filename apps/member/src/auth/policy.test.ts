@@ -515,6 +515,20 @@ describe('announcement visibility', () => {
     expect(canViewAnnouncement(S.chapter_chairman, post('submitted'), NOW)).toBe(true);
     expect(canViewAnnouncement(S.active_member, post('submitted'), NOW)).toBe(false);
   });
+
+  it('non-published visibility ignores the status (app.can_view_post_row)', () => {
+    for (const status of ['draft', 'submitted', 'published', 'archived'] as const) {
+      const row = post(status, {
+        audience: { scope: 'chapter', chapterIds: ['ch-1'], visibility: 'all_members' },
+      });
+      if (status !== 'published') {
+        expect(canViewAnnouncement(S.active_member, row, NOW), status).toBe(false);
+        // Any one of update, publish, approve or archive over the audience is enough.
+        expect(canViewAnnouncement(S.chapter_secretary, row, NOW), status).toBe(true);
+        expect(canViewAnnouncement(S.chapter_chairman, row, NOW), status).toBe(true);
+      }
+    }
+  });
 });
 
 // ---------------------------------------------------------------------------------------------
@@ -924,30 +938,39 @@ describe('canChangeMemberStatus (shared by the roster buttons and the repository
     ).toBe(true);
   });
 
-  it('expelled accounts are reactivated by national scope only; chapter staff see no action', () => {
+  it('expelled accounts are reactivated by system.manage only; chapter staff see no action', () => {
     expect(canChangeMemberStatus(S.chapter_chairman, member('expelled'), none, 'active', NOW)).toBe(
       false,
     );
     expect(canChangeMemberStatus(S.sysadmin, member('expelled'), none, 'active', NOW)).toBe(true);
+    // A national member.access.manage holder is not exempt (SQL exempts system.manage only, A1).
     expect(
       canChangeMemberStatus(roleSubject('nat_rep'), member('expelled'), none, 'active', NOW),
+    ).toBe(false);
+  });
+
+  it('a national manager obeys the rank rule; system.manage is the only exemption (A1)', () => {
+    const natRep = roleSubject('nat_rep');
+    const sysadminRole = [{ role: 'sysadmin' as Role }];
+    expect(canChangeMemberStatus(natRep, member('active'), sysadminRole, 'suspended', NOW)).toBe(
+      false,
+    );
+    expect(canChangeMemberStatus(natRep, member('active'), none, 'suspended', NOW)).toBe(true);
+    expect(
+      canChangeMemberStatus(S.sysadmin, member('active'), sysadminRole, 'suspended', NOW),
     ).toBe(true);
   });
 
-  it('pending accounts need account.verify, and never move to suspended or expelled', () => {
-    expect(canChangeMemberStatus(S.chapter_chairman, member('pending'), none, 'active', NOW)).toBe(
-      false,
-    );
-    expect(canChangeMemberStatus(S.chapter_secretary, member('pending'), none, 'active', NOW)).toBe(
-      false,
-    );
-    expect(canChangeMemberStatus(S.sysadmin, member('pending'), none, 'active', NOW)).toBe(true);
-    expect(
-      canChangeMemberStatus(roleSubject('nat_rep'), member('pending'), none, 'active', NOW),
-    ).toBe(true);
-    expect(canChangeMemberStatus(S.sysadmin, member('pending'), none, 'suspended', NOW)).toBe(
-      false,
-    );
+  it('pending accounts never change status here: verification is the only way out (A2)', () => {
+    for (const subject of [
+      S.chapter_chairman,
+      S.chapter_secretary,
+      S.sysadmin,
+      roleSubject('nat_rep'),
+    ]) {
+      expect(canChangeMemberStatus(subject, member('pending'), none, 'active', NOW)).toBe(false);
+      expect(canChangeMemberStatus(subject, member('pending'), none, 'suspended', NOW)).toBe(false);
+    }
     expect(canChangeMemberStatus(S.sysadmin, member('active'), none, 'pending', NOW)).toBe(false);
   });
 

@@ -25,7 +25,8 @@
     "erasableSyntaxOnly": true,
 
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@db/*": ["../../supabase/*"]
     }
   },
   "include": ["src"]

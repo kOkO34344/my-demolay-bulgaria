@@ -9,8 +9,16 @@ import { usePhotoAlt } from './photoAlt';
  * The photos of a post: one photo spans the width; more form a two-column grid with the first one
  * wide. Each image carries its description as alt text in the language it is written in.
  */
-export function PostPhotos({ photos, className }: { photos: PostPhoto[]; className?: string }) {
+export function PostPhotos({
+  photos: allPhotos,
+  className,
+}: {
+  photos: PostPhoto[];
+  className?: string;
+}) {
   const { t } = useTranslation();
+  // A photo the reader may not sign has no URL; nothing is shown for it.
+  const photos = allPhotos.filter((photo) => photo.src !== '');
   const altOf = usePhotoAlt();
   if (photos.length === 0) return null;
   return (

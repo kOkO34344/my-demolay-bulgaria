@@ -1,8 +1,9 @@
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { LanguageToggle } from '@/components/common/LanguageToggle';
 import { ThemeToggle } from '@/components/common/ThemeToggle';
+import { useRouteFocus } from '@/components/layout/hooks';
 import { SkipLink } from '@/components/layout/SkipLink';
 import { BRAND_ASSETS, PHOTOS } from '@/lib/brand';
 import { useTheme } from '@/lib/theme';
@@ -15,11 +16,14 @@ const COPYRIGHT_YEAR = new Date().getFullYear();
  *    navy plate with the product name and a single Crown Gold rule; the form column on the right.
  *  - < lg: focused single column (no photo), wordmark above the form.
  *  - EN | BG and theme controls are always in the top-right corner.
+ *  - Going from one signed-out page to another moves the focus to the new page's heading, as in the app.
  * The official wordmark has navy letters, so dark mode shows the round seal instead (never recoloured).
  */
 export function AuthLayout({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
   const { resolvedTheme } = useTheme();
+  const mainRef = useRef<HTMLElement>(null);
+  useRouteFocus(mainRef);
 
   return (
     <div className="grid min-h-dvh bg-background text-foreground lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
@@ -81,6 +85,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
         </header>
 
         <main
+          ref={mainRef}
           id="main-content"
           tabIndex={-1}
           className="flex flex-1 justify-center px-4 py-6 outline-none sm:px-6 sm:py-10 lg:items-center lg:px-10"

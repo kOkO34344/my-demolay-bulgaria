@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { CircleCheckIcon, ClockIcon } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -44,7 +44,11 @@ export function PhoneVerification({
   const request = useRequestPhoneChange();
   const confirm = useConfirmPhoneChange();
   const [demoCode, setDemoCode] = useState<string | null>(null);
+  const [smsSent, setSmsSent] = useState(false);
   const pending = member.pendingPhone;
+  const currentRef = useRef<HTMLSpanElement>(null);
+  const requestFormRef = useRef<HTMLFormElement>(null);
+  const lastPending = useRef(pending);
 
   const phoneForm = useForm<PhoneValues>({
     resolver: zodResolver(phoneChangeRequestSchema),
@@ -55,10 +59,27 @@ export function PhoneVerification({
     defaultValues: { code: '' },
   });
 
+  const { setFocus: focusCodeForm } = codeForm;
+  // The next step appears above the button, and a confirmed code takes its form away: move the focus
+  // along, but never away from something the person has moved on to.
+  useEffect(() => {
+    if (lastPending.current === pending) return;
+    lastPending.current = pending;
+    const active = document.activeElement;
+    const focusLost = !active || active === document.body;
+    if (pending) {
+      if (focusLost || requestFormRef.current?.contains(active)) focusCodeForm('code');
+    } else if (focusLost) {
+      currentRef.current?.focus();
+    }
+  }, [pending, focusCodeForm]);
+
   const onRequest = phoneForm.handleSubmit(async (values) => {
     try {
       const ticket = await request.mutateAsync(values);
-      setDemoCode(ticket.simulatedCode);
+      // The simulated code exists in demo mode only; with the database the provider sends an SMS.
+      setDemoCode(ticket.simulatedCode ?? null);
+      setSmsSent(ticket.delivery === 'sms');
       phoneForm.reset({ phone: '' });
       codeForm.reset({ code: '' });
       toast.success(t('profile.phone.requested'));
@@ -73,6 +94,7 @@ export function PhoneVerification({
     try {
       await confirm.mutateAsync(values);
       setDemoCode(null);
+      setSmsSent(false);
       codeForm.reset({ code: '' });
       toast.success(t('profile.phone.confirmed'));
     } catch (caught) {
@@ -92,7 +114,11 @@ export function PhoneVerification({
       <div className="flex flex-col gap-5">
         <div className="flex flex-col gap-1 text-sm">
           <span className="text-muted-foreground">{t('profile.phone.current')}</span>
-          <span className="flex flex-wrap items-center gap-2 font-medium">
+          <span
+            ref={currentRef}
+            tabIndex={-1}
+            className="flex flex-wrap items-center gap-2 rounded-sm font-medium focus-ring"
+          >
             <span>{member.private.phone ?? t('profile.phone.none')}</span>
             {member.private.phone && member.private.phoneVerifiedAt ? (
               <span className="inline-flex items-center gap-1 text-success-soft-foreground">
@@ -118,8 +144,11 @@ export function PhoneVerification({
           >
             <p>{t('profile.phone.pendingNumber', { phone: pending.phone })}</p>
             <p>{t('profile.phone.pendingHint')}</p>
+            {smsSent ? <p>{t('profile.phone.smsNote')}</p> : null}
             <p>
-              {t('profile.phone.attemptsLeft', { count: pending.attemptsLeft })}{' '}
+              {pending.attemptsLeft === null
+                ? null
+                : `${t('profile.phone.attemptsLeft', { count: pending.attemptsLeft })} `}
               {t('profile.phone.expires')} <DateTime value={pending.expiresAt} format="time" />
             </p>
           </InfoNotice>
@@ -165,6 +194,7 @@ export function PhoneVerification({
         {canEdit ? (
           <Form {...phoneForm}>
             <form
+              ref={requestFormRef}
               noValidate
               onSubmit={(event) => void onRequest(event)}
               className="flex flex-col gap-3"

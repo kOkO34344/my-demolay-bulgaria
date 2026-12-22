@@ -6,15 +6,18 @@ import {
   AGE_BANDS,
   AVAILABILITY,
   HELP_OFFERS,
+  INSIGHTS_MIN_GROUP,
   INTERESTS,
   ONBOARDING_QUESTIONS,
   type AudienceInsights,
+  type ID,
   type OnboardingAnswers,
   type OnboardingRecord,
   type OnboardingStatus,
+  type RawAudienceInsights,
   type Subject,
 } from '@/domain';
-import { ageBandOf, onboardingAnswerErrors } from '@/domain/rules';
+import { addInsights, ageBandOf, onboardingAnswerErrors, suppressInsights } from '@/domain/rules';
 import { clock } from '@/lib/clock';
 
 /**
@@ -32,6 +35,39 @@ function zeros<K extends string>(keys: readonly K[]): Record<K, number> {
 /** Unique values in catalogue order (answers are stored normalised). */
 function normalise<T extends string>(values: readonly T[], order: readonly T[]): T[] {
   return order.filter((value) => values.includes(value));
+}
+
+/** Exact counts before the k rule: active accounts of a chapter (every chapter when null). */
+function rawInsights(chapterId: ID | null): RawAudienceInsights {
+  const now = clock.now();
+  const inScope = db
+    .list('members')
+    .filter((m) => !chapterId || m.chapterId === chapterId)
+    .filter((m) => db.get('users', m.userId)?.status === 'active');
+  const members = inScope.filter((m) => m.memberType !== 'parent');
+  const result: RawAudienceInsights = {
+    chapterId,
+    members: members.length,
+    respondents: 0,
+    interests: zeros(INTERESTS),
+    availability: zeros(AVAILABILITY),
+    ageBands: zeros(AGE_BANDS),
+    helpOffers: zeros(HELP_OFFERS),
+  };
+  for (const member of members) {
+    const band = ageBandOf(member.private.birthDate, now);
+    if (band) result.ageBands[band] += 1;
+  }
+  for (const member of inScope) {
+    const record = db.get('onboarding', member.userId);
+    if (!record?.completedAt) continue;
+    for (const offer of record.helpOffers) result.helpOffers[offer] += 1;
+    if (member.memberType === 'parent') continue;
+    result.respondents += 1;
+    for (const interest of record.interests) result.interests[interest] += 1;
+    for (const time of record.availability) result.availability[time] += 1;
+  }
+  return result;
 }
 
 function statusFor(subject: Subject): OnboardingStatus {
@@ -112,35 +148,18 @@ export function createMockOnboardingRepository(): OnboardingRepository {
         if (!canCreateEvent(subject, target)) {
           throw new ForbiddenError('permission_denied', 'event.create');
         }
-        const now = clock.now();
-        const inScope = db
-          .list('members')
-          .filter((m) => !query.chapterId || m.chapterId === query.chapterId)
-          .filter((m) => db.get('users', m.userId)?.status === 'active');
-        const members = inScope.filter((m) => m.memberType !== 'parent');
-        const result: AudienceInsights = {
-          chapterId: query.chapterId,
-          members: members.length,
-          respondents: 0,
-          interests: zeros(INTERESTS),
-          availability: zeros(AVAILABILITY),
-          ageBands: zeros(AGE_BANDS),
-          helpOffers: zeros(HELP_OFFERS),
-        };
-        for (const member of members) {
-          const band = ageBandOf(member.private.birthDate, now);
-          if (band) result.ageBands[band] += 1;
+        if (query.chapterId) {
+          return suppressInsights(rawInsights(query.chapterId), INSIGHTS_MIN_GROUP);
         }
-        for (const member of inScope) {
-          const record = db.get('onboarding', member.userId);
-          if (!record?.completedAt) continue;
-          for (const offer of record.helpOffers) result.helpOffers[offer] += 1;
-          if (member.memberType === 'parent') continue;
-          result.respondents += 1;
-          for (const interest of record.interests) result.interests[interest] += 1;
-          for (const time of record.availability) result.availability[time] += 1;
-        }
-        return result;
+        // National: the k rule applies to each chapter on its own and only the released cells are
+        // added up, so (all) minus (one chapter) reveals nothing a chapter call does not show.
+        const chapters = db.find('chapters', (c) =>
+          canCreateEvent(subject, { scope: 'chapter', chapterId: c.id }),
+        );
+        const parts = chapters.map((c) => suppressInsights(rawInsights(c.id), INSIGHTS_MIN_GROUP));
+        const [first, ...rest] = parts;
+        if (!first) return suppressInsights(rawInsights(null), INSIGHTS_MIN_GROUP);
+        return { ...rest.reduce(addInsights, first), chapterId: null };
       }),
   };
 }

@@ -233,9 +233,11 @@ describe('event repository — organizer commands', () => {
     });
     expect(notificationsOf('u-member')).toHaveLength(before + 1);
     expect(auditEntries('event.updated', E.memberGoing)).toHaveLength(1);
-    expect(auditEntries('event.updated', E.memberGoing)[0]?.metadata.fields).toBe(
-      'schedule,capacity,participantVisibility',
-    );
+    expect(auditEntries('event.updated', E.memberGoing)[0]?.metadata.fields).toEqual([
+      'schedule',
+      'capacity',
+      'participantVisibility',
+    ]);
     expect(auditEntries('event.capacity_changed', E.memberGoing)).toHaveLength(1);
     expect(auditEntries('event.visibility_changed', E.memberGoing)).toHaveLength(1);
   });
@@ -316,6 +318,15 @@ describe('event repository — organizer commands', () => {
     await expect(events.addNote(E.memberCanRsvp, 'hi')).rejects.toBeInstanceOf(ForbiddenError);
   });
 
+  it('writes the changed fields of an audit row as an array that the audit screens render', async () => {
+    signInAs('chapter_chairman');
+    const created = await events.create(newEvent({ publish: false }));
+    await events.setImage(created.id, { src: 'data:image/png;base64,iVBORw0KGgo=' });
+    const row = auditEntries('event.updated', created.id)[0];
+    expect(Array.isArray(row?.metadata.fields)).toBe(true);
+    expect(row?.metadata.fields).toEqual(['image']);
+  });
+
   it('exports an .ics file for visible events', async () => {
     signInAs('active_member');
     const ics = await events.exportCalendar(E.nationalConference);
@@ -365,7 +376,7 @@ describe('event repository: M3 alignment (M2b.1)', () => {
     const notificationsBefore = notificationsOf('u-member').length;
     const view = await events.setImage(E.memberGoing, { src: png });
     expect(view.imageUrl).toBe(png);
-    expect(auditEntries('event.updated', E.memberGoing)[0]?.metadata.fields).toBe('image');
+    expect(auditEntries('event.updated', E.memberGoing)[0]?.metadata.fields).toEqual(['image']);
     expect((await events.setImage(E.memberGoing, null)).imageUrl).toBeNull();
     expect(notificationsOf('u-member')).toHaveLength(notificationsBefore);
     await expect(
@@ -404,7 +415,10 @@ describe('event repository: M3 alignment (M2b.1)', () => {
       capacity: 40,
     });
     expect(notificationsOf('u-member')).toHaveLength(before);
-    expect(auditEntries('event.updated', E.memberGoing)[0]?.metadata.fields).toBe('title,capacity');
+    expect(auditEntries('event.updated', E.memberGoing)[0]?.metadata.fields).toEqual([
+      'title',
+      'capacity',
+    ]);
     await events.update(E.memberGoing, {
       ...inputOf(current),
       location: { ...current.location, name: { en: 'New hall', bg: 'Нова зала' } },
@@ -462,9 +476,9 @@ describe('event repository: obligatory days (M2b.1)', () => {
     expect(kept.obligatoryDay).toBe('educational');
     const cleared = await events.update(created.id, { ...inputOf(created), obligatoryDay: null });
     expect(cleared.obligatoryDay).toBeNull();
-    expect(auditEntries('event.updated', created.id).map((a) => a.metadata.fields)).toContain(
+    expect(auditEntries('event.updated', created.id).map((a) => a.metadata.fields)).toContainEqual([
       'obligatoryDay',
-    );
+    ]);
     const error = await events
       .create(newEvent({ obligatoryDay: 'nope' as never }))
       .catch((e: unknown) => e);

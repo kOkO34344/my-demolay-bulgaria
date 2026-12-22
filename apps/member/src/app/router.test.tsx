@@ -69,6 +69,20 @@ describe('route guards', () => {
     ).toBeInTheDocument();
   });
 
+  it('moves the focus to the heading when a signed-out visitor goes to another page', async () => {
+    const { user } = renderApp('/login', null);
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Sign in' }, PAGE_LOAD),
+    ).not.toHaveFocus();
+    await user.click(screen.getByRole('link', { name: 'Forgot password?' }));
+    const heading = await screen.findByRole(
+      'heading',
+      { level: 1, name: 'Reset your password' },
+      PAGE_LOAD,
+    );
+    await waitFor(() => expect(heading).toHaveFocus());
+  });
+
   it('sends signed-in users away from /login to Home', async () => {
     const { router } = renderApp('/login', 'active_member');
     await waitFor(() => expect(router.state.location.pathname).toBe('/'));

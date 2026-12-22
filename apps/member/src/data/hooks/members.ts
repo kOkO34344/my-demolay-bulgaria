@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { repositories } from '@/data/registry';
+import { idempotent } from '@/data/requestId';
 import type {
   CurrentMember,
   DirectoryEntry,
@@ -78,7 +79,8 @@ export function useMyMessages(options?: QueryOptions<InAppMessageView[]>) {
 export function useUpdateOwnProfile() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (input: OwnProfileUpdate) => repositories.members.updateOwnProfile(input),
+    mutationFn: (input: OwnProfileUpdate) =>
+      idempotent(() => repositories.members.updateOwnProfile(input)),
     onSuccess: (member) => {
       client.setQueryData(queryKeys.members.me(), member);
       return invalidateDomains(client, ['auth', 'members', 'audit']);
@@ -111,7 +113,8 @@ export function useConfirmPhoneChange() {
 export function useSetMemberStatus() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (input: MemberStatusChangeInput) => repositories.members.setStatus(input),
+    mutationFn: (input: MemberStatusChangeInput) =>
+      idempotent(() => repositories.members.setStatus(input)),
     onSuccess: (detail) => {
       client.setQueryData(queryKeys.members.detail(detail.userId), detail);
       return invalidateDomains(client, ['members', 'chapters', 'audit']);

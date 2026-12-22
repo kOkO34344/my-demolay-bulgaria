@@ -145,7 +145,8 @@ test('the administrator filters by chapter and opens the pending member', async 
   await page.goto('/members?member=u-s11');
   const drawer = page.getByRole('dialog', { name: 'Lyubomir Nedelchev' });
   await expect(drawer.getByRole('link', { name: 'Open verification' })).toBeVisible();
-  await expect(drawer.getByRole('button', { name: 'Activate Lyubomir Nedelchev' })).toBeVisible();
+  // Verification is the only way out of pending: no status button (alignment A2).
+  await expect(drawer.getByRole('button', { name: 'Activate Lyubomir Nedelchev' })).toHaveCount(0);
   expect(problems).toEqual([]);
 });
 

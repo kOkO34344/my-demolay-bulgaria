@@ -1,9 +1,24 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { db } from '@/data/store';
-import { axeViolations, renderWithProviders, screen, summarizeViolations, within } from '@/test';
+import type * as Hooks from '@/lib/hooks';
+import {
+  axeViolations,
+  renderWithProviders,
+  screen,
+  summarizeViolations,
+  waitFor,
+  within,
+} from '@/test';
 
 import InvitationsPage from './InvitationsPage';
+
+// The phone sheet (vaul) unmounts after a CSS transition that jsdom never fires, so closing is tested
+// on the desktop dialog; e2e-db/accounts.spec.ts repeats it in a real browser.
+vi.mock('@/lib/hooks', async (importActual) => ({
+  ...(await importActual<typeof Hooks>()),
+  useIsDesktop: () => true,
+}));
 
 function renderPage(persona: 'chapter_secretary' | 'national_coordinator' = 'chapter_secretary') {
   return renderWithProviders(<InvitationsPage />, {
@@ -20,9 +35,36 @@ describe('InvitationsPage', () => {
     const card = heading.closest('article') as HTMLElement;
     expect(within(card).getByText('Pending')).toBeInTheDocument();
     expect(within(card).getByText(/Invited by Viktor Stoyanov/)).toBeInTheDocument();
+    // The list never carries a link: the database keeps only a hash of the token (row S4).
+    expect(within(card).queryByRole('button', { name: /Copy link/ })).not.toBeInTheDocument();
     expect(
-      within(card).getByRole('button', { name: 'Copy link for Stoyan Marinov' }),
+      within(card).getByRole('button', { name: 'Send again: invitation for Stoyan Marinov' }),
     ).toBeInTheDocument();
+  });
+
+  it('sends a new link and shows it once, with the warning about the old one', async () => {
+    const { user } = renderPage();
+    await screen.findByRole('heading', { level: 2, name: 'Stoyan Marinov' });
+    const before = db.get('invitations', 'inv-demo-1')?.token;
+    await user.click(
+      screen.getByRole('button', { name: 'Send again: invitation for Stoyan Marinov' }),
+    );
+    const confirm = await screen.findByRole('alertdialog');
+    expect(within(confirm).getByText(/old link stops working/)).toBeInTheDocument();
+    await user.click(within(confirm).getByRole('button', { name: 'Send again' }));
+    const ready = await screen.findByRole('dialog', { name: 'New link ready' });
+    const after = db.get('invitations', 'inv-demo-1')?.token;
+    expect(after).not.toBe(before);
+    expect(within(ready).getByText(new RegExp(`/invite/${after}$`))).toBeInTheDocument();
+    expect(within(ready).getByRole('button', { name: 'Copy link' })).toBeInTheDocument();
+
+    // The confirmation that had focus is gone: "Done" returns to the button that started it all.
+    await user.click(within(ready).getByRole('button', { name: 'Done' }));
+    await waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: 'Send again: invitation for Stoyan Marinov' }),
+      ).toHaveFocus(),
+    );
   });
 
   it('creates an invitation and shows the link to share', async () => {
@@ -78,6 +120,10 @@ describe('InvitationsPage', () => {
     await user.click(within(confirm).getByRole('button', { name: 'Revoke' }));
     expect(await screen.findByText('Invitation for Stoyan Marinov revoked.')).toBeInTheDocument();
     expect(db.get('invitations', 'inv-demo-1')?.status).toBe('revoked');
+    // The card and its button are gone, so the focus goes to the page heading, not to nowhere.
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { level: 1, name: 'Invitations' })).toHaveFocus(),
+    );
   });
 
   it('has no axe violations', async () => {

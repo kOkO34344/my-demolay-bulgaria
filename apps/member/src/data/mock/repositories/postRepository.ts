@@ -12,9 +12,8 @@ import {
   canSubmitAnnouncement,
   canViewAnnouncement,
   canWithdrawAnnouncement,
-  allowedAnnouncementTransitions,
 } from '@/auth/policy';
-import { ForbiddenError, NotFoundError, ValidationError } from '@/data/errors';
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@/data/errors';
 import type { PostRepository } from '@/data/repositories';
 import { appendAudit, db, mockCall, requireSubject } from '@/data/store';
 import {
@@ -23,6 +22,7 @@ import {
   canTransitionFrom,
   compareFeedOrder,
   isInAudience,
+  isManagedPost,
   isOrganisationWideAudience,
   matchesFeed,
   normalizeAudience,
@@ -88,13 +88,6 @@ function visiblePost(subject: Subject, postId: ID): Announcement {
   const post = db.get('announcements', postId);
   if (!post || !canViewAnnouncement(subject, post)) throw new NotFoundError('announcement', postId);
   return post;
-}
-
-/** Items the subject manages: anything with an available action, plus their own items. */
-function isManaged(subject: Subject, post: Announcement): boolean {
-  if (post.authorId === subject.userId) return true;
-  if (allowedAnnouncementTransitions(subject, post).length > 0) return true;
-  return post.status !== 'published' && canViewAnnouncement(subject, post);
 }
 
 /**
@@ -294,7 +287,7 @@ export function createMockPostRepository(): PostRepository {
         const subject = requireSubject();
         return db
           .list('announcements')
-          .filter((p) => isManaged(subject, p))
+          .filter((p) => isManagedPost(subject, p))
           .filter((p) => !query.status || query.status === 'all' || p.status === query.status)
           .filter((p) => !query.scope || query.scope === 'all' || p.audience.scope === query.scope)
           .filter(
@@ -394,13 +387,17 @@ export function createMockPostRepository(): PostRepository {
         return toAnnouncementView(post, subject);
       }),
 
-    update: (postId, input) =>
+    update: (postId, input, options) =>
       mockCall((): AnnouncementView => {
         const subject = requireSubject();
         const post = visiblePost(subject, postId);
         if (post.status === 'archived') throw new ForbiddenError('invalid_transition');
         if (!canEditAnnouncement(subject, post)) {
           throw new ForbiddenError('permission_denied', 'post.update');
+        }
+        // The caller names the version it edited; a different one is a stale write (SQL: P1).
+        if (options?.expectedUpdatedAt && options.expectedUpdatedAt !== post.updatedAt) {
+          throw new ConflictError('postsDb.errors.stale');
         }
         const schema = post.status === 'draft' ? announcementInputSchema : announcementReadySchema;
         const data = validateInput(schema, input);
@@ -631,7 +628,9 @@ export function createMockPostRepository(): PostRepository {
     markRead: (postId) =>
       mockCall(() => {
         const subject = requireSubject();
-        visiblePost(subject, postId);
+        const post = visiblePost(subject, postId);
+        // Only a published post can be read; for any other status the call does nothing (SQL: P2).
+        if (post.status !== 'published') return;
         const id = `${postId}:${subject.userId}`;
         if (!db.get('announcementReads', id)) {
           db.upsert('announcementReads', {

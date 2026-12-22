@@ -13,10 +13,13 @@ const PRIVILEGED_ROLE_LITERAL =
 export default defineConfig([
   globalIgnores([
     'dist',
+    'dist-db-*',
     'dev-dist',
     'coverage',
     'playwright-report',
+    'playwright-report-db',
     'test-results',
+    'test-results-db',
     'node_modules',
     'public',
   ]),
@@ -103,14 +106,22 @@ export default defineConfig([
                 '@/data/mock/*',
                 '@/data/store',
                 '@/data/store/*',
-                '@/data/api',
-                '@/data/api/*',
+                '@/data/supabase',
+                '@/data/supabase/*',
                 '@/data/registry',
                 '@/data/repositories/*',
                 '**/data/mock/**',
+                '**/data/supabase/**',
               ],
               message:
-                'UI code must use the TanStack Query hooks in @/data/hooks (and types from @/domain) — never repositories, the store or mock seeds directly.',
+                'UI code must use the TanStack Query hooks in @/data/hooks (and types from @/domain) — never repositories, the store, the Supabase adapter or mock seeds directly. (@/data/requestId is allowed.)',
+            },
+          ],
+          paths: [
+            {
+              name: '@supabase/supabase-js',
+              message:
+                'The Supabase client lives in src/data (the adapter); UI code goes through the hooks in @/data/hooks.',
             },
           ],
         },

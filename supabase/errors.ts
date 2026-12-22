@@ -7,6 +7,7 @@ import {
   type AppError,
   type ForbiddenReason,
 } from '@/data/errors';
+import { vmsg, type ValidationParams } from '@/i18n/validation';
 
 /**
  * The single table that maps a database SQLSTATE to the app's typed errors (shared with the M4
@@ -51,6 +52,9 @@ const FORBIDDEN_REASONS: readonly ForbiddenReason[] = [
   'role_escalation',
   'self_action',
   'invalid_transition',
+  // Raised as `raise_forbidden(..., 'account_inactive')` when `app.is_active()` is false: a live
+  // token of an account that was locked meanwhile (RPCs of every domain, 21 migrations).
+  'account_inactive',
 ];
 
 function forbiddenReason(hint: string | null | undefined): ForbiddenReason {
@@ -58,20 +62,79 @@ function forbiddenReason(hint: string | null | undefined): ForbiddenReason {
   return found ?? 'permission_denied';
 }
 
-/** Parses the optional JSON `detail` of a raised error into field -> i18n key messages. */
-function fieldErrors(details: string | null | undefined): Record<string, string> {
+/** An i18n key such as `validation.required` or `dbCore.errors.invalidInput` (never raw SQL text). */
+const I18N_KEY = /^[a-zA-Z][\w-]*(\.[\w-]+)+$/;
+
+/** The SQL markers that have a `validation.*` key of their own; any other marker uses the error's key. */
+const MARKER_KEYS: Readonly<Record<string, string>> = {
+  invalid: 'validation.invalid',
+  required: 'validation.required',
+};
+
+function asI18nKey(value: string | null | undefined): string | undefined {
+  return value && I18N_KEY.test(value) ? value : undefined;
+}
+
+function isParams(value: unknown): value is ValidationParams {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    !Array.isArray(value) &&
+    Object.keys(value).length > 0 &&
+    Object.values(value).every((v) => typeof v === 'number' || typeof v === 'string')
+  );
+}
+
+/**
+ * Turns the optional JSON `detail` of a raised error into field -> message, in the format the zod
+ * schemas use (src/i18n/validation.ts `vmsg`), so a ValidationError always carries i18n keys
+ * (M4a decision 11):
+ * - an i18n key value stays as it is (`{"translations.en.title": "messages.validation.x"}`);
+ * - a marker becomes `validation.<marker>` when that key exists (`invalid`, `required`), otherwise
+ *   the error's own key (`{"nope": "notEditable"}` with `dbCore.errors.invalidInput`);
+ * - a params object becomes the error's key with params (`{"bio": {"count": 1000}}` with
+ *   `validation.tooLong` gives `validation.tooLong|{"count":1000}`);
+ * - `{"field": "x"}` alone means the whole error belongs to field `x`;
+ * - anything else (arrays, nested objects, a malformed detail) gives the error's key.
+ */
+export function fieldErrors(
+  details: string | null | undefined,
+  message?: string | null,
+): Record<string, string> {
   if (!details) return {};
+  const fallback = asI18nKey(message) ?? 'validation.invalid';
+  let parsed: unknown;
   try {
-    const parsed: unknown = JSON.parse(details);
-    if (typeof parsed !== 'object' || parsed === null) return {};
-    const out: Record<string, string> = {};
-    for (const [field, value] of Object.entries(parsed)) {
-      out[field] = typeof value === 'string' ? value : JSON.stringify(value);
-    }
-    return out;
+    parsed = JSON.parse(details);
   } catch {
     return {};
   }
+  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return {};
+  const entries = Object.entries(parsed);
+  const [only] = entries;
+  if (
+    entries.length === 1 &&
+    only?.[0] === 'field' &&
+    typeof only[1] === 'string' &&
+    !asI18nKey(only[1]) &&
+    !Object.hasOwn(MARKER_KEYS, only[1])
+  ) {
+    return { [only[1]]: fallback };
+  }
+  const out: Record<string, string> = {};
+  for (const [field, value] of entries) {
+    if (typeof value === 'string') {
+      out[field] =
+        asI18nKey(value) ??
+        (Object.hasOwn(MARKER_KEYS, value) ? MARKER_KEYS[value] : undefined) ??
+        fallback;
+    } else if (isParams(value)) {
+      out[field] = vmsg(fallback, value);
+    } else {
+      out[field] = fallback;
+    }
+  }
+  return out;
 }
 
 /** Maps a database error to a typed app error, or null when it is not one of ours. */
@@ -88,12 +151,13 @@ export function mapSqlError(
       return new NotFoundError(entity.type, entity.id);
     case 'PT409':
     case '23505':
-      return new ConflictError(
-        error.message && error.message.includes('.') ? error.message : undefined,
-      );
+      return new ConflictError(asI18nKey(error.message));
     case 'PT422':
     case '23514':
-      return new ValidationError(fieldErrors(error.details), error.message ?? undefined);
+      return new ValidationError(
+        fieldErrors(error.details, error.message),
+        asI18nKey(error.message),
+      );
     default:
       return null;
   }

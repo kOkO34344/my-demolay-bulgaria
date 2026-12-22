@@ -101,19 +101,25 @@ export function fileTypeFromName(fileName: string): FileType | null {
   return (FILE_TYPES as readonly string[]).includes(normalised) ? (normalised as FileType) : null;
 }
 
+/** The largest file the project's storage takes (the Free plan cap; the server limit is the same). */
+export const MAX_UPLOAD_MB = 50;
+const MAX_UPLOAD_BYTES = MAX_UPLOAD_MB * 1024 * 1024;
+
 export type PickedFile =
   | { ok: true; fileName: string; fileSize: number; fileType: FileType }
-  | { ok: false; error: 'unknownExtension' | 'fileName' };
+  | { ok: false; error: 'unknownExtension' | 'fileName' | 'tooLarge' };
 
 /**
  * Reads only the name, the size and the extension of a picked file, never its bytes. A name with
- * a path separator (or a control character) is refused.
+ * a path separator (or a control character) is refused, and so is a file over the upload limit.
  */
 export function readPickedFile(file: { name: string; size: number }): PickedFile {
   const fileName = file.name.trim();
   // eslint-disable-next-line no-control-regex
   if (fileName === '' || /[\\/\u0000-\u001f]/.test(fileName))
     return { ok: false, error: 'fileName' };
+  // Size first: a file that is too large says so whatever its name.
+  if (file.size > MAX_UPLOAD_BYTES) return { ok: false, error: 'tooLarge' };
   const fileType = fileTypeFromName(fileName);
   if (!fileType) return { ok: false, error: 'unknownExtension' };
   return { ok: true, fileName, fileSize: file.size, fileType };

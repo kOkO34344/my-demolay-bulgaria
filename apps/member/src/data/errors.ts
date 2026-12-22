@@ -63,7 +63,9 @@ export type ForbiddenReason =
   | 'self_action'
   | 'invalid_transition'
   | 'account_expelled'
-  | 'messaging_disabled';
+  | 'messaging_disabled'
+  /** A live session whose account was locked meanwhile (SQL hint `account_inactive`): the session ends. */
+  | 'account_inactive';
 
 const FORBIDDEN_KEYS: Record<ForbiddenReason, string> = {
   permission_denied: 'common.errors.forbidden',
@@ -75,6 +77,7 @@ const FORBIDDEN_KEYS: Record<ForbiddenReason, string> = {
   invalid_transition: 'common.errors.invalidTransition',
   account_expelled: 'common.errors.accountExpelled',
   messaging_disabled: 'common.errors.messagingDisabled',
+  account_inactive: 'common.errors.accountInactive',
 };
 
 /** 403 — authenticated but not allowed (permission, scope, account state, workflow state). */
@@ -150,8 +153,12 @@ export class RateLimitedError extends AppError {
   readonly code = 'rate_limited' as const;
   readonly status = 429;
   readonly retryAfterSeconds: number;
-  constructor(retryAfterSeconds: number) {
-    super(`Rate limited: retry after ${retryAfterSeconds}s`, 'common.errors.rateLimited', {
+  /**
+   * The default key speaks of sign-in attempts; other limits (codes, uploads, broadcasts) pass a
+   * key of their own, such as `common.errors.tooManyRequests` (plural, `count` seconds).
+   */
+  constructor(retryAfterSeconds: number, messageKey = 'common.errors.rateLimited') {
+    super(`Rate limited: retry after ${retryAfterSeconds}s`, messageKey, {
       count: retryAfterSeconds,
     });
     this.name = 'RateLimitedError';
@@ -171,7 +178,7 @@ export class NotImplementedError extends AppError {
   }
 }
 
-/** 503 — the FastAPI backend is not available in the prototype (VITE_DATA_SOURCE=api without a server). */
+/** 503 — a server part that is not connected yet (an edge function that is off or not deployed). */
 export class ApiUnavailableError extends AppError {
   readonly code = 'api_unavailable' as const;
   readonly status = 503;

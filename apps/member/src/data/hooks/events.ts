@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 
 import { repositories } from '@/data/registry';
+import { idempotent } from '@/data/requestId';
 import type {
   AttendanceEntry,
   AttendanceInput,
@@ -116,33 +117,35 @@ function useEventCommand<V>(fn: (variables: V) => Promise<EventView>) {
 }
 
 export const useCreateEvent = () =>
-  useEventCommand((input: EventCreateInput) => repositories.events.create(input));
+  useEventCommand((input: EventCreateInput) => idempotent(() => repositories.events.create(input)));
 export const useUpdateEvent = () =>
   useEventCommand(({ eventId, input }: { eventId: ID; input: EventInput }) =>
-    repositories.events.update(eventId, input),
+    idempotent(() => repositories.events.update(eventId, input)),
   );
 export const usePublishEvent = () =>
-  useEventCommand((eventId: ID) => repositories.events.publish(eventId));
+  useEventCommand((eventId: ID) => idempotent(() => repositories.events.publish(eventId)));
 export const useCancelEvent = () =>
   useEventCommand(({ eventId, reason }: { eventId: ID; reason: string }) =>
-    repositories.events.cancel(eventId, reason),
+    idempotent(() => repositories.events.cancel(eventId, reason)),
   );
 export const useSetEventImage = () =>
   useEventCommand(({ eventId, image }: { eventId: ID; image: EventImageInput | null }) =>
-    repositories.events.setImage(eventId, image),
+    idempotent(() => repositories.events.setImage(eventId, image)),
   );
 export const useSetParticipantVisibility = () =>
   useEventCommand(({ eventId, visibility }: { eventId: ID; visibility: ParticipantVisibility }) =>
-    repositories.events.setParticipantVisibility(eventId, visibility),
+    idempotent(() => repositories.events.setParticipantVisibility(eventId, visibility)),
   );
 export const useSetEventCapacity = () =>
   useEventCommand(({ eventId, capacity }: { eventId: ID; capacity: number | null }) =>
-    repositories.events.setCapacity(eventId, capacity),
+    idempotent(() => repositories.events.setCapacity(eventId, capacity)),
   );
 
 /**
  * RSVP for the signed-in member. Optimistic: the cached event's `myRsvp` flips immediately and
- * rolls back on error (e.g. ConflictError when the event is full).
+ * rolls back on error (a `ConflictError` such as `eventFull`; the screen shows its message). Either
+ * way the events are refetched afterwards, so the totals that another member just changed refresh
+ * (logic bug 4). An RSVP is not an audited write and carries no request id.
  */
 export function useRsvp() {
   const client = useQueryClient();
@@ -170,7 +173,7 @@ export function useRecordAttendance() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: ({ eventId, records }: { eventId: ID; records: AttendanceInput[] }) =>
-      repositories.events.recordAttendance(eventId, records),
+      idempotent(() => repositories.events.recordAttendance(eventId, records)),
     onSuccess: (entries, { eventId }) => {
       client.setQueryData(queryKeys.events.attendance(eventId), entries);
       return invalidateDomains(client, ['events', 'notifications', 'audit']);
@@ -182,7 +185,7 @@ export function useAddEventNote() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: ({ eventId, body }: { eventId: ID; body: string }) =>
-      repositories.events.addNote(eventId, body),
+      idempotent(() => repositories.events.addNote(eventId, body)),
     onSuccess: (_note, { eventId }) => {
       void client.invalidateQueries({ queryKey: queryKeys.events.detail(eventId) });
       return invalidateDomains(client, ['audit']);

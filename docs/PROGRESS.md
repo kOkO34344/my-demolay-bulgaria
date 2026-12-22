@@ -84,7 +84,7 @@ Working rules (agreed 2026-11-30):
 - [x] M1.3 `bundle`: demo mode defaults to `DEV` (off in production builds), build-time env validation, mock/seed/credentials out of `api` builds, `npm run check:bundle`
 - [x] M1.4 `monitoring`: Sentry (EU only) loaded only with a DSN, PII scrubbing of events, breadcrumbs and spans, React root error hooks
 - [x] Review and fix (workflow `wf_5919c521-252`, plus one orchestrator fix); PROGRESS.md updated; M1 PR opened
-- [x] Protect `main`: ruleset 28409370 (PR, 1 approval + code owner, owner may bypass only through a PR, no force push or deletion)
+- [x] Protect `main`: ruleset 28409370 (PR, 1 approval + code owner, owner may bypass only through a PR, no force push or deletion). The bypass was lost in the move to `DeMolayBG` on 2026-12-22 (see the session log)
 - [x] Add the required checks `quality`, `e2e`, `bundle` to ruleset 28409370. **Done 2026-12-12** after the repo became public (GitHub Actions app 15368; branches need not be up to date with `main`).
 - [x] Add `db` to the required checks. **Done 2026-12-13** after its first green run on `main` (run 49113082028). `db.yml` runs on every pull request, with no path filter, so no PR can wait on a check that never starts.
 
@@ -152,7 +152,7 @@ Working rules (agreed 2026-11-30):
 - [x] The owner made the repository **public** (2026-12-12), so ruleset 28409370 is now enforced on `main`, with the required checks `quality`, `e2e` and `bundle`. Before the switch, the whole history (81 commits) was scanned: no credentials, keys or tokens; all emails are example domains or test Sentry hosts; phone numbers are placeholders. The only real address is the owner's commit email, which was public before 2026-11-30 too. CI uses `pull_request` (not `pull_request_target`), has an explicit permissions block, and the repo has no Actions secrets.
 
 **Collaborators (decided 2026-11-30):**
-- The repo stays on `kOkO34344`'s account.
+- The repo stays on `kOkO34344`'s account. **Changed 2026-12-22:** it is in the organisation `DeMolayBG`, owned by `kOkO34344` and `gio-atp`.
 - The owner (`kOkO34344`) is the product owner who approves merges.
 - [x] `AleksandarYosifov` invited with Write access (2026-11-30, invitation 347455474; expires after 7 days if not accepted).
 - [x] `joro2404` and `gio-atp` invited with Write access (2026-12-12, invitations 351274507 and 351274508; expire after 7 days if not accepted).
@@ -173,6 +173,18 @@ Working rules (agreed 2026-11-30):
 ---
 
 ## Session log
+
+### 2026-12-22 (evening): repository moved to the `DeMolayBG` organisation
+
+- **Moved on the owner's instruction:** `kOkO34344/my-demolay-bulgaria` is now **[`DeMolayBG/my-demolay-bulgaria`](https://github.com/DeMolayBG/my-demolay-bulgaria)** (public, organisation on the Free plan). Old links redirect. Every other clone should run `git remote set-url origin https://github.com/DeMolayBG/my-demolay-bulgaria.git`.
+- **Checked after the move:** issues, PRs, Actions workflows, CODEOWNERS and ruleset 28409370 (active, same four rule types) are there.
+- **Changed by the move:**
+  - **The ruleset's admin bypass is gone** (`bypass_actors` is empty; before, the admin role could bypass through a PR). CODEOWNERS lists only `@kOkO34344`, and nobody can approve their own PR, so PRs opened from that account (M4a included) cannot be merged until the bypass is restored or a second code owner is added.
+  - `kOkO34344` and `gio-atp` are both organisation owners, so `gio-atp` is now Admin on the repository. `AleksandarYosifov` keeps Write.
+  - No GitHub App is installed on the organisation, so the Vercel and Supabase links to the repository need reconnecting before M4b.
+- **M4a branch pushed** as a backup (`55dfa3b`, 57 commits; scanned first: no secrets or real data). No PR yet; the final checks and the review are still to do.
+- **#55 is not merged.** It gained a commit (`dd70a21`, second round of answers; CI green). It still names `gio-atp` as the product owner; the owner said not to make them that, so the wording is to be settled first.
+- Next: the owner decides on the bypass and on #55's wording.
 
 ### 2026-12-22 (later): PR #55 from `gio-atp` read; awaiting the owner
 

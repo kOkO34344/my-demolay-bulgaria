@@ -83,5 +83,20 @@
     "deno_version": 2,
   },
 
+  // The gateway checks no token: each function verifies its caller in code (M4b decision 5). Names and callers are in
+  // contracts/functions.ts.
+  "functions": {
+    "signup": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+    "resource-download": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+    "invitation-email": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+    "avatar-resize": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+    "send-email": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+    "send-sms": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+    "send-outbox": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+    "scheduled": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+    "health": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+    "dev-sink": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+  },
+
   "analytics": { "enabled": false, "port": 54327, "backend": "postgres" },
 }

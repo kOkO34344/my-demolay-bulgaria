@@ -2,9 +2,10 @@ import { z } from 'zod';
 
 /**
  * Edge function contracts (M4a decision 16, "Function contracts handed to M4b" in
- * docs/milestones/M4a.md). M4a's app side and its test-side fakes call these functions; M4b
- * implements them under supabase/functions/<name> and extends this file (for example with
- * `avatar-resize`) instead of creating a second one.
+ * docs/milestones/M4a.md, and "Function contracts" in docs/milestones/M4b.md). The app calls
+ * `signup`, `invitation-email`, `resource-download` and `avatar-resize`; GoTrue calls `send-email`
+ * and `send-sms`; the scheduler, the tests and the owner call the rest. The functions live under
+ * supabase/functions/<name>.
  *
  * Rules for this file: it imports only `zod`, so the Deno functions can import it too; it has no
  * side effects and imports nothing from vitest (gen-db.ts and shape-check.ts import every contract
@@ -17,7 +18,18 @@ import { z } from 'zod';
  * The function names are the paths under `/functions/v1/`.
  */
 
-export const FUNCTION_NAMES = ['signup', 'resource-download', 'invitation-email'] as const;
+export const FUNCTION_NAMES = [
+  'signup',
+  'resource-download',
+  'invitation-email',
+  'avatar-resize',
+  'send-email',
+  'send-sms',
+  'send-outbox',
+  'scheduled',
+  'health',
+  'dev-sink',
+] as const;
 export type FunctionName = (typeof FUNCTION_NAMES)[number];
 
 export const FUNCTION_ERROR_STATUSES = [401, 403, 404, 409, 413, 415, 422, 429, 500, 503] as const;
@@ -31,7 +43,8 @@ export const SIGNUP_CONSENT_KINDS = ['privacy', 'terms', 'photo'] as const;
 export const MESSAGE_LANGUAGES = ['bg', 'en'] as const;
 export type MessageLanguage = (typeof MESSAGE_LANGUAGES)[number];
 
-const uuid = z.uuid();
+/** Any Postgres `uuid`: seeded ids are plain hashes, which the strict RFC check of `z.uuid()` refuses. */
+const uuid = z.guid();
 const isoDateTime = z.iso.datetime({ offset: true });
 const sixDigits = z.string().regex(/^\d{6}$/);
 const errorParam = z.union([z.string(), z.number(), z.boolean(), z.null()]);
@@ -138,7 +151,145 @@ export const invitationEmailResponseSchema = z.strictObject({ queued: z.literal(
 export type InvitationEmailRequest = z.infer<typeof invitationEmailRequestSchema>;
 export type InvitationEmailResponse = z.infer<typeof invitationEmailResponseSchema>;
 
-/** Request and success-response schemas per function, for the app's caller and the fakes. */
+// ---- avatar-resize (signed-in member) ---------------------------------------------------------
+
+/** `path` is an object the caller uploaded to the `avatars` bucket under `<uid>/avatar/`. */
+export const avatarResizeRequestSchema = z.strictObject({ path: z.string().min(1).max(300) });
+/** The new object; the app passes `path` to `update_own_profile` as `avatarUrl`. */
+export const avatarResizeResponseSchema = z.strictObject({
+  path: z.string().min(1),
+  width: z.number().int().positive(),
+  height: z.number().int().positive(),
+  bytes: z.number().int().positive(),
+});
+export type AvatarResizeRequest = z.infer<typeof avatarResizeRequestSchema>;
+export type AvatarResizeResponse = z.infer<typeof avatarResizeResponseSchema>;
+
+// ---- send-email and send-sms (GoTrue auth hooks, Standard Webhooks signature) -----------------
+
+/**
+ * The parts of GoTrue's payload the hooks read; everything else is ignored (GoTrue adds fields).
+ * Captured from the local stack on 2026-12-22 (supabase/functions/send-email/fixtures,
+ * supabase/functions/send-sms/fixtures).
+ *
+ * An `email_change` with double confirmation is ONE call with two codes: `token` is the code for the
+ * current address (`user.email`), `token_new` the code for the new one (`user.new_email`). The hash
+ * names are the other way round (`token_hash_new` belongs to `token`); the hooks use no hash.
+ */
+const hookUser = z.looseObject({
+  id: uuid,
+  email: z.string().optional(),
+  new_email: z.string().optional(),
+  phone: z.string().optional(),
+  new_phone: z.string().optional(),
+});
+export const sendEmailHookSchema = z.looseObject({
+  user: hookUser,
+  email_data: z.looseObject({
+    email_action_type: z.string().min(1),
+    token: z.string(),
+    token_new: z.string().optional(),
+  }),
+});
+/** `sms.phone` is the number the code goes to, digits only (no `+`), as GoTrue stores phones. */
+export const sendSmsHookSchema = z.looseObject({
+  user: hookUser,
+  sms: z.looseObject({ otp: z.string().min(1), phone: z.string().min(1) }),
+});
+/** `{}` accepts the hook; with `error` GoTrue refuses the call and forwards `message` (an i18n key). */
+export const hookResponseSchema = z.strictObject({
+  error: z
+    .strictObject({ http_code: z.number().int().min(400).max(599), message: z.string().min(1) })
+    .optional(),
+});
+export type SendEmailHook = z.infer<typeof sendEmailHookSchema>;
+export type SendSmsHook = z.infer<typeof sendSmsHookSchema>;
+export type HookResponse = z.infer<typeof hookResponseSchema>;
+
+// ---- send-outbox and scheduled (header x-dm-cron-key) -----------------------------------------
+
+export const sendOutboxRequestSchema = z.discriminatedUnion('mode', [
+  z.strictObject({
+    mode: z.literal('immediate'),
+    limit: z.number().int().min(1).max(100).optional(),
+  }),
+  z.strictObject({
+    mode: z.literal('digest'),
+    period: z.enum(['daily', 'weekly']),
+    limit: z.number().int().min(1).max(100).optional(),
+  }),
+]);
+const count = z.number().int().nonnegative();
+export const sendOutboxResponseSchema = z.strictObject({
+  claimed: count,
+  sent: count,
+  retried: count,
+  failed: count,
+  skipped: count,
+  /** True when the daily email budget stopped the run; the rest waits until midnight UTC. */
+  capped: z.boolean(),
+});
+export type SendOutboxRequest = z.infer<typeof sendOutboxRequestSchema>;
+export type SendOutboxResponse = z.infer<typeof sendOutboxResponseSchema>;
+
+export const SCHEDULED_JOBS = [
+  'purge',
+  'sweep-storage',
+  'audit-checkpoint',
+  'auth-orphans',
+] as const;
+export type ScheduledJob = (typeof SCHEDULED_JOBS)[number];
+export const scheduledRequestSchema = z.strictObject({ job: z.enum(SCHEDULED_JOBS) });
+/** `summary` holds counts and flags only, never personal data. */
+export const scheduledResponseSchema = z.strictObject({
+  job: z.enum(SCHEDULED_JOBS),
+  ok: z.boolean(),
+  summary: z.record(z.string(), z.unknown()),
+});
+export type ScheduledRequest = z.infer<typeof scheduledRequestSchema>;
+export type ScheduledResponse = z.infer<typeof scheduledResponseSchema>;
+
+// ---- health and dev-sink (GET) ----------------------------------------------------------------
+
+/**
+ * Without the cron key the answer is `{ ok }` only. With it, `clientIpTag` is the keyed hash prefix
+ * of the client address the function sees (null when there is none), so the staging gate can prove
+ * that a forged header does not change it.
+ */
+export const healthResponseSchema = z.strictObject({
+  ok: z.boolean(),
+  env: z.enum(['local', 'staging', 'production']).optional(),
+  providers: z
+    .strictObject({ email: z.enum(['sink', 'resend']), sms: z.enum(['sink', 'twilio']) })
+    .optional(),
+  version: z.string().optional(),
+  clientIpTag: z.string().nullable().optional(),
+});
+export type HealthResponse = z.infer<typeof healthResponseSchema>;
+
+/** The query string of `dev-sink` (header x-dm-sink-token; never in production). */
+export const devSinkQuerySchema = z.strictObject({
+  to: z.string().min(1).optional(),
+  since: isoDateTime.optional(),
+  limit: z.coerce.number().int().min(1).max(100).optional(),
+});
+export const devSinkResponseSchema = z.strictObject({
+  items: z.array(
+    z.strictObject({
+      id: z.number().int().positive(),
+      createdAt: isoDateTime,
+      channel: z.enum(['email', 'sms']),
+      to: z.string().min(1),
+      subject: z.string().nullable(),
+      text: z.string(),
+      meta: z.record(z.string(), z.unknown()),
+    }),
+  ),
+});
+export type DevSinkQuery = z.infer<typeof devSinkQuerySchema>;
+export type DevSinkResponse = z.infer<typeof devSinkResponseSchema>;
+
+/** Request and success-response schemas per function (`dev-sink`: its query; `health` takes none). */
 export const FUNCTION_CONTRACTS = {
   signup: { request: signupRequestSchema },
   'resource-download': {
@@ -149,4 +300,11 @@ export const FUNCTION_CONTRACTS = {
     request: invitationEmailRequestSchema,
     response: invitationEmailResponseSchema,
   },
-} as const satisfies Record<FunctionName, { request: z.ZodType; response?: z.ZodType }>;
+  'avatar-resize': { request: avatarResizeRequestSchema, response: avatarResizeResponseSchema },
+  'send-email': { request: sendEmailHookSchema, response: hookResponseSchema },
+  'send-sms': { request: sendSmsHookSchema, response: hookResponseSchema },
+  'send-outbox': { request: sendOutboxRequestSchema, response: sendOutboxResponseSchema },
+  scheduled: { request: scheduledRequestSchema, response: scheduledResponseSchema },
+  health: { response: healthResponseSchema },
+  'dev-sink': { request: devSinkQuerySchema, response: devSinkResponseSchema },
+} as const satisfies Record<FunctionName, { request?: z.ZodType; response?: z.ZodType }>;

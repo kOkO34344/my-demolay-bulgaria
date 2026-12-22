@@ -1,4 +1,14 @@
-import { cpSync, existsSync, lstatSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import {
+  cpSync,
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -12,13 +22,15 @@ interface Rendered {
   api: { port: number };
   db: { port: number; shadow_port: number };
   local_smtp: { port: number };
-  edge_runtime: { inspector_port: number };
+  edge_runtime: { inspector_port: number; secrets?: Record<string, string> };
+  functions: Record<string, { verify_jwt: boolean; import_map: string }>;
   auth: {
     site_url: string;
     additional_redirect_urls: string[];
     rate_limit?: Record<string, number>;
     sms: { test_otp?: Record<string, string> };
     email: { template: { recovery: { content_path: string } } };
+    hook: Record<string, { enabled: boolean; uri: string }>;
   };
 }
 interface Module {
@@ -40,9 +52,11 @@ beforeEach(() => {
   cpSync(path.join(repo, 'supabase/fixtures'), path.join(root, 'supabase/fixtures'), {
     recursive: true,
   });
-  cpSync(path.join(repo, 'supabase/templates'), path.join(root, 'supabase/templates'), {
-    recursive: true,
-  });
+  for (const folder of ['templates', 'functions', 'contracts']) {
+    cpSync(path.join(repo, 'supabase', folder), path.join(root, 'supabase', folder), {
+      recursive: true,
+    });
+  }
 });
 afterEach(() => rmSync(root, { recursive: true, force: true }));
 
@@ -95,11 +109,52 @@ describe('renderConfig', () => {
       const copy = JSON.parse(JSON.stringify(c)) as Rendered;
       delete copy.auth.rate_limit;
       delete copy.auth.sms.test_otp;
+      delete copy.edge_runtime.secrets;
       copy.auth.site_url = '';
       copy.auth.additional_redirect_urls = [];
       return copy;
     };
     expect(strip(full)).toEqual(strip(committed));
+  });
+
+  it('gives the functions the fake environment and the origins of the slot, in the full stack only', async () => {
+    const { renderConfig } = await load();
+    expect(renderConfig(root, 9).edge_runtime.secrets).toBeUndefined();
+    const secrets = renderConfig(root, 9, { stack: 'full' }).edge_runtime.secrets ?? {};
+    expect(secrets.APP_ORIGINS).toBe('http://localhost:5009,http://127.0.0.1:5009');
+    expect(secrets.DM_ENV).toBe('local');
+    expect(secrets.EMAIL_PROVIDER).toBe('sink');
+    expect(secrets.SMS_PROVIDER).toBe('sink');
+    expect(secrets.EMAIL_FROM).toBe('My DeMolay Bulgaria <no-reply@example.org>');
+    // the CLI refuses names it sets itself
+    expect(Object.keys(secrets).filter((name) => name.startsWith('SUPABASE_'))).toEqual([]);
+    for (const name of ['CODE_HMAC_PEPPER', 'CRON_SECRET', 'SCHEDULER_KEY', 'SINK_VIEW_TOKEN']) {
+      expect(secrets[name], name).toMatch(/^local-only-not-a-secret-/);
+    }
+    for (const name of ['SEND_EMAIL_HOOK_SECRET', 'SEND_SMS_HOOK_SECRET']) {
+      const [version, value = ''] = (secrets[name] ?? '').split(',whsec_');
+      expect(version, name).toBe('v1');
+      expect(Buffer.from(value, 'base64').toString('utf8')).toMatch(/^local-only-not-a-secret-/);
+    }
+  });
+
+  it('moves the address of an HTTP hook with the API port and leaves a database hook alone', async () => {
+    const { renderConfig } = await load();
+    const file = path.join(root, 'supabase/config.jsonc');
+    const hook = '"custom_access_token": {';
+    const text = readFileSync(file, 'utf8');
+    writeFileSync(
+      file,
+      text.replace(
+        hook,
+        `"probe": { "enabled": true, "uri": "http://host.docker.internal:54321/functions/v1/x" },\n${hook}`,
+      ),
+    );
+    const config = renderConfig(root, 9);
+    expect(config.auth.hook.probe?.uri).toBe('http://host.docker.internal:63321/functions/v1/x');
+    expect(config.auth.hook.custom_access_token?.uri).toBe(
+      'pg-functions://postgres/public/custom_access_token_hook',
+    );
   });
 
   it('keeps the highest port of slot 11 below 65535 and refuses slots out of range', async () => {
@@ -138,5 +193,46 @@ describe('writeSlot', () => {
     const inode = lstatSync(template).ino;
     writeSlot(root, 4, renderConfig(root, 4, { stack: 'full' }));
     expect(lstatSync(template).ino).toBe(inode);
+  });
+
+  it('copies functions and contracts in place, without tests and real environment files', async () => {
+    const { renderConfig, writeSlot } = await load();
+    const source = path.join(root, 'supabase/functions');
+    writeFileSync(path.join(source, '.env'), 'RESEND_API_KEY=real');
+    writeFileSync(path.join(source, 'health/x.test.ts'), '');
+    const write = () => writeSlot(root, 9, renderConfig(root, 9, { stack: 'full' }));
+    const dir = write();
+    const health = path.join(dir, 'functions/health/index.ts');
+    expect(lstatSync(path.join(dir, 'functions')).isSymbolicLink()).toBe(false);
+    expect(existsSync(path.join(dir, 'contracts/functions.ts'))).toBe(true);
+    expect(existsSync(path.join(dir, 'functions/.env'))).toBe(false);
+    expect(existsSync(path.join(dir, 'functions/health/x.test.ts'))).toBe(false);
+
+    const inode = lstatSync(health).ino;
+    writeFileSync(path.join(source, 'health/index.ts'), '// edited\n');
+    mkdirSync(path.join(source, 'temporary'));
+    write();
+    expect(readFileSync(health, 'utf8')).toBe('// edited\n');
+    expect(lstatSync(health).ino).toBe(inode);
+    expect(existsSync(path.join(dir, 'functions/temporary'))).toBe(true);
+    rmSync(path.join(source, 'temporary'), { recursive: true });
+    write();
+    expect(existsSync(path.join(dir, 'functions/temporary'))).toBe(false);
+  });
+});
+
+describe('local-hook-secrets.sh', () => {
+  it('exports the fake values, never the ones of the caller', () => {
+    const out = execFileSync(
+      'bash',
+      ['-c', '. "$ROOT/scripts/lib/local-hook-secrets.sh"; echo "$SEND_EMAIL_HOOK_SECRET"'],
+      {
+        encoding: 'utf8',
+        env: { ...process.env, ROOT: repo, SEND_EMAIL_HOOK_SECRET: 'v1,whsec_real' },
+      },
+    );
+    const example = readFileSync(path.join(repo, 'supabase/functions/.env.example'), 'utf8');
+    expect(out.trim()).not.toBe('v1,whsec_real');
+    expect(example).toContain(`SEND_EMAIL_HOOK_SECRET=${out.trim()}\n`);
   });
 });

@@ -9,6 +9,9 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
+# shellcheck source=scripts/lib/local-hook-secrets.sh
+. "$ROOT/scripts/lib/local-hook-secrets.sh"
+
 OUT="supabase/generated/database.types.ts"
 mode="${1:-}"
 case "$mode" in write | check) ;; *)

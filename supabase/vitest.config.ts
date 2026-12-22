@@ -10,7 +10,7 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['**/*.test.ts'],
-    exclude: ['node_modules', 'tests/**'],
+    exclude: ['node_modules', 'tests/**', 'functions/**/*.deno.test.ts'],
     globals: false,
     restoreMocks: true,
     fsModuleCache: false,

@@ -549,7 +549,7 @@ M2g.0 records the route ids M2e and M2f actually shipped, and replaces the "(the
 16. **Retention:** raw sessions, events and addresses 12 months; the purge runs only on days already rolled up. A member's erasure request deletes their raw rows at once (the foreign key cascades).
 17. **Who approves uploads.** The **chapter advisor (the Chairman) approves the chapter's own items; a system administrator approves any item, and every national and parents' item.** Nobody approves their own submission. Approvers receive an in-app notification and an e-mail for each pending upload and **cannot switch the e-mail off** (the owner's answer).
 18. **The parents' section and feed.** Parents upload into a parents section of the library (category and visibility `parents`) and post ideas, requests and proposals to a **parents feed**. A system administrator approves each upload; an admin or a system administrator approves each post; **everyone signed in reads both** (the owner's final answer). Posts are plain text, are shown with the author's display name, have no replies and no child's name (Q13 to Q15).
-19. **Role tips are cards in a dialog, not highlights on the real screen.** They are chosen by member type and role, shown once after `/welcome` and the questionnaire, capped at 7 cards, and replayable from the profile. The seen state is stored server-side in `tours_seen`, not on the device (Decision 1). The owner asked for them on 2026-12-22; the defaults in Q16 to Q18 are open to correction.
+19. **Role tips are cards in a dialog, not highlights on the real screen.** They are chosen by member type and role, shown once after `/welcome` and the questionnaire, capped at 7 cards, and replayable from the profile. The seen state is stored server-side in `tours_seen`, not on the device (Decision 1). The owner asked for them on 2026-12-22 and confirmed Q16 to Q18 the same day.
 
 ## Questions for the product owner (each has a default; the spec already follows it)
 
@@ -561,9 +561,9 @@ The owner answered Q1 (admins and sysadmins), Q2 (Free plan), Q4 (no switch-off)
 - **Q13.** May every signed-in member read the parents' library files (not only the parents' feed)? **Default:** yes, as the owner said everyone reads the parents section.
 - **Q14.** Is the parent's display name shown on a feed post? **Default:** yes, display name only; the form warns against naming a child.
 - **Q15.** Replies, comments or reactions on parents' posts? **Default:** none; a parent who wants to answer posts a new item or writes to the author's chapter leaders.
-- **Q16.** Role tips: cards in a dialog, or highlights that point at the real menu items? **Default:** cards (simpler, and the same on a phone).
-- **Q17.** Do seniors and advisors see the same `member` cards as active members, without the dues card? **Default:** yes.
-- **Q18.** Is 7 cards the right cap for a person with many roles? **Default:** 7, keeping each role's first card.
+- **Q16.** Role tips: cards in a dialog, or highlights that point at the real menu items? **Answered (owner, 2026-12-22): cards.**
+- **Q17.** Do seniors and advisors see the same `member` cards as active members, without the dues card? **Answered (owner, 2026-12-22): yes.**
+- **Q18.** Is 7 cards the right cap for a person with many roles? **Answered (owner, 2026-12-22): yes, 7, keeping each role's first card.**
 
 ## Out of scope
 

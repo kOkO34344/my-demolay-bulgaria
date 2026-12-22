@@ -127,6 +127,31 @@ Deno.test('a provider failure is deliveryFailed and no number or code is logged'
   assert(!output.includes(sms.phone) && !output.includes(sms.otp));
 });
 
+Deno.test('a code for anything but a new number is neither sent nor counted', async () => {
+  const { user } = phoneChange;
+  for (const changed of [
+    // A one-time sign-in code: the current number, with or without a pending change.
+    { user: { ...user, new_phone: undefined }, sms: { ...sms, phone: '359000000215' } },
+    { user: { ...user, new_phone: '' }, sms },
+    { user, sms: { ...sms, phone: '359000000215' } },
+  ]) {
+    const { handler, sink, takes, logs } = setup();
+    const response = await handler(await call({ ...phoneChange, ...changed }));
+    assertEquals([response.status, await response.json()], [200, {}]);
+    assertEquals([sink.items.length, takes.length], [0, 0]);
+    const output = logs.join('\n');
+    assertStringIncludes(output, 'unused_code_ignored');
+    assert(!output.includes('359000000') && !output.includes(sms.otp));
+  }
+});
+
+Deno.test('the plus of either number does not matter', async () => {
+  const { handler, sink } = setup();
+  const user = { ...phoneChange.user, new_phone: `+${sms.phone}` };
+  await handler(await call({ ...phoneChange, user }));
+  assertEquals(sink.items[0]?.to, sms.phone);
+});
+
 Deno.test('a wrong signature answers 401 and takes nothing', async () => {
   const { handler, sink, takes } = setup();
   const response = await handler(await call(phoneChange, 'another-key'));

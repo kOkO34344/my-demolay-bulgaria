@@ -62,8 +62,20 @@ interface Options {
   createError?: string;
   finalizeError?: { code: string; message: string };
   memberWritten?: boolean;
+  /** `service_member_exists` fails. */
+  memberLookupFails?: boolean;
+  /** `getUserById` fails with something other than "not found". */
+  userLookupFails?: boolean;
+  /** `signup_finalize` waits until the test releases it. */
+  holdFinalize?: boolean;
   smsFails?: boolean;
   emailFails?: boolean;
+}
+
+interface Account {
+  email: string;
+  phone: string;
+  app_metadata: Record<string, unknown>;
 }
 
 /** SQL as far as the function can tell: drafts, hash comparison, counters and the GoTrue admin. */
@@ -71,6 +83,10 @@ function world(options: Options = {}) {
   const calls: Call[] = [];
   const created: Record<string, unknown>[] = [];
   const deleted: string[] = [];
+  /** GoTrue's users and the member rows, by id. */
+  const users = new Map<string, Account>();
+  const members = new Set<string>();
+  const held: (() => void)[] = [];
   const counters = new Map<string, number>();
   let draft: Draft | null = null;
   const sink = new MemorySinkStore();
@@ -137,13 +153,26 @@ function world(options: Options = {}) {
             attemptsLeft: 5 - draft.failed,
           });
         }
-        case 'signup_finalize':
+        case 'signup_finalize': {
           if (options.finalizeError) {
             return Promise.resolve({ data: null, error: options.finalizeError });
           }
-          return ok({ status: 'pending_verification' });
+          const finalize = (): Promise<{
+            data: unknown;
+            error: { code: string; message: string } | null;
+          }> => {
+            if (!draft) return fail('PT404', 'signup.errors.expired');
+            const id = args.p_auth_user_id as string | null;
+            if (id && (options.memberWritten ?? true)) members.add(id);
+            draft = null;
+            return ok({ status: 'pending_verification' });
+          };
+          if (!options.holdFinalize) return finalize();
+          return new Promise<void>((resolve) => held.push(resolve)).then(finalize);
+        }
         case 'service_member_exists':
-          return ok(options.finalizeError ? false : (options.memberWritten ?? true));
+          if (options.memberLookupFails) return fail('08006', 'connection lost');
+          return ok(members.has(args.p_user_id as string));
         default:
           throw new Error(`unexpected rpc ${fn}`);
       }
@@ -157,14 +186,30 @@ function world(options: Options = {}) {
       admin: {
         createUser(attributes) {
           created.push(attributes);
+          const refused = (code: string) =>
+            Promise.resolve({ data: { user: null }, error: { code } });
+          if (options.createError) return refused(options.createError);
+          const all = [...users.values()];
+          if (all.some((user) => user.email === attributes.email)) return refused('email_exists');
+          if (all.some((user) => user.phone === attributes.phone)) return refused('phone_exists');
+          const { id, email, phone, app_metadata } = attributes;
+          users.set(id, { email, phone, app_metadata });
+          return Promise.resolve({ data: { user: { id } }, error: null });
+        },
+        getUserById(id) {
+          if (options.userLookupFails) {
+            return Promise.resolve({ data: { user: null }, error: { status: 500 } });
+          }
+          const user = users.get(id);
           return Promise.resolve(
-            options.createError
-              ? { data: { user: null }, error: { code: options.createError } }
-              : { data: { user: { id: 'auth-user-1' } }, error: null },
+            user
+              ? { data: { user }, error: null }
+              : { data: { user: null }, error: { code: 'user_not_found', status: 404 } },
           );
         },
         deleteUser(id) {
           deleted.push(id);
+          users.delete(id);
           return Promise.resolve({ error: null });
         },
       },
@@ -231,6 +276,9 @@ function world(options: Options = {}) {
     lastCall,
     service,
     draft: () => draft,
+    users,
+    members,
+    held,
   };
 }
 
@@ -365,6 +413,7 @@ Deno.test('a right code creates the user from the stored hash and finalizes', as
   signupVerifyResponseSchema.parse(answer.body);
   assertEquals(w.created, [
     {
+      id: SIGNUP_ID,
       email: 'new.person@example.org',
       phone: '+359000000900',
       password_hash: '$2a$08$fakefakefakefakefakefake',
@@ -373,7 +422,7 @@ Deno.test('a right code creates the user from the stored hash and finalizes', as
       app_metadata: { created_by: 'signup' },
     },
   ]);
-  assertEquals(w.lastCall('signup_finalize')!.args.p_auth_user_id, 'auth-user-1');
+  assertEquals(w.lastCall('signup_finalize')!.args.p_auth_user_id, SIGNUP_ID);
   assertEquals(w.deleted, []);
 });
 
@@ -417,7 +466,7 @@ Deno.test('a user without a member row is deleted again', async () => {
   const w = world({ memberWritten: false });
   await w.post(startBody);
   assertEquals((await w.verify()).body.verified, true);
-  assertEquals(w.deleted, ['auth-user-1']);
+  assertEquals(w.deleted, [SIGNUP_ID]);
 });
 
 Deno.test('a failed finalize deletes the user and passes SQL’s error on', async () => {
@@ -428,7 +477,101 @@ Deno.test('a failed finalize deletes the user and passes SQL’s error on', asyn
   const answer = await w.verify();
   assertEquals(answer.status, 422);
   assertEquals(answer.body.error.key, 'invitations.errors.invalidLink');
-  assertEquals(w.deleted, ['auth-user-1']);
+  assertEquals(w.deleted, [SIGNUP_ID]);
+});
+
+async function until(done: () => boolean) {
+  for (let i = 0; i < 1000 && !done(); i += 1) await new Promise((resolve) => setTimeout(resolve));
+  assert(done());
+}
+
+Deno.test('two overlapping verifies leave one user and one member, in either order', async () => {
+  for (const order of [
+    [0, 1],
+    [1, 0],
+  ]) {
+    const w = world({ holdFinalize: true });
+    await w.post(startBody);
+    const codes = w.codes();
+    // Both are past `createUser` before either finalizes.
+    const first = w.verify(codes);
+    await until(() => w.held.length === 1);
+    const second = w.verify(codes);
+    await until(() => w.held.length === 2);
+    const answers = [first, second];
+    for (const index of order) {
+      w.held[index]!();
+      await answers[index];
+    }
+    assertEquals((await answers[order[0]!]!).body, {
+      verified: true,
+      status: 'pending_verification',
+    });
+    // The later one finds the draft gone and takes nothing away.
+    assertEquals((await answers[order[1]!]!).body.error.key, 'signup.errors.expired');
+    assertEquals([...w.users.keys()], [SIGNUP_ID]);
+    assertEquals([...w.members], [SIGNUP_ID]);
+    assertEquals(w.deleted, []);
+    const finalized = w.calls.filter((call) => call.fn === 'signup_finalize');
+    assertEquals(
+      finalized.map((call) => call.args.p_auth_user_id),
+      [SIGNUP_ID, SIGNUP_ID],
+    );
+  }
+});
+
+/** The user an earlier `verify` made before its process died: the draft is still there. */
+const leftBehind = (id: string, createdBy: string): [string, Account] => [
+  id,
+  {
+    email: 'new.person@example.org',
+    phone: '+359000000900',
+    app_metadata: { created_by: createdBy },
+  },
+];
+
+Deno.test('a retry after a crash finalizes with the user already made', async () => {
+  const w = world();
+  await w.post(startBody);
+  w.users.set(...leftBehind(SIGNUP_ID, 'signup'));
+  assertEquals((await w.verify()).body, { verified: true, status: 'pending_verification' });
+  assertEquals(w.lastCall('signup_finalize')!.args.p_auth_user_id, SIGNUP_ID);
+  assertEquals([...w.members], [SIGNUP_ID]);
+  assertEquals(w.deleted, []);
+});
+
+Deno.test('an address of another account gets no user and the same answer', async () => {
+  for (const [id, createdBy] of [
+    ['99999999-9999-4999-8999-999999999999', 'signup'],
+    [SIGNUP_ID, 'admin'],
+  ] as const) {
+    const w = world();
+    await w.post(startBody);
+    w.users.set(...leftBehind(id, createdBy));
+    assertEquals((await w.verify()).body, { verified: true, status: 'pending_verification' });
+    assertEquals(w.lastCall('signup_finalize')!.args.p_auth_user_id, null);
+    assertEquals(w.members.size, 0);
+    assertEquals(w.deleted, []);
+  }
+});
+
+Deno.test('a failed user lookup is a server error and keeps the draft', async () => {
+  const w = world({ userLookupFails: true });
+  await w.post(startBody);
+  w.users.set(...leftBehind(SIGNUP_ID, 'signup'));
+  assertEquals((await w.verify()).status, 500);
+  assertEquals(w.lastCall('signup_finalize'), undefined);
+  assert(w.draft());
+});
+
+Deno.test('a failed finalize keeps the user when the member lookup fails too', async () => {
+  const w = world({
+    finalizeError: { code: 'PT422', message: 'invitations.errors.invalidLink' },
+    memberLookupFails: true,
+  });
+  await w.post(startBody);
+  assertEquals((await w.verify()).status, 422);
+  assertEquals(w.deleted, []);
 });
 
 Deno.test('a refused counter or the kill switch sends nothing and keeps the draft', async () => {

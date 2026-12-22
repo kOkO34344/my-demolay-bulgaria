@@ -5,7 +5,7 @@ select plan(20);
 
 create temp table svc_fns (sig text) on commit drop;
 insert into svc_fns values
-  ('public.outbox_claim(integer,text,integer)'), ('public.outbox_claim_digests(text,integer,text,integer)'),
+  ('public.outbox_claim(integer,text,integer)'), ('public.outbox_claim_digests(text,integer,text,integer,boolean)'),
   ('public.outbox_complete(uuid[],text,text,text,timestamptz)'), ('public.service_counter_take(text,text,integer,text)'),
   ('public.service_invitation_email(text)'), ('public.service_invitation_get(uuid,text)'),
   ('public.service_member_exists(uuid)'), ('public.service_member_language(uuid)'),

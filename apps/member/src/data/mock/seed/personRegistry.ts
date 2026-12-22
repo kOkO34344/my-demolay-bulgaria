@@ -5,6 +5,7 @@ import type {
   PersonRecordRow,
   PersonRestrictedRow,
   RolloutWaveRow,
+  EnrichmentRecord,
 } from '@/data/store/schema';
 import { toSofiaDateKey } from '@/i18n/format';
 
@@ -442,6 +443,8 @@ export interface PersonRegistrySeed {
   restricted: PersonRestrictedRow[];
   waves: RolloutWaveRow[];
   invitations: Invitation[];
+  /** One invented answer set, for the member of the first claimed person. */
+  enrichment: EnrichmentRecord[];
 }
 
 const WAVE_LABELS: Record<WaveNumber, LocalizedText> = {
@@ -624,5 +627,22 @@ export function seedPersonRegistry(
     openedAt: wave === 1 ? ago(ctx, { days: 3 }) : null,
   }));
 
-  return { people, restricted, waves, invitations };
+  const enrichment: EnrichmentRecord[] = [
+    {
+      id: 'u-s04',
+      userId: 'u-s04',
+      interestsText:
+        'Invented answer: I like board games, short hikes near Exampleville and learning to cook new dishes.',
+      studyWorkField: 'Invented answer: studying software engineering at Example University.',
+      skillsToDevelop:
+        'Invented answer: public speaking and leading a small team through a project from start to end.',
+      preferredEventType: null,
+      socialMedia: [{ network: 'Example', handle: '@example.user' }],
+      completedAt: ago(ctx, { days: 9 }),
+      skippedAt: null,
+      updatedAt: ago(ctx, { days: 9 }),
+    },
+  ];
+
+  return { people, restricted, waves, invitations, enrichment };
 }

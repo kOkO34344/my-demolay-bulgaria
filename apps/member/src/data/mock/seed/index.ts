@@ -135,6 +135,7 @@ export function buildSeedState(now: Date): DatabaseState {
   put('personRestricted', registry.restricted);
   put('rolloutWaves', registry.waves);
   put('invitations', registry.invitations);
+  put('memberEnrichment', registry.enrichment);
 
   const helpdesk = seedHelpdesk(ctx, (userId) => collections.members[userId]?.chapterId ?? null);
   put('tickets', helpdesk.tickets);

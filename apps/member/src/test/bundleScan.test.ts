@@ -49,6 +49,19 @@ describe('the bundle scanner', () => {
     );
   });
 
+  it.each([
+    'RESEND_API_KEY',
+    'TWILIO_AUTH_TOKEN',
+    'CRON_SECRET',
+    'SCHEDULER_KEY',
+    'SINK_VIEW_TOKEN',
+    'HOOK_SECRET',
+    'CODE_HMAC_PEPPER',
+  ])('finds the secret name %s and nothing similar', (name) => {
+    expect(scanText(`env.${name}`).map((hit) => hit.needle)).toContain(name);
+    expect(scanText(`env.${name.toLowerCase()} ${name.slice(0, -1)}`)).toEqual([]);
+  });
+
   it('finds demo and mock leftovers', () => {
     for (const needle of DEMO_NEEDLES) {
       expect(scanText(`before ${needle} after`).map((hit) => hit.needle)).toContain(needle);

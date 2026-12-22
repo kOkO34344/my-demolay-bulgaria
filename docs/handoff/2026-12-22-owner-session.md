@@ -96,6 +96,30 @@ These are binding. The full record is the DECISIONS.md entry "2026-12-22: Owner 
 - Upload limits follow the current Supabase plan, Free for now.
 - A placeholder page "Contact DeMolay abroad" is added; its content is to be decided.
 
+### Second round of answers (22 December, afternoon)
+Recorded in the specs as "Answered (owner, 2026-12-22)":
+- **M2d:**
+  - Q4: the ledger is exported to CSV.
+  - Q6: the default.
+  - Q9: kept, and the importer accepts the second eScribe export ("Full Data", 75 headers).
+  - Q14: free text, no suggestions, 50 to 500 characters.
+  - Q16: the belief answer and the sponsors stay empty for existing members and are mandatory in the future application form for new members.
+- **M2e:**
+  - Q6, Q9, Q10 and Q11: the defaults.
+  - The Chairman also gets questions about the chapter's details (meeting day and place, contact, term length) at first sign-in.
+- **M2f:**
+  - The amounts are confirmed.
+  - Paying ahead stops at the month of the 21st birthday, and that month is still owed.
+  - The parent stays the payer after 18.
+  - Old debts before 2026 are in leva.
+  - Only the sysadmins change the rates.
+  - The sysadmins are reminded monthly until counsel (Q18) and the accountant (Q21) confirm.
+- **M2g:**
+  - The "DeMolay abroad" page becomes "DeMolay around the world": a map and list of the European jurisdictions, and a contact button for the DeMolay Europe coordinator.
+  - Replies on the parents' posts are wanted, and come with the comments feature of the next milestone.
+  - The tour ends with an "Add to home screen" card.
+- **For koko (M4a.5):** "Remember me" must work with real sign-in. When it is ticked, the session survives closing the browser. When it isn't, the session ends with the browser session. Please confirm M4a.5 does this; the checkbox exists today, but M4a does not mention it.
+
 ### Role tips at first sign-in
 - Every person sees a short tour of the core features **for their member type and roles**, once, after the welcome wizard and the questionnaire. They can replay it from the profile. A person given a new role later sees only that role's tips. This is M2g.10.
 

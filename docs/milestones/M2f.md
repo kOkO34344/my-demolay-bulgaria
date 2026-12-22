@@ -32,7 +32,7 @@ Stays in **Phase 2**:
 
 ## Product owner answers (2026-12-22), built into this spec
 
-- Dues start **January 2027**. Cadence **monthly, quarterly or yearly**, chosen by the payer. Placeholder **8 EUR a month, 24 a quarter, 96 a year**, no discount, to be confirmed; the amounts are configuration.
+- Dues start **January 2027**. Cadence **monthly, quarterly or yearly**, chosen by the payer. **8 EUR a month, 24 a quarter, 96 a year**, no discount, **confirmed by the owner on 2026-12-22**; the amounts are configuration.
 - **Only active members owe.** Dues stop **from the month after the 21st birthday**, also for officers. Seniors owe nothing. Advisors pay through eScribe, not the app.
 - **The parent pays for a minor**; the parent and the minor both see the balance.
 - Payment by **Stripe** (account later) or **bank transfer** to Фондация „Дьо Моле България“: IBAN BG88 UNCR 7000 1525 2181 44, BIC UNCRBGSF, УниКредит Булбанк АД. Reference `DM-<DeM ID>-<YYYY-MM>`. IBAN and bank details live in config and i18n, not in logic.
@@ -40,7 +40,7 @@ Stays in **Phase 2**:
 - **Old debts** from the 2022–2026 ledger are imported, shown **separately**, and kept apart from the tracking that starts in January 2027.
 - The **National Treasurer** has an oversight page (collected, to collect, arrears, by chapter and member). Admins and sysadmins have it too; chapter Treasurers see their chapter.
 - Real member data exists only in production. Specs, seeds and tests use fictional people only.
-- **Later answers of 2026-12-22 (binding):** the **old debts** are shown with their **actual numbers** from the ledger in a **separate column or view**, and the new tracking starts in January 2027; **overpaying and paying ahead** for future periods are allowed (the excess is credit); **bank transfers are recorded by the sysadmin, the National Treasurer and a chapter Treasurer for his own chapter**; **suspended members get no new charges**; **everyone has exactly one chapter**; **a numbered receipt is required for every payment**, in Bulgarian and English, from the Foundation, meeting Bulgarian law (Закон за счетоводството чл. 7: issuer with ЕИК, number, date, payer, amount in EUR, purpose, period, payment method; sequential numbering; not a VAT invoice); dues are due on the **1st** of the period; payment records are kept **10 years**; **admins and sysadmins** have the oversight page, where "admin" is the Executive Officer (EO), the National Representative and the National Secretary.
+- **Later answers of 2026-12-22 (binding):** the **old debts** are shown with their **actual numbers** from the ledger in a **separate column or view**, and the new tracking starts in January 2027; **overpaying and paying ahead** for future periods are allowed (the excess is credit), **but only up to the last chargeable month, the month of the 21st birthday included** (owner, Q5); **bank transfers are recorded by the sysadmin, the National Treasurer and a chapter Treasurer for his own chapter**; **suspended members get no new charges**; **everyone has exactly one chapter**; **a numbered receipt is required for every payment**, in Bulgarian and English, from the Foundation, meeting Bulgarian law (Закон за счетоводството чл. 7: issuer with ЕИК, number, date, payer, amount in EUR, purpose, period, payment method; sequential numbering; not a VAT invoice); dues are due on the **1st** of the period; payment records are kept **10 years**; **admins and sysadmins** have the oversight page, where "admin" is the Executive Officer (EO), the National Representative and the National Secretary.
 
 ## What M2f depends on and does not redefine
 
@@ -77,7 +77,7 @@ A person with **no birth date** is charged (rule 3 cannot be checked) and shown 
 
 **R7 Overdue.** A charge is overdue from `greatest(due_date, reminders_from) + 1 day` while unpaid after allocation. `reminders_from` is a setting, **unset until the sysadmin sets it at launch** (Q2): before that date nothing is overdue and no reminder is sent.
 
-**R8 Reminders.** Offsets from the due date: **−7, +3, +17, +31 days** (Q1), each sent once per charge (`dedupe_key = 'dues:' || charge_id || ':' || stage`). Recipients: for an under-18 the linked parents with accounts **and** the member; otherwise the member. A person with no account gets no reminder (`notify_users` skips non-active users); the Treasurer overview counts them under "no account". Category: the existing `account` (Q10). Params only (amount, period, due date, reference, link), no free text.
+**R8 Reminders.** Offsets from the due date: **−7, +3, +17, +31 days** (Q1), each sent once per charge (`dedupe_key = 'dues:' || charge_id || ':' || stage`). Recipients: the linked parents with accounts **and** the member, **at any age while the M2d link exists** (owner, Q9); otherwise the member. A person with no account gets no reminder (`notify_users` skips non-active users); the Treasurer overview counts them under "no account". Category: the existing `account` (Q10). Params only (amount, period, due date, reference, link), no free text.
 
 **R9 Retention.** Accounting records are kept **10 years** after the entry date. Ledger rows are never deleted; the person reference is restricted (`on delete restrict`); receipts (R12) are kept with their payments. A GDPR erasure (M6) **pseudonymises** the person's contact fields; the ledger rows stay under the legal obligation (open question Q18 for counsel). M4b's `purge` job never touches `dues_*` tables.
 
@@ -342,7 +342,7 @@ Every agent passes `model: 'sonnet'`. The complete args object (`repo`, `milesto
 - **Opening debt:** `Стари здължения` (the earliest year block that holds a value, `oldDebtMinor`) becomes one entry `{kind: 'opening', year: null}`; a different value in a later block is reported, not used.
 - **Per year 2022 to 2026:** `Дължимо` is the **due amount** of the year: one `charge` entry for that year when it is above zero; `Платено` is the **paid** amount of the year: one `payment` entry when above zero. The twelve monthly cells are not loaded; their sum is compared with `Платено` and a difference is listed in the preview (the owner reads it).
 - **Legacy balance** (computed by SQL, never stored) = opening + the year charges − the year payments − later payments on the legacy ledger ± adjustments.
-- **Currency:** amounts are taken in the currency of the sheet; the loader sends `currency` per entry (`EUR`, or `BGN` for the years the owner names in the run config) and SQL converts at 1.95583 keeping the original (Q17).
+- **Currency:** amounts are taken in the currency of the sheet; the loader sends `currency` per entry (`BGN` for 2022 to 2025 and `EUR` for 2026 by default, owner Q17; the run config can override a year) and SQL converts at 1.95583 keeping the original (Q17).
 - **The owner confirms the derived totals before applying:** `legacy-dues-preview.csv` has one row per DeM ID and year with the sum of the twelve months, `Платено`, `Дължимо`, the opening debt and the resulting balance; the owner reads the totals in chat, and only then is `--confirm-legacy-totals` given. A row with an unknown DeM ID (the `unmatched` list of M2d.3) is not loaded and is printed (ids and counts, no names).
 
 **Contract:** `loadLegacyDues({ entries, batchId, send, dryRun })`; entries are `{demId, year|null, kind, amountMinor, currency, note}`. It never reads a file path, never logs a name, supports `dryRun` (counts only), and is idempotent (SQL key `(import_batch, demId, year, kind, amount)`).
@@ -425,21 +425,23 @@ Closed by the owner's answers of 2026-12-22 and built as decisions: Q3 (old debt
 
 | # | Question | Default |
 |---|---|---|
-| Q1 | When are reminders sent? | 7 days before the due date, then 3, 17 and 31 days after; then only the dashboard |
-| Q2 | Dues start in January but launch is February 2027. What about January? | January and later charges accrue from `start_month`; the sysadmin sets `reminders_from` at launch; nothing is overdue and no reminder goes out before that date |
-| Q5 | A member ages out after paying a yearly charge | The unused months stay as a credit; a refund is recorded by the national Treasurer as an adjustment, only if the owner decides to refund |
-| Q7 | May a chapter Treasurer void or adjust? | No. National Treasurer and sysadmins only |
-| Q9 | Parent's access after the child turns 18 | The member becomes the payer and gets the reminders; the parent keeps a read-only view while the M2d link exists |
+| Q1 | **Answered (owner, 2026-12-22):** default. When are reminders sent? | 7 days before the due date, then 3, 17 and 31 days after; then only the dashboard |
+| Q2 | **Answered (owner, 2026-12-22):** the default; launch may come sooner than February. Dues start in January but launch is February 2027. What about January? | January and later charges accrue from `start_month`; the sysadmin sets `reminders_from` at launch; nothing is overdue and no reminder goes out before that date |
+| Q5 | A member ages out after paying a yearly charge | **Answered (owner, 2026-12-22):** **paying ahead stops at the month of the 21st birthday, which is still owed.** The payer page and Stripe checkout never offer months after it (`dues_checkout_prepare` caps `p_ahead_months` there); a transfer above it is recorded and flagged "over the limit" for a refund by the National Treasurer |
+| Q7 | May a chapter Treasurer void or adjust? | **Answered (owner, 2026-12-22):** no. National Treasurer and sysadmins only |
+| Q9 | Parent's access after the child turns 18 | **Answered (owner, 2026-12-22):** **the parent stays the payer** after 18, while the M2d link exists, and gets the reminders together with the member; the member can also pay |
 | Q10 | A new notification category for money? | No: reuse `account` |
-| Q12 | Bank-statement import and automatic matching | Phase 2. The Treasurer records each transfer by hand; the reference only pre-fills the form |
+| Q12 | **Answered (owner, 2026-12-22):** default. Bank-statement import and automatic matching | Phase 2. The Treasurer records each transfer by hand; the reference only pre-fills the form |
 | Q13 | Stripe fees and payouts | Not tracked; each Stripe payment shows its provider reference |
-| Q14 | Reference for old debts | `DM-<DeM ID>-OLD` |
-| Q16 | A person without a DeM ID (M2d creates the ledger members who are not in eScribe without one) | Not charged until the ID is set, then charged from `start_month`; listed as an exception |
-| Q17 | Are the old debts of 2022 to 2025 in leva or euro? (Bulgaria adopted the euro on 1 January 2026.) | The loader takes the currency per year from the run config; the default is EUR as written; BGN years are converted at 1.95583 and the original amount is kept and shown |
-| Q18 | For counsel: 10-year accounting retention against GDPR erasure | Ledger rows and receipts stay under the legal obligation and are pseudonymised; counsel confirms the period and the notice wording |
-| Q19 | Who changes the rates? | The sysadmins; the National Treasurer proposes |
-| Q20 | A person who becomes active mid-month | Charged for that whole month |
-| Q21 | For the accountant: confirm that the receipt meets Закон за счетоводството чл. 7 (also whether a signature or stamp line and the amount in words are needed), and that a receipt and not a VAT invoice is right. **The Foundation is not VAT-registered (owner, 2026-12-22; EU VIES shows no VAT number).** | The receipt of M2f.8 as specified (issuer with ЕИК, number, date, payer, amount in EUR, purpose, period, payment method, gapless numbering); no VAT invoice; a fiscal receipt or invoice stays in Phase 2 and needs the accountant's answer |
+| Q14 | Reference for old debts | **Answered (owner, 2026-12-22):** `DM-<DeM ID>-OLD`, and `/dues/old` says plainly that these are the periods **before 2027**, kept separately from the new dues |
+| Q16 | **Answered (owner, 2026-12-22):** every member should have a DeM ID; 8 did not on 2026-12-22 and the owner is getting them from DI. A person without a DeM ID (M2d creates the ledger members who are not in eScribe without one) | Not charged until the ID is set, then charged from `start_month`; listed as an exception |
+| Q17 | Are the old debts of 2022 to 2025 in leva or euro? (Bulgaria adopted the euro on 1 January 2026.) | **Answered (owner, 2026-12-22):** **everything before 1 January 2026 is in leva.** The run config's default is now BGN for 2022 to 2025 and EUR for 2026; BGN years are converted at 1.95583 and the original amount is kept and shown |
+| Q18 | **Answered (owner, 2026-12-22):** default, **with a reminder to the sysadmins** (below). For counsel: 10-year accounting retention against GDPR erasure | Ledger rows and receipts stay under the legal obligation and are pseudonymised; counsel confirms the period and the notice wording |
+| Q19 | Who changes the rates? | **Answered (owner, 2026-12-22):** the sysadmins |
+| Q20 | A person who becomes active mid-month | **Answered (owner, 2026-12-22):** charged for that whole month |
+| Q21 | **Answered (owner, 2026-12-22):** default, **with a reminder to the sysadmins**. For the accountant: confirm that the receipt meets Закон за счетоводството чл. 7 (also whether a signature or stamp line and the amount in words are needed), and that a receipt and not a VAT invoice is right. **The Foundation is not VAT-registered (owner, 2026-12-22; EU VIES shows no VAT number).** | The receipt of M2f.8 as specified (issuer with ЕИК, number, date, payer, amount in EUR, purpose, period, payment method, gapless numbering); no VAT invoice; a fiscal receipt or invoice stays in Phase 2 and needs the accountant's answer |
+
+**Reminder for Q18 and Q21 (owner, 2026-12-22).** Until a sysadmin records counsel's answer to Q18 and the accountant's answer to Q21 (two flags in `app.settings`, `confirm_q18_retention` and `confirm_q21_receipt`, set from `/admin`), the `dues-daily` job sends every sysadmin one in-app notification on the 1st of each month (category `account`, key `dues.notifications.pendingConfirmation`, no free text). M2f.5 owns the job change and M2f.1 the two settings.
 
 ## Out of scope
 

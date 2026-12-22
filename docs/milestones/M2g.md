@@ -6,7 +6,7 @@
 1. Record **who uses the app, when, from where and which features**, with no third-party tracker, and give **admins and system administrators** dashboards for it (per user, chapter and city, with the **full IP address** and approximate city behind a separate per-user permission). "Admin" is the shared definition of M2d to M2g: the Executive Officer (EO, code `exec_director`), the National Representative and the National Secretary, besides the system administrators.
 2. Let **any verified account upload documents, images and videos** to the digital library, with every upload **pending until the chapter advisor (the Chairman, for the chapter's items) or a system administrator (any item, and every national or parents' item) approves or rejects it**, by extending the existing resources flow.
 3. **Strip EXIF and GPS from every uploaded image, and the location from every uploaded video** (avatars, post photos, event images, library images and videos), on the device and again on the server.
-4. Add a **"Contact DeMolay abroad"** placeholder page.
+4. Add a **"DeMolay around the world"** page: a map and list of the European jurisdictions with links, and a contact button for the DeMolay Europe coordinator (owner, Q6).
 5. A **parents section**: parents upload into it, and a **parents feed** where parents post proposals, ideas and requests, each approved by an admin before it shows; everyone signed in reads it.
 6. **Role tips** after the first sign-in: a short card tour of the core features for the person's member type and roles, replayable from the profile (M2g.10).
 
@@ -318,9 +318,14 @@ The `integration` branch must carry the committed M2g.0 work **and the committed
 
 **Files owned:** `apps/member/src/features/abroad/pages/AbroadPage.tsx` (+ test), `apps/member/e2e/abroad.spec.ts`, `apps/member/src/i18n/fragments/abroad.en.json` and `.bg.json` (key `abroad`). `routes.ts`, `routeAccess.ts`, `lib/routes.ts`, nav and `NavIcon` are M2g.0's.
 
-**Behaviour:** a page with the title, one paragraph ("This section is being prepared. Soon you will be able to find and contact DeMolay members and chapters in other countries.") and an empty-state style notice that no contact information is published yet; **no form, no list, no outbound link, no data**. A `Section` with `EmptyState`. The content is decided later by the product owner (Open question Q6); until then nothing else is built.
+**Behaviour (owner, 2026-12-22, Q6): "DeMolay around the world", as on the public site demolay.bg.**
+- **Intro:** Bulgaria is part of **Region X** of DeMolay International, with Albania, France, Germany, Greece, Italy, Romania and Serbia in Europe, and Australia, Japan and South Africa.
+- **Map:** the bundled outline of Europe of Decision 15 (no tile service, no third-party request). Countries are coloured by group: Bulgaria; Region X (Europe); Czechia (confirmed, outside the directory); Region IX (Europe); other jurisdiction. The colour is never the only cue: each group also has a pattern or label and a legend. A country is a button that opens its jurisdiction's site in a new tab (`rel="noopener noreferrer"`). The map is marked "Simplified, illustrative map, not geodetically accurate". Country names on the map are in English, as on the public site.
+- **List:** the same countries as accessible links (Bulgaria, Romania, Greece, Serbia, Albania, Italy, Germany, France, Czechia, Portugal), each with its group. Below it: "See the world map" and "All jurisdictions", linking to `https://beademolay.org/find-a-jurisdiction/`, and the line "The list of regions was checked on {date} on beademolay.org".
+- **Contact:** a **"Contact the DeMolay Europe coordinator"** button opens a `mailto:` to the coordinator's address. The address lives in `app.settings` (`europe_coordinator_email`) and is set by a sysadmin, never in code. The button is hidden while the setting is empty.
+- **Data:** the countries, groups, site URLs and the check date are a static config file `features/abroad/jurisdictions.ts`. M2g.0 copies them from demolay.bg's "Дьо Моле по света" section on the day and records the date. No form, no member data, and nothing about people abroad is stored.
 
-**Acceptance criteria:** the page renders in both languages for every allowed persona and is denied for parents; it is in the nav and the More page; axe clean; reflow at 320 and 390 px; no console problems.
+**Acceptance criteria:** the page renders in both languages for every allowed persona and is denied for parents; every country link and the map buttons work by keyboard and have accessible names; the contact button is hidden when the setting is empty; it is in the nav and the More page; axe clean; reflow at 320 and 390 px; no console problems.
 
 ---
 
@@ -421,7 +426,7 @@ The `integration` branch must carry the committed M2g.0 work **and the committed
 - **My posts:** status badge (waiting, published, rejected, withdrawn), the reject reason (shown only to the author), "Withdraw" while waiting or published.
 - **Parents' library:** the same list and download as `/resources` for the `parents` category, and the parents' "Add a file" button that opens M2g.5's `SubmitResourceDialog` with the category fixed to the parents section; the result is pending until a system administrator approves.
 - **Review** (`parents.moderate` holders): the pending posts, oldest first, with the author's display name, **Approve** and **Reject** (reason of 5 to 300 characters). The pending parents' files are reviewed in the existing `/resources` review view by the system administrator (M2g.5).
-- No replies, no comments, no reactions (Q15).
+- No replies, comments or reactions **in M2g**. The owner wants them (Q15): they come with the comments feature of the next milestone, which covers both feed posts and parents' posts.
 
 **Per persona:** `parent.demo` reads the feed, posts, sees the post waiting and the files tab; `member.demo`, `advisor.demo`, `officer.demo` and `treasurer.demo` read the feed and the parents' library and have no post form; `admin.demo` and custom personas for the Executive Officer, National Representative and National Secretary also see the review queue and approve or reject; a Chairman and a National Coordinator have no review view. The mock refuses each of these at the repository too.
 
@@ -444,7 +449,7 @@ The `integration` branch must carry the committed M2g.0 work **and the committed
 **SQL (band 96, 0300 to 0390):**
 - `public.tours_seen`: the per-user key exactly as `public.onboarding_answers` keys its rows (M2g.0 records the column), `tour_key text not null check (tour_key ~ '^[a-z_]{2,40}$')`, `seen_at timestamptz not null default internal.now()`, primary key (user, `tour_key`). RLS enabled and forced, no grant to `authenticated`; the rows go when the account is erased (cascade).
 - RPCs, security definer, `search_path` pinned, own rows only: `tours_seen_mine() returns text[]`; `tours_mark_seen(p_keys text[])` (1 to 20 keys, each must be in the allowlist `internal.tour_keys()`, idempotent, so a repeat is a no-op); `tours_reset_mine()` (deletes the caller's rows, for "Show the tour again"). A suspended or pending account gets the usual refusal. **No audit row and no notification:** this is self-service UI state, like M2d's enrichment.
-- `internal.tour_keys()` returns the ten set keys below. pgTAP `96_tours_*`: own-row isolation, the allowlist, idempotence, reset, the refusal for a suspended account, and no direct table access.
+- `internal.tour_keys()` returns the eleven set keys below. pgTAP `96_tours_*`: own-row isolation, the allowlist, idempotence, reset, the refusal for a suspended account, and no direct table access.
 
 **Card sets** (`features/tours/tourSets.ts`; keys are fixed and match `internal.tour_keys()`):
 
@@ -460,6 +465,7 @@ The `integration` branch must carry the committed M2g.0 work **and the committed
 | `national` | `exec_director`, `nat_rep`, `nat_sec`, `nat_coord`, `nat_mc` | National posts and events (`contentCreate`), New accounts (`verification`), Invitations (`invitations`) |
 | `nat_treas` | `nat_treas` | Dues overview (the M2f oversight route) |
 | `sysadmin` | system administrators | Admin console (`admin`), Helpdesk queue (`helpdeskQueue`), Launch waves (`adminWaves`) |
+| `install` | everyone, when the app is **not** already running from the home screen | Add to your home screen (no route: the card shows steps) |
 
 M2g.0 records the route ids M2e and M2f actually shipped, and replaces the "(the M2e/M2f … route)" entries above with them. **Card text** (fragment `tours`, en and bg, real Bulgarian; the owner's draft wording, to be polished by the i18n lens):
 
@@ -490,10 +496,14 @@ M2g.0 records the route ids M2e and M2f actually shipped, and replaces the "(the
 | Admin console | Roles, chapters, translations and the audit log. | Роли, обители, преводи и одит. |
 | Helpdesk queue | Answer members' tickets. | Отговаряй на заявките. |
 | Launch waves | Send the sign-in links wave by wave. | Изпращай връзките за вход на вълни. |
+| Add to home screen (iPhone, iPad) | Open My DeMolay in Safari, tap Share, then "Add to Home Screen", then "Add". | Отвори My DeMolay в Safari, натисни „Сподели“, после „Добави към началния екран“ и „Добави“. |
+| Add to home screen (Android) | In Chrome, open the menu (⋮) and tap "Install app" or "Add to home screen". | В Chrome отвори менюто (⋮) и натисни „Инсталирай приложението“ или „Добави към началния екран“. |
+| Add to home screen (computer) | In Chrome or Edge, click the install icon in the address bar. | В Chrome или Edge натисни иконата за инсталиране в адресната лента. |
 
 **Behaviour:**
 - **When:** the app shell opens `TourDialog` once per session when the person is signed in, has finished `/welcome` and the questionnaire (the `OnboardingGate` lets them through), and at least one applicable set is not in `tours_seen_mine()`. Never over `/login`, `/signup`, `/invite/:token`, the M2d claim page, `/welcome` or `/onboarding`.
 - **Which cards:** the sets that apply and are unseen. The member-type set comes first, then one set per role in the table's order. Duplicate cards are removed (same target route), and a card whose route the person may not open (`routeAccess`) is dropped. **At most 7 cards:** when there are more, each role set keeps its first card. A role given later (a new Treasurer) makes only that set unseen, so the person sees only its cards at the next sign-in.
+- **Add to home screen (owner, 2026-12-22):** the `install` set is **one extra card at the end, not counted in the 7**. It shows only the steps for the person's device (iPhone and iPad, Android, or computer, chosen from the user agent), with a short picture of the button to tap. On Android and desktop Chrome, when the browser offers it (`beforeinstallprompt`), an "Install now" button does it in one tap. It is never shown when the app already runs from the home screen (`display-mode: standalone`, or `navigator.standalone` on iOS). It can be reopened from the More page ("Add to home screen").
 - **The dialog** (`ResponsiveDialog`): a progress line ("2 / 5"), the title, one sentence, an "Open" button (marks the shown sets seen, closes, navigates), Back and Next, Done on the last card, and "Skip" (marks the shown sets seen). Closing with Escape marks nothing, so the tour comes back at the next sign-in.
 - **Replay:** "Show the tour again" on the Profile page and the More page calls `tours_reset_mine()` and opens the dialog at once.
 - **No device storage**, no cookie: the state lives only in `tours_seen` (as M2g Decision 1).
@@ -555,12 +565,12 @@ M2g.0 records the route ids M2e and M2f actually shipped, and replaces the "(the
 
 The owner answered Q1 (admins and sysadmins), Q2 (Free plan), Q4 (no switch-off), Q5 (system administrators approve national items), Q7 (strip video location), Q8 (categories), Q9 (parents upload into their own section), Q10 (no suppression) and Q11 (DB-IP) of the first draft on 2026-12-22; they are Decisions 2, 4, 5, 7, 9, 10, 11, 14, 17, 18 and Decision 3. The numbers below are kept so the references in this file stay valid.
 
-- **Q3.** For the lawyer: (a) is "legitimate interest" the right basis for the usage records, and does the one consent box need to mention them; (b) is there any consent need under the Electronic Communications Act art. 4а, given that nothing is stored on or read from the device beyond the session; (c) **full IP addresses are stored for every member, minors included, with no truncation and no small-group suppression (the owner's decision)**: is that acceptable, and how long may the full address be kept; (d) the 12-month retention. **Default:** as built (full IPs, 12 months); counsel's answer may change the privacy notice text, the stored-IP rule (`ip_truncated` is there for that) and the retention.
-- **Q6.** What goes on the "Contact DeMolay abroad" page: a directory of chapters and contacts, a message form, or links? **Default:** nothing but the placeholder until you decide.
+- **Q3.** **Answered (owner, 2026-12-22):** the default as built, pending counsel. For the lawyer: (a) is "legitimate interest" the right basis for the usage records, and does the one consent box need to mention them; (b) is there any consent need under the Electronic Communications Act art. 4а, given that nothing is stored on or read from the device beyond the session; (c) **full IP addresses are stored for every member, minors included, with no truncation and no small-group suppression (the owner's decision)**: is that acceptable, and how long may the full address be kept; (d) the 12-month retention. **Default:** as built (full IPs, 12 months); counsel's answer may change the privacy notice text, the stored-IP rule (`ip_truncated` is there for that) and the retention.
+- **Q6.** What goes on the "Contact DeMolay abroad" page? **Answered (owner, 2026-12-22):** the map and list of jurisdictions as on demolay.bg, with links to their sites, and a contact button for the DeMolay Europe coordinator (M2g.6).
 - **Q12.** Is it acceptable that a video whose location cannot be removed and verified **without transcoding** (an exotic container, a location in a timed-metadata track such as `gpmd`) is refused with a request to re-export as plain MP4? **Default:** yes; the spec never stores an unverified video and never transcodes (Decision 14, spike S5).
-- **Q13.** May every signed-in member read the parents' library files (not only the parents' feed)? **Default:** yes, as the owner said everyone reads the parents section.
-- **Q14.** Is the parent's display name shown on a feed post? **Default:** yes, display name only; the form warns against naming a child.
-- **Q15.** Replies, comments or reactions on parents' posts? **Default:** none; a parent who wants to answer posts a new item or writes to the author's chapter leaders.
+- **Q13.** May every signed-in member read the parents' library files (not only the parents' feed)? **Answered (owner, 2026-12-22):** yes. **Default:** yes, as the owner said everyone reads the parents section.
+- **Q14.** Is the parent's display name shown on a feed post? **Answered (owner, 2026-12-22):** yes. **Default:** yes, display name only; the form warns against naming a child.
+- **Q15.** Replies, comments or reactions on parents' posts? **Answered (owner, 2026-12-22):** **yes.** They come with the comments feature of the next milestone (comments on feed posts and parents' posts), not in M2g; until then M2g.9 has no replies.
 - **Q16.** Role tips: cards in a dialog, or highlights that point at the real menu items? **Answered (owner, 2026-12-22): cards.**
 - **Q17.** Do seniors and advisors see the same `member` cards as active members, without the dues card? **Answered (owner, 2026-12-22): yes.**
 - **Q18.** Is 7 cards the right cap for a person with many roles? **Answered (owner, 2026-12-22): yes, 7, keeping each role's first card.**
@@ -574,7 +584,7 @@ The owner answered Q1 (admins and sysadmins), Q2 (Free plan), Q4 (no switch-off)
 - **Video transcoding, thumbnails, streaming, captions, virus scanning** (a follow-up with the plan decision). Removing the location **without** transcoding is in scope.
 - **Metadata removal from documents** (PDF, Office) and from SVG; **removal of location from videos that would need transcoding** (refused instead, Q12).
 - **HEIC and animated image support.**
-- **The content of "Contact DeMolay abroad".**
+- **A directory of people abroad, a message form, or any stored data about other jurisdictions** (the page is static links and one contact button).
 - **Replies, comments, reactions or chat on the parents' feed** (Q15), and reusing the News `posts` table for it.
 - Any permission, role or route beyond those listed in the shared commit; any new dependency; any change to `docs/ROLES-AND-PERMISSIONS.md` (deviations are recorded in DECISIONS.md).
 

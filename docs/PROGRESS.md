@@ -17,7 +17,7 @@ Where this file lives:
 
 Working rules (agreed 2026-11-30):
 - **One PR per milestone.** Nobody pushes to `main`, and the product owner approves every merge.
-- **Every subagent and workflow agent runs on Sonnet 5.5** (`model: 'sonnet'`).
+- **Every subagent and workflow agent runs on Sonnet 5.6** (owner, 2026-12-22; 5.5 before).
 - Decisions go in [DECISIONS.md](DECISIONS.md) (append only). Each milestone's spec goes in `docs/milestones/M#.md`.
 
 ---
@@ -26,11 +26,11 @@ Working rules (agreed 2026-11-30):
 
 | | |
 |---|---|
-| Last updated | 2026-12-22 (**M4a build finished**; three skipped merges repaired by the orchestrator; final checks running) |
-| Current milestones | **M4a** Supabase repositories: **M4a.0 done** (`6ce0d60` shared edits, `6c627a0` spike results and decisions), **build running**. **M4b** follows after M4a merges. **M2c merged** 2026-12-15 (#47, `31c2a03`) |
-| Branches | `milestone/M4a-supabase-repositories` (worktree `.claude/worktrees/milestone-M4a`, from `main` `e433d43`, pushed; no PR yet). The workflow adds `m4a/<slug>` item branches. The tracker is on `docs/progress-tracker` in the main checkout |
+| Last updated | 2026-12-22 (**M4a reviewed and fixed**, pushed as `f59b474`; Vercel and Supabase reconnected to the organisation) |
+| Current milestones | **M4a** Supabase repositories: built, merged with `main`, reviewed (18 confirmed findings, all fixed); [#57](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/57) is open but **not ready to merge** until the orchestrator checklist is done. **M4b** follows. The specs of **M2d to M2g** are on `main` (#55) |
+| Branches | `milestone/M4a-supabase-repositories` (worktree `.claude/worktrees/milestone-M4a`, `f59b474`, pushed). `feature/agents-sonnet-5-6` (#59). The tracker is on `docs/progress-tracker` in the main checkout (#58) |
 | Launch target | **Phase 1 (M6) in February 2027** (owner, 2026-12-13); 50 to 150 users in year one. M4a, M4b, M5 and M6 remain; the owed external items below are the main schedule risk |
-| In flight | M4a after the build: final checks on the repaired branch, then a proper review of the whole M4a diff (the workflow's review compared against a stale local `main` and missed three items), then the orchestrator checklist and the M4a PR. The 24 open owner questions keep their defaults unless the owner says otherwise |
+| In flight | M4a orchestrator checklist: the keyboard pass, the viewport sweep and the manual pass on a stack-backed preview, README and `.env.example`, the M4b hand-over, then a real description for #57 |
 | Next | (1) The M4a build, then the orchestrator checklist (full checks, stack block, keyboard and viewport passes, manual pass) and the M4a PR. (2) M4b after M4a merges; staging needs the owner's Supabase staging project (Free, Frankfurt) and Vercel project. (4) Owed before testers and launch: Resend account and DNS (early January recommended), an SMS provider and DPA, privacy texts, the DI export, named sysadmins, the production plans |
 
 ## Architecture (decided 2026-11-30)
@@ -74,7 +74,7 @@ Working rules (agreed 2026-11-30):
 - [x] M1.0 Workspace move: the app is in `apps/member`, the root `package.json` has npm workspaces, versions are unchanged, 784/784 unit and 12/12 e2e pass
 - [x] M1.6 Agent setup:
   - `CLAUDE.md`
-  - `.claude/settings.json` (subagent model Sonnet 5.5, worktrees from HEAD)
+  - `.claude/settings.json` (subagent model Sonnet 5.5, since 2026-12-22 Sonnet 5.6, worktrees from HEAD)
   - `.claude/agents/*` (Sonnet)
   - `.claude/workflows/build-milestone.js`
   - `E2E_PORT` for parallel e2e runs
@@ -84,7 +84,7 @@ Working rules (agreed 2026-11-30):
 - [x] M1.3 `bundle`: demo mode defaults to `DEV` (off in production builds), build-time env validation, mock/seed/credentials out of `api` builds, `npm run check:bundle`
 - [x] M1.4 `monitoring`: Sentry (EU only) loaded only with a DSN, PII scrubbing of events, breadcrumbs and spans, React root error hooks
 - [x] Review and fix (workflow `wf_5919c521-252`, plus one orchestrator fix); PROGRESS.md updated; M1 PR opened
-- [x] Protect `main`: ruleset 28409370 (PR, 1 approval + code owner, owner may bypass only through a PR, no force push or deletion). The bypass was lost in the move to `DeMolayBG` on 2026-12-22 (see the session log)
+- [x] Protect `main`: ruleset 28409370 (PR, 1 approval + code owner, owner may bypass only through a PR, no force push or deletion). The bypass was lost in the move to `DeMolayBG` on 2026-12-22 and restored the same day
 - [x] Add the required checks `quality`, `e2e`, `bundle` to ruleset 28409370. **Done 2026-12-12** after the repo became public (GitHub Actions app 15368; branches need not be up to date with `main`).
 - [x] Add `db` to the required checks. **Done 2026-12-13** after its first green run on `main` (run 49113082028). `db.yml` runs on every pull request, with no path filter, so no PR can wait on a check that never starts.
 
@@ -173,6 +173,23 @@ Working rules (agreed 2026-11-30):
 ---
 
 ## Session log
+
+### 2026-12-22 (night): M4a reviewed and fixed; Vercel and Supabase reconnected
+
+- **Merged by the owner:** [#55](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/55) (`04e7d37`, the M2d to M2g specs), after the wording about the product owner was corrected on the branch. Issue #54 closed by the owner. The ruleset's admin bypass (only through a PR) is restored.
+- **Vercel and Supabase reconnected** on the owner's request. Both GitHub Apps are installed on `DeMolayBG` for this repository only.
+  - Vercel project `zappy3/my-demolay-bulgaria` relinked by itself; the Ignored Build Step is still "Don't build anything".
+  - Supabase staging `vxsecjnmlfxlwfnjycqo` is linked with **"Deploy to production" off** (checked after a reload; the form turns it on by default when a repository is picked).
+  - **Open for M4b:** the owner's Vercel team is on Hobby. Vercel's Limits page says Hobby cannot connect to a repository of an organisation, its Git page excludes only private ones; the link was accepted for our public repository, but no build has run yet. The Git page also says that on Hobby the author of a deployed commit must be the owner of the team, so commits by `gio-atp` would not deploy. Try one build at the start of M4b.
+- **Agents on Sonnet 5.6** (owner): [#59](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/59), CI green, waiting for the owner. The same change is on the M4a branch.
+- **M4a merged with `main`** (`20eb308`) and checked: unit 2369, pgTAP 3189 (66 files), integration 167, stack e2e 107 passed and 1 skipped, mock e2e 290 passed and 8 skipped, all static checks. The 8 stack failures of the morning came from two suites building into the same `dist` folder.
+- **Review of the whole M4a diff** (`wf_4363a096-cac`, 18 agents on Sonnet 5.6): 18 confirmed findings (1 high, 12 medium, 5 low), 1 unsure, 1 refuted. No finding in the SQL. **All fixed** in `f59b474`, the unsure one and the build folder included. Two worth knowing:
+  - Opening a parent fetched each child's full record: private data of minors reached the browser of staff and a false "private data viewed" audit row was written. Only names are read now.
+  - The invitee story in the stack suite was an empty placeholder. It is a real test now: invite, sign up, approval, first event and first post.
+- One more bug found on the way: a failed reload of a post dropped the typed text. Fixed with a test.
+- **Checks on the fixes:** typecheck, lint, format, bundle; unit and mock e2e (290 passed, 8 skipped); integration 168; stack e2e 108. Two of the new stack tests failed on their first run because of the tests themselves (they read tables that are closed even to the service key); corrected and re-run alone. The full suites run again in CI on `f59b474`. The DB block was not repeated: no SQL changed.
+- DECISIONS.md: six entries dated 2026-12-22 (M4a, after the review), one of them a correction: a language change **is** audited, with the field name only.
+- **Next:** the rest of the orchestrator checklist, then #57 is ready for the owner.
 
 ### 2026-12-22 (evening): repository moved to the `DeMolayBG` organisation
 

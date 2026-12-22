@@ -26,18 +26,6 @@ const BY_DESIGN = [
   'members.markMessageRead',
 ];
 
-/** Adapters whose items (M4a.10 admin, M4a.11 accounts, M4a.12 helpdesk) were still stubs when this sweep was written. */
-const PENDING_STUBS = new Set([
-  'helpdeskRepository.ts',
-  'invitationRepository.ts',
-  'onboardingRepository.ts',
-  'roleRepository.ts',
-  'signupRepository.ts',
-  'syncRepository.ts',
-  'translationRepository.ts',
-  'verificationRepository.ts',
-]);
-
 const sources = readdirSync(REPOSITORIES)
   .filter((name) => /Repository\.ts$/.test(name))
   .map((name) => ({ name, text: readFileSync(path.join(REPOSITORIES, name), 'utf8') }));
@@ -62,8 +50,7 @@ describe('adapter implementation sweep', () => {
   it('leaves no NotImplementedError stub behind', () => {
     const stubs = sources
       .filter(({ text }) => /new NotImplementedError\(/.test(text))
-      .map(({ name }) => name)
-      .filter((name) => !PENDING_STUBS.has(name));
+      .map(({ name }) => name);
     expect(stubs).toEqual([]);
   });
 

@@ -29,6 +29,16 @@ const NOT_USED: Record<string, string> = {
   signup_finalize: 'service-only; the signup function calls it (M4b)',
   check_assign_role:
     'the role dialog shows the rule through the policy (checkAssignRole, display only); assign_role re-checks on the server',
+  chapter_people_list: 'adapter lands in M2d.9 (stage 3)',
+  claim_mine: 'adapter lands in M2d.9 (stage 3)',
+  enrichment_list: 'adapter lands in M2d.9 (stage 3)',
+  enrichment_mine: 'adapter lands in M2d.9 (stage 3)',
+  enrichment_skip: 'adapter lands in M2d.9 (stage 3)',
+  minor_review_list: 'adapter lands in M2d.9 (stage 3)',
+  people_list: 'adapter lands in M2d.9 (stage 3)',
+  wave_close: 'adapter lands in M2d.9 (stage 3)',
+  wave_preview: 'adapter lands in M2d.9 (stage 3)',
+  waves_list: 'adapter lands in M2d.9 (stage 3)',
 };
 
 function sourceFiles(dir: string): string[] {

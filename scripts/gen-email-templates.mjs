@@ -11,7 +11,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import * as prettier from 'prettier';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-export const FRAGMENTS = ['dbCore', 'messages', 'comms', 'admin', 'helpdeskDb'];
+export const FRAGMENTS = ['dbCore', 'messages', 'comms', 'admin', 'helpdeskDb', 'peopleDb'];
 export const LANGUAGES = ['en', 'bg'];
 export const FRAGMENTS_DIR = path.join(ROOT, 'apps/member/src/i18n/fragments');
 export const TEMPLATES_DIR = path.join(ROOT, 'supabase/functions/_shared/templates');

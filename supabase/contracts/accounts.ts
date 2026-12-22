@@ -29,6 +29,12 @@ export const invitationPreviewSchema = z.strictObject({
   inviterName: localized,
   expiresAt: iso,
   emailHint: z.string(),
+  // added by M2d.1 (claim invitations); optional so older mocks still parse
+  kind: z.enum(['staff', 'claim', 'minor_claim']).optional(),
+  needsBirthDate: z.boolean().optional(),
+  isMinor: z.boolean().optional(),
+  underParentConsentAge: z.boolean().optional(),
+  requiresParentEmail: z.boolean().optional(),
 });
 
 export const invitationViewSchema = z.strictObject({

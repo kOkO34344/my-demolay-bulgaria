@@ -207,6 +207,8 @@ function fromStorageError(
   entity: ErrorEntity | undefined,
   options: ErrorOptions,
 ): AppError | null {
+  // storage-js wraps a failed fetch (no answer from the server) in this class, without a status.
+  if (error.name === 'StorageUnknownError') return new NetworkError();
   const status = typeof error.status === 'number' ? error.status : Number(error.statusCode);
   const message = str(error.message);
   if (status === 413 || /payload too large|entity too large/i.test(message)) {

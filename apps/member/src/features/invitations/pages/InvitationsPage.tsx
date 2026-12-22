@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { CopyIcon, MailPlusIcon, RefreshCwIcon, SendIcon } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -267,6 +267,7 @@ function InvitationCard({ invitation }: { invitation: InvitationView }) {
   const revoke = useRevokeInvitation();
   const resend = useResendInvitation();
   const [renewed, setRenewed] = useState<InvitationView | null>(null);
+  const resendRef = useRef<HTMLButtonElement>(null);
   const name = `${invitation.firstName} ${invitation.lastName}`;
   return (
     <article className="flex flex-col gap-3 rounded-lg border bg-card p-4 shadow-xs sm:p-5">
@@ -298,6 +299,7 @@ function InvitationCard({ invitation }: { invitation: InvitationView }) {
           <ConfirmDialog
             trigger={
               <Button
+                ref={resendRef}
                 variant="outline"
                 size="sm"
                 aria-label={t('invitations.resend.for', { name })}
@@ -331,6 +333,7 @@ function InvitationCard({ invitation }: { invitation: InvitationView }) {
       ) : null}
       <ResponsiveDialog
         open={renewed !== null}
+        openerRef={resendRef}
         onOpenChange={(open) => (open ? undefined : setRenewed(null))}
         title={t('invitations.created.resentTitle')}
         description={t('invitations.created.resentDescription', { name })}

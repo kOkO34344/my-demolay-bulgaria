@@ -20,7 +20,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { Spinner } from '@/components/ui/spinner';
-import { errorMessageKey, isForbidden, isRateLimited } from '@/data/errors';
+import { errorMessageKey, isForbidden, isRateLimited, UnauthorizedError } from '@/data/errors';
 import { useLocalized } from '@/i18n/public';
 import { paths } from '@/lib/routes';
 
@@ -56,8 +56,8 @@ type LoginFailure =
 
 /**
  * Sign-in (spec §1 + demo authentication). Production-like by default: username, password with
- * show/hide, "Remember me" (visual only — sessions always end with the browser session), forgot
- * password, loading state, generic invalid-credentials alert and a lockout countdown after repeated
+ * show/hide, "Remember me" (keeps the session after the browser closes; visual only on the mock
+ * backend), forgot password, loading state, generic invalid-credentials alert and a lockout countdown after repeated
  * failures. "Demo access" (closed by default) fills in one of the five fictional accounts.
  * On success the public-route guard redirects to the validated `?redirect=` target or Home.
  */
@@ -106,9 +106,12 @@ export default function LoginPage() {
       } else {
         const { key, params } = errorMessageKey(error);
         const pending = isForbidden(error) && error.reason === 'account_pending';
+        // Database builds sign in by email, so the refusal must not speak of a username.
+        const wrongEmailOrPassword =
+          isEmail && error instanceof UnauthorizedError && error.reason === 'invalid_credentials';
         setFailure({
           kind: 'message',
-          key,
+          key: wrongEmailOrPassword ? 'authSupabase.errors.invalidCredentials' : key,
           params,
           ...(pending ? { extraKey: 'authSupabase.login.awaitingApproval' } : {}),
         });
@@ -130,6 +133,12 @@ export default function LoginPage() {
   const isSubmitting = form.formState.isSubmitting;
   const redirect = searchParams.get('redirect');
   const sessionEnded = searchParams.get('reason') === 'session_ended';
+  const sessionEndedRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // The page opens by itself here, and a live region that arrives with its text is often not
+    // announced: moving focus to the notice makes a screen reader say why (WCAG 4.1.3).
+    if (sessionEnded) sessionEndedRef.current?.focus();
+  }, [sessionEnded]);
 
   return (
     <AuthLayout>
@@ -149,7 +158,7 @@ export default function LoginPage() {
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="flex flex-col gap-5">
           {sessionEnded ? (
-            <Alert role="status">
+            <Alert ref={sessionEndedRef} role="status" tabIndex={-1} className="focus-ring">
               <InfoIcon aria-hidden="true" />
               <AlertTitle>{t('authSupabase.login.sessionEndedTitle')}</AlertTitle>
               <AlertDescription>{t('authSupabase.login.sessionEnded')}</AlertDescription>

@@ -3,13 +3,16 @@ node_modules
 
 # Build output
 dist
+dist-db-*
 dev-dist
 *.tsbuildinfo
 
 # Tests
 coverage
 playwright-report
+playwright-report-db
 test-results
+test-results-db
 blob-report
 playwright/.cache
 

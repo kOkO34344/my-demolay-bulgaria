@@ -10,22 +10,26 @@ import path from 'node:path';
  *   npm run test:e2e:db -- --workers=2
  * The preview serves a production build on port 5000 + slot with VITE_DATA_SOURCE=supabase. Only the URL and the
  * anon (publishable) key reach the build; the service key stays in Node (setup and teardown helpers).
+ * The build and the results have their own folders, so this suite and the mock suite can run at the same
+ * time in one checkout (a second build in `dist` would replace the files under the running preview).
  */
 const slot = slotFrom();
 const stack = toStackEnv(parseEnvFile(readFileSync(path.join(slotDir(slot), 'stack.env'), 'utf8')));
 const PORT = 5000 + slot;
 const BASE_URL = `http://localhost:${PORT}`;
 const CHANNEL = process.env.PLAYWRIGHT_CHANNEL;
+const OUT_DIR = `dist-db-${slot}`;
 
 export default defineConfig({
   testDir: './e2e-db',
+  outputDir: './test-results-db',
   fullyParallel: false,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   workers: 2,
   reporter: process.env.CI
-    ? [['github'], ['html', { open: 'never' }]]
-    : [['list'], ['html', { open: 'never' }]],
+    ? [['github'], ['html', { open: 'never', outputFolder: 'playwright-report-db' }]]
+    : [['list'], ['html', { open: 'never', outputFolder: 'playwright-report-db' }]],
   timeout: 45_000,
   expect: { timeout: 7_000 },
   use: {
@@ -58,7 +62,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `npm run build && npm run preview -- --port ${PORT} --strictPort`,
+    command: `npm run build -- --outDir ${OUT_DIR} && npm run preview -- --outDir ${OUT_DIR} --port ${PORT} --strictPort`,
     url: BASE_URL,
     reuseExistingServer: false,
     timeout: 240_000,

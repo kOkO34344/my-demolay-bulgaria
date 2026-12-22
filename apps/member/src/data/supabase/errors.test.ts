@@ -6,6 +6,7 @@ import {
   FunctionsFetchError,
   FunctionsRelayError,
   StorageApiError,
+  createClient,
 } from '@supabase/supabase-js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -337,6 +338,17 @@ describe('storage and function errors', () => {
     expect((mapped as ValidationError).fieldErrors.file).toBe(
       'common.errors.fileTooLarge|{"max":10}',
     );
+  });
+
+  it('reports a storage call without an answer as a network failure', async () => {
+    // The real client makes the error here: storage-js does not export its class through supabase-js.
+    const client = createClient('https://example.test', 'publishable-key', {
+      auth: { persistSession: false, autoRefreshToken: false },
+      global: { fetch: () => Promise.reject(new TypeError('Failed to fetch')) },
+    });
+    const { error } = await client.storage.from('resources').upload('a/b.pdf', new Blob(['x']));
+    expect(error?.name).toBe('StorageUnknownError');
+    expect(toSupabaseError(error)).toBeInstanceOf(NetworkError);
   });
 
   it('leaves an unclassified storage error to UnknownError', () => {

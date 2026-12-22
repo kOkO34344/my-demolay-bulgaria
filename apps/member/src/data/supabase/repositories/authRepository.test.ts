@@ -43,6 +43,9 @@ function setup(options: Parameters<typeof createFakeSupabase>[0] = {}) {
   auth.verifyOtp = vi.fn(() =>
     Promise.resolve({ data: { session: null, user: null }, error: null }),
   );
+  auth.setSession = vi.fn((tokens: object) =>
+    Promise.resolve({ data: { session: { ...authSessionFixture(), ...tokens } }, error: null }),
+  );
   return { fake, auth, repo: createSupabaseAuthRepository(fake.deps) };
 }
 
@@ -210,16 +213,55 @@ describe('resetPassword', () => {
     expect((error as ForbiddenError).reason).toBe('account_pending');
   });
 
-  it('still ends the recovery session when the new password is refused', async () => {
+  const recoverySession = authSessionFixture(USER_ID, {
+    access_token: 'recovery-access',
+    refresh_token: 'recovery-refresh',
+  });
+  const weak = { data: {}, error: new AuthApiError('weak', 422, 'weak_password') };
+
+  it('keeps a used code good for another try when only the new password is refused', async () => {
     const { fake, auth, repo } = setup();
-    auth.updateUser!.mockResolvedValueOnce({
-      data: {},
-      error: new AuthApiError('weak', 422, 'weak_password'),
-    });
+    const clear = vi.spyOn(fake.deps.storage, 'clear');
+    auth.verifyOtp!.mockResolvedValueOnce({ data: { session: recoverySession }, error: null });
+    auth.updateUser!.mockResolvedValueOnce(weak);
     await expect(repo.resetPassword(input)).rejects.toMatchObject({
       fieldErrors: { newPassword: 'validation.passwordTooWeak' },
     });
+    // Nothing of the recovery session stays in storage: a reload never signs anybody in.
+    expect(clear).toHaveBeenCalled();
+
+    await repo.resetPassword({ ...input, newPassword: 'Better!Pass2026' });
+    expect(auth.verifyOtp).toHaveBeenCalledTimes(1);
+    expect(auth.setSession).toHaveBeenCalledWith({
+      access_token: 'recovery-access',
+      refresh_token: 'recovery-refresh',
+    });
+    expect(auth.updateUser).toHaveBeenLastCalledWith({ password: 'Better!Pass2026' });
+    expect(authCalls(fake)).toEqual(['signOut']);
+  });
+
+  it('verifies again for another code or another address', async () => {
+    const { auth, repo } = setup();
+    auth.verifyOtp!.mockResolvedValue({ data: { session: recoverySession }, error: null });
+    auth.updateUser!.mockResolvedValueOnce(weak).mockResolvedValueOnce(weak);
+    await repo.resetPassword(input).catch(() => undefined);
+    await repo.resetPassword({ ...input, code: '654321' }).catch(() => undefined);
+    await repo.resetPassword({ ...input, code: '654321', identifier: 'other@example.org' });
+    expect(auth.verifyOtp).toHaveBeenCalledTimes(3);
+    expect(auth.setSession).not.toHaveBeenCalled();
+  });
+
+  it('ends the recovery session when the refusal is not about the password', async () => {
+    const { fake, auth, repo } = setup();
+    auth.verifyOtp!.mockResolvedValue({ data: { session: recoverySession }, error: null });
+    auth.updateUser!.mockResolvedValueOnce({
+      data: {},
+      error: new AuthApiError('account_suspended', 403, 'unknown'),
+    });
+    await expect(repo.resetPassword(input)).rejects.toBeInstanceOf(ForbiddenError);
     expect(authCalls(fake)).toContain('signOut');
+    await repo.resetPassword(input);
+    expect(auth.verifyOtp).toHaveBeenCalledTimes(2);
   });
 });
 
@@ -310,5 +352,19 @@ describe('login refusals', () => {
       .catch((e: unknown) => e);
     expect(error).toBeInstanceOf(RateLimitedError);
     expect((error as RateLimitedError).retryAfterSeconds).toBe(42);
+  });
+});
+
+describe('getSession of a locked account', () => {
+  it('ends the stored session and says why', async () => {
+    const { fake, repo } = setup({
+      rpc: { my_subject: subjectFixture({ accountStatus: 'suspended' }), get_me: meFixture() },
+    });
+    const events: SessionEvent[] = [];
+    const stop = repo.onSessionEvent!((event) => events.push(event));
+    await expect(repo.getSession()).resolves.toBeNull();
+    stop();
+    expect(authCalls(fake)).toContain('signOut');
+    expect(events).toContainEqual({ type: 'account_inactive' });
   });
 });

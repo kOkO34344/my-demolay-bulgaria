@@ -1,7 +1,7 @@
 import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
 
 import { ForbiddenError, isClientError, UnauthorizedError } from '@/data/errors';
-import { endSessionUnexpectedly } from '@/data/hooks/auth';
+import { endRefusedSession } from '@/data/hooks/auth';
 
 /**
  * Query defaults:
@@ -9,7 +9,7 @@ import { endSessionUnexpectedly } from '@/data/hooks/auth';
  *    are never retried; other failures retry up to 2 times.
  *  - 30 s stale time; no refetch on window focus (keeps live demos stable).
  *  - A query that fails because the session is gone (`account_inactive`, `session_expired`) ends
- *    the session, as the session events do.
+ *    the session and removes its stored tokens, so a reload does not bring it back.
  */
 export function createQueryClient(): QueryClient {
   const endIfSessionGone = (error: unknown) => {
@@ -17,7 +17,7 @@ export function createQueryClient(): QueryClient {
       (error instanceof ForbiddenError && error.reason === 'account_inactive') ||
       (error instanceof UnauthorizedError && error.reason === 'session_expired')
     ) {
-      endSessionUnexpectedly(client);
+      endRefusedSession(client);
     }
   };
   const client: QueryClient = new QueryClient({

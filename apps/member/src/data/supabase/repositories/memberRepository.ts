@@ -16,12 +16,14 @@ import type {
   MemberSummary,
   Paginated,
   PendingPhoneChange,
+  PersonRef,
   PhoneChangeTicket,
 } from '@/domain';
 import { clock } from '@/lib/clock';
 
 import { isUuid } from '../dto';
 import { toSupabaseError } from '../errors';
+import { readNames } from '../people';
 import { callRpc, type SupabaseDeps } from '../rpc';
 import { loadCurrentMember } from '../session';
 import { dataUrlToBlob, removeObjects, uploadObject } from '../storage';
@@ -29,8 +31,6 @@ import { dataUrlToBlob, removeObjects, uploadObject } from '../storage';
 /** The code lives 30 minutes on the hosted project (M4b sets it; the local GoTrue accepts longer). */
 const PHONE_CODE_TTL_SECONDS = 1800;
 const DEFAULT_PAGE_SIZE = 25;
-/** The names shown for a parent's children; a staff reader may see only some of them. */
-const MAX_LINKED_LOOKUPS = 10;
 
 const EXTENSIONS: Readonly<Record<string, string>> = {
   'image/jpeg': 'jpg',
@@ -160,16 +160,14 @@ export function createSupabaseMemberRepository(deps: SupabaseDeps): MemberReposi
     } as unknown as MemberDetail;
   }
 
-  /** The names of a parent's children, for the ones this reader may see. */
+  /** The names of a parent's children, for the ones this reader may see (names only, no detail). */
   async function linkedNames(ids: string[]): Promise<MemberDetail['linkedMembers']> {
-    const found = await Promise.allSettled(
-      ids.slice(0, MAX_LINKED_LOOKUPS).map(async (id) => {
-        const dto = await callRpc(deps, 'get_member', { p_user_id: id });
-        const { displayName } = dto as { displayName: { en: string; bg: string } };
-        return { id, displayName, avatarUrl: null };
-      }),
-    );
-    return found.flatMap((result) => (result.status === 'fulfilled' ? [result.value] : []));
+    // The names are an extra on the page: failing to read them never blocks the member.
+    const names = await readNames(deps, ids).catch(() => new Map<string, PersonRef>());
+    return ids.flatMap((id) => {
+      const person = names.get(id);
+      return person ? [{ ...person, avatarUrl: null }] : [];
+    });
   }
 
   return {

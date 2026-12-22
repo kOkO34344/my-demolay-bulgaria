@@ -33,8 +33,17 @@ export interface PostRepository {
   /** GET /api/v1/posts/{post_id}/related — visible related announcements. */
   getRelated(postId: ID): Promise<AnnouncementView[]>;
 
-  /** POST /api/v1/posts — creates a DRAFT. @throws ValidationError, ForbiddenError */
-  create(input: AnnouncementInput): Promise<AnnouncementView>;
+  /**
+   * POST /api/v1/posts — creates a DRAFT. @throws ValidationError, ForbiddenError
+   *
+   * Where photos are written in a second step, `options.onDraft` gets the id of the stored draft
+   * before that step. If the step fails, the caller saves again with `update` on that id: calling
+   * `create` again would make a second draft.
+   */
+  create(
+    input: AnnouncementInput,
+    options?: { onDraft?: (postId: ID) => void },
+  ): Promise<AnnouncementView>;
 
   /**
    * PUT /api/v1/posts/{post_id} — @throws ValidationError, ForbiddenError, and ConflictError

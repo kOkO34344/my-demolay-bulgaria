@@ -369,6 +369,26 @@ describe('ResourcesPage managing', () => {
     expect(picker).not.toHaveAttribute('aria-invalid');
   });
 
+  it('keeps the earlier file when a second pick is refused, and sends that one', async () => {
+    const create = vi.spyOn(repositories.resources, 'create');
+    const { user } = renderResources('chapter_secretary');
+    await titles();
+    await user.click(screen.getByRole('button', { name: 'New resource' }));
+    const dialog = await screen.findByRole('dialog');
+    const [english, bulgarian] = within(dialog).getAllByRole('textbox', { name: /^Title/ });
+    await user.type(english!, 'Autumn rota');
+    await user.type(bulgarian!, 'Есенен график');
+    const picker = dialog.querySelector('input[type="file"]') as HTMLInputElement;
+    const good = new File(['hello'], 'autumn-rota.xlsx');
+    await user.upload(picker, good);
+    await user.upload(picker, new File(['x'], 'setup.exe'));
+    expect(await within(dialog).findByText(/This file type is not accepted/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/Selected file: autumn-rota\.xlsx/)).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Add resource' }));
+    expect(await screen.findByText('Resource added.')).toBeInTheDocument();
+    expect(create.mock.calls[0]?.[1]).toBe(good);
+  });
+
   it('edits a resource and clears its "Needs review" badge for the admin', async () => {
     const { user } = renderResources('sysadmin');
     await titles();

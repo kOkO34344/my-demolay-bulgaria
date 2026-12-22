@@ -230,6 +230,22 @@ describe('posts.create', () => {
     expect(JSON.stringify(update?.args)).not.toContain('data:');
   });
 
+  it('reports the stored draft before the photo step, so a failure there is saved again as an update', async () => {
+    const fake = createFakeSupabase({
+      rpc: { create_post: postFixture() },
+      storage: { upload: () => fail(new Error('Failed to fetch')) },
+    });
+    const drafts: string[] = [];
+    await expect(
+      createSupabasePostRepository(fake.deps).create(
+        { ...INPUT, photos: [newPhoto(uuid(31))] },
+        { onDraft: (id) => drafts.push(id) },
+      ),
+    ).rejects.toThrow();
+    expect(drafts).toEqual([POST_ID]);
+    expect(fake.rpcCalls('update_post')).toEqual([]);
+  });
+
   it('makes one call when there are no photos or attachments', async () => {
     const fake = createFakeSupabase({ rpc: { create_post: postFixture() } });
     await idempotent(() => createSupabasePostRepository(fake.deps).create(INPUT));

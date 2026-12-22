@@ -99,6 +99,10 @@ describe('mock verification repository', () => {
     signInAs('sysadmin');
     await verifications.decide({ userId: 'u-par4', decision: 'approve', reason: '' });
     expect(db.get('members', 'u-par4')?.linkedMemberIds).toEqual(['u-t03']);
+    // The same metadata key and type as `internal.approve_account` writes.
+    expect(auditEntries('account.approved', 'u-par4')[0]?.metadata).toMatchObject({
+      linkedChildIds: ['u-t03'],
+    });
     expect(db.get('users', 'u-par4')?.status).toBe('active');
   });
 

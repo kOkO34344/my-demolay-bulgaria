@@ -1,4 +1,4 @@
-import { useCallback, useRef } from 'react';
+import { useCallback, useRef, type RefObject } from 'react';
 
 /**
  * Returns focus to whatever had it when a dialog, sheet or drawer opened (WCAG 2.4.3).
@@ -14,8 +14,14 @@ import { useCallback, useRef } from 'react';
  * `fallback` is used when nothing but `<body>` has focus as the overlay opens: an overlay that
  * replaces another one (a loading dialog swapped for the loaded form) opens after its predecessor
  * took focus away with it, so the caller passes the opener it recorded itself.
+ *
+ * `opener` always wins while it is on the page: for an overlay opened from inside another one (a
+ * confirmation that leads to a result), where the element with focus disappears with the first.
  */
-export function useReturnFocus(fallback?: HTMLElement | null) {
+export function useReturnFocus(
+  fallback?: HTMLElement | null,
+  opener?: RefObject<HTMLElement | null>,
+) {
   const returnTo = useRef<HTMLElement | null>(null);
 
   // Radix fires the open event before it moves focus, so the opener still has it here.
@@ -25,14 +31,17 @@ export function useReturnFocus(fallback?: HTMLElement | null) {
       active instanceof HTMLElement && active !== document.body ? active : (fallback ?? null);
   }, [fallback]);
 
-  const onCloseAutoFocus = useCallback((event: Event) => {
-    const target = returnTo.current;
-    returnTo.current = null;
-    if (target?.isConnected) {
-      event.preventDefault();
-      target.focus();
-    }
-  }, []);
+  const onCloseAutoFocus = useCallback(
+    (event: Event) => {
+      const target = opener?.current?.isConnected ? opener.current : returnTo.current;
+      returnTo.current = null;
+      if (target?.isConnected) {
+        event.preventDefault();
+        target.focus();
+      }
+    },
+    [opener],
+  );
 
   return { onOpenAutoFocus, onCloseAutoFocus };
 }

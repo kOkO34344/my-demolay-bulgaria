@@ -23,7 +23,10 @@ export function useChapterCounts(chapterId: ID | null | undefined, enabled: bool
         memberCount: chapter.data.memberCount,
         activeMemberCount: chapter.data.memberCount,
         leaderCount: chapter.data.leaders.length,
-        upcomingEventCount: upcoming.data ? upcoming.data.length : null,
+        // The list keeps cancelled events; `chapter_summaries` counts published ones only.
+        upcomingEventCount: upcoming.data
+          ? upcoming.data.filter((event) => event.status === 'published').length
+          : null,
         publishedAnnouncementCount30d: null,
         pendingApprovalCount: null,
         lastActivityAt: null,

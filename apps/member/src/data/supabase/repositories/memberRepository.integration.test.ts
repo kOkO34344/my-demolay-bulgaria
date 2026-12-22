@@ -257,6 +257,20 @@ describe('members: roster, detail and directory', () => {
     expect((view as MemberDetail).account.username).toBeNull();
   });
 
+  it('u-admin opens a parent: the child is named, and only the parent counts as viewed', async () => {
+    const { repositories } = await signIn('u-admin');
+    const viewsOf = async (key: string) => {
+      const entries = await repositories.audit.forEntity('member', id(key));
+      return entries.filter((entry) => entry.action === 'member.private_viewed').length;
+    };
+    const before = { parent: await viewsOf('u-parent'), child: await viewsOf('u-member') };
+    const parent = await repositories.members.get(id('u-parent'));
+    expect(parent.linkedMembers.map((child) => child.id)).toEqual([id('u-member')]);
+    expect(parent.linkedMembers[0]?.displayName.bg).toBeTruthy();
+    expect(await viewsOf('u-parent')).toBe(before.parent + 1);
+    expect(await viewsOf('u-member')).toBe(before.child);
+  });
+
   it('u-parent has no chapter.read: the directory is masked as not found, never listed', async () => {
     const { repositories } = await signIn('u-parent');
     await expect(repositories.members.directory(CH1)).rejects.toBeInstanceOf(NotFoundError);

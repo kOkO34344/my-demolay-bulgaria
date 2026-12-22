@@ -16,7 +16,12 @@
       "codeSent": "We sent a 6-digit code to your email address."
     },
     "errors": {
-      "emailRequired": "Enter a valid email address."
+      "emailRequired": "Enter a valid email address.",
+      "invalidCredentials": "Incorrect email address or password."
+    },
+    "signup": {
+      "emailHint": "You will sign in with this email address.",
+      "accountDescription": "You will sign in with your email address. We confirm both your email and your phone."
     }
   }
 }

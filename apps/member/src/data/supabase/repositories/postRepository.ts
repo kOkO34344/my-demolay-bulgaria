@@ -316,7 +316,7 @@ export function createSupabasePostRepository(deps: SupabaseDeps): PostRepository
       return Promise.all(items.map(toView));
     },
 
-    async create(input) {
+    async create(input, options) {
       const base = currentRequestId();
       // The first call is audited and reads the ambient request id before any await.
       const created = await callRpc(
@@ -325,6 +325,7 @@ export function createSupabasePostRepository(deps: SupabaseDeps): PostRepository
         { p_input: payload({ ...input, attachments: [] }, []) },
         { audited: true, contract: announcementViewDbSchema },
       );
+      options?.onDraft?.(created.id);
       if (input.photos.length === 0 && input.attachments.length === 0) return toView(created);
       const second = base ? deriveRequestId(base, 'photos') : null;
       return writePhotos(created.id, input, created.updatedAt, second, []);

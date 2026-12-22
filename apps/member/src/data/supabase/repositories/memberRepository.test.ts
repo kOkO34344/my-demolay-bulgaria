@@ -397,23 +397,42 @@ describe('members.get', () => {
     const hidden = uuid(6);
     const fake = createFakeSupabase({
       rpc: {
-        get_member: (args: Record<string, unknown>) => {
-          if (args.p_user_id === OTHER)
-            return detailFixture({ memberType: 'parent', linkedMemberIds: [child, hidden] });
-          if (args.p_user_id === child)
-            return detailFixture({ userId: child, displayName: text('Child One', 'Дете едно') });
-          return fail({
-            code: 'PT404',
-            message: 'dbCore.errors.notFound',
-            details: null,
-            hint: null,
-          });
-        },
+        get_member: detailFixture({ memberType: 'parent', linkedMemberIds: [hidden, child] }),
+      },
+      tables: {
+        members: [
+          {
+            user_id: child,
+            display_name_en: 'Child One',
+            display_name_bg: 'Дете едно',
+            avatar_path: `${child}/avatar/a.jpg`,
+          },
+        ],
       },
     });
     const detail = await createSupabaseMemberRepository(fake.deps).get(OTHER);
-    expect(detail.linkedMemberIds).toEqual([child, hidden]);
-    expect(detail.linkedMembers.map((p) => p.id)).toEqual([child]);
+    expect(detail.linkedMemberIds).toEqual([hidden, child]);
+    expect(detail.linkedMembers).toEqual([
+      { id: child, displayName: text('Child One', 'Дете едно'), avatarUrl: null },
+    ]);
+    // Names only: `get_member` of a child would send private data and write an audit row.
+    expect(fake.rpcCalls('get_member')).toHaveLength(1);
+    const read = fake.calls.find((c) => c.kind === 'from' && c.table === 'members');
+    expect((read as { query: { columns: string } }).query.columns).toBe(
+      'user_id, display_name_en, display_name_bg, avatar_path',
+    );
+  });
+
+  it('still shows the parent when the names of the children cannot be read', async () => {
+    const fake = createFakeSupabase({
+      rpc: { get_member: detailFixture({ memberType: 'parent', linkedMemberIds: [uuid(5)] }) },
+      tables: {
+        members: () => fail({ code: '42501', message: 'denied', details: null, hint: null }),
+      },
+    });
+    const detail = await createSupabaseMemberRepository(fake.deps).get(OTHER);
+    expect(detail.linkedMemberIds).toEqual([uuid(5)]);
+    expect(detail.linkedMembers).toEqual([]);
   });
 });
 

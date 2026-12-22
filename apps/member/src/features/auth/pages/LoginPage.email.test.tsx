@@ -69,15 +69,29 @@ describe('LoginPage in a supabase build', () => {
     expect(await screen.findByText('Въведете валиден имейл адрес.')).toBeInTheDocument();
   });
 
-  it('shows the generic error for a wrong password or unknown email', async () => {
+  it.each([
+    ['en', 'Email address', 'Password', 'Sign in', 'Incorrect email address or password.'],
+    ['bg', 'Имейл адрес', 'Парола', 'Вход', 'Грешен имейл адрес или парола.'],
+  ] as const)('names the email in the generic refusal (%s)', async (lang, email, pw, go, text) => {
     vi.spyOn(repositories.auth, 'login').mockRejectedValue(
       new UnauthorizedError('invalid_credentials'),
+    );
+    const { user } = renderLogin({ lang });
+    await user.type(screen.getByLabelText(email), 'ghost@example.org');
+    await user.type(screen.getByLabelText(pw), 'pw');
+    await user.click(screen.getByRole('button', { name: go }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(text);
+  });
+
+  it('keeps another sign-in refusal in its own words', async () => {
+    vi.spyOn(repositories.auth, 'login').mockRejectedValue(
+      new UnauthorizedError('session_expired'),
     );
     const { user } = renderLogin();
     await user.type(screen.getByLabelText('Email address'), 'ghost@example.org');
     await user.type(screen.getByLabelText('Password'), 'pw');
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('Incorrect username or password.');
+    expect(await screen.findByRole('alert')).not.toHaveTextContent('Incorrect email address');
   });
 
   it('adds the awaiting-approval line for a pending account only', async () => {
@@ -112,7 +126,10 @@ describe('LoginPage in a supabase build', () => {
   it('tells a person whose session ended why they are here', () => {
     renderLogin({ route: '/login?reason=session_ended' });
     const title = screen.getByText('You were signed out');
-    expect(title.closest('[role="status"]')).toHaveTextContent('Your session has ended');
+    const notice = title.closest('[role="status"]');
+    expect(notice).toHaveTextContent('Your session has ended');
+    // Focus is on the notice, so a screen reader reads it on arrival.
+    expect(notice).toHaveFocus();
   });
 
   it('is accessible in both languages', async () => {

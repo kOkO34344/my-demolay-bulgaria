@@ -1,5 +1,5 @@
 import { XIcon } from 'lucide-react';
-import type { ReactNode } from 'react';
+import type { ReactNode, RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/button';
@@ -51,6 +51,8 @@ export interface ResponsiveDialogProps {
    * `useReturnFocus`): pass the opener when this dialog replaces another one, such as a loader.
    */
   returnFocusTo?: HTMLElement | null;
+  /** The control focus always returns to, when the dialog opens from inside another dialog. */
+  openerRef?: RefObject<HTMLElement | null>;
 }
 
 /**
@@ -69,10 +71,11 @@ export function ResponsiveDialog({
   size = 'md',
   className,
   returnFocusTo,
+  openerRef,
 }: ResponsiveDialogProps) {
   const { t } = useTranslation();
   const isDesktop = useIsDesktop();
-  const returnFocus = useReturnFocus(returnFocusTo);
+  const returnFocus = useReturnFocus(returnFocusTo, openerRef);
 
   if (isDesktop) {
     return (

@@ -11,6 +11,7 @@ import {
   SIGNUP_STEPS,
   signupStepSchemas,
   signupVerifySchema,
+  useLoginIdentifierKind,
   zodFieldErrors,
   type SignupFormValues,
   type SignupStep,
@@ -319,6 +320,8 @@ function AccountStep({
   invitation: InvitationPreview | null;
 }) {
   const { t } = useTranslation();
+  // Only the mock backend makes the email the username; the database gives out its own handle.
+  const byEmail = useLoginIdentifierKind() === 'email';
   const password = useWatch({ control: form.control, name: 'password' });
   return (
     <div className="flex flex-col gap-5">
@@ -333,7 +336,7 @@ function AccountStep({
           control={form.control}
           name="email"
           label={t('common.labels.email')}
-          description={t('signup.fields.emailHint')}
+          description={t(byEmail ? 'authSupabase.signup.emailHint' : 'signup.fields.emailHint')}
           required
           inputProps={{ type: 'email', autoComplete: 'email', spellCheck: false }}
         />
@@ -612,6 +615,7 @@ export function SignupFlow({
   const [ticket, setTicket] = useState<SignupTicket | null>(null);
   const [result, setResult] = useState<SignupResult | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
+  const byEmail = useLoginIdentifierKind() === 'email';
   const headingRef = useRef<HTMLHeadingElement>(null);
   const isFirstStage = useRef(true);
   const start = useStartSignup();
@@ -723,7 +727,13 @@ export function SignupFlow({
       <h2 ref={headingRef} tabIndex={-1} className="mb-1 text-xl outline-none">
         {t(`signup.stages.${stage}.title`)}
       </h2>
-      <p className="mb-6 text-muted-foreground">{t(`signup.stages.${stage}.description`)}</p>
+      <p className="mb-6 text-muted-foreground">
+        {t(
+          stage === 'account' && byEmail
+            ? 'authSupabase.signup.accountDescription'
+            : `signup.stages.${stage}.description`,
+        )}
+      </p>
 
       {stage === 'details' || stage === 'account' || stage === 'consent' ? (
         <Form {...form}>

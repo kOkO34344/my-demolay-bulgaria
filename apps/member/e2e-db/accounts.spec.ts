@@ -1,26 +1,29 @@
-import {
-  expect,
-  test,
-  type Browser,
-  type BrowserContext,
-  type Locator,
-  type Page,
-} from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 import { collectConsoleProblems } from './support/console';
-import { uniqueName } from './support/data';
 import { installFunctionFake } from './support/functions';
 import {
   installInvitationEmailFake,
   type InvitationEmailFake,
 } from './support/fakes/invitationEmail';
+import { createSignupFake } from './support/fakes/signup';
+import { apiAs } from './support/session';
 import {
-  createSignupFake,
-  freshSignupPhone,
-  installSignupFake,
-  type SignupFake,
-} from './support/fakes/signup';
-import { apiAs, signInAs as signInAsPersona } from './support/session';
+  SIGNUP_PASSWORD,
+  acceptConsents,
+  applicantContext,
+  approve,
+  fillAccount,
+  fillDetails,
+  fullName,
+  inviteInBrowser,
+  latestSignup,
+  newApplicant,
+  signInAs,
+  signInByEmail,
+  signUpToCodes,
+  typeCodes,
+} from './support/signupFlow';
 
 /**
  * M4a.11 accounts against the local stack: an officer invites, a new person signs up through the
@@ -33,94 +36,14 @@ import { apiAs, signInAs as signInAsPersona } from './support/session';
  * Ids are UUIDs, nothing types a mock id. Names, emails, DeM IDs and phones are unique per run.
  */
 
-const PASSWORD = 'Strong!Pass2026';
 const FORBIDDEN_HEADING = "You don't have access to this page";
 const CH1 = 'c0a00000-0000-4000-8000-000000000001';
 
 /** Console noise that is not an app error: the gateway's 404 for a function that is not deployed. */
 const NOT_DEPLOYED = /404|Failed to load resource/;
 
-async function skipOnboarding(key: string): Promise<void> {
-  expect((await (await apiAs(key)).rpc('onboarding_skip')).error).toBeNull();
-}
-
-async function signInAs(page: Page, key: string): Promise<void> {
-  await skipOnboarding(key);
-  await signInAsPersona(page, key);
-}
-
-interface Applicant {
-  firstName: string;
-  lastName: string;
-  email: string;
-  phone: string;
-  demId: string;
-  birthDate: string;
-}
-
-function newApplicant(label = 'Signup'): Applicant {
-  const lastName = uniqueName(label);
-  const slug = lastName.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-  return {
-    firstName: 'Mila',
-    lastName,
-    email: `${slug}@example.org`,
-    phone: freshSignupPhone(),
-    demId: `DEM-E2E-${slug.slice(-14).replace(/^-+/, '').toUpperCase()}`,
-    birthDate: `${new Date().getUTCFullYear() - 16}-03-20`,
-  };
-}
-
-const fullName = (a: Applicant) => `${a.firstName} ${a.lastName}`;
-
 const noHorizontalScroll = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
-
-/** A browser context with no session, the `signup` function faked (the invitee or applicant). */
-async function applicantContext(browser: Browser, fake: SignupFake): Promise<BrowserContext> {
-  const context = await browser.newContext();
-  await installSignupFake(context, fake);
-  return context;
-}
-
-async function fillDetails(page: Page, a: Applicant, { invited }: { invited: boolean }) {
-  if (!invited) {
-    await page.getByRole('radio', { name: /Active member/ }).click();
-  }
-  await page.getByLabel('First name').fill(a.firstName);
-  await page.getByLabel('Last name').fill(a.lastName);
-  await page.getByLabel(/Date of birth/).fill(a.birthDate);
-  if (!invited) {
-    await page.getByRole('combobox', { name: 'Chapter' }).click();
-    await page.getByRole('option').first().click();
-  }
-  await page.getByLabel('DeM ID', { exact: true }).fill(a.demId);
-  await page.getByRole('button', { name: 'Continue' }).click();
-}
-
-async function fillAccount(page: Page, a: Applicant, { invited }: { invited: boolean }) {
-  if (!invited) await page.getByLabel('Email', { exact: true }).fill(a.email);
-  await page.getByLabel('Phone').fill(a.phone);
-  await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
-  await page.getByLabel('Confirm password').fill(PASSWORD);
-  await page.getByRole('button', { name: 'Continue' }).click();
-}
-
-async function acceptConsents(page: Page) {
-  await page.getByRole('checkbox', { name: /privacy notice/ }).check();
-  await page.getByRole('checkbox', { name: /terms of use/ }).check();
-  await page.getByRole('button', { name: 'Create account' }).click();
-}
-
-/** Details, account, consents: ends on the code entry step. */
-async function signUpToCodes(page: Page, a: Applicant, { invited }: { invited: boolean }) {
-  await fillDetails(page, a, { invited });
-  await fillAccount(page, a, { invited });
-  await acceptConsents(page);
-  await expect(
-    page.getByRole('heading', { level: 2, name: /Confirm your email and phone/ }),
-  ).toBeVisible();
-}
 
 /** Replaces the six digits of a code input (select-all differs between platforms, so delete by key). */
 async function retype(input: Locator, code: string) {
@@ -128,62 +51,6 @@ async function retype(input: Locator, code: string) {
   await input.press('End');
   for (let i = 0; i < 6; i += 1) await input.press('Backspace');
   await input.pressSequentially(code);
-}
-
-async function typeCodes(page: Page, codes: { emailCode: string; phoneCode: string }) {
-  const [email, phone] = [page.getByRole('textbox').nth(0), page.getByRole('textbox').nth(1)];
-  await email.click();
-  await email.pressSequentially(codes.emailCode);
-  await phone.click();
-  await phone.pressSequentially(codes.phoneCode);
-}
-
-function latestSignup(fake: SignupFake) {
-  const ids = fake.signupIds();
-  const id = ids[ids.length - 1];
-  if (!id) throw new Error('the fake started no signup');
-  return { id, ...fake.codesFor(id) };
-}
-
-/** The verification queue as `u-admin`: approve the applicant by name. */
-async function approve(browser: Browser, name: string): Promise<void> {
-  const context = await browser.newContext();
-  try {
-    const page = await context.newPage();
-    await signInAs(page, 'u-admin');
-    await page.goto('/verification');
-    await page.getByRole('button', { name: `Review ${name}` }).click();
-    const drawer = page.getByRole('dialog', { name });
-    await drawer.getByRole('button', { name: 'Approve' }).click();
-    await page.getByRole('alertdialog').getByRole('button', { name: 'Approve' }).click();
-    await expect(page.getByText(`${name} approved.`)).toBeVisible();
-  } finally {
-    await context.close();
-  }
-}
-
-async function signInByEmail(page: Page, email: string, password = PASSWORD) {
-  await page.goto('/login');
-  await page.getByLabel('Email address').fill(email);
-  await page.getByLabel('Password', { exact: true }).fill(password);
-  await page.getByRole('button', { name: 'Sign in' }).click();
-}
-
-/** The invitation as the browser creates it: the officer's form, then the link shown once. */
-async function inviteInBrowser(page: Page, a: Applicant): Promise<{ link: string; token: string }> {
-  await page.goto('/invitations');
-  await page.getByRole('button', { name: 'Invite someone' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Invite someone to join' });
-  await dialog.getByLabel('First name').fill(a.firstName);
-  await dialog.getByLabel('Last name').fill(a.lastName);
-  await dialog.getByLabel('Email').fill(a.email);
-  await dialog.getByRole('button', { name: 'Send invitation' }).click();
-  const ready = page.getByRole('dialog', { name: 'Invitation ready' });
-  const link = (await ready.locator('code').innerText()).trim();
-  const token = link.split('/invite/')[1] ?? '';
-  expect(token).toMatch(/^[0-9a-f]{32,}$/);
-  await ready.getByRole('button', { name: 'Done' }).click();
-  return { link, token };
 }
 
 test.describe('invitations and the signup through the link', () => {
@@ -296,6 +163,8 @@ test.describe('invitations and the signup through the link', () => {
     expect(newLink).not.toContain(token);
     await expect(renewed.getByText(/old link/).first()).toBeVisible();
     await renewed.getByRole('button', { name: 'Done' }).click();
+    // Both dialogs are gone: keyboard focus is back on the button that opened the first one.
+    await expect(card.getByRole('button', { name: /^Send again/ })).toBeFocused();
 
     const stranger = await browser.newContext();
     const visitor = await stranger.newPage();
@@ -480,7 +349,7 @@ test.describe('the verification queue', () => {
         chapterId: CH1,
         demId: null,
         childDemId: 'DEM-NOBODY-HOLDS-THIS',
-        password: PASSWORD,
+        password: SIGNUP_PASSWORD,
         consents: { privacy: true, terms: true, photo: false },
         invitationToken: null,
       },
@@ -551,6 +420,9 @@ test.describe('audience insights', () => {
   test('a secretary has no event.create and no insights', async ({ page }) => {
     await signInAs(page, 'u-officer');
     await page.goto('/events');
+    // The page and its list are there: a panel for the secretary would be too.
+    await expect(page.getByRole('heading', { level: 1, name: 'Events' })).toBeVisible();
+    await expect(page.getByRole('main').getByRole('link').first()).toBeVisible();
     await expect(page.getByText(/Your audience/)).toHaveCount(0);
   });
 });

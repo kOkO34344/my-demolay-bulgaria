@@ -54,7 +54,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: playwright-report-supabase
-          path: apps/member/playwright-report
+          path: apps/member/playwright-report-db
           if-no-files-found: ignore
           retention-days: 7
       - name: Stop the stack

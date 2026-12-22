@@ -171,6 +171,20 @@ describe('build env validation', () => {
     ).toEqual([]);
   });
 
+  it('rejects a secret key under any VITE_* name, in every data source', () => {
+    const service = jwtWith({ role: 'service_role' });
+    expect(validateBuildEnv({ ...supabase, VITE_ANALYTICS_ID: 'sb_secret_abc' })).toEqual([
+      'VITE_ANALYTICS_ID holds a secret or service-role key; use the publishable key',
+    ]);
+    const mock = validateBuildEnv({ VITE_MAPS_TOKEN: service });
+    expect(mock).toHaveLength(1);
+    expect(mock[0]).toContain('VITE_MAPS_TOKEN');
+    // The message goes to build logs, so it names the variable and never shows the value.
+    expect(mock[0]).not.toContain(service);
+    // Vite inlines VITE_* values only.
+    expect(validateBuildEnv({ OTHER_KEY: service })).toEqual([]);
+  });
+
   it('recognises service keys without trusting malformed tokens', () => {
     expect(looksLikeServiceKey('sb_secret_abc')).toBe(true);
     expect(looksLikeServiceKey(jwtWith({ role: 'service_role', iss: 'supabase-demo' }))).toBe(true);

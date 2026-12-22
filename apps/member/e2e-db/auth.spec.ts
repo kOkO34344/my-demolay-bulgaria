@@ -16,6 +16,7 @@ import { e2eCredentials } from './support/stack';
 
 const HOME_HEADING = /^Good (morning|afternoon|evening), /;
 const NEW_PASSWORD = 'Brand!New-Pass-2026';
+const SAME_PASSWORD = 'Choose a password different from your current one.';
 
 async function skipOnboarding(key: string): Promise<void> {
   expect((await (await apiAs(key)).rpc('onboarding_skip')).error).toBeNull();
@@ -60,11 +61,11 @@ test.describe('sign in by email', () => {
     const problems = collectConsoleProblems(page);
     await page.goto('/login');
     await fillLogin(page, persona('u-member').email, 'not-the-password');
-    await expect(page.getByRole('alert')).toContainText('Incorrect username or password.');
+    await expect(page.getByRole('alert')).toContainText('Incorrect email address or password.');
     await page.getByLabel('Email address').fill('nobody@example.org');
     await page.getByLabel('Password', { exact: true }).fill('another-wrong-one');
     await page.getByRole('button', { name: 'Sign in' }).click();
-    await expect(page.getByRole('alert')).toContainText('Incorrect username or password.');
+    await expect(page.getByRole('alert')).toContainText('Incorrect email address or password.');
     expect(problems.filter((p) => !/40\d|Failed to load resource/.test(p))).toEqual([]);
   });
 
@@ -167,6 +168,12 @@ test.describe('passwords', () => {
         .getByRole('textbox', { name: /Reset code|digit/i })
         .first()
         .fill(mailbox.codeIn(mail));
+      // The old password is refused after the code was used up: the same code still works for the next try.
+      await page.getByLabel('New password', { exact: true }).fill(persona(key).password);
+      await page.getByLabel('Confirm new password').fill(persona(key).password);
+      await page.getByRole('button', { name: 'Reset password' }).click();
+      await expect(page.getByText(SAME_PASSWORD)).toBeVisible();
+      expect(await storedSession(page)).toEqual([null, null]);
       await page.getByLabel('New password', { exact: true }).fill(NEW_PASSWORD);
       await page.getByLabel('Confirm new password').fill(NEW_PASSWORD);
       await page.getByRole('button', { name: 'Reset password' }).click();
@@ -175,7 +182,8 @@ test.describe('passwords', () => {
       await page.getByRole('link', { name: 'Go to sign in' }).click();
       await fillLogin(page, email, NEW_PASSWORD);
       await expect(page.getByRole('heading', { level: 1, name: HOME_HEADING })).toBeVisible();
-      expect(problems).toEqual([]);
+      // The refused password is the only failed request.
+      expect(problems.filter((p) => !/status of 422/.test(p))).toEqual([]);
     } finally {
       await restorePassword(key);
     }
@@ -225,7 +233,7 @@ test.describe('passwords', () => {
       const next = await fresh.newPage();
       await next.goto('/login');
       await fillLogin(next, email, password);
-      await expect(next.getByRole('alert')).toContainText('Incorrect username or password.');
+      await expect(next.getByRole('alert')).toContainText('Incorrect email address or password.');
       await fillLogin(next, email, NEW_PASSWORD);
       await expect(next.getByRole('heading', { level: 1, name: HOME_HEADING })).toBeVisible();
       await fresh.close();

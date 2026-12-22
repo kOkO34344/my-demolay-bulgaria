@@ -77,9 +77,12 @@ function usePostCommand<V>(fn: (variables: V) => Promise<AnnouncementView>) {
   });
 }
 
-/** Creates a draft. */
+/** Creates a draft. `onDraft` gets its id before the photos are written (see the repository). */
 export const useCreatePost = () =>
-  usePostCommand((input: AnnouncementInput) => idempotent(() => repositories.posts.create(input)));
+  usePostCommand(
+    ({ input, onDraft }: { input: AnnouncementInput; onDraft?: (postId: ID) => void }) =>
+      idempotent(() => repositories.posts.create(input, onDraft ? { onDraft } : {})),
+  );
 /** `updatedAt` is the version being edited: a newer one in the database is a stale write. */
 export const useUpdatePost = () =>
   usePostCommand(

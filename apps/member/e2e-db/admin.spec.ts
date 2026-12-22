@@ -223,11 +223,22 @@ test.describe('desktop flows', () => {
 
   test('the officer, a member and a parent are kept out of the console pages', async ({ page }) => {
     const problems = collectConsoleProblems(page);
-    await signInAs(page, 'u-member');
-    await page.goto('/admin/roles');
-    await expect(page.getByRole('heading', { level: 2, name: 'Roles' })).toHaveCount(0);
-    await page.goto('/admin/sync');
-    await expect(page.getByRole('heading', { level: 2, name: 'Registry import' })).toHaveCount(0);
+    for (const key of ['u-officer', 'u-member', 'u-parent']) {
+      await signInAs(page, key);
+      for (const [path, heading] of [
+        ['/admin/roles', 'Roles'],
+        ['/admin/sync', 'Registry import'],
+        ['/admin/audit', 'Audit log'],
+      ] as const) {
+        await page.goto(path);
+        // Wait for the refusal itself: an empty page that is still loading has no heading either.
+        await expect(
+          page.getByRole('heading', { name: "You don't have access to this page" }),
+          `${key} at ${path}`,
+        ).toBeVisible();
+        await expect(page.getByRole('heading', { level: 2, name: heading })).toHaveCount(0);
+      }
+    }
     expect(problems.filter((p) => !/40[34]/.test(p))).toEqual([]);
   });
 

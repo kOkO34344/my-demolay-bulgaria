@@ -53,13 +53,25 @@ export function clearSessionEnded(): void {
 /**
  * Ends the session the user did not end: a refresh the server refused, a sign-out in another tab,
  * an account locked while signed in. Empties the session and every cached query, and marks the end
- * so the signed-out screens can say what happened. Does nothing when nobody is signed in.
+ * so the signed-out screens can say what happened. Does nothing (and returns false) when nobody is
+ * signed in.
  */
-export function endSessionUnexpectedly(client: QueryClient): void {
-  if (!client.getQueryData(queryKeys.auth.session())) return;
+export function endSessionUnexpectedly(client: QueryClient): boolean {
+  if (!client.getQueryData(queryKeys.auth.session())) return false;
   setSessionEnded(true);
   client.setQueryData(queryKeys.auth.session(), null);
   dropUserData(client);
+  return true;
+}
+
+/**
+ * Ends a session the server refuses (a locked account, an expired session) and also signs out in
+ * the session layer: with the tokens left in storage, a reload would show the member area again.
+ * Not used for the session events: there the tokens are gone already, or belong to somebody else.
+ */
+export function endRefusedSession(client: QueryClient): void {
+  if (!endSessionUnexpectedly(client)) return;
+  repositories.auth.logout().catch(() => undefined);
 }
 
 /**

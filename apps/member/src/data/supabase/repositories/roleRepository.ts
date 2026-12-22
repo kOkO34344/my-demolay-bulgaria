@@ -26,6 +26,7 @@ import { clock } from '@/lib/clock';
 
 import { isUuid, localized, toIsoDateTime } from '../dto';
 import { toSupabaseError } from '../errors';
+import { readNames } from '../people';
 import { callRpc, type SupabaseDeps } from '../rpc';
 import { toRoleAssignment, toSpecialAssignment } from '../session';
 
@@ -35,36 +36,12 @@ const SPECIAL_COLUMNS =
   'id, user_id, permission, scope_level, chapter_ids, member_chapter_id, starts_at, ends_at, assigned_by, reason, revoked_at, revoked_by, revoked_reason, created_at';
 const MAPPING_COLUMNS =
   'id, position_code, position_title_en, position_title_bg, role, scope_level, priority, active, notes, updated_at, updated_by, created_at';
-const MEMBER_COLUMNS = 'user_id, display_name_en, display_name_bg, avatar_path, chapter_id';
 
 /** What a reader sees for a person whose name the database does not show them (decision 31). */
 const NEUTRAL_NAME: LocalizedText = localized('Member', 'Член');
 
 const importedListSchema = z.array(ImportedPositionSchema);
 const changedSchema = z.strictObject({ changed: z.number().int().min(0) });
-
-/** The same name lookup for every view: one query for all the people of the page. */
-async function readNames(
-  deps: SupabaseDeps,
-  ids: readonly string[],
-): Promise<Map<string, PersonRef>> {
-  const unique = [...new Set(ids.filter((id) => isUuid(id)))];
-  const names = new Map<string, PersonRef>();
-  if (unique.length === 0) return names;
-  const { data, error } = await deps.client
-    .from('members')
-    .select(MEMBER_COLUMNS)
-    .in('user_id', unique);
-  if (error) throw toSupabaseError(error);
-  for (const row of data ?? []) {
-    names.set(row.user_id, {
-      id: row.user_id,
-      displayName: localized(row.display_name_en, row.display_name_bg),
-      avatarUrl: row.avatar_path,
-    });
-  }
-  return names;
-}
 
 const personOf = (names: Map<string, PersonRef>, id: string): PersonRef =>
   names.get(id) ?? { id, displayName: NEUTRAL_NAME, avatarUrl: null };

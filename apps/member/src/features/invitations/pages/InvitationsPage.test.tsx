@@ -1,9 +1,24 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { db } from '@/data/store';
-import { axeViolations, renderWithProviders, screen, summarizeViolations, within } from '@/test';
+import type * as Hooks from '@/lib/hooks';
+import {
+  axeViolations,
+  renderWithProviders,
+  screen,
+  summarizeViolations,
+  waitFor,
+  within,
+} from '@/test';
 
 import InvitationsPage from './InvitationsPage';
+
+// The phone sheet (vaul) unmounts after a CSS transition that jsdom never fires, so closing is tested
+// on the desktop dialog; e2e-db/accounts.spec.ts repeats it in a real browser.
+vi.mock('@/lib/hooks', async (importActual) => ({
+  ...(await importActual<typeof Hooks>()),
+  useIsDesktop: () => true,
+}));
 
 function renderPage(persona: 'chapter_secretary' | 'national_coordinator' = 'chapter_secretary') {
   return renderWithProviders(<InvitationsPage />, {
@@ -42,6 +57,14 @@ describe('InvitationsPage', () => {
     expect(after).not.toBe(before);
     expect(within(ready).getByText(new RegExp(`/invite/${after}$`))).toBeInTheDocument();
     expect(within(ready).getByRole('button', { name: 'Copy link' })).toBeInTheDocument();
+
+    // The confirmation that had focus is gone: "Done" returns to the button that started it all.
+    await user.click(within(ready).getByRole('button', { name: 'Done' }));
+    await waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: 'Send again: invitation for Stoyan Marinov' }),
+      ).toHaveFocus(),
+    );
   });
 
   it('creates an invitation and shows the link to share', async () => {

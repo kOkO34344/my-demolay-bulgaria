@@ -1,11 +1,26 @@
-import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { expect, test, type Browser, type Page } from '@playwright/test';
 
+import { AUTH_STORAGE_KEY } from '../src/data/supabase/constants';
 import { collectConsoleProblems } from './support/console';
 import { createUpcomingEvent, uniqueName } from './support/data';
+import { installInvitationEmailFake } from './support/fakes/invitationEmail';
+import { createSignupFake } from './support/fakes/signup';
 import { apiAs, signInAs as signInAsPersona } from './support/session';
+import {
+  acceptConsents,
+  applicantContext,
+  approve,
+  fillAccount,
+  fillDetails,
+  fullName,
+  inviteInBrowser,
+  latestSignup,
+  newApplicant,
+  signInByEmail,
+  typeCodes,
+} from './support/signupFlow';
 
 /**
  * M4a.13 cross-flow against the local stack: one story across the screens of several milestones. `u-officer` invites
@@ -13,21 +28,12 @@ import { apiAs, signInAs as signInAsPersona } from './support/session';
  * publishes it; a member of the chapter answers the event, reads the post with its photo, opens a notification and
  * changes the profile bio; `u-admin` finds the audit rows of the whole story and exports them.
  *
- * Two parts of the brief's story wait for the accounts item (M4a.11): the invitee signing up through the link and
- * the signup fake, and the approval in the verification queue. Until its adapters are merged the invitation is made
- * through the RPC, the member of the story is the fixture `u-member`, and the leg that needs the signup screens is
- * skipped with the reason below.
+ * The second story follows the person who was invited: they sign up through the link (with the test-side `signup`
+ * function), an administrator approves them, and as a new member they answer an event and read a post.
  */
 
 const PHOTO = path.resolve(import.meta.dirname, 'fixtures/post-photo.png');
 const CHAPTER_1 = 'c0a00000-0000-4000-8000-000000000001';
-
-const accountsMerged = !/new NotImplementedError\(/.test(
-  readFileSync(
-    path.resolve(import.meta.dirname, '../src/data/supabase/repositories/signupRepository.ts'),
-    'utf8',
-  ),
-);
 
 async function newPage(browser: Browser, key: string): Promise<Page> {
   const context = await browser.newContext({ locale: 'en-GB', timezoneId: 'Europe/Sofia' });
@@ -206,14 +212,109 @@ test.describe('the whole story', () => {
     await admin.context().close();
   });
 
-  test('an invitee signs up through the link and the signup fake, and the administrator approves', () => {
-    test.skip(
-      !accountsMerged,
-      'waits for M4a.11 (signup, invitation and verification adapters, and the signup fake)',
+  test('an invitee signs up through the link, is approved, answers an event and reads a post', async ({
+    page,
+    browser,
+  }) => {
+    test.setTimeout(150_000);
+    const problems = collectConsoleProblems(page);
+    const applicant = newApplicant('Invitee');
+    const event = await createUpcomingEvent('u-advisor', { title: uniqueName('Welcome event') });
+    const title = uniqueName('Welcome post');
+    const advisor = await apiAs('u-advisor');
+    const post = await advisor.rpc('create_post', {
+      p_input: {
+        audience: { scope: 'chapter', chapterIds: [CHAPTER_1], visibility: 'all_members' },
+        translations: {
+          en: { title, summary: 'A short summary.', body: 'Welcome to the chapter.' },
+          bg: {
+            title: `${title} (bg)`,
+            summary: 'Кратко резюме.',
+            body: 'Добре дошли в обителта.',
+          },
+        },
+        attachments: [],
+        relatedIds: [],
+        photos: [],
+        pinned: false,
+        publicMirror: false,
+      },
+      p_request_id: crypto.randomUUID(),
+    });
+    expect(post.error, post.error?.message).toBeNull();
+    const published = await advisor.rpc('publish_post', {
+      p_id: (post.data as { id: string }).id,
+      p_request_id: crypto.randomUUID(),
+    });
+    expect(published.error, published.error?.message).toBeNull();
+
+    // 1. The secretary invites in the browser.
+    await installInvitationEmailFake(page.context());
+    expect((await (await apiAs('u-officer')).rpc('onboarding_skip')).error).toBeNull();
+    await signInAsPersona(page, 'u-officer');
+    const { link } = await inviteInBrowser(page, applicant);
+
+    // 2. The invitee signs up through the link and confirms both codes.
+    const fake = createSignupFake();
+    const context = await applicantContext(browser, fake);
+    const invitee = await context.newPage();
+    const inviteeProblems = collectConsoleProblems(invitee);
+    await invitee.goto(new URL(new URL(link).pathname, page.url()).toString());
+    await fillDetails(invitee, applicant, { invited: true });
+    await fillAccount(invitee, applicant, { invited: true });
+    await acceptConsents(invitee);
+    await expect(
+      invitee.getByRole('heading', { level: 2, name: /Confirm your email and phone/ }),
+    ).toBeVisible();
+    await typeCodes(invitee, latestSignup(fake));
+    await invitee.getByRole('button', { name: 'Confirm' }).click();
+    await expect(invitee.getByText('Your account is waiting for verification')).toBeVisible();
+
+    // 3. The administrator approves; the new member signs in by email and leaves the questions for later.
+    await approve(browser, fullName(applicant));
+    await signInByEmail(invitee, applicant.email);
+    await expect(
+      invitee.getByRole('heading', { level: 1, name: `Welcome, ${applicant.firstName}` }),
+    ).toBeVisible();
+    await invitee.getByRole('button', { name: 'Later' }).click();
+    await expect(
+      invitee.getByRole('heading', { level: 1, name: /^Good (morning|afternoon|evening), / }),
+    ).toBeVisible();
+
+    // 4. The first day: answer the event, read the post.
+    await invitee.goto(`/events/${String(event.id)}`);
+    await invitee.getByRole('button', { name: 'Going', exact: true }).click();
+    await expect(invitee.getByText('Reply saved: Going').first()).toBeVisible();
+    await invitee.goto('/news');
+    await invitee
+      .getByRole('article')
+      .filter({ hasText: title })
+      .getByRole('link', { name: title })
+      .click();
+    await expect(invitee.getByRole('heading', { level: 1, name: title })).toBeVisible();
+    await expect(invitee.getByText('Welcome to the chapter.')).toBeVisible();
+    const memberId = await invitee.evaluate((key) => {
+      const stored = window.sessionStorage.getItem(key) ?? '{}';
+      return String((JSON.parse(stored) as { user?: { id?: string } }).user?.id);
+    }, AUTH_STORAGE_KEY);
+    expect(problems).toEqual([]);
+    expect(inviteeProblems).toEqual([]);
+    await context.close();
+
+    // 5. The audit log holds each step: the invitation, the signup and the approval.
+    const listed = await (
+      await apiAs('u-officer')
+    ).rpc('invitation_list', { p_query: { status: 'accepted', limit: 100 } });
+    expect(listed.error, listed.error?.message).toBeNull();
+    const { items } = listed.data as { items: Array<{ id: string; email: string }> };
+    const invitation = items.find((row) => row.email === applicant.email);
+    expect(invitation).toBeDefined();
+    expect(await actionsOf('u-admin', 'invitation', String(invitation?.id))).toEqual(
+      expect.arrayContaining(['invitation.created', 'invitation.accepted']),
     );
-    // Filled in with the accounts merge: invite as u-officer in the UI, open the link, sign up through the fake,
-    // approve as u-admin in the verification queue, sign in by email and finish onboarding.
-    test.fixme(true, 'the accounts screens and fakes are not in this branch yet');
+    expect(await actionsOf('u-admin', 'member', memberId)).toEqual(
+      expect.arrayContaining(['account.signup_submitted', 'account.approved']),
+    );
   });
 });
 

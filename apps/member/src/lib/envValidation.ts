@@ -87,20 +87,21 @@ export function validateBuildEnv(raw: BuildEnvInput): string[] {
       `${name} must not exist: VITE_* variables ship to the browser (no service or secret keys)`,
     );
   }
+  // Vite inlines every VITE_* value, also the ones no code reads, whatever their name.
+  for (const [name, value] of Object.entries(raw).sort(([a], [b]) => a.localeCompare(b))) {
+    if (name.startsWith('VITE_') && value && looksLikeServiceKey(value.trim())) {
+      problems.push(`${name} holds a secret or service-role key; use the publishable key`);
+    }
+  }
   if (source === 'supabase') {
     if (!isSupabaseUrl(raw.VITE_SUPABASE_URL?.trim())) {
       problems.push(
         'VITE_DATA_SOURCE=supabase requires an https VITE_SUPABASE_URL (http only for localhost or 127.0.0.1)',
       );
     }
-    const key = raw.VITE_SUPABASE_ANON_KEY?.trim();
-    if (!key) {
+    if (!raw.VITE_SUPABASE_ANON_KEY?.trim()) {
       problems.push(
         'VITE_DATA_SOURCE=supabase requires VITE_SUPABASE_ANON_KEY (the publishable key)',
-      );
-    } else if (looksLikeServiceKey(key)) {
-      problems.push(
-        'VITE_SUPABASE_ANON_KEY holds a secret or service-role key; use the publishable key',
       );
     }
     if (raw.VITE_DEMO_MODE?.trim() === 'true') {

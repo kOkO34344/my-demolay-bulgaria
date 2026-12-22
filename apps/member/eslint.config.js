@@ -13,10 +13,13 @@ const PRIVILEGED_ROLE_LITERAL =
 export default defineConfig([
   globalIgnores([
     'dist',
+    'dist-db-*',
     'dev-dist',
     'coverage',
     'playwright-report',
+    'playwright-report-db',
     'test-results',
+    'test-results-db',
     'node_modules',
     'public',
   ]),

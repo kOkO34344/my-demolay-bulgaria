@@ -1,3 +1,5 @@
+import type { Session as AuthSession } from '@supabase/supabase-js';
+
 import {
   ForbiddenError,
   NetworkError,
@@ -54,6 +56,32 @@ const LOCKED_REASONS = new Set([
 export function createSupabaseAuthRepository(deps: SupabaseDeps): AuthRepository {
   const { client } = deps;
 
+  /**
+   * A reset code works once. When GoTrue accepts the code but refuses the new password, the session
+   * the code opened is kept here (in memory only, never in storage) so that the next try with the
+   * same code sets the password without asking for a new email.
+   */
+  let recovery: { email: string; code: string; session: AuthSession } | null = null;
+
+  /** Opens the recovery session: the one kept from the last try, or a new one from the code. */
+  async function openRecovery(email: string, code: string): Promise<AuthSession | null> {
+    const kept = recovery;
+    recovery = null;
+    if (kept && kept.email === email && kept.code === code) {
+      const { access_token, refresh_token } = kept.session;
+      const { data, error } = await client.auth.setSession({ access_token, refresh_token });
+      if (!error && data.session) return data.session;
+      const mapped = toSupabaseError(error ?? new Error('no session'));
+      if (mapped instanceof NetworkError) {
+        recovery = kept;
+        throw mapped;
+      }
+    }
+    const { data, error } = await client.auth.verifyOtp({ email, token: code, type: 'recovery' });
+    if (error) throw toSupabaseError(error);
+    return data.session;
+  }
+
   return {
     async login(input) {
       // The field carries the email address (GoTrue signs in by email; M4a decision 3).
@@ -97,7 +125,12 @@ export function createSupabaseAuthRepository(deps: SupabaseDeps): AuthRepository
       }
       if (!data.session) return null;
       try {
-        return await assembleSession(deps, data.session);
+        const session = await assembleSession(deps, data.session);
+        // The session reads work for a locked account too, until its token is refused a refresh.
+        if (session.subject.accountStatus !== 'active') {
+          throw new ForbiddenError('account_inactive');
+        }
+        return session;
       } catch (cause) {
         if (
           isAppError(cause) &&
@@ -158,16 +191,28 @@ export function createSupabaseAuthRepository(deps: SupabaseDeps): AuthRepository
 
     async resetPassword(input) {
       const email = normalizeEmail(input.identifier);
-      const verified = await client.auth.verifyOtp({
-        email,
-        token: input.code.trim(),
-        type: 'recovery',
-      });
-      if (verified.error) throw toSupabaseError(verified.error);
+      const code = input.code.trim();
+      // Whatever happens, the recovery session must not outlive this tab.
+      deps.storage.setRemember(false);
+      const session = await openRecovery(email, code);
       const { error } = await client.auth.updateUser({ password: input.newPassword });
-      // The recovery session is only for this change: it ends here, on success or not.
-      await endLocalSession(deps);
-      if (error) throw toSupabaseError(error);
+      if (!error) {
+        // The recovery session is only for this change.
+        await endLocalSession(deps);
+        return;
+      }
+      const mapped = toSupabaseError(error);
+      const canRetry =
+        mapped instanceof ValidationError ||
+        mapped instanceof NetworkError ||
+        mapped instanceof RateLimitedError;
+      if (canRetry && session) {
+        recovery = { email, code, session };
+        deps.storage.clear();
+      } else {
+        await endLocalSession(deps);
+      }
+      throw mapped;
     },
 
     onSessionEvent(listener) {

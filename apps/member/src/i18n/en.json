@@ -151,7 +151,7 @@
       "messagingDisabled": "Messaging is not available yet.",
       "accountInactive": "Your account is no longer active, so you have been signed out. If you think this is a mistake, contact your Chapter Chairman.",
       "featureNotConnected": "This isn't connected yet. It will work once the service is set up.",
-      "fileTooLarge": "The file is too large (at most {{max}}).",
+      "fileTooLarge": "The file is too large (at most {{max}} MB).",
       "phoneInUse": "This phone number is already used by another account.",
       "emailInUse": "This email address is already used by another account.",
       "reauthRequired": "For your security, sign in again before changing your password.",

@@ -161,7 +161,9 @@ function ResourceFormBody({
     // Only the name, the size and the extension are read here; the bytes go to storage on save.
     const picked = readPickedFile({ name: file.name, size: file.size });
     if (!picked.ok) {
-      setPickedFile(undefined);
+      // A refused file changes nothing: the form keeps the file it names (an earlier pick or the
+      // stored one), and that is the file a save sends.
+      if (fileInputRef.current) fileInputRef.current.value = '';
       setFileError(t(`resources.errors.${picked.error}`, { max: MAX_UPLOAD_MB }));
       fileInputRef.current?.focus();
       return;

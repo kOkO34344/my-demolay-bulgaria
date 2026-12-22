@@ -515,6 +515,20 @@ describe('announcement visibility', () => {
     expect(canViewAnnouncement(S.chapter_chairman, post('submitted'), NOW)).toBe(true);
     expect(canViewAnnouncement(S.active_member, post('submitted'), NOW)).toBe(false);
   });
+
+  it('non-published visibility ignores the status (app.can_view_post_row)', () => {
+    for (const status of ['draft', 'submitted', 'published', 'archived'] as const) {
+      const row = post(status, {
+        audience: { scope: 'chapter', chapterIds: ['ch-1'], visibility: 'all_members' },
+      });
+      if (status !== 'published') {
+        expect(canViewAnnouncement(S.active_member, row, NOW), status).toBe(false);
+        // Any one of update, publish, approve or archive over the audience is enough.
+        expect(canViewAnnouncement(S.chapter_secretary, row, NOW), status).toBe(true);
+        expect(canViewAnnouncement(S.chapter_chairman, row, NOW), status).toBe(true);
+      }
+    }
+  });
 });
 
 // ---------------------------------------------------------------------------------------------

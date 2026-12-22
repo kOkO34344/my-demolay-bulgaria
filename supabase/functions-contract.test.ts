@@ -217,6 +217,12 @@ describe('function contracts', () => {
     expect(sendOutboxRequestSchema.safeParse({ mode: 'digest', period: 'daily' }).success).toBe(
       true,
     );
+    expect(
+      sendOutboxRequestSchema.safeParse({ mode: 'digest', period: 'weekly', retry: true }).success,
+    ).toBe(true);
+    expect(sendOutboxRequestSchema.safeParse({ mode: 'immediate', retry: true }).success).toBe(
+      false,
+    );
     expect(sendOutboxRequestSchema.safeParse({ mode: 'digest' }).success).toBe(false);
     expect(devSinkQuerySchema.parse({ to: 'a@example.org', limit: '5' }).limit).toBe(5);
     expect(devSinkQuerySchema.safeParse({ limit: '500' }).success).toBe(false);

@@ -216,6 +216,8 @@ export const sendOutboxRequestSchema = z.discriminatedUnion('mode', [
   z.strictObject({
     mode: z.literal('digest'),
     period: z.enum(['daily', 'weekly']),
+    /** Only digests an earlier run could not send (a failed send, the daily cap, a lost worker). */
+    retry: z.boolean().optional(),
     limit: z.number().int().min(1).max(100).optional(),
   }),
 ]);

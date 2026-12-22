@@ -512,3 +512,28 @@ Decisions made by `gio-atp`, co-owner of the GitHub organisation `DeMolayBG`, in
 4. **A reset code survives a refused password.** The code from the email works once. When the code is right but the new password is refused, the app keeps the opened reset session in memory (never in browser storage), so the person can try another password without asking for a new email. Reloading the page drops it.
 5. **A new post is stored once.** When the text of a new post is saved but its photos fail to upload, saving again completes the same draft. Before, it made a second one.
 6. **The database browser tests build into their own folder** (`dist-db-<slot>`), with their own results and report folders, so they can run beside the demo browser tests in one checkout.
+
+## 2026-12-22: M2h scope (communication and help) (Claude, open to correction by the product owner)
+
+The owner (`gio-atp`) added a fifth milestone after M2g. The spec is `docs/milestones/M2h.md` (band 97, `portBase` 5810, `SCHEMA_VERSION` 18). Every entry below is **open to correction by the product owner**; the numbers are those of the spec's "Decisions" list.
+
+**Earlier decisions this entry reverses or narrows:**
+
+- `docs/ROADMAP.md` Phase 3 ("Media and messaging", "Why last", and the gate "a named moderation owner per chapter, a retention window agreed"): messaging is brought forward. The moderation owner is the chapter Chairman, with the system administrators as backstop and as reviewers of every report; the retention window is 48 months. The ROADMAP file is not edited.
+- M2g Q15 and the M2g lines that said comments and replies are not in M2g: comments on feed posts and on parents' posts are built in M2h.
+- M2d Q16 ("a later item"): the application form is M2h.4 and M2h.10.
+- M2d `person_records.source` gains `application`; the notification category list of `20260101000090_notify.sql` gains `chat`; M2g's `app.usage_features` gains the new route ids.
+
+**New decisions:**
+
+1. **Private one-to-one messages, including between an adult and a member under 18.** The owner decided this is allowed (EU law permits it). Safeguards: a Report button in every conversation; a report notifies the system administrators (in-app and an e-mail they cannot switch off); a system administrator reads a private conversation **only after it has been reported**, through one function that writes one audit row per read and works for 30 days after the report closes; blocking is allowed; a first-use notice; parents have no access to their child's messages unless the owner later decides. Plain text and links; no attachments. Flagged for counsel.
+2. **Group chats:** one per chapter (members, advisors, the Chairman; membership derived from the registry; parents excluded) and one national group. The Chairman (own chapter) and the system administrators (every group; the national group alone) hide messages and mute members, each audited.
+3. **Retention: 48 months** for messages, comments and closed reports, purged daily in batches; a conversation with an open report keeps its messages until the report closes.
+4. **Who may start a one-to-one chat:** the same chapter; any advisor or office holder; an advisor or office holder to anyone; a parent only to the advisors of the child's chapter. One generic refusal that never reveals a block. A default, open to change.
+5. **Delivery by polling**, not Realtime; **messages are never e-mailed**; notifications carry no text and no name.
+6. **Comments:** flat, plain text, no reactions; every signed-in member and parent comments where they can read the post; the post's approvers (and the system administrators) hide comments.
+7. **Help center:** a bilingual FAQ on `/helpdesk` above "raise a ticket", managed by system administrators, seeded with ten questions from the owner's launch-texts draft; the support address is the setting `support_email`.
+8. **Application form for new members:** public (no account), protected by server-side rate limits, a per-chapter cap, a honeypot and a minimum fill time. The belief answer and the sponsors' names are mandatory. They are special-category data: held in a restricted application table, copied into `person_restricted` at initiation, and flagged for counsel. The chapter Chairman reviews and sees the sponsors and that the belief answer was given, not its text. The ballot is linked to approved M2e minutes by SQL, which reads the result from the minutes. Initiation creates the person with no DeM ID (it arrives later from DI) and scrubs the application. Applications that do not lead to membership are purged at 12 months.
+9. **Calendar import:** a local-file script (CSV, dry run first, report outside the repository), chapters matched exactly and never guessed, unknown names listed, whole-day events when no time is given, events published without notifications, idempotent by an import key.
+
+**Open questions (each with its default in the spec):** attachments in messages (none); parents reading their child's messages (no); message search (none); e-mail notice of new messages (in-app only, digest off); who may start a chat (the rule above); threaded comments (no); reactions (none); who sends the claim link to an initiated person (a system administrator); Realtime (polling); counsel on the application's special-category data and on adult-to-minor messaging; `.xlsx` for the calendar (CSV only); posting rights in the national group (everyone).

@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 // Copies the notification titles and bodies of the app's i18n fragments into the templates of the
 // send-outbox function, so an email and the in-app notification never word the same thing twice.
-//   node scripts/gen-email-templates.mjs           writes supabase/functions/_shared/templates/notifications.{en,bg}.json
+// The labels of the codes that SQL puts into params (role, scope, permission) come from the app's
+// i18n files too, keyed as `labelKeys` in apps/member/src/i18n/labels.ts does.
+//   node scripts/gen-email-templates.mjs           writes supabase/functions/_shared/templates/{notifications,labels}.{en,bg}.json
 //   node scripts/gen-email-templates.mjs --check   fails with a diff when they are out of date
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -14,6 +16,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const FRAGMENTS = ['dbCore', 'messages', 'comms', 'admin', 'helpdeskDb'];
 export const LANGUAGES = ['en', 'bg'];
 export const FRAGMENTS_DIR = path.join(ROOT, 'apps/member/src/i18n/fragments');
+export const I18N_DIR = path.join(ROOT, 'apps/member/src/i18n');
+export const AUTHZ_FILE = path.join(ROOT, 'supabase/generated/authz.json');
 export const TEMPLATES_DIR = path.join(ROOT, 'supabase/functions/_shared/templates');
 
 /** `{ '<fragment>.notifications.<name>': { title, body } }` for one language. */
@@ -27,6 +31,66 @@ export function collect(language, fragmentsDir = FRAGMENTS_DIR) {
     }
   }
   return templates;
+}
+
+const readJson = (file) => JSON.parse(readFileSync(file, 'utf8'));
+
+function merge(target, source) {
+  const out = { ...target };
+  for (const [key, value] of Object.entries(source)) {
+    out[key] = typeof value === 'object' && out[key] ? merge(out[key], value) : value;
+  }
+  return out;
+}
+
+/** The central file with every fragment merged over it, as the app does at startup. */
+function appTree(language, i18nDir, fragmentsDir) {
+  return readdirSync(fragmentsDir)
+    .filter((name) => name.endsWith(`.${language}.json`))
+    .sort()
+    .reduce(
+      (tree, name) => merge(tree, readJson(path.join(fragmentsDir, name))),
+      readJson(path.join(i18nDir, `${language}.json`)),
+    );
+}
+
+/** Every scope level the database can store. */
+export function scopeLevels(authz) {
+  const rows = [...authz.memberTypeGrants, ...authz.roleGrants];
+  return [
+    ...new Set([
+      ...rows.map((row) => row.scopeLevel),
+      ...authz.permissions.flatMap((permission) => permission.scopeLevels),
+      ...authz.roles.flatMap((role) => role.allowedScopeLevels),
+    ]),
+  ].sort();
+}
+
+/** `{ role, scope, permission }`, each `{ code: label }`, for one language. */
+export function collectLabels(language, { i18nDir = I18N_DIR, fragmentsDir = FRAGMENTS_DIR } = {}) {
+  const tree = appTree(language, i18nDir, fragmentsDir);
+  const label = (key) => {
+    const text = key.split('.').reduce((node, part) => node?.[part], tree);
+    if (typeof text !== 'string') throw new Error(`no ${language} label for ${key}`);
+    return text;
+  };
+  const authz = readJson(AUTHZ_FILE);
+  const labels = (codes, key) => Object.fromEntries(codes.map((code) => [code, label(key(code))]));
+  return {
+    // SQL writes '' for a member a mapping leaves without a role.
+    role: {
+      '': label('roleNone'),
+      ...labels(
+        authz.roles.map(({ code }) => code),
+        (code) => `roles.${code}.name`,
+      ),
+    },
+    scope: labels(scopeLevels(authz), (code) => `scopes.${code}.name`),
+    permission: labels(
+      authz.permissions.map(({ code }) => code),
+      (code) => `permissions.items.${code}.label`,
+    ),
+  };
 }
 
 /** The first line that differs, with a little context. */
@@ -45,28 +109,36 @@ function diff(current, wanted) {
 /** Writes the templates, or with `check` returns the problems without writing anything. */
 export async function generate({
   check = false,
+  i18nDir = I18N_DIR,
   fragmentsDir = FRAGMENTS_DIR,
   outDir = TEMPLATES_DIR,
 } = {}) {
   const problems = [];
+  const options = {
+    ...(await prettier.resolveConfig(path.join(TEMPLATES_DIR, 'x.json'))),
+    parser: 'json',
+  };
   for (const language of LANGUAGES) {
-    const file = path.join(outDir, `notifications.${language}.json`);
-    const wanted = await prettier.format(JSON.stringify(collect(language, fragmentsDir), null, 2), {
-      ...(await prettier.resolveConfig(path.join(TEMPLATES_DIR, 'x.json'))),
-      parser: 'json',
-    });
-    if (!check) {
-      writeFileSync(file, wanted);
-      continue;
-    }
-    let current = '';
-    try {
-      current = readFileSync(file, 'utf8');
-    } catch {
-      // A missing file is out of date.
-    }
-    if (current !== wanted) {
-      problems.push(`${path.relative(ROOT, file)} is out of date\n${diff(current, wanted)}`);
+    const outputs = {
+      notifications: collect(language, fragmentsDir),
+      labels: collectLabels(language, { i18nDir, fragmentsDir }),
+    };
+    for (const [name, content] of Object.entries(outputs)) {
+      const file = path.join(outDir, `${name}.${language}.json`);
+      const wanted = await prettier.format(JSON.stringify(content, null, 2), options);
+      if (!check) {
+        writeFileSync(file, wanted);
+        continue;
+      }
+      let current = '';
+      try {
+        current = readFileSync(file, 'utf8');
+      } catch {
+        // A missing file is out of date.
+      }
+      if (current !== wanted) {
+        problems.push(`${path.relative(ROOT, file)} is out of date\n${diff(current, wanted)}`);
+      }
     }
   }
   return problems;

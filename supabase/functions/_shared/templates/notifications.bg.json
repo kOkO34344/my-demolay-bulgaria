@@ -119,7 +119,7 @@
   },
   "messages.notifications.positionUpdated": {
     "title": "Импортираната ви длъжност е обновена",
-    "body": "Според регистъра на членовете вашата длъжност е {{position}} (демо данни)."
+    "body": "Според регистъра на членовете вашата длъжност е {{position}}."
   },
   "messages.notifications.syncSucceeded": {
     "title": "Импортът от регистъра приключи",

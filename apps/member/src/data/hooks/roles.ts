@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { repositories } from '@/data/registry';
+import { idempotent } from '@/data/requestId';
 import type {
   ID,
   ImportedPositionSummary,
@@ -88,7 +89,7 @@ export function useImportedPositions(options?: QueryOptions<ImportedPositionSumm
 function useRoleCommand<V, T>(fn: (variables: V) => Promise<T>) {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: fn,
+    mutationFn: (variables: V) => idempotent(() => fn(variables)),
     onSuccess: () => invalidateDomains(client, ['roles', 'members', 'audit', 'chapters', 'sync']),
   });
 }

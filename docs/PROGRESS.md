@@ -174,6 +174,12 @@ Working rules (agreed 2026-11-30):
 
 ## Session log
 
+### 2026-12-22 (later): PR #55 from `gio-atp` read; awaiting the owner
+
+- **[#55](https://github.com/kOkO34344/my-demolay-bulgaria/pull/55)** ("M2d–M2g specs, owner decisions and handoff", branch `docs/m2d-m2g-specs`, docs only, CI green) was opened by `gio-atp` (Write access). It adds four milestone specs: M2d people registry and first sign-in (band 93), M2e officers and minutes (94), M2f dues and receipts (95), M2g analytics, uploads, parents and role tips (96). They are to build after M4a, one after another on DB slot 8. It also adds a DECISIONS.md entry of 18 decisions that reverses or narrows earlier ones, including brief constraint 1 (minimum age 14 becomes 12, the senior move becomes automatic), and a handoff file, `docs/handoff/2026-12-22-owner-session.md`.
+- **Not acted on, pending the owner (`kOkO34344`):** the PR, the handoff and issue [#54](https://github.com/kOkO34344/my-demolay-bulgaria/issues/54) call `gio-atp` the product owner and ask for Admin on GitHub, a CODEOWNERS entry, Owner in the Supabase organisation and Vercel access. This tracker and CODEOWNERS record `kOkO34344` as the product owner. Nothing was merged, approved or granted; the M4a branch was not pushed.
+- Next: the owner decides on #54 and #55. M4a carries on as planned (final checks, review, fix round, PR).
+
 ### 2026-12-22: M4a build finished; three skipped merges repaired
 
 - **Workflow `wf_27060466-130` finished** (39 agents, all Sonnet, 0 errors, about 9.9 hours including a usage-limit pause at 23:20). All 13 builders were green in their own worktrees except M4a.7 (two cumulative stack specs: a stale "Username" label in the foundation spec, fixed at integration, and one flaky auth spec). Stages 1 to 5 integrated green (stage 5: unit 2200 plus 38, mock e2e 290).

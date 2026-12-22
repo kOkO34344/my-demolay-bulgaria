@@ -29,7 +29,7 @@ interface Rendered {
     additional_redirect_urls: string[];
     rate_limit?: Record<string, number>;
     sms: { test_otp?: Record<string, string> };
-    email: { template: { recovery: { content_path: string } } };
+    email: { template?: unknown };
     hook: Record<string, { enabled: boolean; uri: string }>;
   };
 }
@@ -52,7 +52,7 @@ beforeEach(() => {
   cpSync(path.join(repo, 'supabase/fixtures'), path.join(root, 'supabase/fixtures'), {
     recursive: true,
   });
-  for (const folder of ['templates', 'functions', 'contracts']) {
+  for (const folder of ['functions', 'contracts']) {
     cpSync(path.join(repo, 'supabase', folder), path.join(root, 'supabase', folder), {
       recursive: true,
     });
@@ -96,9 +96,8 @@ describe('renderConfig', () => {
     ]);
     expect(Object.values(full.auth.rate_limit ?? {}).every((v) => v === 1000)).toBe(true);
     expect(Object.keys(full.auth.sms.test_otp ?? {})).toHaveLength(10);
-    expect(full.auth.email.template.recovery.content_path).toBe(
-      './supabase/templates/recovery.html',
-    );
+    // The send_email hook sends every GoTrue mail, so no mail template is configured.
+    expect(full.auth.email.template).toBeUndefined();
   });
 
   it('differs from the committed file only in ports, project id, analytics and the e2e overrides', async () => {
@@ -186,8 +185,10 @@ describe('renderConfig', () => {
 describe('writeSlot', () => {
   it('copies templates next to the config (the CLI refuses a link out of the project) and keeps the file in place', async () => {
     const { renderConfig, writeSlot } = await load();
+    mkdirSync(path.join(root, 'supabase/templates'));
+    writeFileSync(path.join(root, 'supabase/templates/mail.html'), '<p>test</p>');
     const dir = writeSlot(root, 4, renderConfig(root, 4, { stack: 'full' }));
-    const template = path.join(dir, 'templates/recovery.html');
+    const template = path.join(dir, 'templates/mail.html');
     expect(existsSync(template)).toBe(true);
     expect(lstatSync(path.join(dir, 'templates')).isSymbolicLink()).toBe(false);
     const inode = lstatSync(template).ino;

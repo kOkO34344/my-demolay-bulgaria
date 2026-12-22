@@ -66,9 +66,8 @@ test('an adult claims the link, opens the account and is signed in', async ({ pa
   await throughAccount(page);
   await acceptAndCreate(page);
   await confirmCodes(page);
-  await expect(page.getByText('Your account is ready')).toBeVisible();
-  await page.getByRole('link', { name: 'Open the app' }).click();
-  // Signed in: the first sign-in shows the onboarding questions or Home, never the sign-in page.
+  // The account is active and signed in: the public sign-up page hands over to the app.
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await expect(page).not.toHaveURL(/\/(login|signup|invite)/);
   expect(problems).toEqual([]);
 });
@@ -106,14 +105,15 @@ test('a person of 13 says a parent confirms the consent and ends waiting', async
 
 test('a link that was already used shows one neutral message', async ({ page }) => {
   const problems = collectConsoleProblems(page);
-  await page.goto(`/invite/${TOKENS.adult}`);
+  await page.goto(`/invite/${TOKENS.minor13}`);
+  await page.getByLabel(/Parent's email/).fill('parent.used@example.org');
   await page.getByRole('button', { name: 'Continue' }).click();
   await throughAccount(page);
   await acceptAndCreate(page);
   await confirmCodes(page);
-  await expect(page.getByText('Your account is ready')).toBeVisible();
+  await expect(page.getByText('Waiting for your parent')).toBeVisible();
 
-  await page.goto(`/invite/${TOKENS.adult}`);
+  await page.goto(`/invite/${TOKENS.minor13}`);
   await expect(page.getByText("This link doesn't work")).toBeVisible();
   await expect(page.getByText(/Ask your chapter or the national office/)).toBeVisible();
   await page.goto(`/invite/${'f'.repeat(32)}`);

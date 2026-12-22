@@ -164,7 +164,7 @@ begin
       'peopleDb.audit.minorApproved', '{}', pg_catalog.jsonb_build_object('decision', 'approve'), null, false, p_request_id);
   else
     perform internal.audit_append('minor.review_rejected', 'member', p_child_id::text, c.chapter_id, p_child_id,
-      'peopleDb.audit.minorRejected', '{}', pg_catalog.jsonb_build_object('decision', 'reject', 'reason', v_reason), null, false, p_request_id);
+      'peopleDb.audit.minorRejected', '{}', pg_catalog.jsonb_build_object('decision', 'reject'), null, false, p_request_id);
     -- invitations and mail that name the child as the inviter go first, then the parent (only a pending one with
     -- no other open request), then the child; the person record stays and returns to lost
     select pg_catalog.array_agg(i.id) into v_inv from public.invitations i where i.child_user_id = p_child_id and i.kind = 'minor_claim';

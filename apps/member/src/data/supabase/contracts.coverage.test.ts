@@ -22,7 +22,6 @@ const NOT_USED: Record<string, string> = {
   post_unread_count: 'the unread badge comes from notifications; no screen calls it',
   consent_set: 'consent is recorded by the signup function (M4b)',
   can_i: 'the screens use the policy on the subject; the server re-checks',
-  audit_verify: 'run by operators and the audit checkpoint job (M4b)',
   request_resource_download: 'only the resource-download function calls it (M4b)',
   signup_start: 'service-only; the signup function calls it (M4b)',
   signup_resend: 'service-only; the signup function calls it (M4b)',

@@ -65,7 +65,7 @@ describe('chapter form mapping', () => {
   });
 
   it('round-trips every seeded chapter', () => {
-    for (const chapter of db.list('chapters')) {
+    for (const chapter of db.list('chapters').filter((ch) => ch.kind === 'chapter')) {
       const back = toChapterInput(chapterToForm(chapter));
       expect(back.imageUrl).toBe(chapter.imageUrl);
       expect(back.meeting.schedule).toEqual(chapter.meeting?.schedule);

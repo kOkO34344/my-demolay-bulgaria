@@ -21,13 +21,13 @@ function renderInvite(token: string) {
 type User = ReturnType<typeof renderInvite>['user'];
 
 /** Finishes the flow: names and DeM ID, birth date, phone, password, consents, then both codes. */
-async function completeInvitedSignup(user: User, demId = 'DEM-BG-10950') {
+async function completeInvitedSignup(user: User, demId = 'DEM-BG-10950', age = 16) {
   await user.type(screen.getByLabelText('First name'), 'Stoyan');
   await user.type(screen.getByLabelText('Last name'), 'Marinov');
   await user.type(screen.getByLabelText('DeM ID'), demId);
   await user.type(
     screen.getByLabelText(/Date of birth/),
-    `${clock.now().getUTCFullYear() - 16}-03-20`,
+    `${clock.now().getUTCFullYear() - age}-03-20`,
   );
   await user.click(screen.getByRole('button', { name: 'Continue' }));
   await user.type(await screen.findByLabelText('Phone'), '+359 888 000 222');
@@ -107,7 +107,7 @@ describe('InvitationSignupPage', () => {
     db.setMeta('session', null);
     const { user } = renderInvite(invitation.token ?? '');
     await screen.findByLabelText('First name');
-    await completeInvitedSignup(user, 'DEM-BG-40001');
+    await completeInvitedSignup(user, 'DEM-BG-40001', 25);
     expect(await screen.findByText('Your account is ready')).toBeInTheDocument();
     const credential = db.find('credentials', (c) => c.username === 'mila.petrova@example.org')[0];
     expect(db.get('users', credential?.id ?? '')?.status).toBe('active');

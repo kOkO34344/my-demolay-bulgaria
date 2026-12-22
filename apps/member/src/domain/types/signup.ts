@@ -20,11 +20,11 @@ export const CONSENT_DOCUMENT_VERSIONS: Record<ConsentKind, string> = {
 };
 
 /**
- * Consents without which no account is created. One box covers all three (owner, 2026-12-22,
- * decision R4): the request carries `privacy`, `terms` and `photo` all true and the three rows
- * share a batch id, version and time. A member can still withdraw the photo consent later.
+ * Consents without which no account is created. The single consent box (owner, 2026-12-22,
+ * decision R4) sends `privacy`, `terms` and `photo` all true and the rows are written as one batch;
+ * until the sign-up screen has the one box (M2d.4) the schema keeps requiring the first two only.
  */
-export const REQUIRED_CONSENTS: readonly ConsentKind[] = ['privacy', 'terms', 'photo'];
+export const REQUIRED_CONSENTS: readonly ConsentKind[] = ['privacy', 'terms'];
 
 /** Public data the signup form needs before anyone is signed in. */
 export interface SignupOptions {

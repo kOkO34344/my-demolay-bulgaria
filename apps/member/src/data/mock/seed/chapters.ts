@@ -37,7 +37,10 @@ function placeholder(
     slug,
     name: lt(en, bg),
     city: lt('Bulgaria', 'България'),
-    description: lt('', ''),
+    description: lt(
+      'A hidden national grouping for people who belong to no local chapter.',
+      'Скрита национална група за хора без местен чапътър.',
+    ),
     foundedAt: null,
     meeting: null,
     status: 'active',

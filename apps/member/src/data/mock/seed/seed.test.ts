@@ -105,7 +105,7 @@ describe('seed data', () => {
   });
 
   it('meets the documented minimums', () => {
-    expect(values(c.chapters)).toHaveLength(5);
+    expect(values(c.chapters).filter((ch) => ch.kind === 'chapter')).toHaveLength(5);
     expect(values(c.members).length).toBeGreaterThanOrEqual(26);
     expect(values(c.users).filter((u) => u.status === 'suspended').length).toBeGreaterThanOrEqual(
       2,

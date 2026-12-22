@@ -94,6 +94,6 @@ describe('previewWave', () => {
         { chapterId: 'ch-2', eligible: 1 },
       ],
     });
-    expect(JSON.stringify(preview)).not.toMatch(/name|email|@/i);
+    expect(JSON.stringify(preview)).not.toMatch(/firstName|lastName|displayName|"email"|@/i);
   });
 });

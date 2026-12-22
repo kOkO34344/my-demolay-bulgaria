@@ -51,7 +51,12 @@ async function drain(ids: string[]) {
 describe.skipIf(!running)('the outbox', () => {
   const made: string[] = [];
 
-  beforeAll(resetLimits);
+  beforeAll(async () => {
+    await resetLimits();
+    // The app's specs leave hundreds of rows behind that no worker has sent; this file's own rows
+    // must not wait behind them and the day's cap.
+    await query("delete from public.email_outbox where state = 'pending'");
+  });
   afterAll(async () => {
     await query('delete from public.email_outbox where id = any($1)', [made]);
     await query('delete from public.notification_prefs where user_id = $1', [persona('u-s02').id]);

@@ -6,4 +6,4 @@ export {
   sinkToken,
   type SinkMessage,
 } from '../../src/test/stack/sink';
-export { resetFunctionLimits } from '../../src/test/stack/limits';
+export { discardStaleMail, resetFunctionLimits } from '../../src/test/stack/limits';

@@ -822,16 +822,18 @@ export const STEPS = {
     await context.resetLimits();
     await api.ok('publish_post', { p_id: post.id, p_request_id: randomUUID() }, advisor);
 
+    // Few rows a run, the oldest first: a local stack can hold a long backlog, and whatever a run
+    // claims past the day's cap is put off until tomorrow. (On staging resetLimits does nothing.)
     let mail;
-    for (let attempt = 0; attempt < 8 && !mail; attempt += 1) {
+    for (let attempt = 0; attempt < 40 && !mail; attempt += 1) {
+      await context.resetLimits();
       const sent = await api.fn('send-outbox', {
         method: 'POST',
         headers: { 'x-dm-cron-key': config.cronKey },
-        body: { mode: 'immediate' },
+        body: { mode: 'immediate', limit: 20 },
       });
       check(sent.status === 200, `send-outbox answered ${sent.status}`);
       mail = (await api.sink(member)).find((m) => m.id > before && m.text.includes(titleBg));
-      if (sent.json.capped && !mail) await context.resetLimits();
       if (!mail) await context.sleep(500);
     }
     check(mail, 'the Bulgarian announcement email did not reach the sink');

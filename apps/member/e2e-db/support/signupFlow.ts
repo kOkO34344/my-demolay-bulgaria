@@ -1,4 +1,5 @@
 import { expect, type Browser, type Page } from '@playwright/test';
+import { createClient } from '@supabase/supabase-js';
 
 import { stackEnv } from '../../src/test/stack/env';
 import { uniqueName } from './data';
@@ -174,4 +175,65 @@ export async function inviteInBrowser(
   expect(token).toMatch(/^[0-9a-f]{32,}$/);
   await ready.getByRole('button', { name: 'Done' }).click();
   return { link, token };
+}
+
+const CHAPTER_1 = 'c0a00000-0000-4000-8000-000000000001';
+
+/**
+ * A throwaway active member of chapter 1, made through the `signup` function and approved, with the
+ * onboarding questions skipped. For specs that change a person's own settings, password or numbers.
+ */
+export async function newActiveMember(
+  label: string,
+  language: 'bg' | 'en' = 'en',
+): Promise<Applicant & { id: string }> {
+  const person = newApplicant(label);
+  const admin = await apiAs('u-admin');
+  const options = (await admin.rpc('signup_options')).data as { consentVersions: unknown };
+  const start = await signupCall({
+    action: 'start',
+    input: {
+      memberType: 'active',
+      firstName: person.firstName,
+      lastName: person.lastName,
+      email: person.email,
+      phone: person.phone,
+      birthDate: person.birthDate,
+      chapterId: CHAPTER_1,
+      demId: person.demId,
+      childDemId: null,
+      password: SIGNUP_PASSWORD,
+      consents: { privacy: true, terms: true, photo: false },
+      consentVersions: options.consentVersions,
+      invitationToken: null,
+      language,
+    },
+  });
+  expect(start.status).toBe(200);
+  const id = (start.body as { signupId: string }).signupId;
+  const verified = await signupCall({
+    action: 'verify',
+    signupId: id,
+    ...(await signupCodes(person)),
+  });
+  expect(verified.body).toMatchObject({ verified: true });
+  const approved = await admin.rpc('verification_decide', {
+    p_user_id: id,
+    p_decision: 'approve',
+    p_reason: '',
+    p_request_id: crypto.randomUUID(),
+  });
+  expect(approved.error).toBeNull();
+
+  const env = stackEnv();
+  const client = createClient(env.SUPABASE_URL, env.SUPABASE_ANON_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const session = await client.auth.signInWithPassword({
+    email: person.email,
+    password: SIGNUP_PASSWORD,
+  });
+  expect(session.error).toBeNull();
+  expect((await client.rpc('onboarding_skip')).error).toBeNull();
+  return { ...person, id };
 }

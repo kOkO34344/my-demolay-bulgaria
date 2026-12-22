@@ -8,18 +8,24 @@ import { execFileSync } from 'node:child_process';
 
 import { slotFrom } from './env';
 
-export function resetFunctionLimits(): void {
+function sql(statement: string): void {
   execFileSync(
     'docker',
-    [
-      'exec',
-      `supabase_db_dm-slot${slotFrom()}`,
-      'psql',
-      '-U',
-      'postgres',
-      '-qc',
-      'delete from public.service_counters; delete from public.rate_limits',
-    ],
+    ['exec', `supabase_db_dm-slot${slotFrom()}`, 'psql', '-U', 'postgres', '-qc', statement],
     { stdio: 'ignore' },
+  );
+}
+
+export function resetFunctionLimits(): void {
+  sql('delete from public.service_counters; delete from public.rate_limits');
+}
+
+/**
+ * Drops notification mail that has waited for over a minute. The specs before queue hundreds of
+ * rows and no worker runs on a local stack, so a spec that sends would first work through them all.
+ */
+export function discardStaleMail(): void {
+  sql(
+    "delete from public.email_outbox where state = 'pending' and created_at < now() - interval '1 minute'",
   );
 }

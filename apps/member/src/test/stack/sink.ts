@@ -58,14 +58,10 @@ export async function codesFor(to: string, { after = 0, timeoutMs = 10_000 } = {
   }
 }
 
-let phones = 0;
-
 /**
  * A number no fixture has and GoTrue has no test code for, so its SMS goes through the send hook to
- * the sink. Unique per process and, by the time of day, between runs.
+ * the sink. Random, because two Playwright workers ask at the same moment.
  */
 export function nextSmsPhone(): string {
-  phones += 1;
-  const seed = (Date.now() % 10_000) * 10 + (phones % 10);
-  return `+3590003${String(seed).padStart(5, '0')}`;
+  return `+3590003${String(Math.floor(Math.random() * 100_000)).padStart(5, '0')}`;
 }

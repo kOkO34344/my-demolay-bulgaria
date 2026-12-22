@@ -17,7 +17,7 @@ My DeMolay Bulgaria: a bilingual (Bulgarian/English) member area and public webs
 
 ## Rules that are not negotiable
 
-- **Every subagent and workflow agent runs on Sonnet 5.5.**
+- **Every subagent and workflow agent runs on Sonnet 5.6.**
   - Pass `model: 'sonnet'` on every Agent call and every workflow `agent()` call.
   - `.claude/settings.json` also sets `CLAUDE_CODE_SUBAGENT_MODEL`.
 - **Never push to `main`.**

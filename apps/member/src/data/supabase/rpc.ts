@@ -40,6 +40,14 @@ interface RpcResponse {
 }
 type RpcCaller = { rpc(name: string, args: Record<string, unknown>): PromiseLike<RpcResponse> };
 
+/** SQLSTATEs of a transaction Postgres rolled back for a concurrency reason; retrying is safe. */
+const TRANSIENT_CONFLICTS = new Set(['40P01', '40001']);
+
+function isTransientConflict(error: unknown): boolean {
+  const code = (error as { code?: unknown } | null)?.code;
+  return typeof code === 'string' && TRANSIENT_CONFLICTS.has(code);
+}
+
 /**
  * Calls a database function and returns its result. `void` becomes `undefined`, `setof jsonb` stays
  * an array and `jsonb` an object. Errors are mapped by `errors.ts`.
@@ -47,7 +55,9 @@ type RpcCaller = { rpc(name: string, args: Record<string, unknown>): PromiseLike
  * An audited call reads `currentRequestId()` synchronously (before the first `await`, so call it
  * before any `await` of your own) and sends it as the last argument `p_request_id`; the same id is
  * reused by the one retry that follows a network failure, so SQL replays instead of writing twice.
- * Nothing else is retried.
+ * A deadlock (`40P01`) or serialization failure (`40001`) also gets that one retry: Postgres rolled the
+ * losing transaction back, and two audited writes can deadlock on the audit lock when two people save
+ * at the same moment. Nothing else is retried.
  */
 export async function callRpc<T = unknown>(
   deps: SupabaseDeps,
@@ -68,7 +78,11 @@ export async function callRpc<T = unknown>(
   };
 
   let response = await attempt();
-  if (response.error && options.audited && isNetworkFailure(response.error)) {
+  if (
+    response.error &&
+    options.audited &&
+    (isNetworkFailure(response.error) || isTransientConflict(response.error))
+  ) {
     response = await attempt();
   }
   if (response.error) throw toSupabaseError(response.error, options.entity);

@@ -63,6 +63,40 @@ describe('callRpc', () => {
     expect(calls[1]?.args.p_request_id).toBe('req-2');
   });
 
+  it('retries an audited call once after a deadlock or serialization failure, with the same id', async () => {
+    for (const code of ['40P01', '40001']) {
+      let attempts = 0;
+      const fake = createFakeSupabase({
+        rpc: {
+          write: () => {
+            attempts += 1;
+            if (attempts === 1)
+              return fail({ code, message: 'deadlock detected', details: null, hint: null });
+            return { saved: true };
+          },
+        },
+      });
+      const result = await withRequestId('req-3', () =>
+        callRpc(fake.deps, 'write', {}, { audited: true }),
+      );
+      expect(result, code).toEqual({ saved: true });
+      const calls = fake.rpcCalls('write');
+      expect(calls, code).toHaveLength(2);
+      expect(calls[1]?.args.p_request_id).toBe('req-3');
+    }
+  });
+
+  it('does not retry a read after a deadlock', async () => {
+    const fake = createFakeSupabase({
+      rpc: {
+        read: () =>
+          fail({ code: '40P01', message: 'deadlock detected', details: null, hint: null }),
+      },
+    });
+    await expect(callRpc(fake.deps, 'read')).rejects.toBeDefined();
+    expect(fake.rpcCalls('read')).toHaveLength(1);
+  });
+
   it('gives up after one retry', async () => {
     const fake = createFakeSupabase({
       rpc: {

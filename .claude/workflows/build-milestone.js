@@ -12,10 +12,10 @@ export const meta = {
   ],
 }
 
-// Project rule (CLAUDE.md): every agent runs on Sonnet 5.5. Never remove or override this.
+// Project rule (CLAUDE.md): every agent runs on Sonnet 5.6. Never remove or override this.
 const MODEL = 'sonnet'
 // Commits in this workflow are written by its Sonnet agents, so they credit Sonnet.
-const TRAILER = 'Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>'
+const TRAILER = 'Co-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>'
 
 const A = args || {}
 for (const key of ['repo', 'milestone', 'spec', 'branch', 'diffBase', 'checks', 'e2e']) {

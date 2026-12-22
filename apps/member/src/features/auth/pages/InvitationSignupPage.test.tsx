@@ -19,8 +19,10 @@ function renderInvite(token: string) {
 
 type User = ReturnType<typeof renderInvite>['user'];
 
-/** Finishes the prefilled flow: birth date, phone, password, consents, then the SMS code. */
+/** Finishes the invited flow: names, birth date, phone, password, consents, then both codes. */
 async function completeInvitedSignup(user: User) {
+  await user.type(screen.getByLabelText('First name'), 'Stoyan');
+  await user.type(screen.getByLabelText('Last name'), 'Marinov');
   await user.type(
     screen.getByLabelText(/Date of birth/),
     `${clock.now().getUTCFullYear() - 16}-03-20`,
@@ -37,10 +39,12 @@ async function completeInvitedSignup(user: User) {
   const notice = await screen.findByText('Simulated codes');
   const box = notice.closest('[data-slot="info-notice"]') ?? notice.parentElement?.parentElement;
   const codes = within(box as HTMLElement).getAllByText(/^\d{6}$/);
-  // Only the SMS code: following the link confirmed the email address.
-  expect(codes).toHaveLength(1);
-  expect(screen.getAllByRole('textbox')).toHaveLength(1);
-  await user.type(screen.getByRole('textbox'), codes[0]?.textContent ?? '');
+  // Both codes, also for an invitation (row S1).
+  expect(codes).toHaveLength(2);
+  const boxes = screen.getAllByRole('textbox');
+  expect(boxes).toHaveLength(2);
+  await user.type(boxes[0]!, codes[0]?.textContent ?? '');
+  await user.type(boxes[1]!, codes[1]?.textContent ?? '');
   await user.click(screen.getByRole('button', { name: 'Confirm' }));
 }
 
@@ -57,8 +61,20 @@ describe('InvitationSignupPage', () => {
     ).toBeInTheDocument();
     expect(screen.queryByRole('radio', { name: /Active member/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('combobox', { name: 'Chapter' })).not.toBeInTheDocument();
-    expect(screen.getByLabelText('First name')).toHaveValue('Stoyan');
-    expect(screen.getByLabelText('DeM ID')).toHaveValue('DEM-BG-10950');
+    // Nothing about the invitee is prefilled and no DeM ID is asked for (logic bugs 1 and 8).
+    expect(screen.getByLabelText('First name')).toHaveValue('');
+    expect(screen.queryByLabelText('DeM ID')).not.toBeInTheDocument();
+  });
+
+  it('keeps the token out of the address bar and out of the query keys', async () => {
+    const { queryClient } = renderInvite(DEMO_INVITATION_TOKEN);
+    await screen.findByLabelText('First name');
+    expect(window.location.pathname).toBe('/signup');
+    const keys = queryClient
+      .getQueryCache()
+      .getAll()
+      .map((query) => JSON.stringify(query.queryKey));
+    expect(keys.join('')).not.toContain(DEMO_INVITATION_TOKEN);
   });
 
   it('sends an officer’s invitee to verification', async () => {
@@ -92,14 +108,15 @@ describe('InvitationSignupPage', () => {
   it('keeps the invited email address', async () => {
     const { user } = renderInvite(DEMO_INVITATION_TOKEN);
     await screen.findByLabelText('First name');
+    await user.type(screen.getByLabelText('First name'), 'Stoyan');
+    await user.type(screen.getByLabelText('Last name'), 'Marinov');
     await user.type(
       screen.getByLabelText(/Date of birth/),
       `${clock.now().getUTCFullYear() - 16}-03-20`,
     );
     await user.click(screen.getByRole('button', { name: 'Continue' }));
-    const email = await screen.findByLabelText('Email');
-    expect(email).toBeDisabled();
-    expect(email).toHaveValue('stoyan.marinov@example.org');
+    expect(await screen.findByText('s***@example.org')).toBeInTheDocument();
+    expect(screen.queryByRole('textbox', { name: 'Email' })).not.toBeInTheDocument();
   });
 
   it('explains a link that no longer works', async () => {

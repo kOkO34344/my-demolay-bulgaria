@@ -261,6 +261,7 @@
       "accountRejected": "Отхвърли регистрацията на {{name}}: {{reason}}",
       "invitationCreated": "Покани {{name}} да се присъедини към {{chapter}}",
       "invitationRevoked": "Оттегли поканата на {{name}}",
+      "invitationResent": "Изпрати отново поканата на {{name}}",
       "invitationAccepted": "{{name}} прие покана"
     }
   }

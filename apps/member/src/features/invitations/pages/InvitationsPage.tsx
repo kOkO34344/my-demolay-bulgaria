@@ -28,6 +28,7 @@ import {
   useChapters,
   useCreateInvitation,
   useInvitations,
+  useResendInvitation,
   useRevokeInvitation,
 } from '@/data/hooks';
 import {
@@ -260,6 +261,7 @@ function InvitationCard({ invitation }: { invitation: InvitationView }) {
   const { t } = useTranslation();
   const { text } = useLocalized();
   const revoke = useRevokeInvitation();
+  const resend = useResendInvitation();
   const name = `${invitation.firstName} ${invitation.lastName}`;
   return (
     <article className="flex flex-col gap-3 rounded-lg border bg-card p-4 shadow-xs sm:p-5">
@@ -288,15 +290,40 @@ function InvitationCard({ invitation }: { invitation: InvitationView }) {
       </p>
       {invitation.status === 'pending' ? (
         <div className="flex flex-wrap gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => void copyLink(invitation.link, t)}
-            aria-label={t('invitations.copyLinkFor', { name })}
-          >
-            <CopyIcon aria-hidden="true" />
-            {t('invitations.copyLink')}
-          </Button>
+          {invitation.link ? (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => void copyLink(invitation.link, t)}
+              aria-label={t('invitations.copyLinkFor', { name })}
+            >
+              <CopyIcon aria-hidden="true" />
+              {t('invitations.copyLink')}
+            </Button>
+          ) : (
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={resend.isPending}
+              onClick={() =>
+                void resend
+                  .mutateAsync(invitation.id)
+                  .then(async (renewed) => {
+                    // The new link is shown to this person once: copy it, and say the old one is gone.
+                    await copyLink(renewed.link, t);
+                    toast.info(t('invitations.resent', { name }));
+                  })
+                  .catch((error: unknown) => {
+                    const { key, params } = errorMessageKey(error);
+                    toast.error(t(key, params));
+                  })
+              }
+              aria-label={t('invitations.sendAgainFor', { name })}
+            >
+              <SendIcon aria-hidden="true" />
+              {t('invitations.sendAgain')}
+            </Button>
+          )}
           <ConfirmDialog
             trigger={
               <Button variant="ghost" size="sm" aria-label={t('invitations.revokeFor', { name })}>

@@ -1,4 +1,5 @@
 import { LinkIcon } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router';
 
@@ -18,11 +19,24 @@ import { SignupFlow } from '../components/SignupFlow';
  */
 export default function InvitationSignupPage() {
   const { t } = useTranslation();
-  const { token = '' } = useParams();
+  const params = useParams();
+  // The token is a credential in a URL: it is read once into state and the address is replaced by
+  // the token-free signup route as soon as the preview has loaded, so it is not left in the
+  // address bar or in the history. A reload therefore needs the link from the email again.
+  const [token] = useState(() => params.token ?? '');
   const preview = useInvitationPreview(token);
   useDocumentTitleOverride(t('invitations.accept.title'));
 
-  if (preview.data) return <SignupFlow invitation={preview.data} />;
+  const loaded = preview.isSuccess || preview.isError;
+  useEffect(() => {
+    if (loaded && window.location.pathname !== paths.signup()) {
+      window.history.replaceState(window.history.state, '', paths.signup());
+    }
+  }, [loaded]);
+
+  if (preview.data) {
+    return <SignupFlow invitation={preview.data} invitationToken={token} />;
+  }
 
   return (
     <AuthLayout>

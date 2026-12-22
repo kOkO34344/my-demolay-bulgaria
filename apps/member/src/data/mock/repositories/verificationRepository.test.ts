@@ -38,7 +38,7 @@ async function signUp(overrides: Partial<SignupInput> = {}): Promise<string> {
   await signup.verify({
     signupId: ticket.signupId,
     emailCode: ticket.simulatedEmailCode ?? '',
-    phoneCode: ticket.simulatedPhoneCode,
+    phoneCode: ticket.simulatedPhoneCode ?? '',
   });
   db.setMeta('session', session);
   return db.find('credentials', (c) => c.username === email)[0]?.id ?? '';

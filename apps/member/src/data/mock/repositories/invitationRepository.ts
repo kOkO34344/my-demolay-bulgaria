@@ -39,13 +39,18 @@ function linkToken(): string {
   return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-function toView(invitation: Invitation): InvitationView {
+/**
+ * `token` and `link` exist only in the result of `create` and `resend` (row S4): the database keeps
+ * a hash of the token, so the list and a revoke carry empty strings, as the adapter's do.
+ */
+function toView(invitation: Invitation, withLink = false): InvitationView {
   return {
     ...invitation,
+    token: withLink ? invitation.token : '',
     status: invitationStatus(invitation),
     inviter: personRef(invitation.invitedBy),
     chapterName: db.get('chapters', invitation.chapterId)?.name ?? null,
-    link: paths.invite(invitation.token),
+    link: withLink ? paths.invite(invitation.token) : '',
   };
 }
 
@@ -62,6 +67,13 @@ function emailHasAccount(email: string): boolean {
   );
 }
 
+/** `jane.doe@example.org` to `j***@example.org`: enough to recognise, not enough to harvest. */
+export function maskEmail(email: string): string {
+  const at = email.lastIndexOf('@');
+  if (at < 1) return '***';
+  return `${email.slice(0, 1)}***${email.slice(at)}`;
+}
+
 export function createMockInvitationRepository(): InvitationRepository {
   return {
     list: () =>
@@ -71,7 +83,7 @@ export function createMockInvitationRepository(): InvitationRepository {
         return db
           .find('invitations', (i) => canInvite(subject, i.chapterId))
           .sort(byNewest((i) => i.createdAt))
-          .map(toView);
+          .map((invitation) => toView(invitation));
       }),
 
     create: (input) =>
@@ -128,7 +140,7 @@ export function createMockInvitationRepository(): InvitationRepository {
             metadata: { memberType: invitation.memberType, preApproved: invitation.preApproved },
           });
         });
-        return toView(invitation);
+        return toView(invitation, true);
       }),
 
     revoke: (invitationId: ID) =>
@@ -161,24 +173,50 @@ export function createMockInvitationRepository(): InvitationRepository {
         return toView(revoked);
       }),
 
+    resend: (invitationId: ID) =>
+      mockCall((): InvitationView => {
+        const subject = requireSubject();
+        const invitation = db.get('invitations', invitationId);
+        if (!invitation || !canInvite(subject, invitation.chapterId)) {
+          throw new NotFoundError('invitation', invitationId);
+        }
+        if (invitationStatus(invitation) !== 'pending') {
+          throw new ConflictError('invitations.errors.notPending');
+        }
+        // A new link: the old one stops working (row S4; SQL keeps only the hash of the token).
+        const now = clock.now();
+        const renewed: Invitation = {
+          ...invitation,
+          token: linkToken(),
+          expiresAt: new Date(now.getTime() + INVITATION_TTL_DAYS * 86_400_000).toISOString(),
+        };
+        db.transaction(() => {
+          db.upsert('invitations', renewed);
+          appendAudit(subject, {
+            action: 'invitation.resent',
+            entityType: 'invitation',
+            entityId: invitation.id,
+            chapterId: invitation.chapterId,
+            summary: msg('messages.audit.invitationResent', {
+              name: sameText(`${invitation.firstName} ${invitation.lastName}`),
+            }),
+          });
+        });
+        return toView(renewed, true);
+      }),
+
     preview: (token) =>
       mockCall((): InvitationPreview => {
         const invitation = liveInvitation(token);
         const chapter = invitation ? db.get('chapters', invitation.chapterId) : undefined;
         if (!invitation || !chapter) throw new NotFoundError('invitation', token);
         return {
-          token: invitation.token,
-          email: invitation.email,
-          firstName: invitation.firstName,
-          lastName: invitation.lastName,
-          memberType: invitation.memberType,
-          chapterId: invitation.chapterId,
+          valid: true,
           chapterName: chapter.name,
-          demId: invitation.demId,
-          childDemId: invitation.childDemId,
+          memberType: invitation.memberType,
           inviterName: displayNameOf(invitation.invitedBy),
-          preApproved: invitation.preApproved,
           expiresAt: invitation.expiresAt,
+          emailHint: maskEmail(invitation.email),
         };
       }),
   };

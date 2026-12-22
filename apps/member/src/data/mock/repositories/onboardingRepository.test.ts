@@ -66,10 +66,14 @@ describe('mock onboarding repository', () => {
   it('gives planners totals for their chapter, and nobody else', async () => {
     signInAs('chapter_chairman');
     const insights = await onboarding.insights({ chapterId: 'ch-1' });
-    expect(insights.members).toBeGreaterThan(0);
-    expect(insights.respondents).toBeLessThanOrEqual(insights.members);
-    const counted = Object.values(insights.ageBands).reduce((a, b) => a + b, 0);
-    expect(counted).toBe(insights.members);
+    expect(insights.minGroupSize).toBe(5);
+    // Whatever is shown fits the population; a hidden number is `null`, never a small count.
+    if (insights.members !== null) {
+      expect(insights.respondents ?? 0).toBeLessThanOrEqual(insights.members);
+    }
+    for (const count of Object.values(insights.ageBands)) {
+      expect(count === null || count >= insights.minGroupSize).toBe(true);
+    }
     expect(JSON.stringify(insights)).not.toMatch(/u-/);
     expect(
       await onboarding.insights({ chapterId: 'ch-2' }).catch((e: unknown) => e),

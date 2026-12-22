@@ -114,7 +114,13 @@ describe('role repository — assignments', () => {
     expect(after).toHaveLength(before.length + 1);
     expect(auditEntries('role.assigned', 'u-s01')[0]).toMatchObject({
       actorId: 'u-admin',
-      metadata: { assignmentId: assignment.id, role: 'ch_sec', source: 'manual' },
+      // Row R1: a list of ids is an array, as SQL writes it (not a comma-joined string).
+      metadata: {
+        assignmentId: assignment.id,
+        role: 'ch_sec',
+        source: 'manual',
+        chapterIds: ['ch-1'],
+      },
     });
     expect(notificationsOf('u-s01')[0]).toMatchObject({
       category: 'chapter',

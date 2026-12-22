@@ -53,7 +53,9 @@
       "respondents_other": "{{count}} of {{members}} members answered the onboarding questions",
       "topInterests": "Top interests",
       "availability": "When they are free",
-      "ageBands": "Age bands"
+      "ageBands": "Age bands",
+      "tooFew": "Too few responses to show (fewer than {{count}} people).",
+      "hiddenCell": "hidden"
     }
   }
 }

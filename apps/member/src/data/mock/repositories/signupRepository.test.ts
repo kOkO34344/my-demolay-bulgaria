@@ -41,7 +41,7 @@ async function completeSignup(overrides: Partial<SignupInput> = {}) {
   const result = await signup.verify({
     signupId: ticket.signupId,
     emailCode: ticket.simulatedEmailCode ?? '',
-    phoneCode: ticket.simulatedPhoneCode,
+    phoneCode: ticket.simulatedPhoneCode ?? '',
   });
   return { ticket, result };
 }
@@ -172,7 +172,7 @@ describe('mock signup repository', () => {
       .verify({
         signupId: ticket.signupId,
         emailCode: ticket.simulatedEmailCode ?? '',
-        phoneCode: ticket.simulatedPhoneCode,
+        phoneCode: ticket.simulatedPhoneCode ?? '',
       })
       .catch((e: unknown) => e);
     expect(gone).toBeInstanceOf(NotFoundError);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { ConflictError, ForbiddenError, NotFoundError, type ValidationError } from '@/data/errors';
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@/data/errors';
 import { db } from '@/data/store';
 import type { InvitationInput, SignupInput } from '@/domain';
 import { clock, setClock } from '@/lib/clock';
@@ -31,17 +31,17 @@ function invite(overrides: Partial<InvitationInput> = {}) {
 async function acceptWith(token: string, overrides: Partial<SignupInput> = {}) {
   const session = db.getMeta('session');
   db.setMeta('session', null);
-  const preview = await invitations.preview(token);
+  const invitation = db.find('invitations', (i) => i.token === token)[0]!;
   const ticket = await signup.start({
-    memberType: preview.memberType,
-    firstName: preview.firstName,
-    lastName: preview.lastName,
-    email: preview.email,
+    memberType: invitation.memberType,
+    firstName: invitation.firstName,
+    lastName: invitation.lastName,
+    email: invitation.email,
     phone: '+359 888 222 333',
     birthDate: bornYearsAgo(16),
-    chapterId: preview.chapterId,
-    demId: preview.demId,
-    childDemId: preview.childDemId,
+    chapterId: invitation.chapterId,
+    demId: invitation.demId,
+    childDemId: invitation.childDemId,
     password: 'Strong!Pass2026',
     consents: { privacy: true, terms: true, photo: true },
     invitationToken: token,
@@ -49,8 +49,8 @@ async function acceptWith(token: string, overrides: Partial<SignupInput> = {}) {
   });
   const result = await signup.verify({
     signupId: ticket.signupId,
-    emailCode: '',
-    phoneCode: ticket.simulatedPhoneCode,
+    emailCode: ticket.simulatedEmailCode ?? '',
+    phoneCode: ticket.simulatedPhoneCode ?? '',
   });
   db.setMeta('session', session);
   return { ticket, result };
@@ -96,11 +96,20 @@ describe('mock invitation repository', () => {
     signInAs('national_coordinator');
     const view = await invite();
     db.setMeta('session', null);
-    expect(await invitations.preview(view.token)).toMatchObject({
-      firstName: 'Boyan',
+    const preview = await invitations.preview(view.token);
+    // Logic bug 8 (row S2): six fields and nothing that identifies the invitee.
+    expect(Object.keys(preview).sort()).toEqual([
+      'chapterName',
+      'emailHint',
+      'expiresAt',
+      'inviterName',
+      'memberType',
+      'valid',
+    ]);
+    expect(preview).toMatchObject({
+      valid: true,
       memberType: 'active',
-      chapterId: 'ch-1',
-      preApproved: true,
+      emailHint: 'b***@example.org',
     });
     signInAs('national_coordinator');
     await invitations.revoke(view.id);
@@ -119,7 +128,8 @@ describe('mock invitation repository', () => {
     signInAs('national_coordinator');
     const view = await invite();
     const { ticket, result } = await acceptWith(view.token);
-    expect(ticket.simulatedEmailCode).toBeNull();
+    // The email code is required for an invitation too (row S1).
+    expect(ticket.simulatedEmailCode).toMatch(/^\d{6}$/);
     expect(result).toEqual({ status: 'active', username: 'boyan.iliev@example.org' });
     const userId = userByEmail('boyan.iliev@example.org');
     expect(db.get('users', userId)?.status).toBe('active');
@@ -145,17 +155,25 @@ describe('mock invitation repository', () => {
     expect(db.get('signupRequests', userId)).toMatchObject({ invitedBy: 'u-officer' });
   });
 
-  it('keeps the invited email, member type and chapter', async () => {
-    signInAs('national_coordinator');
+  it('takes the email, member type, chapter and DeM IDs from the invitation, not from the form', async () => {
+    // Logic bug 1 (row S3): what the invitee types for these fields is ignored.
+    signInAs('chapter_secretary');
     const view = await invite();
-    db.setMeta('session', null);
-    const error = await acceptWith(view.token, {
+    const { result } = await acceptWith(view.token, {
       email: 'someone.else@example.org',
+      memberType: 'senior',
       chapterId: 'ch-2',
-    }).catch((e: unknown) => e);
-    expect((error as ValidationError).fieldErrors).toEqual({
-      email: 'invitations.errors.emailMismatch',
-      chapterId: 'invitations.errors.fixed',
+      demId: 'DEM-BG-99999',
+      childDemId: 'DEM-BG-88888',
+    });
+    expect(result.status).toBe('pending_verification');
+    const userId = userByEmail('boyan.iliev@example.org');
+    expect(userByEmail('someone.else@example.org')).toBe('');
+    expect(db.get('members', userId)).toMatchObject({ memberType: 'active', chapterId: 'ch-1' });
+    // Not pre-approved: no DeM ID claim at all.
+    expect(db.get('signupRequests', userId)).toMatchObject({
+      claimedDemId: null,
+      childDemId: null,
     });
   });
 
@@ -166,6 +184,7 @@ describe('mock invitation repository', () => {
     const again = await acceptWith(view.token, { email: 'boyan.iliev@example.org' }).catch(
       (e: unknown) => e,
     );
-    expect(again).toBeInstanceOf(NotFoundError);
+    expect(again).toBeInstanceOf(ValidationError);
+    expect((again as ValidationError).formErrorKey).toBe('invitations.errors.invalidLink');
   });
 });

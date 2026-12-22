@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 
 import { repositories } from '@/data/registry';
+import { idempotent } from '@/data/requestId';
 import type {
   ID,
   TicketCreateInput,
@@ -67,7 +68,7 @@ async function applyCommandResult(client: QueryClient, view: TicketView): Promis
 export function useCreateTicket() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (input: TicketCreateInput) => repositories.helpdesk.create(input),
+    mutationFn: (input: TicketCreateInput) => idempotent(() => repositories.helpdesk.create(input)),
     onSuccess: (view) => applyCommandResult(client, view),
   });
 }
@@ -76,7 +77,7 @@ export function useReplyTicket() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (args: { ticketId: ID; input: TicketReplyInput }) =>
-      repositories.helpdesk.reply(args.ticketId, args.input),
+      idempotent(() => repositories.helpdesk.reply(args.ticketId, args.input)),
     onSuccess: (view) => applyCommandResult(client, view),
   });
 }
@@ -84,7 +85,7 @@ export function useReplyTicket() {
 export function useCloseTicket() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (ticketId: ID) => repositories.helpdesk.close(ticketId),
+    mutationFn: (ticketId: ID) => idempotent(() => repositories.helpdesk.close(ticketId)),
     onSuccess: (view) => applyCommandResult(client, view),
   });
 }
@@ -92,7 +93,7 @@ export function useCloseTicket() {
 export function useReopenTicket() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (ticketId: ID) => repositories.helpdesk.reopen(ticketId),
+    mutationFn: (ticketId: ID) => idempotent(() => repositories.helpdesk.reopen(ticketId)),
     onSuccess: (view) => applyCommandResult(client, view),
   });
 }

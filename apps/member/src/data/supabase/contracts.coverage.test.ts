@@ -27,43 +27,9 @@ const NOT_USED: Record<string, string> = {
   signup_resend: 'service-only; the signup function calls it (M4b)',
   signup_verify: 'service-only; the signup function calls it (M4b)',
   signup_finalize: 'service-only; the signup function calls it (M4b)',
+  check_assign_role:
+    'no repository method: the role picker uses the policy on the subject and assign_role re-checks',
 };
-
-/**
- * RPCs of the domains whose adapters (M4a.10 admin, M4a.11 accounts, M4a.12 helpdesk) were still stubs when this sweep
- * was written. They are tolerated only while a `NotImplementedError` stub is left in `repositories/`; once those items
- * are merged the stubs are gone and every name here must be called, so the list can be deleted.
- */
-const PENDING_DOMAIN_RPCS = new Set([
-  'assign_role',
-  'check_assign_role',
-  'close_ticket',
-  'create_position_mapping',
-  'create_special_assignment',
-  'create_ticket',
-  'end_role',
-  'get_registry_import',
-  'get_ticket',
-  'invitation_create',
-  'invitation_list',
-  'invitation_preview',
-  'list_registry_exceptions',
-  'list_registry_imports',
-  'list_tickets',
-  'list_translation_tasks',
-  'mark_translation_reviewed',
-  'onboarding_insights',
-  'preview_position_mapping',
-  'queue_counts',
-  'registry_status',
-  'reopen_ticket',
-  'reply_ticket',
-  'resolve_registry_exception',
-  'revoke_special_assignment',
-  'signup_options',
-  'update_translation',
-  'verification_list',
-]);
 
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -75,7 +41,6 @@ function sourceFiles(dir: string): string[] {
 
 const files = sourceFiles(ADAPTER).map((file) => ({ file, text: readFileSync(file, 'utf8') }));
 const all = files.map(({ text }) => text).join('\n');
-const stubsRemain = files.some(({ text }) => /new NotImplementedError\(/.test(text));
 
 function generatedFunctions(): Set<string> {
   const text = readFileSync(TYPES, 'utf8');
@@ -119,11 +84,7 @@ describe('contract sweep', () => {
   it('every manifest RPC is called by an adapter or documented as not used', () => {
     const literals = new Set([...all.matchAll(/'([a-z][a-z_0-9]+)'/g)].map((m) => m[1] ?? ''));
     const unused = manifestRpcs().filter((name) => !literals.has(name));
-    expect(
-      unused.filter(
-        (name) => !(name in NOT_USED) && !(stubsRemain && PENDING_DOMAIN_RPCS.has(name)),
-      ),
-    ).toEqual([]);
+    expect(unused.filter((name) => !(name in NOT_USED))).toEqual([]);
   });
 
   it('keeps NOT_USED honest: no listed RPC is called, and each exists in the manifests', () => {

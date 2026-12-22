@@ -8,6 +8,7 @@ import { Link } from 'react-router';
 
 import {
   SIGNUP_STEPS,
+  signupInvitedStepSchemas,
   signupStepSchemas,
   signupVerifySchema,
   zodFieldErrors,
@@ -94,10 +95,16 @@ function stepOfField(path: string): SignupStep {
   );
 }
 
-function toInput(values: SignupFormValues, invitation: InvitationPreview | null): SignupInput {
+function toInput(
+  values: SignupFormValues,
+  invitation: InvitationPreview | null,
+  invitationToken: string | null,
+  language: 'bg' | 'en',
+): SignupInput {
   const isParent = values.memberType === 'parent';
   return {
-    invitationToken: invitation?.token ?? null,
+    invitationToken: invitation ? invitationToken : null,
+    language,
     memberType: values.memberType || 'active',
     firstName: values.firstName,
     lastName: values.lastName,
@@ -116,20 +123,21 @@ function valuesFor(invitation: InvitationPreview | null): SignupFormValues {
   if (!invitation) return EMPTY;
   return {
     ...EMPTY,
+    // The member type, chapter and email belong to the invitation: the form never holds them
+    // (SQL reads them from the invitation row, logic bug 1).
     memberType: invitation.memberType,
-    firstName: invitation.firstName,
-    lastName: invitation.lastName,
-    chapterId: invitation.chapterId,
-    demId: invitation.demId ?? '',
-    childDemId: invitation.childDemId ?? '',
-    email: invitation.email,
   };
 }
 
 /** Validates one step with its own schema and shows its errors (focusing the first one). */
-function validateStep(form: UseFormReturn<SignupFormValues>, step: SignupStep): boolean {
+function validateStep(
+  form: UseFormReturn<SignupFormValues>,
+  step: SignupStep,
+  invited: boolean,
+): boolean {
   for (const field of STEP_FIELDS[step]) form.clearErrors(field);
-  const result = signupStepSchemas[step].safeParse(form.getValues());
+  const schemas = invited ? signupInvitedStepSchemas : signupStepSchemas;
+  const result = schemas[step].safeParse(form.getValues());
   if (result.success) return true;
   const errors = Object.entries(zodFieldErrors(result.error));
   for (const [path, message] of errors) {
@@ -265,7 +273,7 @@ function DetailsStep({
           }))}
         />
       )}
-      {isParent ? (
+      {invitation ? null : isParent ? (
         <TextField
           key="childDemId"
           control={form.control}
@@ -301,15 +309,25 @@ function AccountStep({
   const password = useWatch({ control: form.control, name: 'password' });
   return (
     <div className="flex flex-col gap-5">
-      <TextField
-        control={form.control}
-        name="email"
-        label={t('common.labels.email')}
-        description={invitation ? t('invitations.accept.emailFixed') : t('signup.fields.emailHint')}
-        disabled={!!invitation}
-        required
-        inputProps={{ type: 'email', autoComplete: 'email', spellCheck: false }}
-      />
+      {invitation ? (
+        <div className="flex flex-col gap-2">
+          <KeyValueList
+            layout="rows"
+            className="rounded-lg border bg-card p-4"
+            items={[{ id: 'email', label: t('common.labels.email'), value: invitation.emailHint }]}
+          />
+          <p className="text-sm text-muted-foreground">{t('invitations.accept.emailFixed')}</p>
+        </div>
+      ) : (
+        <TextField
+          control={form.control}
+          name="email"
+          label={t('common.labels.email')}
+          description={t('signup.fields.emailHint')}
+          required
+          inputProps={{ type: 'email', autoComplete: 'email', spellCheck: false }}
+        />
+      )}
       <TextField
         control={form.control}
         name="phone"
@@ -464,7 +482,7 @@ function VerifyStep({
     }
   };
 
-  const withEmailCode = ticket.simulatedEmailCode !== null;
+  const simulated = ticket.delivery === 'simulated';
 
   const reissue = async () => {
     setError(null);
@@ -486,11 +504,9 @@ function VerifyStep({
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="flex flex-col gap-5">
-        <InfoNotice tone="demo" icon={MailIcon} title={t('signup.verify.simulatedTitle')}>
-          <p>
-            {withEmailCode ? t('signup.verify.simulatedBody') : t('invitations.accept.smsOnly')}
-          </p>
-          {withEmailCode ? (
+        {simulated ? (
+          <InfoNotice tone="demo" icon={MailIcon} title={t('signup.verify.simulatedTitle')}>
+            <p>{t('signup.verify.simulatedBody')}</p>
             <p className="mt-2 flex items-center gap-2 text-foreground">
               <MailIcon aria-hidden="true" className="size-4" />
               {t('signup.verify.emailCode')}:{' '}
@@ -498,31 +514,36 @@ function VerifyStep({
                 {ticket.simulatedEmailCode}
               </strong>
             </p>
-          ) : null}
-          <p className="mt-1 flex items-center gap-2 text-foreground">
-            <SmartphoneIcon aria-hidden="true" className="size-4" />
-            {t('signup.verify.phoneCode')}:{' '}
-            <strong className="text-lg tracking-[0.2em] tabular-nums-lining">
-              {ticket.simulatedPhoneCode}
-            </strong>
-          </p>
-          <p className="mt-2 text-muted-foreground">
-            {t('signup.verify.codesExpire', { time: time(ticket.expiresAt) })}
-          </p>
-        </InfoNotice>
+            <p className="mt-1 flex items-center gap-2 text-foreground">
+              <SmartphoneIcon aria-hidden="true" className="size-4" />
+              {t('signup.verify.phoneCode')}:{' '}
+              <strong className="text-lg tracking-[0.2em] tabular-nums-lining">
+                {ticket.simulatedPhoneCode}
+              </strong>
+            </p>
+            <p className="mt-2 text-muted-foreground">
+              {t('signup.verify.codesExpire', { time: time(ticket.expiresAt) })}
+            </p>
+          </InfoNotice>
+        ) : (
+          <InfoNotice icon={MailIcon} title={t('signup.verify.sentTitle')}>
+            <p>{t('signup.verify.sentBody')}</p>
+            <p className="mt-2 text-muted-foreground">
+              {t('signup.verify.codesExpire', { time: time(ticket.expiresAt) })}
+            </p>
+          </InfoNotice>
+        )}
         {error ? (
           <Alert variant="destructive">
             <CircleAlertIcon aria-hidden="true" />
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         ) : null}
-        {withEmailCode ? (
-          <CodeField
-            form={form}
-            name="emailCode"
-            label={t('signup.verify.emailCodeLabel', { email: ticket.email })}
-          />
-        ) : null}
+        <CodeField
+          form={form}
+          name="emailCode"
+          label={t('signup.verify.emailCodeLabel', { email: ticket.email })}
+        />
         <CodeField
           form={form}
           name="phoneCode"
@@ -566,8 +587,15 @@ function VerifyStep({
  * chapter and email are fixed, only the phone is confirmed, and a pre-approved invitation ends
  * with an account that is ready to use.
  */
-export function SignupFlow({ invitation = null }: { invitation?: InvitationPreview | null }) {
-  const { t } = useTranslation();
+export function SignupFlow({
+  invitation = null,
+  invitationToken = null,
+}: {
+  invitation?: InvitationPreview | null;
+  /** The link's token, held in the caller's state only (never in a URL, key or log). */
+  invitationToken?: string | null;
+}) {
+  const { t, i18n } = useTranslation();
   const { text } = useLocalized();
   const [stage, setStage] = useState<Stage>('details');
   const [ticket, setTicket] = useState<SignupTicket | null>(null);
@@ -605,8 +633,9 @@ export function SignupFlow({ invitation = null }: { invitation?: InvitationPrevi
     stage === 'verify' || stage === 'done' ? TOTAL_STEPS : SIGNUP_STEPS.indexOf(stage) + 1;
 
   const next = () => {
-    if (stage === 'details' && validateStep(form, 'details')) setStage('account');
-    else if (stage === 'account' && validateStep(form, 'account')) setStage('consent');
+    if (stage === 'details' && validateStep(form, 'details', !!invitation)) setStage('account');
+    else if (stage === 'account' && validateStep(form, 'account', !!invitation))
+      setStage('consent');
   };
 
   const back = () => {
@@ -616,9 +645,18 @@ export function SignupFlow({ invitation = null }: { invitation?: InvitationPrevi
 
   const submit = async () => {
     setFormError(null);
-    if (!validateStep(form, 'consent')) return;
+    if (!validateStep(form, 'consent', !!invitation)) return;
     try {
-      setTicket(await start.mutateAsync(toInput(form.getValues(), invitation)));
+      setTicket(
+        await start.mutateAsync(
+          toInput(
+            form.getValues(),
+            invitation,
+            invitationToken,
+            i18n.language.startsWith('bg') ? 'bg' : 'en',
+          ),
+        ),
+      );
       setStage('verify');
     } catch (caught) {
       if (isValidationError(caught) && Object.keys(caught.fieldErrors).length > 0) {
@@ -660,6 +698,9 @@ export function SignupFlow({ invitation = null }: { invitation?: InvitationPrevi
               type: t(labelKeys.memberType(invitation.memberType)),
             })}
           </p>
+        ) : null}
+        {invitation && stage !== 'done' ? (
+          <p className="text-sm text-muted-foreground">{t('invitations.accept.reloadNote')}</p>
         ) : null}
         {stage !== 'done' ? (
           <p className="text-sm text-muted-foreground">
@@ -735,7 +776,9 @@ export function SignupFlow({ invitation = null }: { invitation?: InvitationPrevi
             </>
           )}
           <p className="text-sm text-muted-foreground">
-            {t('signup.done.username', { username: result?.username ?? '' })}
+            {result?.username
+              ? t('signup.done.username', { username: result.username })
+              : t('signup.done.signInWithEmail')}
           </p>
           <Link to={paths.login()} className={cn(buttonVariants({ size: 'lg' }), 'w-full')}>
             {t('auth.forgot.goToSignIn')}

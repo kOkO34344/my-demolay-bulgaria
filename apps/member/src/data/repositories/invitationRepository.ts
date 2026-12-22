@@ -19,6 +19,13 @@ export interface InvitationRepository {
   revoke(invitationId: ID): Promise<InvitationView>;
 
   /**
+   * POST /api/v1/invitations/{id}/resend — a new link for a pending invitation; the old link stops
+   * working. The result carries the new `link` (and `token`) once: the database keeps only a hash.
+   * @throws NotFoundError, ConflictError('invitations.errors.notPending').
+   */
+  resend(invitationId: ID): Promise<InvitationView>;
+
+  /**
    * GET /api/v1/invitations/by-token/{token} — public preview for the signup form.
    * @throws NotFoundError when the link is unknown, used, revoked or expired.
    */

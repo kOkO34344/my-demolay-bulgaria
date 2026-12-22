@@ -211,10 +211,13 @@ begin
     where person_id = v_row.id;
   end loop;
 
-  perform internal.audit_append('person.imported', 'person', coalesce(p_request_id::text, pg_catalog.gen_random_uuid()::text), null, null,
-    'peopleDb.audit.imported', pg_catalog.jsonb_build_object('created', v_created, 'updated', v_updated, 'unchanged', v_unchanged),
-    pg_catalog.jsonb_build_object('created', v_created, 'updated', v_updated, 'unchanged', v_unchanged),
-    p_actor, false, p_request_id);
+  -- A run that changes nothing leaves no audit row (a re-run of the script is idempotent, without noise).
+  if v_created + v_updated > 0 then
+    perform internal.audit_append('person.imported', 'person', coalesce(p_request_id::text, pg_catalog.gen_random_uuid()::text), null, null,
+      'peopleDb.audit.imported', pg_catalog.jsonb_build_object('created', v_created, 'updated', v_updated, 'unchanged', v_unchanged),
+      pg_catalog.jsonb_build_object('created', v_created, 'updated', v_updated, 'unchanged', v_unchanged),
+      p_actor, false, p_request_id);
+  end if;
   return pg_catalog.jsonb_build_object('created', v_created, 'updated', v_updated, 'unchanged', v_unchanged);
 end $$;
 

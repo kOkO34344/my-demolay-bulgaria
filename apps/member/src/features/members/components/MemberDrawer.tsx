@@ -166,7 +166,9 @@ function MemberDetailBody({ detail }: { detail: MemberDetail }) {
             {
               id: 'joined',
               label: t('members.drawer.joined'),
-              value: <DateTime value={dateOnly(detail.joinedAt)} format="dateLong" />,
+              value: (detail.joinedAt as string | null) ? (
+                <DateTime value={dateOnly(detail.joinedAt)} format="dateLong" />
+              ) : null,
             },
             { id: 'bio', label: t('members.drawer.bio'), value: detail.bio, hidden: !detail.bio },
           ]}

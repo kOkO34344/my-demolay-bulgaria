@@ -4,7 +4,15 @@
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 
-import { fn, local, persona, rest, running, serviceKey, tokenOf } from './stack';
+import {
+  fn,
+  local,
+  persona,
+  rest,
+  running,
+  serviceKey,
+  tokenOf,
+} from '../../tools/functions-stack';
 
 const uuid = '00000000-0000-4000-8000-000000000000';
 

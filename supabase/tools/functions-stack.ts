@@ -1,13 +1,14 @@
 /**
- * What the integration tests of the functions share: the running stack of `DM_SLOT`, its accounts,
- * the message sink and the database itself. Without a stack the test files skip themselves.
+ * What the integration tests of the functions (supabase/functions/tests) share: the running stack of
+ * `DM_SLOT`, its accounts, the message sink and the database itself. Without a stack the test files
+ * skip themselves. It lives outside the functions folder, which Deno type-checks.
  */
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 import pg from 'pg';
 
-export const root = path.resolve(import.meta.dirname, '../../..');
+export const root = path.resolve(import.meta.dirname, '../..');
 const slot = process.env.DM_SLOT ?? '';
 const dir = path.join(root, '.db-slots', slot);
 const read = (file: string) => readFileSync(file, 'utf8');
@@ -101,7 +102,7 @@ async function call<T>(target: string, options: CallOptions = {}): Promise<Answe
     ...(options.body !== undefined && { body: JSON.stringify(options.body) }),
   });
   const text = await response.text();
-  let body: unknown = null;
+  let body: unknown;
   try {
     body = text ? JSON.parse(text) : null;
   } catch {

@@ -5,7 +5,7 @@
  * function; the codes are read from the message sink, so drafts, code hashes, GoTrue user creation,
  * finalize, the verification queue and sign-in are all real.
  */
-import { FunctionsHttpError } from '@supabase/supabase-js';
+import type { FunctionsHttpError } from '@supabase/supabase-js';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 
 import {

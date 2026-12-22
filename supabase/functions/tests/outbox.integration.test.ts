@@ -14,7 +14,7 @@ import {
   running,
   sink,
   withDatabase,
-} from './stack';
+} from '../../tools/functions-stack';
 
 const mark = `outbox-${Date.now().toString(36)}`;
 const params = (title: string) =>

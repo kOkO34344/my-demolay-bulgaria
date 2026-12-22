@@ -17,8 +17,7 @@ import {
   sink,
   tokenOf,
   url,
-  type Message,
-} from './stack';
+} from '../../tools/functions-stack';
 
 /** A number no fixture and no test-OTP entry has, new on each call, so an earlier run's hourly budget does not count. */
 const freshPhone = () => `+35900000${String(1000 + Math.floor(Math.random() * 9000))}`;

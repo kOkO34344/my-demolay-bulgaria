@@ -34,7 +34,7 @@ describe('codesFor', () => {
       message(1, 'Your code is 111111.'),
     ]);
     await expect(codesFor('a@example.org')).resolves.toBe('654321');
-    expect(String(fetch.mock.calls[0]?.[0])).toContain('to=a%40example.org');
+    expect((fetch.mock.calls[0]?.[0] as URL).href).toContain('to=a%40example.org');
   });
 
   it('waits for a message newer than `after`', async () => {

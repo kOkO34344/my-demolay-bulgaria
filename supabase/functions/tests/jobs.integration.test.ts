@@ -10,7 +10,16 @@ import path from 'node:path';
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { fn, local, query, resetLimits, root, running, sink, slotNumber } from './stack';
+import {
+  fn,
+  local,
+  query,
+  resetLimits,
+  root,
+  running,
+  sink,
+  slotNumber,
+} from '../../tools/functions-stack';
 
 const JOBS = ['purge', 'sweep-storage', 'audit-checkpoint', 'auth-orphans'] as const;
 

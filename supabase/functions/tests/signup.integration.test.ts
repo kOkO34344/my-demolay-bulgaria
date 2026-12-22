@@ -20,7 +20,7 @@ import {
   signupInput,
   sink,
   type Applicant,
-} from './stack';
+} from '../../tools/functions-stack';
 
 const signup = (body: unknown) => fn('signup', { body });
 

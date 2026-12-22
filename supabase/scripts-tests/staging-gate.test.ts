@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access -- the fake reads whatever the gate sends; each route knows its own fields */
 /**
  * The staging gate against a fake project: a small in-memory GoTrue, PostgREST, Storage and functions.
  * Each step is checked to pass on a healthy project and to fail on a broken one, the write steps are
@@ -7,6 +8,8 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 
 import { describe, expect, it } from 'vitest';
+
+type Body = any;
 
 const root = path.resolve(import.meta.dirname, '../..');
 const script = path.join(root, 'scripts/staging-gate.mjs');
@@ -190,7 +193,7 @@ function fakeProject(config: Config, faults: Fault[] = []) {
     return session(user);
   }
 
-  function auth(route: string, method: string, body: Record<string, never>, authorization: string) {
+  function auth(route: string, method: string, body: Body, authorization: string) {
     if (route.startsWith('token?grant_type=password')) return signIn(body);
     if (route.startsWith('token?grant_type=refresh_token')) {
       const user = users.get(String(body.refresh_token).replace('refresh:', ''));
@@ -258,7 +261,7 @@ function fakeProject(config: Config, faults: Fault[] = []) {
     throw new Error(`unknown auth route ${route}`);
   }
 
-  function rpc(name: string, args: Record<string, never>, authorization: string) {
+  function rpc(name: string, args: Body, authorization: string) {
     const user = who(authorization);
     switch (name) {
       case 'service_gate_probe': {
@@ -333,7 +336,7 @@ function fakeProject(config: Config, faults: Fault[] = []) {
     }
   }
 
-  function signupFunction(body: Record<string, never>) {
+  function signupFunction(body: Body) {
     if (body.action === 'start') {
       const input = body.input as unknown as Record<string, string>;
       const token = (input.invitationToken as string | null) ?? null;
@@ -365,12 +368,7 @@ function fakeProject(config: Config, faults: Fault[] = []) {
     });
   }
 
-  function functions(
-    route: string,
-    method: string,
-    body: Record<string, never>,
-    headers: Record<string, string>,
-  ) {
+  function functions(route: string, method: string, body: Body, headers: Record<string, string>) {
     const [name, query] = route.split('?');
     const origin = headers.origin;
     const cors = { 'access-control-expose-headers': 'x-request-id, retry-after' };

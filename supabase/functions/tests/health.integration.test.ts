@@ -1,7 +1,7 @@
 /** `health` and `dev-sink` on a running full stack: who learns what, and the client address tag. */
 import { describe, expect, it } from 'vitest';
 
-import { fn, local, running } from './stack';
+import { fn, local, running } from '../../tools/functions-stack';
 
 const cron = { 'x-dm-cron-key': local.CRON_SECRET ?? '' };
 

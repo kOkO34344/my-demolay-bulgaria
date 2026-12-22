@@ -11,7 +11,17 @@ import path from 'node:path';
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
-import { fn, persona, resetLimits, root, rpc, running, serviceKey, tokenOf, url } from './stack';
+import {
+  fn,
+  persona,
+  resetLimits,
+  root,
+  rpc,
+  running,
+  serviceKey,
+  tokenOf,
+  url,
+} from '../../tools/functions-stack';
 
 const fixtures = path.join(root, 'supabase/functions');
 

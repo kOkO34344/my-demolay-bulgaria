@@ -181,9 +181,9 @@ describe('the invitation-email function', () => {
   /** The function's status for one call of the signed-in (or anonymous) repository set. */
   async function send(deps: SupabaseDeps, body: Record<string, unknown>): Promise<number> {
     resetFunctionLimits();
-    const { error } = await deps.client.functions.invoke('invitation-email', { body });
-    if (!error) return 200;
-    return (error as { context: Response }).context.status;
+    const answer = await deps.client.functions.invoke('invitation-email', { body });
+    const error = answer.error as { context: Response } | null;
+    return error ? error.context.status : 200;
   }
 
   it('mails the invitation address with a link it builds itself', async () => {

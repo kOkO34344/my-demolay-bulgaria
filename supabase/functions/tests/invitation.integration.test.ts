@@ -17,7 +17,7 @@ import {
   running,
   sink,
   tokenOf,
-} from './stack';
+} from '../../tools/functions-stack';
 
 describe.skipIf(!running)('invitation-email on a full stack', () => {
   let officer: string;

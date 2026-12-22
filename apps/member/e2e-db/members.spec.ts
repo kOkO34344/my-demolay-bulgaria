@@ -167,7 +167,11 @@ test.describe('own profile', () => {
     );
     const image = page.locator('#personal img').first();
     await expect(image).toBeVisible();
-    await expect(image).toHaveAttribute('src', /\/storage\/v1\/object\/sign\/avatars\//);
+    // `avatar-resize` saved its own copy of the picture.
+    await expect(image).toHaveAttribute(
+      'src',
+      /\/storage\/v1\/object\/sign\/avatars\/[^?]+\.webp\?/,
+    );
 
     // The message language is saved and shown again after a reload.
     const language = page.locator('#personal').getByRole('combobox', {

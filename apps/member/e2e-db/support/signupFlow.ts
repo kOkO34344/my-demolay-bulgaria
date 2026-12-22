@@ -1,13 +1,14 @@
-import { expect, type Browser, type BrowserContext, type Page } from '@playwright/test';
+import { expect, type Browser, type Page } from '@playwright/test';
 
+import { stackEnv } from '../../src/test/stack/env';
 import { uniqueName } from './data';
-import { freshSignupPhone, installSignupFake, type SignupFake } from './fakes/signup';
 import { apiAs, signInAs as signInAsPersona } from './session';
+import { codesFor, nextSmsPhone, resetFunctionLimits, sinkMessages } from './sink';
 
 /**
- * The steps of a signup, shared by the accounts and the cross-flow specs: the invitation form, the
- * signup screens with the test-side `signup` function, the approval in the verification queue and
- * the first sign-in by email. Names, emails, DeM IDs and phones are unique per run.
+ * The steps of a signup, shared by the accounts, cross-flow and M4b specs: the invitation form, the
+ * signup screens (the codes are read from the message sink), the approval in the verification queue
+ * and the first sign-in by email. Names, emails, DeM IDs and phones are unique per run.
  */
 
 export const SIGNUP_PASSWORD = 'Strong!Pass2026';
@@ -38,23 +39,13 @@ export function newApplicant(label = 'Signup'): Applicant {
     firstName: 'Mila',
     lastName,
     email: `${slug}@example.org`,
-    phone: freshSignupPhone(),
+    phone: nextSmsPhone(),
     demId: `DEM-E2E-${slug.slice(-14).replace(/^-+/, '').toUpperCase()}`,
     birthDate: `${new Date().getUTCFullYear() - 16}-03-20`,
   };
 }
 
 export const fullName = (a: Applicant) => `${a.firstName} ${a.lastName}`;
-
-/** A browser context with no session, the `signup` function faked (the invitee or applicant). */
-export async function applicantContext(
-  browser: Browser,
-  fake: SignupFake,
-): Promise<BrowserContext> {
-  const context = await browser.newContext();
-  await installSignupFake(context, fake);
-  return context;
-}
 
 export async function fillDetails(page: Page, a: Applicant, { invited }: { invited: boolean }) {
   if (!invited) {
@@ -82,6 +73,8 @@ export async function fillAccount(page: Page, a: Applicant, { invited }: { invit
 export async function acceptConsents(page: Page) {
   await page.getByRole('checkbox', { name: /privacy notice/ }).check();
   await page.getByRole('checkbox', { name: /terms of use/ }).check();
+  // One machine runs the whole suite: without this it would hit the per-address signup limits.
+  resetFunctionLimits();
   await page.getByRole('button', { name: 'Create account' }).click();
 }
 
@@ -103,11 +96,38 @@ export async function typeCodes(page: Page, codes: { emailCode: string; phoneCod
   await phone.pressSequentially(codes.phoneCode);
 }
 
-export function latestSignup(fake: SignupFake) {
-  const ids = fake.signupIds();
-  const id = ids[ids.length - 1];
-  if (!id) throw new Error('the fake started no signup');
-  return { id, ...fake.codesFor(id) };
+/** The two codes of a signup, from the mail and the SMS in the sink. */
+export async function signupCodes(a: Pick<Applicant, 'email' | 'phone'>) {
+  return { emailCode: await codesFor(a.email), phoneCode: await codesFor(a.phone) };
+}
+
+/** The link of the invitation mail to `email`, once it has arrived. */
+export async function invitationMailLink(email: string, token: string): Promise<string> {
+  let link = '';
+  await expect
+    .poll(async () => {
+      const [mail] = await sinkMessages({ to: email, limit: 1 });
+      link = /https?:\/\/\S+\/invite\/[0-9a-f]+/.exec(mail?.text ?? '')?.[0] ?? '';
+      return link.endsWith(`/invite/${token}`);
+    })
+    .toBe(true);
+  return link;
+}
+
+/** One call of the `signup` function without the browser, for a test's setup. */
+export async function signupCall(body: unknown): Promise<{ status: number; body: unknown }> {
+  const env = stackEnv();
+  resetFunctionLimits();
+  const response = await fetch(`${env.SUPABASE_URL}/functions/v1/signup`, {
+    method: 'POST',
+    headers: {
+      apikey: env.SUPABASE_ANON_KEY,
+      authorization: `Bearer ${env.SUPABASE_ANON_KEY}`,
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify(body),
+  });
+  return { status: response.status, body: (await response.json()) as unknown };
 }
 
 /** The verification queue as `u-admin`: approve the applicant by name. */
@@ -145,6 +165,8 @@ export async function inviteInBrowser(
   await dialog.getByLabel('First name').fill(a.firstName);
   await dialog.getByLabel('Last name').fill(a.lastName);
   await dialog.getByLabel('Email').fill(a.email);
+  // Invitations per person and hour are limited as well.
+  resetFunctionLimits();
   await dialog.getByRole('button', { name: 'Send invitation' }).click();
   const ready = page.getByRole('dialog', { name: 'Invitation ready' });
   const link = (await ready.locator('code').innerText()).trim();

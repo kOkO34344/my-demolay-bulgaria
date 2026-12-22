@@ -2,32 +2,28 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 
 import { collectConsoleProblems } from './support/console';
 import { installFunctionFake } from './support/functions';
-import {
-  installInvitationEmailFake,
-  type InvitationEmailFake,
-} from './support/fakes/invitationEmail';
-import { createSignupFake, currentConsentVersions } from './support/fakes/signup';
 import { apiAs } from './support/session';
 import {
   SIGNUP_PASSWORD,
   acceptConsents,
-  applicantContext,
   approve,
   fillAccount,
   fillDetails,
   fullName,
+  invitationMailLink,
   inviteInBrowser,
-  latestSignup,
   newApplicant,
   signInAs,
   signInByEmail,
   signUpToCodes,
+  signupCall,
+  signupCodes,
   typeCodes,
 } from './support/signupFlow';
 
 /**
  * M4a.11 accounts against the local stack: an officer invites, a new person signs up through the
- * link with the test-side `signup` function, a verifier approves, the new member signs in by email
+ * mailed link (the codes come from the message sink), a verifier approves, the new member signs in by email
  * and answers the onboarding questions; resend and revoke; wrong codes, the fifth wrong code and
  * the resend cooldown; the invitation preview and signup keep logic bugs 1 and 8 closed in the
  * browser; the verification queue is for `account.verify` holders only; signup without the function
@@ -63,7 +59,6 @@ test.describe('invitations and the signup through the link', () => {
     test.setTimeout(120_000);
     const problems = collectConsoleProblems(page);
     const a = newApplicant();
-    const emailFake: InvitationEmailFake = await installInvitationEmailFake(page.context());
     const mailRequests: unknown[] = [];
     page.on('request', (request) => {
       if (request.url().includes('/functions/v1/invitation-email')) {
@@ -72,11 +67,9 @@ test.describe('invitations and the signup through the link', () => {
     });
     await signInAs(page, 'u-officer');
 
-    // 1. The officer invites. The link is shown once; the function is asked to mail it.
+    // 1. The officer invites. The link is shown once; the function mails it to the invitee.
     const { link, token } = await inviteInBrowser(page, a);
-    await expect.poll(() => emailFake.mailed().length).toBe(1);
-    expect(emailFake.mailed()[0]).toMatchObject({ to: a.email });
-    expect(emailFake.mailed()[0]?.link.endsWith(`/invite/${token}`)).toBe(true);
+    await invitationMailLink(a.email, token);
     // The browser sent the id and the token, never a link.
     expect(Object.keys(mailRequests[0] as object).sort()).toEqual(['invitationId', 'token']);
 
@@ -88,8 +81,7 @@ test.describe('invitations and the signup through the link', () => {
     await expect(card.getByRole('button', { name: /^Send again/ })).toBeVisible();
 
     // 3. The invitee follows the link: the token leaves the address bar, nothing is prefilled.
-    const fake = createSignupFake();
-    const context = await applicantContext(browser, fake);
+    const context = await browser.newContext();
     const invitee = await context.newPage();
     const inviteeProblems = collectConsoleProblems(invitee);
     await invitee.goto(new URL(new URL(link).pathname, page.url()).toString());
@@ -115,7 +107,7 @@ test.describe('invitations and the signup through the link', () => {
     await expect(invitee.getByText('Simulated codes')).toHaveCount(0);
 
     // 4. A wrong SMS code is a field error; the right codes finish.
-    const codes = latestSignup(fake);
+    const codes = await signupCodes(a);
     const wrongPhone = codes.phoneCode === '000000' ? '111111' : '000000';
     await typeCodes(invitee, { emailCode: codes.emailCode, phoneCode: wrongPhone });
     await invitee.getByRole('button', { name: 'Confirm' }).click();
@@ -149,7 +141,6 @@ test.describe('invitations and the signup through the link', () => {
   }) => {
     const problems = collectConsoleProblems(page);
     const a = newApplicant('Resend');
-    await installInvitationEmailFake(page.context());
     await signInAs(page, 'u-officer');
     const { token } = await inviteInBrowser(page, a);
 
@@ -204,8 +195,7 @@ test.describe('invitations and the signup through the link', () => {
     expect(created.error).toBeNull();
     const token = (created.data as { token: string }).token;
 
-    const fake = createSignupFake();
-    const context = await applicantContext(browser, fake);
+    const context = await browser.newContext();
     const invitee = await context.newPage();
     const problems = collectConsoleProblems(invitee);
     const previewResponse = invitee.waitForResponse((r) =>
@@ -235,8 +225,7 @@ test.describe('invitations and the signup through the link', () => {
     await expect(
       invitee.getByRole('heading', { level: 2, name: /Confirm your email and phone/ }),
     ).toBeVisible();
-    const codes = latestSignup(fake);
-    await typeCodes(invitee, codes);
+    await typeCodes(invitee, await signupCodes(a));
     await invitee.getByRole('button', { name: 'Confirm' }).click();
     // The inviter may approve accounts, so the account opens at once.
     await expect(invitee.getByText('Your account is ready', { exact: true })).toBeVisible();
@@ -263,8 +252,7 @@ test.describe('the code step', () => {
   test('five wrong codes end the signup; a resend within a minute is refused', async ({
     browser,
   }) => {
-    const fake = createSignupFake();
-    const context = await applicantContext(browser, fake);
+    const context = await browser.newContext();
     const page = await context.newPage();
     const problems = collectConsoleProblems(page);
     await page.goto('/signup');
@@ -275,7 +263,7 @@ test.describe('the code step', () => {
     await page.getByRole('button', { name: 'Send new codes' }).click();
     await expect(page.getByText('Too many attempts. Please try again later.')).toBeVisible();
 
-    const codes = latestSignup(fake);
+    const codes = await signupCodes(a);
     const wrong = codes.emailCode === '000000' ? '111111' : '000000';
     for (let attempt = 1; attempt <= 5; attempt += 1) {
       await retype(page.getByRole('textbox').nth(0), wrong);
@@ -334,10 +322,12 @@ test.describe('the verification queue', () => {
       await context.close();
     }
 
-    // A parent whose child DeM ID is nobody's (the function fake does the signup, no browser needed).
-    const fake = createSignupFake();
+    // A parent whose child DeM ID is nobody's (the signup needs no browser).
     const a = newApplicant('Parent');
-    const start = await fake.handle({
+    const options = (await (await apiAs('u-admin')).rpc('signup_options')).data as {
+      consentVersions: unknown;
+    };
+    const start = await signupCall({
       action: 'start',
       input: {
         memberType: 'parent',
@@ -351,13 +341,16 @@ test.describe('the verification queue', () => {
         childDemId: 'DEM-NOBODY-HOLDS-THIS',
         password: SIGNUP_PASSWORD,
         consents: { privacy: true, terms: true, photo: false },
-        consentVersions: await currentConsentVersions(),
+        consentVersions: options.consentVersions,
         invitationToken: null,
       },
     });
     expect(start.status).toBe(200);
-    const { id, emailCode, phoneCode } = latestSignup(fake);
-    const verified = await fake.handle({ action: 'verify', signupId: id, emailCode, phoneCode });
+    const verified = await signupCall({
+      action: 'verify',
+      signupId: (start.body as { signupId: string }).signupId,
+      ...(await signupCodes(a)),
+    });
     expect(verified.body).toMatchObject({ verified: true, status: 'pending_verification' });
 
     const problems = collectConsoleProblems(page);
@@ -430,18 +423,17 @@ test.describe('audience insights', () => {
 
 test.describe('on a phone', () => {
   test('the code entry step reflows at 390 px @mobile', async ({ browser }) => {
-    const fake = createSignupFake();
-    const context = await applicantContext(browser, fake);
+    const context = await browser.newContext();
     const page = await context.newPage();
     const problems = collectConsoleProblems(page);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/signup');
-    await signUpToCodes(page, newApplicant('Phone'), { invited: false });
+    const a = newApplicant('Phone');
+    await signUpToCodes(page, a, { invited: false });
     expect(await noHorizontalScroll(page)).toBe(true);
     await page.setViewportSize({ width: 320, height: 800 });
     expect(await noHorizontalScroll(page)).toBe(true);
-    const codes = latestSignup(fake);
-    await typeCodes(page, codes);
+    await typeCodes(page, await signupCodes(a));
     await page.getByRole('button', { name: 'Confirm' }).click();
     await expect(page.getByText('Your account is waiting for verification')).toBeVisible();
     expect(problems).toEqual([]);

@@ -94,7 +94,8 @@ function isParams(value: unknown): value is ValidationParams {
  *   the error's own key (`{"nope": "notEditable"}` with `dbCore.errors.invalidInput`);
  * - a params object becomes the error's key with params (`{"bio": {"count": 1000}}` with
  *   `validation.tooLong` gives `validation.tooLong|{"count":1000}`);
- * - `{"field": "x"}` alone means the whole error belongs to field `x`;
+ * - `{"field": "x"}` alone means the whole error belongs to field `x`, always, except for a bare marker
+ *   word (`required`, `invalid`); a dotted `x` such as `categories.events` is a field name, not an i18n key;
  * - anything else (arrays, nested objects, a malformed detail) gives the error's key.
  */
 export function fieldErrors(
@@ -116,7 +117,6 @@ export function fieldErrors(
     entries.length === 1 &&
     only?.[0] === 'field' &&
     typeof only[1] === 'string' &&
-    !asI18nKey(only[1]) &&
     !Object.hasOwn(MARKER_KEYS, only[1])
   ) {
     return { [only[1]]: fallback };

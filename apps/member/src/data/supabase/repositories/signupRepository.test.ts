@@ -33,6 +33,11 @@ function httpError(status: number, error: Record<string, unknown>) {
   return fail(new FunctionsHttpError(new Response(JSON.stringify({ error }), { status })));
 }
 
+const OPTIONS = contractFixture(signupOptionsSchema, {
+  chapters: [{ id: CHAPTER_ID, name: { en: 'One', bg: 'Първа' } }],
+  consentVersions: { privacy: '2026-09', terms: '2026-09', photo: '2026-09' },
+});
+
 const expiresAt = '2026-12-21T10:30:00.000Z';
 
 describe('signup options', () => {
@@ -50,7 +55,10 @@ describe('signup options', () => {
 describe('signup start', () => {
   it('invokes the signup function with the contract body and answers a ticket without codes', async () => {
     const handler = vi.fn((_body: unknown) => ({ signupId: uuid(900), expiresAt }));
-    const fake = createFakeSupabase({ functions: { signup: handler } });
+    const fake = createFakeSupabase({
+      rpc: { signup_options: OPTIONS },
+      functions: { signup: handler },
+    });
     const ticket = await createSupabaseSignupRepository(fake.deps).start(input);
     const body = handler.mock.calls[0]?.[0];
     expect(signupRequestSchema.safeParse(body).success).toBe(true);
@@ -69,9 +77,32 @@ describe('signup start', () => {
     expect(ticket).not.toHaveProperty('simulatedPhoneCode');
   });
 
+  it('sends the consent versions the form was shown, not the ones that are current now', async () => {
+    const handler = vi.fn((_body: unknown) => ({ signupId: uuid(900), expiresAt }));
+    const shown = { privacy: '2026-09', terms: '2026-09', photo: '2026-09' };
+    let current = { ...OPTIONS, consentVersions: shown };
+    const fake = createFakeSupabase({
+      rpc: { signup_options: () => current },
+      functions: { signup: handler },
+    });
+    const repo = createSupabaseSignupRepository(fake.deps);
+    await repo.options();
+    // the documents change after the form was rendered
+    current = {
+      ...OPTIONS,
+      consentVersions: { privacy: '2026-12', terms: '2026-12', photo: '2026-12' },
+    };
+    await repo.start(input);
+    expect(handler.mock.calls[0]?.[0]).toMatchObject({ input: { consentVersions: shown } });
+    expect(fake.rpcCalls('signup_options')).toHaveLength(1);
+  });
+
   it('sends the invitation token and no email or chapter of the invitee', async () => {
     const handler = vi.fn((_body: unknown) => ({ signupId: uuid(900), expiresAt }));
-    const fake = createFakeSupabase({ functions: { signup: handler } });
+    const fake = createFakeSupabase({
+      rpc: { signup_options: OPTIONS },
+      functions: { signup: handler },
+    });
     await createSupabaseSignupRepository(fake.deps).start({
       ...input,
       email: '',
@@ -84,11 +115,17 @@ describe('signup start', () => {
   });
 
   it('is "not connected yet" without the function', async () => {
-    const off = createFakeSupabase({ env: { functionsEnabled: false } });
+    const off = createFakeSupabase({
+      rpc: { signup_options: OPTIONS },
+      env: { functionsEnabled: false },
+    });
     await expect(createSupabaseSignupRepository(off.deps).start(input)).rejects.toBeInstanceOf(
       ApiUnavailableError,
     );
-    const missing = createFakeSupabase({ env: { functionsEnabled: true } });
+    const missing = createFakeSupabase({
+      rpc: { signup_options: OPTIONS },
+      env: { functionsEnabled: true },
+    });
     await expect(createSupabaseSignupRepository(missing.deps).start(input)).rejects.toBeInstanceOf(
       ApiUnavailableError,
     );
@@ -96,6 +133,7 @@ describe('signup start', () => {
 
   it('maps a validation error of the function to its field', async () => {
     const fake = createFakeSupabase({
+      rpc: { signup_options: OPTIONS },
       functions: {
         signup: () =>
           httpError(422, { status: 422, key: 'validation.invalidEmail', field: 'email' }),
@@ -113,7 +151,10 @@ describe('signup resend and verify', () => {
   it('resend returns a ticket for the address the codes went to and maps the cooldown', async () => {
     const answers: unknown[] = [{ signupId: uuid(900), expiresAt }, { expiresAt }];
     const handler = vi.fn((_body: unknown) => answers.shift());
-    const fake = createFakeSupabase({ functions: { signup: handler } });
+    const fake = createFakeSupabase({
+      rpc: { signup_options: OPTIONS },
+      functions: { signup: handler },
+    });
     const repo = createSupabaseSignupRepository(fake.deps);
     await repo.start(input);
     const ticket = await repo.resend(uuid(900));
@@ -158,7 +199,10 @@ describe('signup resend and verify', () => {
       { verified: false, error: 'signup.errors.wrongCode', field: 'phoneCode', attemptsLeft: 3 },
       { verified: false, error: 'signup.errors.tooManyAttempts', field: null, attemptsLeft: 0 },
     ];
-    const fake = createFakeSupabase({ functions: { signup: () => answers.shift() } });
+    const fake = createFakeSupabase({
+      rpc: { signup_options: OPTIONS },
+      functions: { signup: () => answers.shift() },
+    });
     const repo = createSupabaseSignupRepository(fake.deps);
     const verify = { signupId: uuid(900), emailCode: '123456', phoneCode: '000000' };
     const wrong = await repo.verify(verify).catch((e: unknown) => e);

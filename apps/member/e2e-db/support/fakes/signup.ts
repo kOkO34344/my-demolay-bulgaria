@@ -95,19 +95,24 @@ export interface SignupFake {
  * The function logic without Playwright, so the integration test uses the very same HMAC code and
  * the same calls. `admin` is the service-role client.
  */
+/** The consent document versions the app shows, read as the anonymous sign-up page reads them. */
+export async function currentConsentVersions(): Promise<{
+  privacy: string;
+  terms: string;
+  photo: string;
+}> {
+  const env = stackEnv();
+  const anon = createClient(env.SUPABASE_URL, env.SUPABASE_ANON_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  });
+  const answer = await anon.rpc('signup_options');
+  if (answer.error) throw new Error(`signup_options: ${answer.error.message}`);
+  return (answer.data as { consentVersions: { privacy: string; terms: string; photo: string } })
+    .consentVersions;
+}
+
 export function createSignupFake(admin: SupabaseClient = adminClient()): SignupFake {
   const codes = new Map<string, SignupCodes>();
-
-  async function currentConsentVersions(): Promise<Record<string, string>> {
-    // `signup_options` is granted to the anonymous roles, not to `service_role`: read it as the app does.
-    const env = stackEnv();
-    const anon = createClient(env.SUPABASE_URL, env.SUPABASE_ANON_KEY, {
-      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-    });
-    const answer = await anon.rpc('signup_options');
-    if (answer.error) throw new Error(`signup_options: ${answer.error.message}`);
-    return (answer.data as { consentVersions: Record<string, string> }).consentVersions;
-  }
 
   async function handle(body: unknown): Promise<FunctionFakeResult> {
     const request = signupRequestSchema.safeParse(body);
@@ -123,7 +128,6 @@ export function createSignupFake(admin: SupabaseClient = adminClient()): SignupF
         p: {
           ...input,
           ...(language ? { language } : {}),
-          consentVersions: await currentConsentVersions(),
         },
         // No address: the per-address limit of 6 an hour would count every e2e run from one machine.
         p_ip: null,

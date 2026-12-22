@@ -13,25 +13,18 @@ import type { SignupRepository } from '@/data/repositories';
 import type { SignupInput, SignupTicket } from '@/domain';
 
 import { isUuid } from '../dto';
+import { normalizePhone } from '../phone';
 import { invokeFunction } from '../functions';
 import { callRpc, type SupabaseDeps } from '../rpc';
 
-/**
- * `+359 88 123 4567`, `00359881234567` and `0881234567` to `+359881234567` (E.164, what SQL and
- * GoTrue accept). The app is for Bulgaria, so a number with a single leading zero is Bulgarian.
- * Anything else is passed on as typed, and SQL answers with the phone format message.
- */
-export function normalizePhone(value: string): string {
-  const trimmed = value.trim();
-  const compact = trimmed.replace(/[\s()-]/g, '');
-  if (compact.startsWith('+')) return compact;
-  if (compact.startsWith('00')) return `+${compact.slice(2)}`;
-  if (/^0[1-9]/.test(compact)) return `+359${compact.slice(1)}`;
-  return compact;
-}
+/** Kept for existing imports; the helper lives in `../phone`. */
+export { normalizePhone };
 
 /** The body of `signup` / `start`: what `signupFunctionInputSchema` allows and nothing else. */
-function startBody(input: SignupInput): SignupFunctionInput {
+function startBody(
+  input: SignupInput,
+  consentVersions: SignupFunctionInput['consentVersions'],
+): SignupFunctionInput {
   return {
     memberType: input.memberType,
     firstName: input.firstName,
@@ -48,6 +41,7 @@ function startBody(input: SignupInput): SignupFunctionInput {
       terms: input.consents.terms,
       photo: input.consents.photo,
     },
+    consentVersions,
     invitationToken: input.invitationToken ?? null,
     ...(input.language ? { language: input.language } : {}),
   };
@@ -61,19 +55,28 @@ function startBody(input: SignupInput): SignupFunctionInput {
  */
 export function createSupabaseSignupRepository(deps: SupabaseDeps): SignupRepository {
   /** Where each signup's codes went, for the ticket of a resend (the function answers only times). */
+  /** The consent versions of the last `signup_options` answer: what the person was shown and signed. */
+  let shownVersions: SignupFunctionInput['consentVersions'] | null = null;
   const sentTo = new Map<string, { email: string; phone: string }>();
 
   const call = <T>(body: SignupRequest, schema: Parameters<typeof invokeFunction<T>>[3]) =>
     invokeFunction(deps, 'signup', signupRequestSchema.parse(body), schema);
 
+  const loadOptions = async () => {
+    const dto = await callRpc(deps, 'signup_options', {}, { contract: signupOptionsSchema });
+    shownVersions = dto.consentVersions;
+    return dto;
+  };
+
   return {
-    async options() {
-      const dto = await callRpc(deps, 'signup_options', {}, { contract: signupOptionsSchema });
-      return dto;
-    },
+    options: loadOptions,
 
     async start(input) {
-      const body = startBody(input);
+      // The versions the form was rendered with, never the ones that are current now: a document
+      // changed in between must be refused by SQL (consentRequired), not signed unseen. Only when the
+      // form never loaded the options is the current answer used.
+      const versions = shownVersions ?? (await loadOptions()).consentVersions;
+      const body = startBody(input, versions);
       const answer = await call({ action: 'start', input: body }, signupStartResponseSchema);
       const target = { email: body.email.trim().toLowerCase(), phone: body.phone };
       sentTo.set(answer.signupId, target);

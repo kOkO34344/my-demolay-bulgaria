@@ -69,6 +69,8 @@ export const signupFunctionInputSchema = z.strictObject({
   childDemId: z.string().nullable(),
   password: z.string(),
   consents: z.strictObject({ privacy: z.boolean(), terms: z.boolean(), photo: z.boolean() }),
+  /** The document versions the client was shown (from `signup_options`); SQL refuses a stale one. */
+  consentVersions: z.strictObject({ privacy: z.string(), terms: z.string(), photo: z.string() }),
   invitationToken: z.string().nullable().optional(),
   language: z.enum(MESSAGE_LANGUAGES).optional(),
 });

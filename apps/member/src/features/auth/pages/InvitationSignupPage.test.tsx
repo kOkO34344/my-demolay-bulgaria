@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
+import { NetworkError } from '@/data/errors';
 import { createMockInvitationRepository } from '@/data/mock/repositories/invitationRepository';
 import { DEMO_INVITATION_TOKEN } from '@/data/mock/seed';
 import { signInAs } from '@/data/mock/testing';
@@ -134,5 +135,17 @@ describe('InvitationSignupPage', () => {
       'href',
       '/signup',
     );
+  });
+
+  it('keeps the token in the address and offers a retry when the preview cannot be reached', async () => {
+    const { repositories } = await import('@/data/registry');
+    vi.spyOn(repositories.invitations, 'preview').mockRejectedValueOnce(new NetworkError());
+    window.history.replaceState(null, '', `/invite/${DEMO_INVITATION_TOKEN}`);
+    const { user } = renderInvite(DEMO_INVITATION_TOKEN);
+    const retry = await screen.findByRole('button', { name: 'Try again' });
+    expect(window.location.pathname).toBe(`/invite/${DEMO_INVITATION_TOKEN}`);
+    await user.click(retry);
+    expect(await screen.findByLabelText('First name')).toBeInTheDocument();
+    await waitFor(() => expect(window.location.pathname).toBe('/signup'));
   });
 });

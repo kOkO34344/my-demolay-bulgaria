@@ -201,7 +201,7 @@ export function createMockResourceRepository(): ResourceRepository {
         return toResourceView(resource);
       }),
 
-    update: (resourceId, input, _file) =>
+    update: (resourceId, input, file) =>
       mockCall((): ResourceView => {
         const subject = requireSubject();
         const resource = visibleResource(subject, resourceId);
@@ -215,6 +215,14 @@ export function createMockResourceRepository(): ResourceRepository {
           throw new ForbiddenError('permission_denied', 'resource.upload');
         }
         if (data.category !== resource.category) assertRitualRule(subject, data.category);
+        // The SQL twin: a file swap or a chapter change of a resource that is a ritual now is a
+        // national act too, whatever category the edit ends with.
+        if (
+          resource.category === 'rituals' &&
+          (file !== undefined || data.chapterId !== resource.chapterId)
+        ) {
+          assertRitualRule(subject, 'rituals');
+        }
         const translations = translationsOf(data);
         const updated: Resource = {
           ...resource,

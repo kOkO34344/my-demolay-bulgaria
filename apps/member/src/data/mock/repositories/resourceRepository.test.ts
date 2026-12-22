@@ -172,6 +172,27 @@ describe('resource repository', () => {
     expect(view.category).toBe('rituals');
   });
 
+  it('a chapter uploader cannot swap the file or move a ritual, but may edit its text', async () => {
+    const ritual = {
+      ...db.require('resources', 'res-ritual-initiatory'),
+      id: 'res-chapter-ritual-test',
+      chapterId: 'ch-1',
+      uploadedBy: 'u-officer',
+      status: 'active' as const,
+    };
+    db.upsert('resources', ritual);
+    const edit = input({ category: 'rituals', version: '0.2', chapterId: 'ch-1' });
+    signInAs('chapter_secretary');
+    const file = new File(['x'], 'new-ritual.pdf', { type: 'application/pdf' });
+    await expect(resources.update(ritual.id, edit, file)).rejects.toBeInstanceOf(ForbiddenError);
+    await expect(
+      resources.update(ritual.id, { ...edit, chapterId: 'ch-2' }),
+    ).rejects.toBeInstanceOf(ForbiddenError);
+    expect((await resources.update(ritual.id, edit)).category).toBe('rituals');
+    signInAs('sysadmin');
+    expect((await resources.update(ritual.id, edit, file)).category).toBe('rituals');
+  });
+
   it('a leadership resource is not found (not forbidden) for a member', async () => {
     signInAs('active_member');
     await expect(resources.get(R.leadershipOnly)).rejects.toBeInstanceOf(NotFoundError);

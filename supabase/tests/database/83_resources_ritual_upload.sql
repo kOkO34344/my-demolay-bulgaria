@@ -3,7 +3,7 @@
 -- supabase/tools/ritual-rule-golden.test.ts) is run row by row against create_resource and update_resource; the
 -- mock test of M4a.8 runs the same rows against assertRitualRule.
 begin;
-select plan(59);
+select plan(64);
 
 select tests.set_now('2026-06-01 12:30:00+00');
 
@@ -84,6 +84,8 @@ select pg_temp.mkres(tests.uid('golden-row-' || g.ord),
 select pg_temp.mkres(tests.uid('move-officer'), (select ch1 from k), 'forms', 'u-officer');
 select pg_temp.mkres(tests.uid('move-national'), null, 'forms', 'x-nat-officer');
 select pg_temp.mkres(tests.uid('ritual-officer'), (select ch1 from k), 'rituals', 'u-officer');
+select pg_temp.mkres(tests.uid('ritual-multi'), (select ch1 from k), 'rituals', 'x-multi-uploader');
+select pg_temp.mkres(tests.uid('ritual-national'), null, 'rituals', 'x-nat-officer');
 alter table public.resources enable trigger require_audit;
 
 -- runs one golden row and returns 'allowed', 'refused' (PT403 permission_denied) or the raw error
@@ -170,6 +172,24 @@ select is(pg_temp.err('u-officer', format('select public.update_resource(%L, %L)
   pg_temp.input('Chapter ritual edited', (select ch1 from k), '1.1', 'rituals'))), 'no error', 'a chapter uploader may edit a chapter ritual that stays a ritual');
 select is(pg_temp.err('u-member', format('select public.update_resource(%L, %L)', tests.uid('move-officer'),
   pg_temp.input('x', (select ch1 from k), '1.0', 'rituals'))), 'PT403|dbCore.errors.forbidden|permission_denied', 'a member without resource.update still gets permission_denied');
+
+-- update_resource: a file swap or a chapter change of a stored ritual is a national act too
+create temp table sw1 on commit drop as select pg_temp.reserve('u-officer', (select ch1 from k), 'ritual-v2.pdf', 'pdf', 800) as j;
+select pg_temp.put((select j from sw1), 'u-officer', 800);
+select is(pg_temp.err('u-officer', format('select public.update_resource(%L, %L, %L)', tests.uid('ritual-officer'),
+  pg_temp.input('Chapter ritual swapped', (select ch1 from k), '2.0', 'rituals'), (select j ->> 'uploadId' from sw1))),
+  'PT403|dbCore.errors.forbidden|permission_denied', 'a chapter uploader cannot swap the file of a ritual');
+select is((select consumed_at is null from public.resource_uploads where id = ((select j ->> 'uploadId' from sw1))::uuid), true,
+  'the refused swap leaves the reservation unconsumed');
+select is(pg_temp.err('x-multi-uploader', format('select public.update_resource(%L, %L)', tests.uid('ritual-multi'),
+  pg_temp.input('Ritual moved', (select ch2 from k), '1.0', 'rituals'))),
+  'PT403|dbCore.errors.forbidden|permission_denied', 'a chapter uploader cannot move a ritual to another chapter, even one they upload to');
+select is((select chapter_id from public.resources where id = tests.uid('ritual-multi')), (select ch1 from k), 'the refused move leaves the chapter');
+create temp table sw2 on commit drop as select pg_temp.reserve('x-nat-officer', null, 'national-ritual-v2.pdf', 'pdf', 810) as j;
+select pg_temp.put((select j from sw2), 'x-nat-officer', 810);
+select is(pg_temp.err('x-nat-officer', format('select public.update_resource(%L, %L, %L)', tests.uid('ritual-national'),
+  pg_temp.input('National ritual v2', null, '2.0', 'rituals'), (select j ->> 'uploadId' from sw2))),
+  'no error', 'a national uploader may swap the file of a ritual');
 
 -- hygiene: both functions stay security definer with a pinned search_path and the same grants
 select is((select count(*)::int from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('create_resource', 'update_resource')

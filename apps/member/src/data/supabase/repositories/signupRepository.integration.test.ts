@@ -135,6 +135,21 @@ describe('signup against the stack', () => {
     expect(options.consentVersions.privacy).toMatch(/\d/);
   });
 
+  it('refuses a signed consent version that is no longer current (consentRequired)', async () => {
+    const fake = createSignupFake();
+    const options = await applicant(fake).signup.options();
+    const { language, ...input } = signupInput();
+    const stale = { ...options.consentVersions, privacy: 'v0-stale' };
+    const answer = await fake.handle({
+      action: 'start',
+      input: { ...input, ...(language ? { language } : {}), consentVersions: stale },
+    });
+    expect(answer.status).toBe(422);
+    expect(answer.body).toMatchObject({
+      error: { key: 'signup.errors.consentRequired', field: 'consents.privacy' },
+    });
+  });
+
   it('is "not connected yet" when the function is not deployed', async () => {
     const repositories = createSupabaseRepositories(makeDeps(true));
     // The local stack runs no edge runtime: the gateway answers 404.

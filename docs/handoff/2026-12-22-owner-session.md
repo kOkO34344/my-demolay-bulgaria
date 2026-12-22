@@ -1,20 +1,21 @@
-# Handoff: owner session of 22 December 2026
+# Handoff: `gio-atp`'s session of 22 December 2026
 
-**From:** the product owner (GitHub `gio-atp`), working with Claude on his Mac.
-**To:** koko (`kOkO34344`), who takes over the Supabase and M4 work, and then hands back to the owner.
+**From:** `gio-atp`, co-owner of the GitHub organisation `DeMolayBG`, working with Claude on his Mac.
+**To:** koko (`kOkO34344`), the **product owner**, who approves every merge and does the Supabase and M4 work.
 **Status:** decisions taken and specs written. No feature code has been built in this session.
 
-This file holds no personal data. The member data and the ritual material stay on the owner's Mac (see §4) and must never enter this repository.
+This file holds no personal data. The member data and the ritual material stay on `gio-atp`'s Mac (see §4) and must never enter this repository.
 
 ---
 
 ## 1. Decisions taken in this session
 
-These are binding. The full record is the DECISIONS.md entry "2026-12-22: Owner decisions for launch (M2d–M2g)". Several earlier decisions are reversed; the entry lists each one with its line.
+These were made by `gio-atp` and are binding once the product owner merges #55. The full record is the DECISIONS.md entry "2026-12-22: Owner decisions for launch (M2d–M2g)". Several earlier decisions are reversed; the entry lists each one with its line.
 
 ### Admins and access
-- **The owner (`gio-atp`) is a super admin across everything:** GitHub, Supabase, Vercel and the app's sysadmin role. **koko is the second.** More admins come later, once people have accounts.
-- Merges keep the two-key rule: a pull request needs an approval from a code owner other than its author.
+- **GitHub:** the repository is in the organisation `DeMolayBG` (moved 2026-12-22), owned by `kOkO34344` and `gio-atp`. `kOkO34344` stays the product owner and the code owner.
+- **Supabase, Vercel and the app's sysadmin role:** `gio-atp` asked to be a system administrator beside koko. The product owner decides this separately. More admins come later, once people have accounts.
+- Merges go through a pull request with the code owner's approval. Organisation owners can bypass that only through a pull request.
 
 ### Members and launch
 - **All the organisation's member data is imported, with nothing left out.** The source is the DeMolay International eScribe export (202 people, 73 columns); the Treasurer's dues ledger enriches it. The DeMolay ID is the key.
@@ -73,7 +74,7 @@ These are binding. The full record is the DECISIONS.md entry "2026-12-22: Owner 
 - **Who doesn't pay:** seniors pay nothing new, and advisors pay through eScribe. Suspended members get no new charges.
 - **Payment methods:**
   - **Bank transfer** to Фондация „Дьо Моле България“, IBAN BG88 UNCR 7000 1525 2181 44, BIC UNCRBGSF, UniCredit Bulbank, with the reference `DM-<DeM ID>-<YYYY-MM>`.
-  - **Stripe**, wired in but switched off until the owner provides the account.
+  - **Stripe**, wired in but switched off until `gio-atp` provides the account.
 - **Overpaying and paying ahead are allowed;** the excess becomes credit.
 - **Receipts are issued** for every payment: numbered, from the Foundation, with the fields Bulgarian law requires (Закон за счетоводството чл. 7). They are not VAT invoices. Records are kept for 10 years.
 - **Old debts (2022–2026)** come from the ledger and are shown with their actual figures, **separately** from the new tracking.
@@ -97,7 +98,7 @@ These are binding. The full record is the DECISIONS.md entry "2026-12-22: Owner 
 - A placeholder page "Contact DeMolay abroad" is added; its content is to be decided.
 
 ### Second round of answers (22 December, afternoon)
-Recorded in the specs as "Answered (owner, 2026-12-22)":
+Recorded in the specs as "Answered (owner, 2026-12-22)", where "owner" means `gio-atp`:
 - **M2d:**
   - Q4: the ledger is exported to CSV.
   - Q6: the default.
@@ -129,8 +130,8 @@ Recorded in the specs as "Answered (owner, 2026-12-22)":
   - terms of use;
   - the single account-creation consent;
   - questions for DeMolay International.
-- **Counsel has given a positive first indication,** and work proceeds as planned. Counsel's changes, if any, come through the owner.
-- The documents themselves are on the owner's Mac (§4), not in the repository.
+- **Counsel has given a positive first indication,** and work proceeds as planned. Counsel's changes, if any, come through `gio-atp`.
+- The documents themselves are on `gio-atp`'s Mac (§4), not in the repository.
 
 ---
 
@@ -151,42 +152,41 @@ Recorded in the specs as "Answered (owner, 2026-12-22)":
 
 ## 3. What koko needs to do, in order
 
-1. **Make the owner an owner** (issue #54):
-   - **GitHub:** Settings → Collaborators → change `gio-atp` to **Admin**. Add `gio-atp` to `.github/CODEOWNERS` beside `@kOkO34344`, in its own small pull request.
-   - **Supabase:** invite the owner to the organisation as **Owner**. The project is `my-demolay-bulgaria`, ref `vxsecjnmlfxlwfnjycqo`, eu-central-1, Free plan.
-   - **Vercel:** add the owner to the project. The Hobby plan allows no team members, so either move the project to a team or tell the owner which option you prefer.
+1. **Access** (issue #54):
+   - **GitHub:** done on 2026-12-22 by the move to `DeMolayBG`. `.github/CODEOWNERS` stays as it is.
+   - **Supabase and Vercel:** the product owner decides whether and when `gio-atp` gets access, at the latest before the import script runs on real data (M2d.3).
    - **Two-factor authentication** on for both people, on all three services.
-2. **Push the M4a branch now, as it stands.** `origin/milestone/M4a-supabase-repositories` holds only the two M4a.0 commits. The build and this morning's repairs exist only on your machine.
+2. **Push the M4a branch.** Done on 2026-12-22 (`55dfa3b`).
 3. **Finish M4a:**
    - the final checks and the stack block;
    - the review of the whole diff against `origin/main` (see the "Lessons" in PROGRESS);
    - the fix round;
    - the orchestrator checklist;
-   - **open the M4a pull request.** The owner approves it.
+   - **open the M4a pull request.** The product owner merges it.
 4. **Review and merge this pull request** (the M2d–M2g specs, the DECISIONS entry and this handoff).
 5. **Update the tracker on `docs/progress-tracker`.** Add:
    - rows for M2d–M2g in the milestones table;
-   - the owner decisions above;
+   - the decisions above;
    - the new build order;
-   - the facts that the owner now runs the pipeline for M2d–M2g and that koko does M4b.
+   - the facts that `gio-atp` runs the pipeline for M2d–M2g and that koko does M4b.
 6. **M4b (edge functions, email and SMS, staging):** proceed as specced. It has new dependants:
    - M2d.9 (claim emails and the senior email in the scheduler);
    - M2f.5 (the `dues-daily` job and the Stripe webhook);
    - M2g (`usage-session`, `image-scrub`).
 
    Keep Supabase "Deploy to production" **off** until M4b's first apply.
-7. **Do not import or request real member data.** The owner runs the real import himself at handoff, from his own machine (M2d.3). Until then, development and staging use fictional people only.
-8. **Signal the owner that he can continue.** When steps 1–5 are done, close issue #54 with a comment that starts with **"HANDOFF DONE: owner can continue"**. It must give:
-   - the owner's access confirmed on GitHub, Supabase and Vercel;
+7. **Do not import or request real member data.** `gio-atp` runs the real import himself at handoff, from his own machine (M2d.3). Until then, development and staging use fictional people only.
+8. **Signal `gio-atp` that he can continue.** When steps 1–5 are done, close issue #54 with a comment that starts with **"HANDOFF DONE"**. It must give:
+   - the state of `gio-atp`'s access on GitHub, Supabase and Vercel;
    - the merged PR numbers for M4a and the specs;
    - the state of `main` (commit) and of the tracker;
-   - whether M4b is running, and anything that needs the owner's decision.
+   - whether M4b is running, and anything that needs an answer from `gio-atp`.
 
-   M4b doesn't have to be finished: the owner builds M2d to M2g on `main` while koko works on M4b. Until that comment exists, the owner does not start building, so the two of you never edit the same thing at once.
+   M4b doesn't have to be finished: `gio-atp` builds M2d to M2g on milestone branches from `main`, one pull request each, while koko works on M4b. Until that comment exists, `gio-atp` does not start building, so the two of you never edit the same thing at once.
 
 ---
 
-## 4. Material that stays on the owner's Mac (never in git)
+## 4. Material that stays on `gio-atp`'s Mac (never in git)
 
 `~/Developer/demolay-bg-intake/` is private: chmod 700, outside iCloud and outside git, on a FileVault-encrypted disk. Its `README.md` lists every file and `MANIFEST.sha256` holds the checksums. It contains:
 
@@ -202,14 +202,14 @@ Recorded in the specs as "Answered (owner, 2026-12-22)":
   - the merge files: discrepancies, resolutions, ID matches, and the no-email list.
 - **The legal drafts and the Word package for counsel.**
 
-The owner's resolutions of the data conflicts are recorded there (`merge-resolutions.md`). The import script (M2d.3) reads these files locally.
+`gio-atp`'s resolutions of the data conflicts are recorded there (`merge-resolutions.md`). The import script (M2d.3) reads these files locally.
 
-**Note:** the private repository `joro2404/jacques-web` still tracks the ritual PDFs and the official documents. The owner reviewed its access list and is fine with it.
+**Note:** the private repository `joro2404/jacques-web` still tracks the ritual PDFs and the official documents. `gio-atp` reviewed its access list and is fine with it.
 
 ---
 
-## 5. Still open (owner to answer)
+## 5. Still open (`gio-atp` to answer)
 
-- The 8 dues amount and the period amounts are placeholders. The owner will provide the Stripe account later.
+- The 8 dues amount and the period amounts are placeholders. `gio-atp` will provide the Stripe account later.
 - The privacy contact email and phone, the youth-protection contact, and refund rules, all for the legal texts.
-- Who in each chapter holds which office (the owner sends MCs, Chairmen and the National Master Councillor by DeMolay ID), plus the remaining questions listed in each spec's "Open questions" section, which have defaults.
+- Who in each chapter holds which office (`gio-atp` sends MCs, Chairmen and the National Master Councillor by DeMolay ID), plus the remaining questions listed in each spec's "Open questions" section, which have defaults.

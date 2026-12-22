@@ -30,7 +30,9 @@ Stays in **Phase 2**:
 - going live with Stripe beyond configuration (the account, keys, webhook endpoint and a test payment are an owner step);
 - fiscal receipts and tax invoices (the Executive Officer (EO) owes the accountant's answer, ROADMAP line 135); the **numbered payment receipt** of M2f.8 is Phase 1 and is a primary accounting document under the Accountancy Act, not a VAT invoice
 
-## Product owner answers (2026-12-22), built into this spec
+## Answers of 2026-12-22, built into this spec
+
+**Who "the owner" is here.** The answers of 2026-12-22 were given by `gio-atp`, co-owner of the GitHub organisation `DeMolayBG`, and accepted by the **product owner, `kOkO34344`**, with the merge of #55. Where this spec credits an answer, a decision or a file to "the owner", it means `gio-atp`. Merges, corrections and open questions go to the product owner.
 
 - Dues start **January 2027**. Cadence **monthly, quarterly or yearly**, chosen by the payer. **8 EUR a month, 24 a quarter, 96 a year**, no discount, **confirmed by the owner on 2026-12-22**; the amounts are configuration.
 - **Only active members owe.** Dues stop **from the month after the 21st birthday**, also for officers. Seniors owe nothing. Advisors pay through eScribe, not the app.

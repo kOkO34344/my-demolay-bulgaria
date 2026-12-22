@@ -552,6 +552,11 @@ The owner (`gio-atp`) added a milestone between M2d and M2e. The spec is `docs/m
 
 **Open questions (defaults in the spec):** parents and seniors adding events (no, as decided); national events by members (no); Secretary editing any event (no); who fills national placeholders (system administrators, the Executive Officer, the National Secretary); a database lock for stale consents (no, app gate); a fourth consent kind for data protection or separate youth-policy row (no; counsel); launch version label (2027-01); counsel on the boxes and the parent's renewal; past placeholders; abusive member events; where the privacy contact lives; the youth-protection contact; which feed parents post on; active members and advisors posting; whether approved posts by seniors and parents reach members under 18 (yes).
 
+## 2026-12-22: M2i amendments (product owner)
+
+- **Feed posting (M2i Q15 answered yes):** active members and advisors, as well as seniors and parents, may create and submit feed posts for their own chapter. Every such post goes through the existing submit-for-approval path; publishing stays with the existing publishers.
+- **Youth-protection contact (M2i Q12 answered):** for now the same sysadmin mailbox as the privacy contact, set through deployment configuration and never written in the repository.
+
 ## 2026-12-22: Product owner answers at the start of M4b
 
 1. **M4b is built next**, in parallel with M2d to M2i.

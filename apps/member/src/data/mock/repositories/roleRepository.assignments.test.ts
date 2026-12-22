@@ -55,7 +55,7 @@ describe('assignRole (S1 to S4, S6, S7)', () => {
         role: 'ch_treas',
         scopeLevel: 'chapter',
         source: 'manual',
-        chapterIds: 'ch-1',
+        chapterIds: ['ch-1'],
       },
     });
     expect(notificationsOf('u-s07')[0]).toMatchObject({ category: 'chapter', link: null });
@@ -117,7 +117,10 @@ describe('removeRole (S4)', () => {
       reason: 'The term ended early.',
     });
     expect(ended.endedAt).not.toBeNull();
+    const [removedEntry] = auditEntries('role.removed', 'u-s07');
     expect(auditEntries('role.removed', 'u-s07')).toHaveLength(1);
+    // Row R1: the chapter ids are a list, as SQL writes them (the drawer's allowlist never shows them).
+    expect(removedEntry?.metadata.chapterIds).toEqual(['ch-1']);
     expect((await roles.listAssignments({ userId: 'u-s07' })).map((a) => a.id)).not.toContain(
       assignment.id,
     );

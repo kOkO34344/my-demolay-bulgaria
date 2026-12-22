@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { repositories } from '@/data/registry';
+import { idempotent } from '@/data/requestId';
 import type {
   TranslationReviewInput,
   TranslationTask,
@@ -28,7 +29,7 @@ export function useTranslationTasks(
 function useTranslationCommand<V>(fn: (variables: V) => Promise<TranslationTask>) {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: fn,
+    mutationFn: (variables: V) => idempotent(() => fn(variables)),
     onSuccess: () =>
       invalidateDomains(client, ['translations', 'posts', 'events', 'resources', 'audit']),
   });

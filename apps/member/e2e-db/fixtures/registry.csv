@@ -1,0 +1,5 @@
+external_ref,dem_id,first_name,last_name,birth_date,chapter_code,position_code,position_title_en,position_title_bg,member_type,parental_consent_date,registry_status
+REG-30001,DEM-BG-9001,Aleksandar,Todorov,2007-01-15,CH-01,CH_SECRETARY,Chapter Secretary,Секретар на обителта,active,,active
+REG-30002,DEM-FIC-3002,Fictional,Tester,1999-05-20,CH-02,CH_SENIOR_DEACON,Senior Deacon,Старши дякон,active,,active
+REG-30003,DEM-FIC-3003,Sample,Visitor,2001-11-02,CH-07,CH_MARSHAL,Marshal,Маршал,active,,active
+REG-30004,DEM-FIC-3004,Example,Newcomer,2002-03-09,CH-03,CH_ACTIVE_MEMBER,Active member,Активен член,active,,active

@@ -3,7 +3,7 @@ import { createHmac, randomInt } from 'node:crypto';
 import type { BrowserContext } from '@playwright/test';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
-import { signupRequestSchema } from '@db/contracts/functions';
+import { signupRequestSchema } from '../../../../../supabase/contracts/functions';
 
 import { adminClient } from '../../../src/test/stack/client';
 import { stackEnv } from '../../../src/test/stack/env';

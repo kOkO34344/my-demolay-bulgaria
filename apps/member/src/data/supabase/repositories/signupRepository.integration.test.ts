@@ -12,7 +12,6 @@ import { afterAll, describe, expect, it } from 'vitest';
 import {
   ApiUnavailableError,
   ConflictError,
-  ForbiddenError,
   UnauthorizedError,
   ValidationError,
 } from '@/data/errors';

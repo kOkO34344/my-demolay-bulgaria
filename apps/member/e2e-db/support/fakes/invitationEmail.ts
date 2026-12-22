@@ -4,7 +4,7 @@ import type { BrowserContext, Route } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 import pg from 'pg';
 
-import { invitationEmailRequestSchema } from '@db/contracts/functions';
+import { invitationEmailRequestSchema } from '../../../../../supabase/contracts/functions';
 
 import { stackEnv } from '../../../src/test/stack/env';
 

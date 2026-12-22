@@ -52,13 +52,6 @@
       "max_frequency": "1s",
       "otp_length": 6,
       "otp_expiry": 3600,
-      "template": {
-        // The recovery mail carries the 6-digit code, no link (M4a decision 17). The path is relative to the workdir.
-        "recovery": {
-          "subject": "Your password reset code / Код за нова парола",
-          "content_path": "./supabase/templates/recovery.html",
-        },
-      },
     },
     "sms": {
       "enabled": true,
@@ -73,6 +66,18 @@
         "enabled": true,
         "uri": "pg-functions://postgres/public/custom_access_token_hook",
       },
+      // GoTrue hands every mail and SMS to our functions (M4b), which send it in the member's language. The port
+      // is shifted per local slot; the secrets come from the environment (local values are fake).
+      "send_email": {
+        "enabled": true,
+        "uri": "http://host.docker.internal:54321/functions/v1/send-email",
+        "secrets": "env(SEND_EMAIL_HOOK_SECRET)",
+      },
+      "send_sms": {
+        "enabled": true,
+        "uri": "http://host.docker.internal:54321/functions/v1/send-sms",
+        "secrets": "env(SEND_SMS_HOOK_SECRET)",
+      },
     },
   },
 
@@ -81,6 +86,21 @@
     "policy": "per_worker",
     "inspector_port": 8083,
     "deno_version": 2,
+  },
+
+  // The gateway checks no token: each function verifies its caller in code (M4b decision 5). Names and callers are in
+  // contracts/functions.ts.
+  "functions": {
+    "signup": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+    "resource-download": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+    "invitation-email": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+    "avatar-resize": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+    "send-email": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+    "send-sms": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+    "send-outbox": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+    "scheduled": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+    "health": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+    "dev-sink": { "verify_jwt": false, "import_map": "./functions/deno.json" },
   },
 
   "analytics": { "enabled": false, "port": 54327, "backend": "postgres" },

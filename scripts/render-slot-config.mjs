@@ -4,9 +4,13 @@
 // Slots N = 1..11 (0 is the committed supabase/ directory itself): project_id "dm-slot<N>", 1000*N added to
 // every port key (slot 11 ends at API 65321 and SMTP 65324, below 65535), analytics disabled.
 // migrations/, tests/ and seeds/ are symlinked to the invoking worktree (or copied with --copy,
-// which is also the fallback when DM_SLOT_COPY=1); templates/ is always copied in place (see syncTemplates). --print writes the config to stdout only.
+// which is also the fallback when DM_SLOT_COPY=1); templates/ is always copied in place (see syncTree). --print writes the config to stdout only.
+// functions/ and contracts/ are copied in place too: the CLI mounts them into the edge runtime and does not follow a
+// link when a function imports a file outside functions/. After an edit run `scripts/db-slot.sh sync` (it
+// restarts the edge runtime; a first import of another file outside functions/ needs `down` and `up`).
 // --stack full (or DM_STACK=full) adds the e2e overrides: site_url and redirect URLs on http://localhost:<5000+N>,
-// every auth.rate_limit key at 1000, and the test-OTP numbers of supabase/fixtures/e2e-credentials.json.
+// every auth.rate_limit key at 1000, the test-OTP numbers of supabase/fixtures/e2e-credentials.json, and the function
+// environment of supabase/functions/.env.example (fake values) with this slot's APP_ORIGINS.
 import {
   cpSync,
   existsSync,
@@ -14,6 +18,7 @@ import {
   readdirSync,
   readFileSync,
   rmSync,
+  statSync,
   symlinkSync,
   writeFileSync,
 } from 'node:fs';
@@ -76,6 +81,30 @@ function shift(node, slot) {
   return node;
 }
 
+/** The hook and function addresses GoTrue calls on this machine carry the API port, so it moves with the slot. */
+function shiftHookUris(auth, slot) {
+  for (const hook of Object.values(auth?.hook ?? {})) {
+    if (typeof hook?.uri !== 'string') continue;
+    hook.uri = hook.uri.replace(
+      /^(http:\/\/(?:host\.docker\.internal|127\.0\.0\.1|localhost):)(\d+)(\/)/,
+      (_, start, port, end) => `${start}${Number(port) + 1000 * slot}${end}`,
+    );
+  }
+}
+
+/** KEY=value lines of supabase/functions/.env.example (optionally quoted; comments skipped). */
+export function functionEnv(root, slot) {
+  const file = join(root, 'supabase/functions/.env.example');
+  if (!existsSync(file)) return undefined;
+  const out = {};
+  for (const line of readFileSync(file, 'utf8').split(/\r?\n/)) {
+    const match = /^([A-Z][A-Z0-9_]*)=(.*)$/.exec(line);
+    if (match) out[match[1]] = match[2].trim().replace(/^"(.*)"$/, '$1');
+  }
+  out.APP_ORIGINS = `http://localhost:${5000 + slot},http://127.0.0.1:${5000 + slot}`;
+  return out;
+}
+
 /**
  * Renders the config of one slot as an object (no file is written).
  * @param {string} root repository root (its supabase/config.jsonc is read, never written)
@@ -92,6 +121,7 @@ export function renderConfig(root, slot, options = {}) {
   );
   config.project_id = `dm-slot${slot}`;
   config.analytics = { ...(config.analytics ?? {}), enabled: false };
+  shiftHookUris(config.auth, slot);
   if (options.stack === 'full') {
     const origin = `http://localhost:${5000 + slot}`;
     const loopback = `http://127.0.0.1:${5000 + slot}`;
@@ -103,30 +133,45 @@ export function renderConfig(root, slot, options = {}) {
     config.auth.additional_redirect_urls = [origin, loopback];
     config.auth.rate_limit = Object.fromEntries(RATE_LIMIT_KEYS.map((key) => [key, 1000]));
     config.auth.sms = { ...(config.auth.sms ?? {}), test_otp: credentials.testOtp };
+    const secrets = functionEnv(root, slot);
+    if (secrets) config.edge_runtime = { ...(config.edge_runtime ?? {}), secrets };
   }
   return config;
 }
 
+/** Files that stay out of a slot copy: tests, and any real environment file. */
+const skipInCopy = (name) =>
+  /\.test\.ts$/.test(name) || (/^\.env/.test(name) && name !== '.env.example');
+
 /**
- * Copies supabase/templates into the slot (the CLI refuses a symlink that leaves the project root). The files are
- * updated in place and only when their content changed: the CLI bind-mounts each template file into the Kong
- * container, and replacing a file (a new inode) would leave the running stack with an empty mount.
+ * Copies a supabase/ folder into the slot, in place: a file is rewritten only when its content changed and is never
+ * replaced by a new one (the CLI bind-mounts single files, such as the mail templates in Kong, and a new inode would
+ * leave the running stack with an empty mount). Files that no longer exist in the source are removed.
  */
-function syncTemplates(root, dir) {
-  const source = join(root, 'supabase', 'templates');
-  if (!existsSync(source)) return;
-  const target = join(dir, 'templates');
+function syncTree(source, target) {
+  if (!existsSync(source)) {
+    rmSync(target, { recursive: true, force: true });
+    return;
+  }
   mkdirSync(target, { recursive: true });
-  for (const name of readdirSync(source)) {
+  const names = readdirSync(source).filter((name) => !skipInCopy(name));
+  for (const name of readdirSync(target)) {
+    if (!names.includes(name)) rmSync(join(target, name), { recursive: true, force: true });
+  }
+  for (const name of names) {
     const from = join(source, name);
     const to = join(target, name);
+    if (statSync(from).isDirectory()) {
+      syncTree(from, to);
+      continue;
+    }
     const content = readFileSync(from);
     if (existsSync(to) && readFileSync(to).equals(content)) continue;
     writeFileSync(to, content);
   }
 }
 
-/** Writes .db-slots/<slot>/supabase and links (or copies) migrations, tests, seeds and templates. */
+/** Writes .db-slots/<slot>/supabase and links (or copies) migrations, tests and seeds; the rest is copied. */
 export function writeSlot(root, slot, config, { copy = false } = {}) {
   const dir = join(root, '.db-slots', String(slot), 'supabase');
   mkdirSync(dir, { recursive: true });
@@ -139,7 +184,9 @@ export function writeSlot(root, slot, config, { copy = false } = {}) {
     if (copy) cpSync(source, target, { recursive: true });
     else symlinkSync(source, target, 'dir');
   }
-  syncTemplates(root, dir);
+  for (const name of ['templates', 'functions', 'contracts']) {
+    syncTree(join(root, 'supabase', name), join(dir, name));
+  }
   return dir;
 }
 

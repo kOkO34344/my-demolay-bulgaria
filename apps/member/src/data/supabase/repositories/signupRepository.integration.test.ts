@@ -150,9 +150,9 @@ describe('signup against the stack', () => {
     });
   });
 
-  it('is "not connected yet" when the function is not deployed', async () => {
-    const repositories = createSupabaseRepositories(makeDeps(true));
-    // The local stack runs no edge runtime: the gateway answers 404.
+  it('is "not connected yet" when the functions are switched off', async () => {
+    // The local stack runs the real function; M4b's own integration tests cover it.
+    const repositories = createSupabaseRepositories(makeDeps(false));
     await expect(repositories.signup.start(signupInput())).rejects.toBeInstanceOf(
       ApiUnavailableError,
     );

@@ -4,7 +4,16 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig([
-  globalIgnores(['node_modules', 'generated', 'tests/golden']),
+  globalIgnores([
+    'node_modules',
+    'generated',
+    'tests/golden',
+    // Deno code: checked by `npm run functions:ci`. Only the plain TypeScript core is checked here too.
+    'functions/*',
+    '!functions/_shared',
+    'functions/_shared/*',
+    '!functions/_shared/core',
+  ]),
   {
     files: ['**/*.{js,mjs,cjs}'],
     extends: [js.configs.recommended],

@@ -1,18 +1,23 @@
 #!/usr/bin/env bash
 # Database slots: one Postgres-only Supabase stack per slot, so parallel builders never share a DB.
-#   scripts/db-slot.sh <up|down|reset|test|psql|url|status|env|api-url|down-all> [N] [args...]
+#   scripts/db-slot.sh <up|down|reset|test|psql|url|status|env|api-url|sync|logs|down-all> [N] [args...]
 # N resolves from the argument, then $DM_SLOT; with neither the script exits with an error.
 # Slot 0 uses the committed supabase/ directory; slots >= 1 use .db-slots/<N> (render-slot-config.mjs).
-# Slots: 0 foundation, 1 content ... 7 integration, 8 M2b/M2c/M4a database items, 9 to 11 full stacks.
-# DM_STACK=full (slots 1 to 11) starts the services the member app needs (auth, REST, storage, mail)
+# Slots: 0 foundation, 1 content ... 7 integration, 8 M2b/M2c/M4 database items, 9 to 11 full stacks.
+# DM_STACK=full (slots 1 to 11) starts the services the member app needs (auth, REST, storage, mail, edge functions)
 # with the e2e overrides of render-slot-config.mjs; the default is a database-only stack.
+# `sync` puts edited functions and contracts into a running full stack; `logs N [lines]` prints their log.
+# At most DM_MAX_FULL_STACKS (default 2) full stacks run at once; `up` refuses to start another one.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
+# shellcheck source=scripts/lib/local-hook-secrets.sh
+. "$ROOT/scripts/lib/local-hook-secrets.sh"
+
 EXCLUDE_DB="gotrue,realtime,storage-api,imgproxy,kong,mailpit,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor"
-EXCLUDE_FULL="realtime,imgproxy,studio,edge-runtime,logflare,vector,supavisor,postgres-meta"
+EXCLUDE_FULL="realtime,imgproxy,studio,logflare,vector,supavisor,postgres-meta"
 FULL=0
 [ "${DM_STACK:-}" = "full" ] && FULL=1
 EXCLUDE="$EXCLUDE_DB"
@@ -21,7 +26,7 @@ CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/dmapp"
 NOISE='new version|regularly|new local stack|Coding agents|Steps and|To switch|faster, lighter|^\{"(DB_URL|version)"'
 
 usage() {
-  sed -n '2,7p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2
+  sed -n '2,10p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2
   exit 2
 }
 
@@ -38,7 +43,7 @@ else
   N="${DM_SLOT:-}"
 fi
 if [ "$cmd" != "down-all" ] && [ -z "$N" ]; then
-  echo "db-slot: no slot given. Pass N or export DM_SLOT (0 foundation, 1 content ... 7 integration, 8 M2b/M2c/M4a database items, 9 to 11 full stacks)." >&2
+  echo "db-slot: no slot given. Pass N or export DM_SLOT (0 foundation, 1 content ... 7 integration, 8 M2b/M2c/M4 database items, 9 to 11 full stacks)." >&2
   exit 2
 fi
 
@@ -81,7 +86,7 @@ auth_container_running() {
   [ "$(docker inspect -f '{{.State.Running}}' "supabase_auth_$(project_id "$1")" 2>/dev/null || echo false)" = "true" ]
 }
 
-# Polls the three service endpoints of a full stack for at most 120 s; prints the logs of a failing one.
+# Polls the service endpoints of a full stack for at most 120 s; prints the logs of a failing one.
 wait_for_services() {
   local n="$1" env_out url key
   env_out="$(status_env "$n")"
@@ -90,7 +95,7 @@ wait_for_services() {
   [ -n "$key" ] || key="$(env_value "$env_out" ANON_KEY)"
   [ -n "$url" ] || url="$(api_url "$n")"
   local deadline=$((SECONDS + 120)) failing=""
-  local probes=("auth|auth/v1/health" "rest|rest/v1/" "storage|storage/v1/status")
+  local probes=("auth|auth/v1/health" "rest|rest/v1/" "storage|storage/v1/status" "edge_runtime|functions/v1/health")
   for probe in "${probes[@]}"; do
     local svc="${probe%%|*}" path="${probe#*|}"
     while :; do
@@ -109,6 +114,32 @@ wait_for_services() {
     docker logs --tail 80 "supabase_${failing}_$(project_id "$n")" >&2 2>&1 || true
     return 1
   fi
+}
+
+full_stacks_running() { # slot numbers of the running full stacks, except slot $1
+  docker ps --format '{{.Names}}' | sed -n 's/^supabase_auth_dm-slot//p' | grep -v -x "$1" || true
+}
+
+# Two builders may call `up` at the same moment; the lock makes the count and the start one step.
+lock_up() {
+  local dir="$CACHE/up.lock" waited=0 holder
+  mkdir -p "$CACHE"
+  until mkdir "$dir" 2>/dev/null; do
+    holder="$(cat "$dir/pid" 2>/dev/null || true)"
+    if [ -n "$holder" ] && ! kill -0 "$holder" 2>/dev/null; then
+      rm -rf "$dir"
+      continue
+    fi
+    [ "$waited" -lt 300 ] || { echo "db-slot: another 'up' has held $dir for 5 minutes" >&2; exit 1; }
+    sleep 2
+    waited=$((waited + 2))
+  done
+  echo "$$" >"$dir/pid"
+  trap 'rm -rf "$CACHE/up.lock"' EXIT
+}
+unlock_up() {
+  rm -rf "$CACHE/up.lock"
+  trap - EXIT
 }
 
 container_running() {
@@ -147,7 +178,16 @@ case "$cmd" in
       fi
       echo "slot $N already running"
     else
+      if [ "$FULL" = "1" ]; then
+        lock_up
+        running="$(full_stacks_running "$N" | tr '\n' ' ')"
+        if [ "$(wc -w <<<"$running")" -ge "${DM_MAX_FULL_STACKS:-2}" ]; then
+          echo "db-slot: full stacks already run on slot(s) ${running}(at most ${DM_MAX_FULL_STACKS:-2}); stop one first." >&2
+          exit 1
+        fi
+      fi
       supa "$N" start -x "$EXCLUDE" 2>&1 | grep -v -E "$NOISE" || true
+      if [ "$FULL" = "1" ]; then unlock_up; fi
       container_running "$N" || { echo "db-slot: slot $N failed to start" >&2; exit 1; }
     fi
     if [ "$FULL" = "1" ]; then
@@ -165,6 +205,17 @@ case "$cmd" in
     ;;
   api-url)
     api_url "$N"
+    ;;
+  sync)
+    prepare "$N"
+    # The runtime keeps warm workers (policy per_worker, as hosted), so an edit shows only after a restart (about 1 s).
+    if [ -n "$(docker ps -q --filter "name=^supabase_edge_runtime_$(project_id "$N")$")" ]; then
+      docker restart -t 2 "supabase_edge_runtime_$(project_id "$N")" >/dev/null
+      wait_for_services "$N" || exit 1
+    fi
+    ;;
+  logs)
+    docker logs --tail "${1:-100}" "supabase_edge_runtime_$(project_id "$N")" 2>&1
     ;;
   down)
     supa "$N" stop --no-backup 2>&1 | grep -v -E "$NOISE" || true

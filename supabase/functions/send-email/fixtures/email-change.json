@@ -1,0 +1,44 @@
+{
+  "metadata": {
+    "uuid": "b5df3f03-0bde-4d9a-bdd6-70a59a641539",
+    "time": "2026-12-22T19:26:25.522105386Z",
+    "name": "send-email",
+    "ip_address": "192.0.2.10"
+  },
+  "user": {
+    "id": "41c4e061-592c-49bf-eb2a-7daa499faf2a",
+    "aud": "authenticated",
+    "role": "authenticated",
+    "email": "martin.georgiev@example.org",
+    "email_confirmed_at": "2025-09-01T09:00:00Z",
+    "phone": "+359000000215",
+    "phone_confirmed_at": "2025-09-01T09:00:00Z",
+    "confirmed_at": "2025-09-01T09:00:00Z",
+    "recovery_sent_at": "2026-12-22T19:26:25.463221Z",
+    "new_email": "new.member@example.org",
+    "reauthentication_sent_at": "2026-12-22T19:26:25.51135Z",
+    "last_sign_in_at": "2026-12-22T19:26:25.414577Z",
+    "app_metadata": {
+      "provider": "email",
+      "providers": ["email"]
+    },
+    "user_metadata": {},
+    "identities": [],
+    "created_at": "2025-09-01T09:00:00Z",
+    "updated_at": "2026-12-22T19:26:25.515771Z",
+    "is_anonymous": false
+  },
+  "email_data": {
+    "token": "949085",
+    "token_hash": "a98e6eecb642b2d16535d7bc9db9550ed47f1ca0ddf5464ffc292892",
+    "redirect_to": "http://localhost:5010",
+    "email_action_type": "email_change",
+    "site_url": "http://127.0.0.1:64321/auth/v1",
+    "token_new": "260976",
+    "token_hash_new": "3e9caf9086ed4e540b106066cebecda0e8aa11f312cf2a9e895fcea0",
+    "old_email": "",
+    "old_phone": "",
+    "provider": "",
+    "factor_type": ""
+  }
+}

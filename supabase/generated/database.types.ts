@@ -56,6 +56,40 @@ export type Database = {
           },
         ];
       };
+      audit_checkpoints: {
+        Row: {
+          chain_ok: boolean;
+          delivered_at: string | null;
+          delivery: string | null;
+          first_bad_seq: number | null;
+          id: number;
+          row_hash: string;
+          seq: number;
+          taken_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          chain_ok: boolean;
+          delivered_at?: string | null;
+          delivery?: string | null;
+          first_bad_seq?: number | null;
+          id?: never;
+          row_hash: string;
+          seq: number;
+          taken_at?: string;
+        };
+        Update: {
+          chain_ok?: boolean;
+          delivered_at?: string | null;
+          delivery?: string | null;
+          first_bad_seq?: number | null;
+          id?: never;
+          row_hash?: string;
+          seq?: number;
+          taken_at?: string;
+        };
+        Relationships: [];
+      };
       audit_log: {
         Row: {
           action: string;
@@ -272,8 +306,12 @@ export type Database = {
           id: string;
           key: string;
           last_error: string | null;
+          locked_by: string | null;
+          locked_until: string | null;
           mode: string;
+          next_attempt_at: string;
           params: NonNullable<Json>;
+          provider_id: string | null;
           sent_at: string | null;
           state: string;
           user_id: string;
@@ -286,8 +324,12 @@ export type Database = {
           id?: string;
           key: string;
           last_error?: string | null;
+          locked_by?: string | null;
+          locked_until?: string | null;
           mode: string;
+          next_attempt_at?: string;
           params?: NonNullable<Json>;
+          provider_id?: string | null;
           sent_at?: string | null;
           state?: string;
           user_id: string;
@@ -299,8 +341,12 @@ export type Database = {
           id?: string;
           key?: string;
           last_error?: string | null;
+          locked_by?: string | null;
+          locked_until?: string | null;
           mode?: string;
+          next_attempt_at?: string;
           params?: NonNullable<Json>;
+          provider_id?: string | null;
           sent_at?: string | null;
           state?: string;
           user_id?: string;
@@ -720,6 +766,31 @@ export type Database = {
             referencedColumns: ['user_id'];
           },
         ];
+      };
+      job_runs: {
+        Row: {
+          finished_at: string;
+          id: number;
+          job: string;
+          ok: boolean;
+          summary: NonNullable<Json>;
+        };
+        ComputedFields: never;
+        Insert: {
+          finished_at?: string;
+          id?: never;
+          job: string;
+          ok: boolean;
+          summary?: NonNullable<Json>;
+        };
+        Update: {
+          finished_at?: string;
+          id?: never;
+          job?: string;
+          ok?: boolean;
+          summary?: NonNullable<Json>;
+        };
+        Relationships: [];
       };
       member_consents: {
         Row: {
@@ -2427,6 +2498,25 @@ export type Database = {
           },
         ];
       };
+      service_counters: {
+        Row: {
+          hits: number;
+          key: string;
+          window_start: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          hits: number;
+          key: string;
+          window_start: string;
+        };
+        Update: {
+          hits?: number;
+          key?: string;
+          window_start?: string;
+        };
+        Relationships: [];
+      };
       signup_drafts: {
         Row: {
           birth_date: string;
@@ -3075,6 +3165,8 @@ export type Database = {
         };
         Returns: Json;
       };
+      audit_checkpoint_mark: { Args: { p_delivery: string; p_id: number }; Returns: undefined };
+      audit_checkpoint_take: { Args: Record<PropertyKey, never>; Returns: Json };
       audit_export: { Args: { p_query?: Json }; Returns: Json };
       audit_for_entity: { Args: { p_entity_id: string; p_entity_type: string }; Returns: Json };
       audit_for_member: { Args: { p_user_id: string }; Returns: Json };
@@ -3156,6 +3248,10 @@ export type Database = {
       invitation_preview: { Args: { p_token: string }; Returns: Json };
       invitation_resend: { Args: { p_id: string; p_request_id?: string }; Returns: Json };
       invitation_revoke: { Args: { p_id: string; p_request_id?: string }; Returns: Json };
+      job_run_record: {
+        Args: { p_job: string; p_ok: boolean; p_summary?: Json };
+        Returns: undefined;
+      };
       list_events: { Args: { p_query?: Json }; Returns: Json };
       list_imported_positions: { Args: Record<PropertyKey, never>; Returns: Json[] };
       list_members: {
@@ -3228,11 +3324,50 @@ export type Database = {
         Args: { p_availability: string[]; p_help_offers: string[]; p_interests: string[] };
         Returns: Json;
       };
+      outbox_claim: {
+        Args: { p_lease_seconds?: number; p_limit?: number; p_worker?: string };
+        Returns: {
+          attempts: number;
+          category: string;
+          email: string;
+          id: string;
+          key: string;
+          language: string;
+          params: Json;
+          user_id: string;
+        }[];
+      };
+      outbox_claim_digests: {
+        Args: {
+          p_lease_seconds?: number;
+          p_limit_users?: number;
+          p_period: string;
+          p_worker?: string;
+        };
+        Returns: {
+          email: string;
+          ids: string[];
+          items: Json;
+          language: string;
+          user_id: string;
+        }[];
+      };
+      outbox_complete: {
+        Args: {
+          p_error?: string;
+          p_ids: string[];
+          p_outcome: string;
+          p_provider_id?: string;
+          p_retry_at?: string;
+        };
+        Returns: number;
+      };
       post_unread_count: { Args: Record<PropertyKey, never>; Returns: number };
       preview_position_mapping: { Args: { p_position_code: string }; Returns: Json };
       publish_event: { Args: { p_event_id: string; p_request_id?: string }; Returns: Json };
       publish_post: { Args: { p_id: string; p_request_id?: string }; Returns: Json };
       purge_expired_accounts_data: { Args: Record<PropertyKey, never>; Returns: Json };
+      purge_service_data: { Args: Record<PropertyKey, never>; Returns: Json };
       queue_counts: { Args: Record<PropertyKey, never>; Returns: Json };
       reapply_position_mappings: {
         Args: { p_position_code?: string; p_request_id?: string };
@@ -3277,6 +3412,14 @@ export type Database = {
         };
         Returns: Json;
       };
+      resource_uploads_expired: {
+        Args: { p_limit?: number };
+        Returns: {
+          id: string;
+          storage_path: string;
+        }[];
+      };
+      resource_uploads_forget: { Args: { p_ids: string[] }; Returns: number };
       restore_post: { Args: { p_id: string; p_request_id?: string }; Returns: Json };
       restore_resource: { Args: { p_id: string; p_request_id?: string }; Returns: Json };
       return_post: { Args: { p_id: string; p_note: string; p_request_id?: string }; Returns: Json };
@@ -3289,6 +3432,20 @@ export type Database = {
         Returns: Json;
       };
       rsvp_set: { Args: { p_event_id: string; p_status: string }; Returns: Json };
+      service_counter_take: {
+        Args: { p_kind: string; p_max: number; p_subject: string; p_unit?: string };
+        Returns: Json;
+      };
+      service_gate_probe: { Args: { p_user_id: string }; Returns: Json };
+      service_invitation_email: { Args: { p_token: string }; Returns: string };
+      service_invitation_get: { Args: { p_id: string; p_token: string }; Returns: Json };
+      service_member_exists: { Args: { p_user_id: string }; Returns: boolean };
+      service_member_language: { Args: { p_user_id: string }; Returns: string };
+      service_orphan_auth_user_ids: {
+        Args: { p_limit?: number; p_older_than?: string };
+        Returns: string[];
+      };
+      service_purge_registry_rows: { Args: Record<PropertyKey, never>; Returns: number };
       set_event_capacity: {
         Args: { p_capacity: number; p_event_id: string; p_request_id?: string };
         Returns: Json;
@@ -3329,6 +3486,10 @@ export type Database = {
       signup_verify: {
         Args: { p_email_code_hash: string; p_phone_code_hash: string; p_signup_id: string };
         Returns: Json;
+      };
+      storage_orphans: {
+        Args: { p_bucket: string; p_limit?: number; p_min_age?: string };
+        Returns: string[];
       };
       submit_post: { Args: { p_id: string; p_request_id?: string }; Returns: Json };
       update_chapter: {
@@ -3373,6 +3534,7 @@ export type Database = {
         Returns: Json;
       };
       verification_list: { Args: Record<PropertyKey, never>; Returns: Json };
+      watermark_leftovers: { Args: { p_limit?: number; p_min_age?: string }; Returns: string[] };
       withdraw_post: { Args: { p_id: string; p_request_id?: string }; Returns: Json };
     };
     Enums: {

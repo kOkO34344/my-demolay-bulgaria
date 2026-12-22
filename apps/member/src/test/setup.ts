@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom/vitest';
 
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { afterEach, beforeEach } from 'vitest';
 
 import { db, setMockLatency } from '@/data/store';
@@ -10,6 +10,10 @@ import { resetClock } from '@/lib/clock';
 import { installPolyfills, mediaState } from './polyfills';
 
 installPolyfills();
+
+// The default wait of one second is too short on a slow CI runner (the same suite takes 190 to 310 s there).
+// A test that passes is not slower; only a failing wait takes longer to report.
+configure({ asyncUtilTimeout: 4000 });
 
 beforeEach(() => {
   setMockLatency({ min: 0, max: 0 });

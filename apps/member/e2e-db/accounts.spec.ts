@@ -6,7 +6,7 @@ import {
   installInvitationEmailFake,
   type InvitationEmailFake,
 } from './support/fakes/invitationEmail';
-import { createSignupFake } from './support/fakes/signup';
+import { createSignupFake, currentConsentVersions } from './support/fakes/signup';
 import { apiAs } from './support/session';
 import {
   SIGNUP_PASSWORD,
@@ -351,6 +351,7 @@ test.describe('the verification queue', () => {
         childDemId: 'DEM-NOBODY-HOLDS-THIS',
         password: SIGNUP_PASSWORD,
         consents: { privacy: true, terms: true, photo: false },
+        consentVersions: await currentConsentVersions(),
         invitationToken: null,
       },
     });

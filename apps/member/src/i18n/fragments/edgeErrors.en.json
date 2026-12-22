@@ -1,0 +1,26 @@
+{
+  "edgeErrors": {
+    "errors": {
+      "invalidRequest": "The request could not be read.",
+      "unauthorized": "Please sign in again.",
+      "forbidden": "You are not allowed to do this.",
+      "rateLimited": "Too many attempts. Please try again later.",
+      "deliveryFailed": "We could not deliver the message. Please try again in a moment.",
+      "emailUnavailable": "We cannot send emails right now. Please try again later.",
+      "smsUnavailable": "We cannot send text messages right now. Please try again later.",
+      "smsBudget": "We have reached today's limit for text messages. Please try again tomorrow.",
+      "notConfigured": "This service is not set up yet.",
+      "serverError": "Something went wrong on our side. Please try again later.",
+      "fileMissing": "We could not find the file.",
+      "imageTooLarge": "The picture is too large. Choose one of up to 16 megapixels.",
+      "imageUnsupported": "This picture format is not supported. Use JPEG, PNG or WebP.",
+      "imageUnreadable": "We could not open the picture. Choose another one.",
+      "ritualNotPdf": "This ritual is not a PDF file, so it cannot be downloaded. Please tell the person who uploaded it.",
+      "ritualTooLarge": "This ritual file is too large to download. Please tell the person who uploaded it.",
+      "ritualUnreadable": "We could not open this ritual file. Please tell the person who uploaded it.",
+      "payloadTooLarge": "The request is too large.",
+      "notFound": "We could not find what you were looking for.",
+      "originNotAllowed": "This page may not use the service."
+    }
+  }
+}

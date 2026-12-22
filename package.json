@@ -42,9 +42,21 @@
     "db:down": "scripts/db-slot.sh down",
     "stack:prepare": "node scripts/stack-prepare.mjs \"${DM_SLOT:?export DM_SLOT (9 to 11)}\"",
     "stack:check": "node scripts/stack-check.mjs \"${DM_SLOT:?export DM_SLOT (9 to 11)}\"",
-    "db:concurrency": "scripts/db-concurrency.sh"
+    "db:concurrency": "scripts/db-concurrency.sh",
+    "functions:check": "scripts/deno.sh check",
+    "functions:lint": "scripts/deno.sh lint",
+    "functions:test": "scripts/deno.sh test",
+    "functions:ci": "scripts/deno.sh ci",
+    "functions:sync": "scripts/db-slot.sh sync",
+    "functions:logs": "scripts/db-slot.sh logs",
+    "functions:gen": "node scripts/gen-email-templates.mjs",
+    "functions:gen:check": "node scripts/gen-email-templates.mjs --check",
+    "functions:integration": "vitest run --config supabase/vitest.integration.config.ts",
+    "staging": "scripts/staging.sh",
+    "staging:inbox": "node scripts/staging-inbox.mjs"
   },
   "devDependencies": {
+    "deno": "2.9.10",
     "prettier": "^3.10.3",
     "prettier-plugin-tailwindcss": "^0.8.1"
   },

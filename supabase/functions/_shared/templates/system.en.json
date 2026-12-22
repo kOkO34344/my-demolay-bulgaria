@@ -1,0 +1,125 @@
+{
+  "signup.code": {
+    "subject": "Your sign-up code",
+    "preheader": "Confirm your email address",
+    "intro": "Enter this code in the app to confirm your email address.",
+    "codeLabel": "Your code",
+    "expires": "The code is valid for {{minutes}} minutes.",
+    "ignore": "If you did not start a sign-up, ignore this message.",
+    "footer": "My DeMolay Bulgaria"
+  },
+  "signup.sms": {
+    "text": "My DeMolay: sign-up code {{code}}. Valid {{minutes}} min."
+  },
+  "invitation": {
+    "subject": "You are invited to My DeMolay",
+    "preheader": "Create your account",
+    "intro": "{{inviter}} invites you to join {{chapter}} in My DeMolay Bulgaria.",
+    "expires": "The invitation is valid for {{days}} days.",
+    "ignore": "If you do not know who sent it, ignore this message.",
+    "button": "Accept the invitation",
+    "footer": "My DeMolay Bulgaria"
+  },
+  "auth.recovery": {
+    "subject": "Reset your password",
+    "preheader": "Your password recovery code",
+    "intro": "Enter this code in the app to choose a new password.",
+    "codeLabel": "Your code",
+    "expires": "The code is valid for {{minutes}} minutes.",
+    "ignore": "If you did not ask for it, ignore this message.",
+    "footer": "My DeMolay Bulgaria"
+  },
+  "auth.emailChange.current": {
+    "subject": "Confirm the change of your email address",
+    "preheader": "Code for your current address",
+    "intro": "You asked to change the email address of your account. Enter this code to confirm it from your current address.",
+    "codeLabel": "Your code",
+    "expires": "The code is valid for {{minutes}} minutes.",
+    "ignore": "If you did not ask for this change, change your password and tell your chapter.",
+    "footer": "My DeMolay Bulgaria"
+  },
+  "auth.emailChange.new": {
+    "subject": "Confirm your new email address",
+    "preheader": "Code for your new address",
+    "intro": "Enter this code in the app to confirm this new email address.",
+    "codeLabel": "Your code",
+    "expires": "The code is valid for {{minutes}} minutes.",
+    "ignore": "If you did not ask for this change, ignore this message.",
+    "footer": "My DeMolay Bulgaria"
+  },
+  "auth.reauthentication": {
+    "subject": "Confirm it is you",
+    "preheader": "Code to change your password",
+    "intro": "Enter this code in the app to change your password.",
+    "codeLabel": "Your code",
+    "expires": "The code is valid for {{minutes}} minutes.",
+    "ignore": "If you did not ask for it, change your password and tell your chapter.",
+    "footer": "My DeMolay Bulgaria"
+  },
+  "auth.phoneChange.sms": {
+    "text": "My DeMolay: new phone code {{code}}. Valid {{minutes}} min."
+  },
+  "digest.daily": {
+    "subject": "Your daily summary",
+    "preheader": "What is new for you",
+    "intro": "This is what is new since yesterday.",
+    "footer": "My DeMolay Bulgaria"
+  },
+  "digest.weekly": {
+    "subject": "Your weekly summary",
+    "preheader": "What is new for you",
+    "intro": "This is what is new since last week.",
+    "footer": "My DeMolay Bulgaria"
+  },
+  "digest.item": {
+    "text": "{{title}}"
+  },
+  "notification.wrapper": {
+    "subjectPrefix": "My DeMolay: ",
+    "button": "Open My DeMolay",
+    "footer": "My DeMolay Bulgaria",
+    "settingsLink": "Change which emails you get"
+  },
+  "alert.job": {
+    "subject": "A scheduled job failed: {{job}}",
+    "preheader": "Please check the job log",
+    "intro": "The job {{job}} did not finish on {{date}}. Check the job log and the function logs.",
+    "footer": "My DeMolay Bulgaria"
+  },
+  "alert.audit": {
+    "subject": "Audit log check failed",
+    "preheader": "The audit chain does not match",
+    "intro": "The check of the audit log on {{date}} failed at entry {{seq}}. Do not change the database; investigate first.",
+    "footer": "My DeMolay Bulgaria"
+  },
+  "audit.checkpoint": {
+    "subject": "Audit checkpoint {{date}} #{{seq}}",
+    "preheader": "Keep this message",
+    "intro": "Audit checkpoint of {{date}}. Keep this message as the outside copy.",
+    "entry": "Last entry: {{seq}}",
+    "hash": "Hash: {{rowHash}}",
+    "chain": "Chain check: {{chainOk}}",
+    "footer": "My DeMolay Bulgaria"
+  },
+  "category.announcements": {
+    "text": "Announcements"
+  },
+  "category.events": {
+    "text": "Events"
+  },
+  "category.resources": {
+    "text": "Resources"
+  },
+  "category.chapter": {
+    "text": "Chapter"
+  },
+  "category.approvals": {
+    "text": "Approvals"
+  },
+  "category.account": {
+    "text": "Account"
+  },
+  "category.system": {
+    "text": "System"
+  }
+}

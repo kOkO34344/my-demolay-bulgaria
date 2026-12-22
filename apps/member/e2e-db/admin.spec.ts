@@ -337,8 +337,8 @@ test.describe('registry import', () => {
       .getByRole('alertdialog', { name: 'Apply this import?' })
       .getByRole('button', { name: 'Apply' })
       .click();
-    await expect(page.getByText('Position changes')).toBeVisible();
-    await expect(page.getByText('Role changes')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Position changes' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Role changes' })).toBeVisible();
 
     const exceptions = page.getByRole('region', { name: 'Exceptions' });
     await exceptions.getByRole('button', { name: 'Resolve REG-30002' }).click();

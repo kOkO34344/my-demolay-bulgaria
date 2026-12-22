@@ -103,7 +103,7 @@ describe('invitations against the stack', () => {
     expect(created.link).toBe(`/invite/${created.token}`);
     expect(created).toMatchObject({ email: input.email, status: 'pending', preApproved: false });
     expect(created.inviter.id).toBe(personaTable()['u-officer']?.id);
-    expect(created.chapterName).toMatchObject({ en: expect.any(String) });
+    expect(created.chapterName?.en).toEqual(expect.any(String));
 
     const listed = await repositories.invitations.list();
     const mine = listed.find((i) => i.id === created.id);

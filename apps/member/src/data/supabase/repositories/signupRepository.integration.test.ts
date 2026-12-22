@@ -12,6 +12,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import {
   ApiUnavailableError,
   ConflictError,
+  NotFoundError,
   UnauthorizedError,
   ValidationError,
 } from '@/data/errors';
@@ -206,11 +207,9 @@ describe('signup against the stack', () => {
     }
     expect((last as ValidationError).formErrorKey).toBe('signup.errors.tooManyAttempts');
     // The draft is gone: even the right codes are refused now.
-    await expect(repo.signup.verify({ signupId: ticket.signupId, ...codes })).rejects.toMatchObject(
-      {
-        entityType: expect.any(String),
-      },
-    );
+    await expect(
+      repo.signup.verify({ signupId: ticket.signupId, ...codes }),
+    ).rejects.toBeInstanceOf(NotFoundError);
   });
 
   it('allows a resend only after the cooldown (conflict, rateLimited)', async () => {

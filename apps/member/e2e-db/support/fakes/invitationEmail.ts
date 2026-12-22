@@ -84,6 +84,14 @@ async function readInvitation(invitationId: string) {
   }
 }
 
+function parseJson(raw: string | null): unknown {
+  try {
+    return JSON.parse(raw ?? 'null') as unknown;
+  } catch {
+    return null;
+  }
+}
+
 export function createInvitationEmailFake(): InvitationEmailFake {
   const sent: MailedInvitation[] = [];
 
@@ -137,12 +145,7 @@ export async function installInvitationEmailFake(
       await route.fulfill({ status: 204, headers: CORS });
       return;
     }
-    let body: unknown = null;
-    try {
-      body = JSON.parse(request.postData() ?? 'null') as unknown;
-    } catch {
-      body = null;
-    }
+    const body = parseJson(request.postData());
     const answer = await fake.handle(request.headers().authorization, body);
     await route.fulfill({
       status: answer.status,

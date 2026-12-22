@@ -104,9 +104,9 @@ export function createSignupFake(admin: SupabaseClient = adminClient()): SignupF
     const anon = createClient(env.SUPABASE_URL, env.SUPABASE_ANON_KEY, {
       auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
     });
-    const { data, error } = await anon.rpc('signup_options');
-    if (error) throw new Error(`signup_options: ${error.message}`);
-    return (data as { consentVersions: Record<string, string> }).consentVersions;
+    const answer = await anon.rpc('signup_options');
+    if (answer.error) throw new Error(`signup_options: ${answer.error.message}`);
+    return (answer.data as { consentVersions: Record<string, string> }).consentVersions;
   }
 
   async function handle(body: unknown): Promise<FunctionFakeResult> {

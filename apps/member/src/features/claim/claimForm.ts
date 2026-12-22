@@ -68,7 +68,8 @@ export function claimDetailsProblems(
     const problem = birthDateProblem(values.birthDate, now);
     if (problem) problems.birthDate = problem;
   }
-  if (claimNeedsParentEmail(needs, values.birthDate, now)) {
+  // A date that is refused outright needs no parent email yet.
+  if (!problems.birthDate && claimNeedsParentEmail(needs, values.birthDate, now)) {
     const problem = parentEmailProblem(values.parentEmail);
     if (problem) problems.parentEmail = problem;
   }

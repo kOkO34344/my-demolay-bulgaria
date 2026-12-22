@@ -5,18 +5,12 @@ import { Trans, useTranslation } from 'react-i18next';
 import { ResponsiveDialog } from '@/components/common/ResponsiveDialog';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import {
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from '@/components/ui/form';
+import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import type { ConsentKind } from '@/domain';
 
 /** The four documents the single consent box names. "Data protection" has no version of its own. */
-export const CONSENT_DOCUMENTS = ['terms', 'privacy', 'dataProtection', 'photos'] as const;
-export type ConsentDocument = (typeof CONSENT_DOCUMENTS)[number];
+const CONSENT_DOCUMENTS = ['terms', 'privacy', 'dataProtection', 'photos'] as const;
+type ConsentDocument = (typeof CONSENT_DOCUMENTS)[number];
 
 /** Which consent kind's version each document shows. */
 const VERSION_KIND: Record<ConsentDocument, ConsentKind> = {
@@ -137,7 +131,9 @@ export function ConsentBox<TValues extends FieldValues>({
             </Button>
           }
         >
-          <p className="text-sm text-muted-foreground">{t('signup.consent.placeholderDocuments')}</p>
+          <p className="text-sm text-muted-foreground">
+            {t('signup.consent.placeholderDocuments')}
+          </p>
           <p className="mt-3">{t(`claim.consent.documents.${open}.body`)}</p>
         </ResponsiveDialog>
       ) : null}

@@ -17,11 +17,7 @@ import {
   type SignupStep,
   type SignupVerifyFormValues,
 } from '@/auth';
-import {
-  PasswordField,
-  SelectField,
-  TextField,
-} from '@/components/common/FormFields';
+import { PasswordField, SelectField, TextField } from '@/components/common/FormFields';
 import { InfoNotice } from '@/components/common/InfoNotice';
 import { KeyValueList } from '@/components/common/KeyValueList';
 import { SuccessCheck } from '@/components/common/SuccessCheck';
@@ -742,8 +738,7 @@ export function SignupFlow({
     if (stage === 'details') {
       const valid = claim ? validateClaimDetails(form, claim) : validateStep(form, 'details');
       if (valid) setStage('account');
-    }
-    else if (stage === 'account' && validateStep(form, 'account')) setStage('consent');
+    } else if (stage === 'account' && validateStep(form, 'account')) setStage('consent');
   };
 
   // The claimant's own age, from the record or the date they typed: a minor is not opened by the link.
@@ -826,7 +821,11 @@ export function SignupFlow({
           {t('signup.backToSignIn')}
         </Link>
         <h1 className="mt-3 text-3xl" data-page-heading="" tabIndex={-1}>
-          {claim ? t('claim.title') : invitation ? t('invitations.accept.title') : t('signup.title')}
+          {claim
+            ? t('claim.title')
+            : invitation
+              ? t('invitations.accept.title')
+              : t('signup.title')}
         </h1>
         {invitation && !claim && stage !== 'done' ? (
           <>

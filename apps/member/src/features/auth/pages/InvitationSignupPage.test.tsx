@@ -130,7 +130,9 @@ describe('InvitationSignupPage', () => {
   it('explains a link that no longer works', async () => {
     renderInvite('ffffffffffffffffffffffffffffffff');
     expect(await screen.findByText("This link doesn't work")).toBeInTheDocument();
-    expect(screen.getByText(/Ask your chapter or the national office for a new link/)).toBeVisible();
+    expect(
+      screen.getByText(/Ask your chapter or the national office for a new link/),
+    ).toBeVisible();
     expect(screen.getByRole('link', { name: 'Create an account' })).toHaveAttribute(
       'href',
       '/signup',

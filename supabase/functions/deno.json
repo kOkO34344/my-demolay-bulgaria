@@ -5,9 +5,15 @@
     "noUncheckedIndexedAccess": true,
     "noImplicitOverride": true
   },
+  "tasks": {
+    "test": "deno test --parallel --no-prompt --allow-read --allow-env --allow-sys --allow-net=127.0.0.1,localhost",
+    "check": "deno check . && deno lint ."
+  },
   "imports": {
     "@std/assert": "jsr:@std/assert@1.0.14",
+    "@std/encoding": "jsr:@std/encoding@1.0.10",
     "@supabase/supabase-js": "npm:@supabase/supabase-js@2.121.0",
+    "postgres": "npm:postgres@3.4.11",
     "zod": "npm:zod@4.6.7"
   }
 }

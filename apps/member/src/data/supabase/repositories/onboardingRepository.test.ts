@@ -13,7 +13,7 @@ afterEach(() => vi.restoreAllMocks());
 const status = (overrides: Record<string, unknown> = {}) =>
   contractFixture(onboardingStatusSchema, {
     state: 'completed',
-    ageBand: '14_17',
+    ageBand: '12_17',
     memberType: 'active',
     answers: { interests: ['sports'], availability: ['saturdays'], helpOffers: [] },
     questions: { interests: { required: true } },
@@ -71,7 +71,7 @@ describe('onboarding', () => {
       respondents: null,
       interests: { sports: null },
       availability: { saturdays: null },
-      ageBands: { '14_17': null, '18_20': null, '21_29': null, '30_plus': null },
+      ageBands: { '12_17': null, '18_20': null, '21_29': null, '30_plus': null },
       helpOffers: { driving: null },
       minGroupSize: 5,
       suppressed: true,
@@ -92,7 +92,7 @@ describe('onboarding', () => {
       respondents: 6,
       interests: {},
       availability: {},
-      ageBands: { '14_17': 9, '18_20': null, '21_29': null, '30_plus': null },
+      ageBands: { '12_17': 9, '18_20': null, '21_29': null, '30_plus': null },
       helpOffers: {},
       minGroupSize: 5,
       suppressed: false,

@@ -34,6 +34,8 @@ export interface ActivationInput {
   member: MemberRecord;
   claimedDemId: string | null;
   childDemId: string | null;
+  /** A parent of a minor's claim: the child's account, linked directly (the child may have no DeM ID yet). */
+  childUserId?: ID;
   /** Who approved: the verifier, or the inviter of a pre-approved invitation. */
   approver: Subject | null;
   approverId: ID;
@@ -49,9 +51,9 @@ export function activateAccount(input: ActivationInput): void {
   const { member, approver, approverId } = input;
   let linkedMemberIds = member.linkedMemberIds;
   if (member.memberType === 'parent') {
-    const child = childOf(input.childDemId, member.userId);
-    if (!child) throw new ConflictError('signup.errors.childNotFound');
-    linkedMemberIds = [...new Set([...member.linkedMemberIds, child.userId])];
+    const childId = input.childUserId ?? childOf(input.childDemId, member.userId)?.userId;
+    if (!childId) throw new ConflictError('signup.errors.childNotFound');
+    linkedMemberIds = [...new Set([...member.linkedMemberIds, childId])];
   }
   const now = clock.nowIso();
   db.transaction(() => {

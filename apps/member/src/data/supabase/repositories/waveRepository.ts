@@ -1,8 +1,16 @@
 import type { WaveRepository } from '@/data/repositories';
 
+import { notYet } from '../notYet';
 import type { SupabaseDeps } from '../rpc';
 
-/** Placeholder (M2d.0): M2d.9 replaces it with the Supabase wave repository. */
+/** Stub (M2d.2): M2d.9 maps the methods to `waves_list`, `wave_preview`, `wave_close` and the `claim-send` function. */
 export function createSupabaseWaveRepository(_deps: SupabaseDeps): WaveRepository {
-  return {};
+  return {
+    list: () => notYet('waves_list'),
+    preview: () => notYet('wave_preview'),
+    open: () => notYet('claim-send'),
+    remind: () => notYet('claim-send'),
+    close: () => notYet('wave_close'),
+    sendOne: () => notYet('claim-send'),
+  };
 }

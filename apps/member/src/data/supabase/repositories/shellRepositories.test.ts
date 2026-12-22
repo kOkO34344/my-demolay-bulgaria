@@ -522,7 +522,7 @@ describe('notifications', () => {
 describe('onboarding.mine', () => {
   const status = {
     state: 'not_started',
-    ageBand: '14_17',
+    ageBand: '12_17',
     memberType: 'active',
     answers: null,
     questions: { interests: [], availability: [], helpOffers: [] },

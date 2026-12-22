@@ -1,4 +1,5 @@
 import { buildSeedState } from '@/data/mock/seed';
+import { runSeniorTransition } from '@/data/mock/services/seniorTransition';
 import { clock } from '@/lib/clock';
 import { STORAGE_KEYS } from '@/lib/storage';
 
@@ -10,6 +11,10 @@ export const db = new Database({
   storageKey: STORAGE_KEYS.database,
   version: SCHEMA_VERSION,
   seed: () => buildSeedState(clock.now()),
+  // The scheduled job of R2, run once at start-up so a demo with the clock moved shows the effect.
+  afterLoad: () => {
+    runSeniorTransition(clock.now());
+  },
 });
 
 /**

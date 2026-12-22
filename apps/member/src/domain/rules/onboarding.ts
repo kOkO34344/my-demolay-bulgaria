@@ -17,7 +17,7 @@ import { ageOn } from './members';
 export function ageBandOf(birthDate: ISODate | null, now: Date): AgeBand | null {
   const age = ageOn(birthDate, now);
   if (age === null || age < 0) return null;
-  if (age < 18) return '14_17';
+  if (age < 18) return '12_17';
   if (age < 21) return '18_20';
   if (age < 30) return '21_29';
   return '30_plus';

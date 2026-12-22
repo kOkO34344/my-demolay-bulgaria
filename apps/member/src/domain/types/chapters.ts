@@ -4,6 +4,14 @@ import type { DirectoryEntry } from './members';
 export const CHAPTER_STATUSES = ['active', 'inactive'] as const;
 export type ChapterStatus = (typeof CHAPTER_STATUSES)[number];
 
+/**
+ * `chapter` is a real local chapter; `at_large` and `national_staff` are the hidden national
+ * placeholders that hold people with no local chapter (decision 4). Every listing a person picks
+ * from and every chapter count shows kind `chapter` only.
+ */
+export const CHAPTER_KINDS = ['chapter', 'at_large', 'national_staff'] as const;
+export type ChapterKind = (typeof CHAPTER_KINDS)[number];
+
 export interface MeetingInfo {
   /** e.g. "Every second Thursday, 18:30" / "Всеки втори четвъртък, 18:30 ч." */
   schedule: LocalizedText;
@@ -23,6 +31,8 @@ export interface Chapter {
   /** Null for readers without `chapter.read` in this chapter (names are public, details are not). */
   meeting: MeetingInfo | null;
   status: ChapterStatus;
+  /** Absent reads as `chapter` (the database adapter does not send it before M2d.9). */
+  kind?: ChapterKind;
   /** True when the chapter name is invented for the demo (not a verified real chapter). */
   isFictional: boolean;
   imageUrl: string | null;

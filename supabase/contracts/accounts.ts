@@ -118,7 +118,7 @@ export const audienceInsightsSchema = z.strictObject({
   interests: counts,
   availability: counts,
   ageBands: z.strictObject({
-    '14_17': z.number().nullable(),
+    '12_17': z.number().nullable(),
     '18_20': z.number().nullable(),
     '21_29': z.number().nullable(),
     '30_plus': z.number().nullable(),

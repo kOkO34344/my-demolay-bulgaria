@@ -1,4 +1,4 @@
-import type { Chapter } from '@/domain';
+import type { Chapter, ChapterKind } from '@/domain';
 import { PHOTOS } from '@/lib/brand';
 
 import { ago, lt, type SeedContext } from './context';
@@ -18,7 +18,68 @@ const DEMO_NOTE = lt(
   'Демо данни: мястото, графикът и адресът на срещите са измислени.',
 );
 
+/**
+ * The three hidden national placeholders (decision 4): people with no local chapter belong to one
+ * of these, so that every account keeps exactly one chapter. They never appear in a chapter
+ * listing, a picker or a count (`kind` is not `chapter`).
+ */
+function placeholder(
+  ctx: SeedContext,
+  id: string,
+  slug: string,
+  kind: Exclude<ChapterKind, 'chapter'>,
+  en: string,
+  bg: string,
+): Chapter {
+  const at = ago(ctx, { days: 420 });
+  return {
+    id,
+    slug,
+    name: lt(en, bg),
+    city: lt('Bulgaria', 'България'),
+    description: lt('', ''),
+    foundedAt: null,
+    meeting: null,
+    status: 'active',
+    kind,
+    isFictional: false,
+    imageUrl: null,
+    createdAt: at,
+    updatedAt: at,
+  };
+}
+
 export function seedChapters(ctx: SeedContext): Chapter[] {
+  return [
+    ...seedLocalChapters(ctx).map((chapter): Chapter => ({ ...chapter, kind: 'chapter' })),
+    placeholder(
+      ctx,
+      'ch-national-at-large',
+      'bulgaria-chapter-at-large',
+      'at_large',
+      'Bulgaria – Chapter at Large',
+      'България – Chapter at Large (национални членове)',
+    ),
+    placeholder(
+      ctx,
+      'ch-national-priory',
+      'bulgaria-priory-at-large',
+      'at_large',
+      'Bulgaria – Priory at Large',
+      'България – Priory at Large (национални съветници)',
+    ),
+    placeholder(
+      ctx,
+      'ch-national-staff',
+      'bulgaria-jurisdiction',
+      'national_staff',
+      'Bulgaria – Jurisdiction',
+      'България – Юрисдикция',
+    ),
+  ];
+}
+
+function seedLocalChapters(ctx: SeedContext): Chapter[] {
   const created = ago(ctx, { days: 420 });
   const updated = (days: number) => ago(ctx, { days });
   return [

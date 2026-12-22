@@ -19,8 +19,12 @@ export const CONSENT_DOCUMENT_VERSIONS: Record<ConsentKind, string> = {
   photo: '2026-09',
 };
 
-/** Consents without which no account is created. Photo consent is a free choice. */
-export const REQUIRED_CONSENTS: readonly ConsentKind[] = ['privacy', 'terms'];
+/**
+ * Consents without which no account is created. One box covers all three (owner, 2026-12-22,
+ * decision R4): the request carries `privacy`, `terms` and `photo` all true and the three rows
+ * share a batch id, version and time. A member can still withdraw the photo consent later.
+ */
+export const REQUIRED_CONSENTS: readonly ConsentKind[] = ['privacy', 'terms', 'photo'];
 
 /** Public data the signup form needs before anyone is signed in. */
 export interface SignupOptions {
@@ -47,6 +51,11 @@ export interface SignupInput {
   invitationToken?: string | null;
   /** The interface language when the signup starts: the language of the member's messages (decision 42). */
   language?: 'bg' | 'en';
+  /**
+   * The parent's email, required when the person is under 18 (and different from `email`). Used
+   * only to invite the parent of a minor's claim.
+   */
+  parentEmail?: string | null;
 }
 
 /** Issued after the details are accepted: codes to confirm the email address and phone. */
@@ -93,6 +102,8 @@ export interface SignupRequest {
   childDemId: string | null;
   /** Who invited them, when they came through an invitation. */
   invitedBy: ID | null;
+  /** A minor's parent email (M2d); kept so the verifier can pair the child with the parent. */
+  parentEmail?: string | null;
 }
 
 export interface VerificationChildCheck {

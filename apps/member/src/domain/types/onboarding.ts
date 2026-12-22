@@ -40,7 +40,7 @@ export const HELP_OFFERS = [
 ] as const;
 export type HelpOffer = (typeof HELP_OFFERS)[number];
 
-export const AGE_BANDS = ['14_17', '18_20', '21_29', '30_plus'] as const;
+export const AGE_BANDS = ['12_17', '18_20', '21_29', '30_plus'] as const;
 export type AgeBand = (typeof AGE_BANDS)[number];
 
 export interface OnboardingQuestions {

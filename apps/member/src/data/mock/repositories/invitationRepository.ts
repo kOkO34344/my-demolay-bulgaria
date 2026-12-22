@@ -12,12 +12,17 @@ import {
   type LocalizedText,
   type Subject,
 } from '@/domain';
+import {
+  effectiveMemberType,
+  needsParentConsent,
+  presumedMinor,
+} from '@/domain/rules/people';
 import { clock } from '@/lib/clock';
 import { createId } from '@/lib/ids';
 import { paths } from '@/lib/routes';
 
 import { byNewest, displayNameOf, msg, personRef, validateInput } from '../helpers';
-import { invitationStatus, liveInvitation } from '../services/invitations';
+import { invitationStatus, liveInvitation, newLinkToken } from '../services/invitations';
 
 /**
  * Invitations — emulated FastAPI endpoints. Roster managers and account approvers invite people to
@@ -27,17 +32,6 @@ import { invitationStatus, liveInvitation } from '../services/invitations';
  */
 
 const sameText = (value: string): LocalizedText => ({ en: value, bg: value });
-
-/** Unguessable link secret (32 hex characters). */
-function linkToken(): string {
-  const bytes = new Uint8Array(16);
-  if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
-    crypto.getRandomValues(bytes);
-  } else {
-    for (let i = 0; i < bytes.length; i += 1) bytes[i] = Math.floor(Math.random() * 256);
-  }
-  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
-}
 
 /**
  * The staff view. `token` and `link` exist only in the result of `create` and `resend` (the
@@ -74,7 +68,8 @@ export function createMockInvitationRepository(): InvitationRepository {
         const subject = requireSubject();
         assertMayInviteAnywhere(subject);
         return db
-          .find('invitations', (i) => canInvite(subject, i.chapterId))
+          // Claim links (waves) and parent invitations belong to the people screens, not this list.
+          .find('invitations', (i) => (i.kind ?? 'staff') === 'staff' && canInvite(subject, i.chapterId))
           .sort(byNewest((i) => i.createdAt))
           .map((i) => toView(i));
       }),
@@ -102,7 +97,10 @@ export function createMockInvitationRepository(): InvitationRepository {
         const now = clock.now();
         const invitation: Invitation = {
           id: createId('inv'),
-          token: linkToken(),
+          token: newLinkToken(),
+          kind: 'staff',
+          personId: null,
+          childUserId: null,
           email: data.email,
           firstName: data.firstName,
           lastName: data.lastName,
@@ -181,7 +179,7 @@ export function createMockInvitationRepository(): InvitationRepository {
         // A new link replaces the old one, and the invitation is valid for another 14 days.
         const renewed: Invitation = {
           ...invitation,
-          token: linkToken(),
+          token: newLinkToken(),
           expiresAt: new Date(
             clock.now().getTime() + INVITATION_TTL_DAYS * 86_400_000,
           ).toISOString(),
@@ -205,15 +203,35 @@ export function createMockInvitationRepository(): InvitationRepository {
         const invitation = liveInvitation(token);
         const chapter = invitation ? db.get('chapters', invitation.chapterId) : undefined;
         if (!invitation || !chapter) throw new NotFoundError('invitation', token);
+        const kind = invitation.kind ?? 'staff';
+        const person =
+          kind === 'claim' && invitation.personId
+            ? db.get('personRecords', invitation.personId)
+            : undefined;
+        if (kind === 'claim' && !person) throw new NotFoundError('invitation', token);
+        const now = clock.now();
+        const birthDate = person?.birthDate ?? null;
+        const needsBirthDate = !!person && birthDate === null;
+        const memberType = person
+          ? effectiveMemberType(person.memberType, birthDate, now, person.majorityOn)
+          : invitation.memberType;
+        // Never a birth date, address, phone or restricted field: the answers below are yes or no.
+        const isMinorNow = person ? presumedMinor(person.memberType, birthDate, now) : false;
         // Six fields and nothing about the invitee but a masked email address (logic bug 8, row S2).
         const [local = '', domain = ''] = invitation.email.split('@');
         return {
           valid: true,
           chapterName: chapter.name,
-          memberType: invitation.memberType,
+          memberType,
           inviterName: displayNameOf(invitation.invitedBy),
           expiresAt: invitation.expiresAt,
           emailHint: `${local.slice(0, 1)}***@${domain}`,
+          kind,
+          needsBirthDate,
+          isMinor: isMinorNow,
+          underParentConsentAge: !!person && birthDate !== null && needsParentConsent(birthDate, now),
+          requiresParentEmail: !!person && isMinorNow,
+          firstName: person ? person.firstNameEn : null,
         };
       }),
   };

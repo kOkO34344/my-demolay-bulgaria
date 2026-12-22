@@ -1,0 +1,9 @@
+{
+  "exclude": ["990011"],
+  "set": {
+    "990010": { "wave": 1 },
+    "990001": { "member_type": "senior" }
+  },
+  "match": { "ledger-row-10": "990003" },
+  "create": ["ledger-row-12"]
+}

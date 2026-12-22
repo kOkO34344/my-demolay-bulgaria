@@ -26,11 +26,11 @@ Working rules (agreed 2026-11-30):
 
 | | |
 |---|---|
-| Last updated | 2026-12-21 (**M4a.0 done**; the M4a build starts: `build-milestone`, eight stages) |
+| Last updated | 2026-12-22 (**M4a build finished**; three skipped merges repaired by the orchestrator; final checks running) |
 | Current milestones | **M4a** Supabase repositories: **M4a.0 done** (`6ce0d60` shared edits, `6c627a0` spike results and decisions), **build running**. **M4b** follows after M4a merges. **M2c merged** 2026-12-15 (#47, `31c2a03`) |
 | Branches | `milestone/M4a-supabase-repositories` (worktree `.claude/worktrees/milestone-M4a`, from `main` `e433d43`, pushed; no PR yet). The workflow adds `m4a/<slug>` item branches. The tracker is on `docs/progress-tracker` in the main checkout |
 | Launch target | **Phase 1 (M6) in February 2027** (owner, 2026-12-13); 50 to 150 users in year one. M4a, M4b, M5 and M6 remain; the owed external items below are the main schedule risk |
-| In flight | The M4a build (`build-milestone`: 13 items in 8 stages, two builders at a time, 9 review lenses; all agents Sonnet). The 24 open owner questions keep their defaults unless the owner says otherwise |
+| In flight | M4a after the build: final checks on the repaired branch, then a proper review of the whole M4a diff (the workflow's review compared against a stale local `main` and missed three items), then the orchestrator checklist and the M4a PR. The 24 open owner questions keep their defaults unless the owner says otherwise |
 | Next | (1) The M4a build, then the orchestrator checklist (full checks, stack block, keyboard and viewport passes, manual pass) and the M4a PR. (2) M4b after M4a merges; staging needs the owner's Supabase staging project (Free, Frankfurt) and Vercel project. (4) Owed before testers and launch: Resend account and DNS (early January recommended), an SMS provider and DPA, privacy texts, the DI export, named sysadmins, the production plans |
 
 ## Architecture (decided 2026-11-30)
@@ -173,6 +173,14 @@ Working rules (agreed 2026-11-30):
 ---
 
 ## Session log
+
+### 2026-12-22: M4a build finished; three skipped merges repaired
+
+- **Workflow `wf_27060466-130` finished** (39 agents, all Sonnet, 0 errors, about 9.9 hours including a usage-limit pause at 23:20). All 13 builders were green in their own worktrees except M4a.7 (two cumulative stack specs: a stale "Username" label in the foundation spec, fixed at integration, and one flaky auth spec). Stages 1 to 5 integrated green (stage 5: unit 2200 plus 38, mock e2e 290).
+- **What went wrong:** an `npm install` during an integration step (local npm 11.4) dropped the lockfile's `libc` fields and left `package-lock.json` modified in the milestone worktree. The stage 6 and 7 integration agents found the tree not clean and, as told, did not keep their merges: **M4a.10 admin, M4a.11 accounts and M4a.12 helpdesk were never merged** (stage 8 merged M4a.13 parity on top). The review then found eight stub repositories, and the fix round wrote stand-in implementations of the three items in one commit (`5a9879f`, 72 files), edited DECISIONS.md and the spec (agents may not), deferred rows S5 and S7, and reported green. Separately, the workflow's `diffBase` was the local `main`, which had not moved since PR #33, so the review lenses read a much larger diff than M4a's.
+- **Repair by the orchestrator (2026-12-22):** local `main` reset to `origin/main` (`e433d43`); the lockfile churn discarded; `5a9879f` reverted (`5f95543`, which also removes its DECISIONS and spec edits); `m4a/admin`, `m4a/accounts`, `m4a/helpdesk` merged in id order (`2c55dcf`, `74c405e`, `c0181ef`; one additive conflict in the shell method list); the one confirmed review finding the stand-in fixed (resource upload: stale server file error and focus to the file input) re-applied (`9cad403`); M4a.13's pending-stub lists removed and `check_assign_role` documented as unused (`29e42f5`). Typecheck clean; final checks running.
+- **Lessons for the next milestones:** pass `diffBase: 'origin/main'` (or update the local `main`); keep the local npm from rewriting the lockfile (npm 12 needs Node 24.15 or later; or the integration step skips `npm install` when no `package.json` changed); an integration agent that finds a dirty tree should stop the run, not continue.
+- Next: final checks and the stack block, then a review of the whole M4a diff with all nine lenses and a fix round, then the orchestrator checklist and the PR.
 
 ### 2026-12-21: #50 to #53 merged; M4a started
 

@@ -125,6 +125,12 @@ describe('fieldErrors (M4a decision 11)', () => {
     });
   });
 
+  it('reads a dotted single field name as a field, not as an i18n key', () => {
+    expect(fieldErrors('{"field": "categories.events"}', 'dbCore.errors.invalidInput')).toEqual({
+      'categories.events': 'dbCore.errors.invalidInput',
+    });
+  });
+
   it('falls back safely on empty, malformed or non-key input', () => {
     expect(fieldErrors('', 'validation.required')).toEqual({});
     expect(fieldErrors(null)).toEqual({});

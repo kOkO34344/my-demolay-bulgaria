@@ -226,6 +226,15 @@ describe('members phone change', () => {
     expect(seconds).toBeLessThanOrEqual(1800);
   });
 
+  it('turns a Bulgarian national number (leading 0) into +359, not +0', async () => {
+    const fake = createFakeSupabase();
+    const calls = withAuth(fake, {});
+    const repo = createSupabaseMemberRepository(fake.deps);
+    const ticket = await repo.requestPhoneChange({ phone: '0888 000 777' });
+    expect(calls.find((c) => c.method === 'updateUser')?.args).toEqual({ phone: '+359888000777' });
+    expect(ticket.phone).toBe('+359888000777');
+  });
+
   it('maps a number that belongs to another account to phoneInUse', async () => {
     const fake = createFakeSupabase();
     withAuth(fake, { updateUser: () => ({ data: {}, error: authError('phone_exists', 422) }) });

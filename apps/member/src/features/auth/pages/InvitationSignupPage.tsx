@@ -6,7 +6,9 @@ import { Link, useParams } from 'react-router';
 import { EmptyState } from '@/components/common/EmptyState';
 import { FormSkeleton } from '@/components/common/LoadingSkeletons';
 import { useDocumentTitleOverride } from '@/components/common/useDocumentTitleOverride';
+import { ErrorState } from '@/components/common/ErrorState';
 import { buttonVariants } from '@/components/ui/button';
+import { NotFoundError, ValidationError } from '@/data/errors';
 import { useInvitationPreview } from '@/data/hooks';
 import { paths } from '@/lib/routes';
 
@@ -22,6 +24,10 @@ import { SignupFlow } from '../components/SignupFlow';
  * route, so the token is not left in the address bar or the history. A reload therefore needs the
  * link from the email again, which the page says. The token is never put in a query key (the hook
  * hashes it), a toast, a log or an error.
+ *
+ * The address is cleaned only once the link has been judged: on success, or on a typed refusal
+ * (not found / validation: the link is dead). A network or unknown failure says nothing about the
+ * link, so the token stays in the address and the page offers a retry.
  */
 export default function InvitationSignupPage() {
   const { t } = useTranslation();
@@ -30,7 +36,11 @@ export default function InvitationSignupPage() {
   const preview = useInvitationPreview(token);
   useDocumentTitleOverride(t('invitations.accept.title'));
 
-  const settled = preview.isSuccess || preview.isError;
+  const refused =
+    preview.isError &&
+    (preview.error instanceof NotFoundError || preview.error instanceof ValidationError);
+  const retryable = preview.isError && !refused;
+  const settled = preview.isSuccess || refused;
   useEffect(() => {
     if (settled) window.history.replaceState(window.history.state, '', paths.signup());
   }, [settled]);
@@ -44,6 +54,8 @@ export default function InvitationSignupPage() {
       </h1>
       {preview.isPending ? (
         <FormSkeleton />
+      ) : retryable ? (
+        <ErrorState error={preview.error} onRetry={() => void preview.refetch()} />
       ) : (
         <EmptyState
           icon={LinkIcon}

@@ -24,6 +24,7 @@ import { clock } from '@/lib/clock';
 import { isUuid } from '../dto';
 import { toSupabaseError } from '../errors';
 import { readNames } from '../people';
+import { normalizePhone } from '../phone';
 import { callRpc, type SupabaseDeps } from '../rpc';
 import { loadCurrentMember } from '../session';
 import { dataUrlToBlob, removeObjects, uploadObject } from '../storage';
@@ -42,12 +43,6 @@ const EXTENSIONS: Readonly<Record<string, string>> = {
 function withPlus(phone: string): string {
   const digits = phone.replace(/[^\d]/g, '');
   return digits === '' ? '' : `+${digits}`;
-}
-
-/** The number as typed (spaces, dashes, brackets) to `+<digits>`; `00` stands for `+`. */
-function normalizePhone(input: string): string {
-  const compact = input.replace(/[\s()-]/g, '');
-  return compact.startsWith('00') ? `+${compact.slice(2)}` : withPlus(compact);
 }
 
 interface PendingTicket {

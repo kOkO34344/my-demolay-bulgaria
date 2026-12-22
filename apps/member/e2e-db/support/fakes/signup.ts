@@ -1,12 +1,11 @@
 import { createHmac, randomInt } from 'node:crypto';
 
 import type { BrowserContext } from '@playwright/test';
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { signupRequestSchema } from '../../../../../supabase/contracts/functions';
 
 import { adminClient } from '../../../src/test/stack/client';
-import { stackEnv } from '../../../src/test/stack/env';
 import { installFunctionFake, type FunctionFakeResult } from '../functions';
 
 /**
@@ -98,17 +97,6 @@ export interface SignupFake {
 export function createSignupFake(admin: SupabaseClient = adminClient()): SignupFake {
   const codes = new Map<string, SignupCodes>();
 
-  async function currentConsentVersions(): Promise<Record<string, string>> {
-    // `signup_options` is granted to the anonymous roles, not to `service_role`: read it as the app does.
-    const env = stackEnv();
-    const anon = createClient(env.SUPABASE_URL, env.SUPABASE_ANON_KEY, {
-      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-    });
-    const answer = await anon.rpc('signup_options');
-    if (answer.error) throw new Error(`signup_options: ${answer.error.message}`);
-    return (answer.data as { consentVersions: Record<string, string> }).consentVersions;
-  }
-
   async function handle(body: unknown): Promise<FunctionFakeResult> {
     const request = signupRequestSchema.safeParse(body);
     if (!request.success) {
@@ -123,7 +111,6 @@ export function createSignupFake(admin: SupabaseClient = adminClient()): SignupF
         p: {
           ...input,
           ...(language ? { language } : {}),
-          consentVersions: await currentConsentVersions(),
         },
         // No address: the per-address limit of 6 an hour would count every e2e run from one machine.
         p_ip: null,

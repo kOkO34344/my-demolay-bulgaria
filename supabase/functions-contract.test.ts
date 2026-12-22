@@ -29,6 +29,7 @@ const input = {
   childDemId: null,
   password: 'a-local-test-password',
   consents: { privacy: true, terms: true, photo: false },
+  consentVersions: { privacy: '2026-09', terms: '2026-09', photo: '2026-09' },
 };
 
 describe('function contracts', () => {
@@ -59,6 +60,13 @@ describe('function contracts', () => {
         phoneCode: '654321',
       }).success,
     ).toBe(true);
+  });
+
+  it('require the consent versions the client was shown', () => {
+    const { consentVersions: _omit, ...withoutVersions } = input;
+    expect(signupRequestSchema.safeParse({ action: 'start', input: withoutVersions }).success).toBe(
+      false,
+    );
   });
 
   it('refuse unknown keys, other languages and malformed codes', () => {

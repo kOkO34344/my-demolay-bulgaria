@@ -324,6 +324,12 @@ describe('storage and function errors', () => {
     expect((byMessage as ValidationError).fieldErrors.file).toContain('fileTooLarge');
   });
 
+  it('maps statusCode 413 to the size error even when status says 400', () => {
+    const mapped = toSupabaseError(new StorageApiError('Object too big', 400, '413'));
+    expect(mapped).toBeInstanceOf(ValidationError);
+    expect((mapped as ValidationError).fieldErrors.file).toContain('fileTooLarge');
+  });
+
   it('names the limit that was used in the size message', () => {
     expect(fileTooLargeError(2).fieldErrors).toEqual({
       file: 'common.errors.fileTooLarge|{"max":2}',

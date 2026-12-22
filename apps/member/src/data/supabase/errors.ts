@@ -211,7 +211,13 @@ function fromStorageError(
   if (error.name === 'StorageUnknownError') return new NetworkError();
   const status = typeof error.status === 'number' ? error.status : Number(error.statusCode);
   const message = str(error.message);
-  if (status === 413 || /payload too large|entity too large/i.test(message)) {
+  // storage-js puts the HTTP code in `statusCode` (a string) and may also carry a different `status`
+  // (e.g. 400 for the same oversized upload): the size error must win over the permission mapping.
+  if (
+    String(error.statusCode) === '413' ||
+    status === 413 ||
+    /payload too large|entity too large/i.test(message)
+  ) {
     return fileTooLargeError(options.maxUploadMb ?? DEFAULT_MAX_UPLOAD_MB);
   }
   if (status === 400 || status === 403) return forbidden('permission_denied');

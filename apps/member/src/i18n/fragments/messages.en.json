@@ -261,7 +261,6 @@
       "accountRejected": "Rejected the signup of {{name}}: {{reason}}",
       "invitationCreated": "Invited {{name}} to join {{chapter}}",
       "invitationRevoked": "Revoked the invitation of {{name}}",
-      "invitationResent": "Resent the invitation of {{name}}",
       "invitationAccepted": "{{name}} accepted an invitation"
     }
   }

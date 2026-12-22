@@ -157,7 +157,7 @@ type DetailsValues = z.output<z.ZodObject<typeof detailsFields>>;
 type ConsentValues = z.output<z.ZodObject<typeof consentFields>>;
 
 /** Age fits the member type; the right DeM ID (own, or the child's for parents) is present. */
-function checkDetails(value: DetailsValues, ctx: z.RefinementCtx, requireDemId = true): void {
+function checkDetails(value: DetailsValues, ctx: z.RefinementCtx): void {
   // Runs even when other fields are invalid (ALWAYS), so guard against half-filled values.
   const typeChosen = (MEMBER_TYPES as readonly unknown[]).includes(value.memberType);
   const birthDateValid = typeof value.birthDate === 'string' && ISO_DATE.test(value.birthDate);
@@ -171,7 +171,6 @@ function checkDetails(value: DetailsValues, ctx: z.RefinementCtx, requireDemId =
 
   const field = value.memberType === 'parent' ? 'childDemId' : 'demId';
   const entered = typeof value[field] === 'string' ? value[field] : null;
-  if (!entered && !requireDemId) return;
   if (!entered) {
     ctx.addIssue({
       code: 'custom',
@@ -226,48 +225,6 @@ export const signupStepSchemas = {
     }, ALWAYS),
   consent: z.object(consentFields).superRefine(checkConsents, ALWAYS),
 } as const;
-
-/**
- * The same steps for someone who follows an invitation link: the member type, the email and the
- * chapter come from the invitation (the form does not hold them) and no DeM ID is asked for,
- * because SQL takes DeM IDs only from a pre-approved invitation (logic bug 1).
- */
-const invitedDetailsFields = { ...detailsFields, chapterId: z.string() };
-const invitedAccountFields = { ...accountFields, email: z.string() };
-export const signupInvitedStepSchemas = {
-  details: z
-    .object(invitedDetailsFields)
-    .superRefine((value, ctx) => checkDetails(value, ctx, false), ALWAYS),
-  account: z
-    .object({
-      ...invitedAccountFields,
-      confirmPassword: z.string().min(1, { error: 'validation.required' }),
-    })
-    .superRefine((value, ctx) => {
-      if (value.password !== value.confirmPassword) {
-        ctx.addIssue({
-          code: 'custom',
-          path: ['confirmPassword'],
-          message: 'validation.passwordsDontMatch',
-        });
-      }
-    }, ALWAYS),
-  consent: signupStepSchemas.consent,
-} as const;
-
-/** Server-side payload of a signup from an invitation. */
-export const signupInvitedSchema = z
-  .object({
-    ...invitedDetailsFields,
-    ...invitedAccountFields,
-    ...consentFields,
-    ...invitationField,
-  })
-  .superRefine((value, ctx) => {
-    checkDetails(value, ctx, false);
-    checkConsents(value, ctx);
-  });
-
 export type SignupStep = keyof typeof signupStepSchemas;
 export const SIGNUP_STEPS = Object.keys(signupStepSchemas) as SignupStep[];
 
@@ -294,8 +251,11 @@ const sixDigits = z
 
 export const signupVerifySchema = z.object({
   signupId: z.string().trim().min(1, { error: 'validation.required' }),
-  /** Required also for an invitation (M3 accounts decision, row S1). */
-  emailCode: sixDigits,
+  /** Empty for invitations (the link confirmed the email address). */
+  emailCode: z
+    .string()
+    .trim()
+    .regex(/^(\d{6})?$/, { error: 'validation.invalidCode' }),
   phoneCode: sixDigits,
 });
 export type SignupVerifyFormValues = z.infer<typeof signupVerifySchema>;

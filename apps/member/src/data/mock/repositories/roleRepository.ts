@@ -306,7 +306,9 @@ export function createMockRoleRepository(): RoleRepository {
               role: data.role,
               scopeLevel: data.scope.level,
               source: 'manual',
-              ...(data.scope.chapterIds?.length ? { chapterIds: data.scope.chapterIds } : {}),
+              ...(data.scope.chapterIds?.length
+                ? { chapterIds: data.scope.chapterIds.join(',') }
+                : {}),
             },
           });
           notifyUsers([data.userId], {
@@ -375,7 +377,7 @@ export function createMockRoleRepository(): RoleRepository {
               scopeLevel: assignment.scope.level,
               source: assignment.source,
               ...(assignment.scope.chapterIds?.length
-                ? { chapterIds: assignment.scope.chapterIds }
+                ? { chapterIds: assignment.scope.chapterIds.join(',') }
                 : {}),
             },
           });

@@ -55,7 +55,7 @@ describe('assignRole (S1 to S4, S6, S7)', () => {
         role: 'ch_treas',
         scopeLevel: 'chapter',
         source: 'manual',
-        chapterIds: ['ch-1'],
+        chapterIds: 'ch-1',
       },
     });
     expect(notificationsOf('u-s07')[0]).toMatchObject({ category: 'chapter', link: null });

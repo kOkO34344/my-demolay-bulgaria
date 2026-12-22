@@ -1,7 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { repositories } from '@/data/registry';
-import { idempotent } from '@/data/requestId';
 import type {
   CreateImportInput,
   ID,
@@ -61,8 +60,7 @@ export function useSyncExceptions(
 export function useCreateImport() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (input: CreateImportInput) =>
-      idempotent(() => repositories.sync.createImport(input)),
+    mutationFn: (input: CreateImportInput) => repositories.sync.createImport(input),
     onSuccess: () => invalidateDomains(client, ['sync', 'audit']),
   });
 }
@@ -79,7 +77,7 @@ export function useStageImportRows() {
 export function useValidateImport() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (importId: ID) => idempotent(() => repositories.sync.validateImport(importId)),
+    mutationFn: (importId: ID) => repositories.sync.validateImport(importId),
     onSuccess: () => invalidateDomains(client, ['sync', 'audit', 'notifications']),
   });
 }
@@ -89,7 +87,7 @@ export function useApplyImport() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: ({ importId, planHash }: { importId: ID; planHash: string }) =>
-      idempotent(() => repositories.sync.applyImport(importId, planHash)),
+      repositories.sync.applyImport(importId, planHash),
     onSuccess: () =>
       invalidateDomains(client, ['sync', 'audit', 'roles', 'members', 'notifications', 'chapters']),
   });
@@ -98,7 +96,7 @@ export function useApplyImport() {
 export function useDiscardImport() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (importId: ID) => idempotent(() => repositories.sync.discardImport(importId)),
+    mutationFn: (importId: ID) => repositories.sync.discardImport(importId),
     onSuccess: () => invalidateDomains(client, ['sync', 'audit']),
   });
 }
@@ -118,7 +116,7 @@ export function useResolveSyncException() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: ({ id, input }: { id: ID; input: ResolveSyncExceptionInput }) =>
-      idempotent(() => repositories.sync.resolveException(id, input)),
+      repositories.sync.resolveException(id, input),
     onSuccess: () => invalidateDomains(client, ['sync', 'roles', 'members', 'audit', 'chapters']),
   });
 }
@@ -127,7 +125,7 @@ export function useIgnoreSyncException() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: ({ id, note }: { id: ID; note: string }) =>
-      idempotent(() => repositories.sync.ignoreException(id, note)),
+      repositories.sync.ignoreException(id, note),
     onSuccess: () => invalidateDomains(client, ['sync', 'audit']),
   });
 }

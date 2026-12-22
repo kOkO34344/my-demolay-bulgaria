@@ -58,8 +58,6 @@
       "version": "Version {{version}}."
     },
     "verify": {
-      "sentTitle": "We sent you two codes",
-      "sentBody": "The first code arrived by email and the second by SMS. Enter both.",
       "simulatedTitle": "Simulated codes",
       "simulatedBody": "In production the first code would arrive by email and the second by SMS. This prototype shows them here.",
       "emailCode": "Email code",
@@ -74,8 +72,7 @@
     "done": {
       "confirmation": "Your account is waiting for verification",
       "next": "An administrator will check your details against the DeMolay International member list and we will email you when your account is ready. Until then you cannot sign in.",
-      "username": "Your username will be {{username}}.",
-      "signInWithEmail": "Once your account is approved, sign in with your email address and the password you chose."
+      "username": "Your username will be {{username}}."
     },
     "errors": {
       "tooYoung": "Members must be at least 14 years old.",

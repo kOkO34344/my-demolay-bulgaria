@@ -1,6 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
-import { DEMO_INVITATION_TOKEN } from '@/data/mock/seed';
 import { db } from '@/data/store';
 import { axeViolations, renderWithProviders, screen, summarizeViolations, within } from '@/test';
 
@@ -21,26 +20,9 @@ describe('InvitationsPage', () => {
     const card = heading.closest('article') as HTMLElement;
     expect(within(card).getByText('Pending')).toBeInTheDocument();
     expect(within(card).getByText(/Invited by Viktor Stoyanov/)).toBeInTheDocument();
-    // The list carries no link (SQL keeps only a hash): the action is "Send again" (row S4).
     expect(
-      within(card).queryByRole('button', { name: 'Copy link for Stoyan Marinov' }),
-    ).not.toBeInTheDocument();
-    expect(
-      within(card).getByRole('button', { name: 'Send a new link to Stoyan Marinov' }),
+      within(card).getByRole('button', { name: 'Copy link for Stoyan Marinov' }),
     ).toBeInTheDocument();
-  });
-
-  it('sends a new link: it is copied and the old one stops working', async () => {
-    const { user } = renderPage();
-    const writeText = vi.spyOn(navigator.clipboard, 'writeText');
-    const heading = await screen.findByRole('heading', { level: 2, name: 'Stoyan Marinov' });
-    const card = heading.closest('article') as HTMLElement;
-    await user.click(
-      within(card).getByRole('button', { name: 'Send a new link to Stoyan Marinov' }),
-    );
-    expect(await screen.findByText(/The old link no longer works/)).toBeInTheDocument();
-    expect(writeText).toHaveBeenCalledWith(expect.stringContaining('/invite/') as string);
-    expect(db.get('invitations', 'inv-demo-1')?.token).not.toBe(DEMO_INVITATION_TOKEN);
   });
 
   it('creates an invitation and shows the link to share', async () => {

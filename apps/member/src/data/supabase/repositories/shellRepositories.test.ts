@@ -2,8 +2,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
   ApiUnavailableError,
+  AppError,
   ForbiddenError,
   NotFoundError,
+  NotImplementedError,
   RateLimitedError,
   UnauthorizedError,
 } from '@/data/errors';
@@ -60,21 +62,108 @@ describe('all 16 repositories', () => {
       (n, repo) => n + Object.keys(repo).length,
       0,
     );
-    expect(count).toBe(124);
+    expect(count).toBe(123);
   });
 
-  it('has no NotImplementedError stub left: every one of the 16 repositories is implemented', () => {
-    const sources = import.meta.glob<string>('./*Repository.ts', {
-      query: '?raw',
-      import: 'default',
-      eager: true,
-    });
-    expect(Object.keys(sources).length).toBeGreaterThanOrEqual(16);
-    expect(
-      Object.entries(sources)
-        .filter(([, text]) => /new NotImplementedError\(/.test(text))
-        .map(([file]) => file),
-    ).toEqual([]);
+  const implemented = new Set([
+    'auth.login',
+    'auth.logout',
+    'auth.getSession',
+    'auth.changePassword',
+    'auth.requestPasswordReset',
+    'auth.resetPassword',
+    'auth.onSessionEvent',
+    'auth.switchDemoRole',
+    'members.getMe',
+    'chapters.list',
+    'chapters.get',
+    // M4a.4: members and chapters
+    'members.updateOwnProfile',
+    'members.requestPhoneChange',
+    'members.confirmPhoneChange',
+    'members.list',
+    'members.get',
+    'members.directory',
+    'members.setStatus',
+    'members.sendMessage',
+    'members.listMyMessages',
+    'members.markMessageRead',
+    'chapters.summaries',
+    'chapters.create',
+    'chapters.update',
+    'posts.list',
+    'posts.listManaged',
+    'posts.get',
+    'posts.getRelated',
+    'posts.create',
+    'posts.update',
+    'posts.submit',
+    'posts.withdraw',
+    'posts.publish',
+    'posts.returnToDraft',
+    'posts.archive',
+    'posts.restore',
+    'posts.approvePublic',
+    'posts.markRead',
+    // M4a.8: resources
+    'resources.list',
+    'resources.get',
+    'resources.create',
+    'resources.update',
+    'resources.archive',
+    'resources.restore',
+    'resources.download',
+    'notifications.unreadCount',
+    'notifications.list',
+    'notifications.markRead',
+    'notifications.markAllRead',
+    // M4a.9: comms
+    'notifications.getPreferences',
+    'notifications.updatePreferences',
+    'notifications.broadcast',
+    'audit.list',
+    'audit.forEntity',
+    'audit.forMember',
+    'audit.exportEntries',
+    'onboarding.mine',
+    // M4a.7: events
+    'events.list',
+    'events.get',
+    'events.create',
+    'events.update',
+    'events.publish',
+    'events.cancel',
+    'events.setImage',
+    'events.obligatoryDayEvents',
+    'events.setParticipantVisibility',
+    'events.setCapacity',
+    'events.rsvp',
+    'events.myRsvp',
+    'events.listParticipants',
+    'events.participantTotals',
+    'events.listAttendance',
+    'events.recordAttendance',
+    'events.addNote',
+    'events.exportCalendar',
+  ]);
+
+  it('rejects every other method with NotImplementedError, which withTypedErrors turns into an AppError', async () => {
+    const typed = withTypedErrors(supabase);
+    for (const [name, repo] of Object.entries(supabase) as Array<[string, object]>) {
+      for (const method of Object.keys(repo)) {
+        const id = `${name}.${method}`;
+        if (implemented.has(id)) continue;
+        const direct = await (repo as Record<string, () => Promise<unknown>>)[method]!().catch(
+          (e: unknown) => e,
+        );
+        expect(direct, id).toBeInstanceOf(NotImplementedError);
+        expect((direct as NotImplementedError).operation, id).toBe(id);
+        const wrapped = await (
+          typed as unknown as Record<string, Record<string, () => Promise<unknown>>>
+        )[name]![method]!().catch((e: unknown) => e);
+        expect(wrapped, id).toBeInstanceOf(AppError);
+      }
+    }
   });
 });
 

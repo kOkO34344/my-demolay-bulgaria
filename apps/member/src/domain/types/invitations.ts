@@ -57,15 +57,18 @@ export interface InvitationInput {
   childDemId: string | null;
 }
 
-/**
- * What the person following the link sees before signing up (logic bug 8): six fields and nothing
- * that identifies the invitee. The token stays in the caller's state; the email is a masked hint.
- */
+/** What the person following the link sees before signing up. */
 export interface InvitationPreview {
-  valid: true;
-  chapterName: LocalizedText;
+  token: string;
+  email: string;
+  firstName: string;
+  lastName: string;
   memberType: MemberType;
+  chapterId: ID;
+  chapterName: LocalizedText;
+  demId: string | null;
+  childDemId: string | null;
   inviterName: LocalizedText;
+  preApproved: boolean;
   expiresAt: ISODateTime;
-  emailHint: string;
 }

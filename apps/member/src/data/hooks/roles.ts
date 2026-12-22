@@ -1,7 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { repositories } from '@/data/registry';
-import { idempotent } from '@/data/requestId';
 import type {
   ID,
   ImportedPositionSummary,
@@ -95,33 +94,25 @@ function useRoleCommand<V, T>(fn: (variables: V) => Promise<T>) {
 }
 
 export const useAssignRole = () =>
-  useRoleCommand((input: RoleAssignmentInput) =>
-    idempotent(() => repositories.roles.assignRole(input)),
-  );
+  useRoleCommand((input: RoleAssignmentInput) => repositories.roles.assignRole(input));
 export const useRemoveRole = () =>
-  useRoleCommand((input: RoleRemovalInput) =>
-    idempotent(() => repositories.roles.removeRole(input)),
-  );
+  useRoleCommand((input: RoleRemovalInput) => repositories.roles.removeRole(input));
 export const useCreateSpecialAssignment = () =>
   useRoleCommand((input: SpecialAssignmentInput) =>
-    idempotent(() => repositories.roles.createSpecialAssignment(input)),
+    repositories.roles.createSpecialAssignment(input),
   );
 export const useRevokeSpecialAssignment = () =>
   useRoleCommand(({ id, reason }: { id: ID; reason: string }) =>
-    idempotent(() => repositories.roles.revokeSpecialAssignment(id, reason)),
+    repositories.roles.revokeSpecialAssignment(id, reason),
   );
 export const useCreateMapping = () =>
-  useRoleCommand((input: PositionMappingInput) =>
-    idempotent(() => repositories.roles.createMapping(input)),
-  );
+  useRoleCommand((input: PositionMappingInput) => repositories.roles.createMapping(input));
 export const useUpdateMapping = () =>
   useRoleCommand(({ id, input }: { id: ID; input: PositionMappingInput }) =>
-    idempotent(() => repositories.roles.updateMapping(id, input)),
+    repositories.roles.updateMapping(id, input),
   );
 export const useDeleteMapping = () =>
-  useRoleCommand((id: ID) => idempotent(() => repositories.roles.deleteMapping(id)));
+  useRoleCommand((id: ID) => repositories.roles.deleteMapping(id));
 /** Re-applies the mappings to the registry (every holder, or one position code). */
 export const useReapplyMappings = () =>
-  useRoleCommand((positionCode?: string) =>
-    idempotent(() => repositories.roles.reapplyMappings(positionCode)),
-  );
+  useRoleCommand((positionCode?: string) => repositories.roles.reapplyMappings(positionCode));

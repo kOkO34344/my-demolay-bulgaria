@@ -1,5 +1,5 @@
 import { canVerifyAccount, invitationIsPreApproved } from '@/auth/policy';
-import { signupInvitedSchema, signupSchema, signupVerifySchema } from '@/auth/schemas';
+import { signupSchema, signupVerifySchema } from '@/auth/schemas';
 import { ConflictError, NotFoundError, ValidationError } from '@/data/errors';
 import type { SignupRepository } from '@/data/repositories';
 import {
@@ -57,16 +57,17 @@ function ticketFor(signupId: ID, draft: SignupDraftRecord): SignupTicket {
     email: draft.input.email,
     phone: draft.input.phone,
     delivery: 'simulated',
-    simulatedEmailCode: draft.emailCode ?? undefined,
+    simulatedEmailCode: draft.emailCode,
     simulatedPhoneCode: draft.phoneCode,
     expiresAt: draft.expiresAt,
   };
 }
 
-/** Both codes, always: the email code is required for an invitation too (row S1). */
-function freshCodes(): Pick<SignupDraftRecord, 'emailCode' | 'phoneCode' | 'expiresAt'> {
+function freshCodes(
+  withEmailCode: boolean,
+): Pick<SignupDraftRecord, 'emailCode' | 'phoneCode' | 'expiresAt'> {
   return {
-    emailCode: oneTimeCode(),
+    emailCode: withEmailCode ? oneTimeCode() : null,
     phoneCode: oneTimeCode(),
     expiresAt: new Date(clock.now().getTime() + SIGNUP_CODE_TTL_MINUTES * 60_000).toISOString(),
   };
@@ -249,30 +250,17 @@ function acceptInvitation(invitation: Invitation, userId: ID, name: LocalizedTex
   });
 }
 
-/**
- * The invitation a signup claims. SQL takes the member type, the email and the chapter from the
- * invitation and the DeM IDs only from a pre-approved one, never from what the invitee typed
- * (logic bug 1, row S3): the mock does the same, so the typed values of those fields are ignored.
- */
-function withInvitation(
-  input: SignupInput,
-  parse: (value: SignupInput) => SignupInput,
-): { input: SignupInput; invitation: Invitation | undefined } {
-  if (!input.invitationToken) return { input: parse(input), invitation: undefined };
+/** The invitation a signup claims, checked against what was submitted. */
+function invitationFor(input: SignupInput): Invitation | undefined {
+  if (!input.invitationToken) return undefined;
   const invitation = liveInvitation(input.invitationToken);
   if (!invitation) throw new ValidationError({}, 'invitations.errors.invalidLink');
-  const parent = invitation.memberType === 'parent';
-  return {
-    invitation,
-    input: {
-      ...parse(input),
-      email: invitation.email,
-      memberType: invitation.memberType,
-      chapterId: invitation.chapterId,
-      demId: invitation.preApproved && !parent ? invitation.demId : null,
-      childDemId: invitation.preApproved && parent ? invitation.childDemId : null,
-    },
-  };
+  const errors: Record<string, string> = {};
+  if (input.email !== invitation.email) errors.email = 'invitations.errors.emailMismatch';
+  if (input.memberType !== invitation.memberType) errors.memberType = 'invitations.errors.fixed';
+  if (input.chapterId !== invitation.chapterId) errors.chapterId = 'invitations.errors.fixed';
+  if (Object.keys(errors).length > 0) throw new ValidationError(errors);
+  return invitation;
 }
 
 export function createMockSignupRepository(): SignupRepository {
@@ -288,10 +276,7 @@ export function createMockSignupRepository(): SignupRepository {
 
     start: (input) =>
       mockCall((): SignupTicket => {
-        const claimed = withInvitation(input, (value) =>
-          validateInput(value.invitationToken ? signupInvitedSchema : signupSchema, value),
-        );
-        const data = claimed.input;
+        const data = validateInput(signupSchema, input);
         const chapter = db.get('chapters', data.chapterId);
         if (!chapter || chapter.status !== 'active') {
           throw new ValidationError({ chapterId: 'messages.validation.unknownChapter' });
@@ -302,11 +287,12 @@ export function createMockSignupRepository(): SignupRepository {
           childDemId: data.memberType === 'parent' ? data.childDemId : null,
           invitationToken: data.invitationToken || null,
         };
+        const invitation = invitationFor(normalized);
         const signupId = createId('signup');
         const draft: SignupDraftRecord = {
           input: normalized,
           failedAttempts: 0,
-          ...freshCodes(),
+          ...freshCodes(!invitation),
         };
         saveDraft(signupId, draft);
         return ticketFor(signupId, draft);
@@ -317,7 +303,7 @@ export function createMockSignupRepository(): SignupRepository {
         const current = liveDraft(signupId);
         const draft = {
           ...current,
-          ...freshCodes(),
+          ...freshCodes(current.emailCode !== null),
           failedAttempts: 0,
         };
         saveDraft(signupId, draft);
@@ -348,12 +334,7 @@ export function createMockSignupRepository(): SignupRepository {
           return { status: 'pending_verification', username: draft.input.email };
         }
         // The invitation may have been revoked or used while the codes were open.
-        const invitation = draft.input.invitationToken
-          ? liveInvitation(draft.input.invitationToken)
-          : undefined;
-        if (draft.input.invitationToken && !invitation) {
-          throw new ValidationError({}, 'invitations.errors.invalidLink');
-        }
+        const invitation = draft.input.invitationToken ? invitationFor(draft.input) : undefined;
         const status = createAccount(draft.input, invitation);
         return { status, username: draft.input.email };
       }),

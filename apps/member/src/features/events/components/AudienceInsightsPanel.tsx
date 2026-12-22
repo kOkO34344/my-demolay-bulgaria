@@ -15,30 +15,23 @@ function Bars({
   total,
 }: {
   title: string;
-  rows: Array<{ key: string; label: string; count: number | null }>;
-  total: number | null;
+  rows: Array<{ key: string; label: string; count: number }>;
+  total: number;
 }) {
   const { number } = useFormatters();
-  const { t } = useTranslation();
   return (
     <div className="flex min-w-0 flex-col gap-2">
       <h3 className="font-sans text-sm font-bold">{title}</h3>
       <ul className="flex flex-col gap-1.5">
         {rows.map((row) => {
-          // A hidden number (k-anonymity) is never drawn or guessed.
-          const share =
-            row.count !== null && total !== null && total > 0
-              ? Math.round((row.count / total) * 100)
-              : 0;
+          const share = total > 0 ? Math.round((row.count / total) * 100) : 0;
           return (
             <li
               key={row.key}
               className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 text-sm"
             >
               <span className="truncate">{row.label}</span>
-              <span className="text-muted-foreground tabular-nums-lining">
-                {row.count === null ? t('events.audience.hiddenCell') : number(row.count)}
-              </span>
+              <span className="text-muted-foreground tabular-nums-lining">{number(row.count)}</span>
               <span
                 aria-hidden="true"
                 className="col-span-2 h-1.5 overflow-hidden rounded-full bg-muted"
@@ -63,7 +56,7 @@ function InsightsBody({ insights }: { insights: AudienceInsights }) {
     label: t(`onboarding.interests.${key}`),
     count: insights.interests[key],
   }))
-    .sort((a, b) => (b.count ?? -1) - (a.count ?? -1))
+    .sort((a, b) => b.count - a.count)
     .slice(0, TOP_INTERESTS);
   return (
     <div className="grid gap-6 pt-4 md:grid-cols-3">
@@ -112,7 +105,6 @@ export function AudienceInsightsPanel() {
   if (!enabled || !query.data) return null;
   const insights = query.data;
   const scope = chapterId ? (chapterName(chapterId) ?? '') : t('events.audience.everyone');
-  const hidden = insights.suppressed || insights.members === null;
 
   return (
     <details className="group rounded-lg border bg-card p-4 shadow-xs sm:p-5">
@@ -121,12 +113,10 @@ export function AudienceInsightsPanel() {
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="font-bold">{t('events.audience.title', { scope })}</span>
           <span className="text-sm text-muted-foreground">
-            {hidden || insights.respondents === null || insights.members === null
-              ? t('events.audience.tooFew', { count: insights.minGroupSize })
-              : t('events.audience.respondents', {
-                  count: insights.respondents,
-                  members: insights.members,
-                })}
+            {t('events.audience.respondents', {
+              count: insights.respondents,
+              members: insights.members,
+            })}
           </span>
         </span>
         <ChevronDownIcon
@@ -134,13 +124,7 @@ export function AudienceInsightsPanel() {
           className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180"
         />
       </summary>
-      {hidden ? (
-        <p role="status" className="pt-4 text-sm text-muted-foreground">
-          {t('events.audience.tooFew', { count: insights.minGroupSize })}
-        </p>
-      ) : (
-        <InsightsBody insights={insights} />
-      )}
+      <InsightsBody insights={insights} />
     </details>
   );
 }

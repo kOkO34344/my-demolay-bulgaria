@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useForm, useFormState, useWatch, type Resolver } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -19,7 +19,7 @@ import { Form } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
-import { errorMessageKey, isValidationError } from '@/data/errors';
+import { errorMessageKey } from '@/data/errors';
 import { useChapters, useCreateResource, useUpdateResource } from '@/data/hooks';
 import {
   RESOURCE_CATEGORIES,
@@ -46,8 +46,6 @@ import {
 } from '../resourceForm';
 
 const FORM_ID = 'resource-form';
-/** The names a refusal of the picked file can arrive under (the server's is `file`). */
-const FILE_FIELDS = ['file', 'fileName', 'fileSize', 'fileType'] as const;
 const LOCALES: Locale[] = ['en', 'bg'];
 
 /** Validates what the server would receive (trimmed text, the chapter as id or null). */
@@ -87,8 +85,6 @@ function ResourceFormBody({
   const create = useCreateResource();
   const update = useUpdateResource();
   const [fileError, setFileError] = useState<string | null>(null);
-  // The file input is not registered with the form, so `setFocus` cannot reach it.
-  const fileInputRef = useRef<HTMLInputElement>(null);
   // The picked file itself: only a Supabase backend uploads it; the demo records its details.
   const [pickedFile, setPickedFile] = useState<File | undefined>(undefined);
 
@@ -143,14 +139,7 @@ function ResourceFormBody({
       form.reset(form.getValues());
       onOpenChange(false);
     } catch (caught) {
-      if (applyServerErrors(form, caught)) {
-        // A refusal of the file (type, size, name) moves focus to the file input, where its
-        // message is announced (WCAG 3.3.1): `setFocus` has no ref for an unregistered input.
-        if (isValidationError(caught) && FILE_FIELDS.some((name) => name in caught.fieldErrors)) {
-          fileInputRef.current?.focus();
-        }
-        return;
-      }
+      if (applyServerErrors(form, caught)) return;
       const { key, params } = errorMessageKey(caught);
       form.setError('root', { type: 'server', message: t(key, params) });
     }
@@ -163,13 +152,11 @@ function ResourceFormBody({
     if (!picked.ok) {
       setPickedFile(undefined);
       setFileError(t(`resources.errors.${picked.error}`, { max: MAX_UPLOAD_MB }));
-      fileInputRef.current?.focus();
       return;
     }
     setFileError(null);
     setPickedFile(file);
-    // A new file replaces a refusal of the old one (including the server's `file` error).
-    form.clearErrors(FILE_FIELDS as unknown as Array<keyof ResourceFormValues>);
+    form.clearErrors(['fileName', 'fileSize', 'fileType']);
     form.setValue('fileName', picked.fileName, { shouldDirty: true });
     form.setValue('fileSize', picked.fileSize, { shouldDirty: true });
     form.setValue('fileType', picked.fileType, { shouldDirty: true });
@@ -184,9 +171,9 @@ function ResourceFormBody({
   // A refusal from the server (size, type, name of the file) shows its own message; a plain
   // schema failure shows the generic one.
   const fileFieldErrors = errors as Record<string, { type?: string; message?: string } | undefined>;
-  const serverFileError = FILE_FIELDS.map((name) => fileFieldErrors[name]).find(
-    (error) => error?.type === 'server' && error.message,
-  );
+  const serverFileError = ['file', 'fileName', 'fileSize', 'fileType']
+    .map((name) => fileFieldErrors[name])
+    .find((error) => error?.type === 'server' && error.message);
   const fileMessage =
     fileError ??
     (serverFileError?.message ? translateValidationMessage(t, serverFileError.message) : null) ??
@@ -308,7 +295,6 @@ function ResourceFormBody({
             <Label htmlFor="resource-file">{t('resources.form.file')}</Label>
             <Input
               id="resource-file"
-              ref={fileInputRef}
               type="file"
               aria-describedby={
                 fileMessage ? 'resource-file-hint resource-file-error' : 'resource-file-hint'

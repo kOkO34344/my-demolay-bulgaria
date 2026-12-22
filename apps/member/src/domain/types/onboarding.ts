@@ -114,15 +114,13 @@ export interface AudienceInsightsQuery {
 /** Totals for event planners. Members are active accounts of type active, senior or advisor. */
 export interface AudienceInsights {
   chapterId: ID | null;
-  /** `null` is a hidden number: a group under `minGroupSize` is never shown (logic bug 7). */
-  members: number | null;
-  respondents: number | null;
-  interests: Record<Interest, number | null>;
-  availability: Record<Availability, number | null>;
-  ageBands: Record<AgeBand, number | null>;
-  helpOffers: Record<HelpOffer, number | null>;
-  /** Everything is hidden because the population is below `minGroupSize`. */
-  suppressed: boolean;
-  /** The k of the suppression (5). */
-  minGroupSize: number;
+  /** Active accounts in scope (parents excluded). */
+  members: number;
+  /** Of those, how many completed the questionnaire. */
+  respondents: number;
+  interests: Record<Interest, number>;
+  availability: Record<Availability, number>;
+  ageBands: Record<AgeBand, number>;
+  /** Offers of help, parents included. */
+  helpOffers: Record<HelpOffer, number>;
 }

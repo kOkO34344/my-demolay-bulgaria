@@ -14,13 +14,7 @@ import {
   type OnboardingStatus,
   type Subject,
 } from '@/domain';
-import {
-  ageBandOf,
-  INSIGHTS_MIN_GROUP,
-  onboardingAnswerErrors,
-  suppressInsights,
-  type RawInsights,
-} from '@/domain/rules';
+import { ageBandOf, onboardingAnswerErrors } from '@/domain/rules';
 import { clock } from '@/lib/clock';
 
 /**
@@ -124,7 +118,8 @@ export function createMockOnboardingRepository(): OnboardingRepository {
           .filter((m) => !query.chapterId || m.chapterId === query.chapterId)
           .filter((m) => db.get('users', m.userId)?.status === 'active');
         const members = inScope.filter((m) => m.memberType !== 'parent');
-        const result = {
+        const result: AudienceInsights = {
+          chapterId: query.chapterId,
           members: members.length,
           respondents: 0,
           interests: zeros(INTERESTS),
@@ -145,12 +140,7 @@ export function createMockOnboardingRepository(): OnboardingRepository {
           for (const interest of record.interests) result.interests[interest] += 1;
           for (const time of record.availability) result.availability[time] += 1;
         }
-        // Row S6: the counts SQL would show, with the same k = 5 suppression.
-        return {
-          chapterId: query.chapterId,
-          ...suppressInsights(result satisfies RawInsights),
-          minGroupSize: INSIGHTS_MIN_GROUP,
-        };
+        return result;
       }),
   };
 }

@@ -1,7 +1,7 @@
 import { toast } from 'sonner';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { ApiUnavailableError, ValidationError } from '@/data/errors';
+import { ApiUnavailableError } from '@/data/errors';
 import { repositories } from '@/data/registry';
 import { db } from '@/data/store';
 import type { DemoPersonaId } from '@/domain';
@@ -342,31 +342,6 @@ describe('ResourcesPage managing', () => {
     expect(await screen.findByText('Autumn rota')).toBeInTheDocument();
     const stored = db.list('resources').find((r) => r.translations.en?.title === 'Autumn rota');
     expect(stored).toMatchObject({ chapterId: 'ch-1', fileName: 'autumn-rota.xlsx', fileSize: 5 });
-  });
-
-  it('moves focus to the file input after a server refusal, and clears it when a new file is picked', async () => {
-    vi.spyOn(repositories.resources, 'create').mockRejectedValue(
-      new ValidationError({ file: 'resources.errors.unknownExtension' }),
-    );
-    const { user } = renderResources('chapter_secretary');
-    await titles();
-    await user.click(screen.getByRole('button', { name: 'New resource' }));
-    const dialog = await screen.findByRole('dialog');
-    const [english, bulgarian] = within(dialog).getAllByRole('textbox', { name: /^Title/ });
-    await user.type(english!, 'Autumn rota');
-    await user.type(bulgarian!, 'Есенен график');
-    const picker = dialog.querySelector('input[type="file"]') as HTMLInputElement;
-    await user.upload(picker, new File(['hello'], 'autumn-rota.xlsx'));
-    await user.click(within(dialog).getByRole('button', { name: 'Add resource' }));
-    const alert = await within(dialog).findByRole('alert');
-    expect(alert).toHaveTextContent(/not accepted/);
-    expect(picker).toHaveFocus();
-    expect(picker).toHaveAttribute('aria-invalid', 'true');
-
-    // A replacement file removes the old refusal straight away (WCAG 3.3.1).
-    await user.upload(picker, new File(['hello'], 'autumn-rota.pdf'));
-    await waitFor(() => expect(within(dialog).queryByRole('alert')).not.toBeInTheDocument());
-    expect(picker).not.toHaveAttribute('aria-invalid');
   });
 
   it('edits a resource and clears its "Needs review" badge for the admin', async () => {

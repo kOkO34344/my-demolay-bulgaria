@@ -45,8 +45,6 @@ export interface SignupInput {
   consents: Record<ConsentKind, boolean>;
   /** Set when signing up from an invitation link (the link proves the email address). */
   invitationToken?: string | null;
-  /** The interface language when signup starts: the language of the codes and emails (decision 42). */
-  language?: 'bg' | 'en';
 }
 
 /** Issued after the details are accepted: codes to confirm the email address and phone. */
@@ -54,20 +52,17 @@ export interface SignupTicket {
   signupId: ID;
   email: string;
   phone: string;
-  /**
-   * `simulated`: the demo shows the codes on screen. `email_sms`: the supabase build sends them
-   * by email and SMS and never returns them.
-   */
-  delivery: 'simulated' | 'email_sms';
-  /** Demo only. The email code is always required, also for an invitation (M3 accounts decision). */
-  simulatedEmailCode?: string;
-  /** Demo only. */
-  simulatedPhoneCode?: string;
+  /** The prototype shows the codes on screen instead of sending an email and an SMS. */
+  delivery: 'simulated';
+  /** null for invitations: following the emailed link already confirmed the address. */
+  simulatedEmailCode: string | null;
+  simulatedPhoneCode: string;
   expiresAt: ISODateTime;
 }
 
 export interface SignupVerifyInput {
   signupId: ID;
+  /** Empty for invitations (no email code is sent). */
   emailCode: string;
   phoneCode: string;
 }
@@ -79,8 +74,7 @@ export interface SignupVerifyInput {
 export interface SignupResult {
   /** "active" only for an invitation from someone who may approve accounts. */
   status: 'pending_verification' | 'active';
-  /** Absent when SQL has no source: the success screen then says "sign in with your email". */
-  username?: string;
+  username: string;
 }
 
 /** Server-side record kept while an account waits for an administrator. */

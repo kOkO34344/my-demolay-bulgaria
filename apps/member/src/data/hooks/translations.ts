@@ -1,7 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { repositories } from '@/data/registry';
-import { idempotent } from '@/data/requestId';
 import type {
   TranslationReviewInput,
   TranslationTask,
@@ -37,9 +36,9 @@ function useTranslationCommand<V>(fn: (variables: V) => Promise<TranslationTask>
 
 export const useUpdateTranslation = () =>
   useTranslationCommand((input: TranslationUpdateInput) =>
-    idempotent(() => repositories.translations.updateTranslation(input)),
+    repositories.translations.updateTranslation(input),
   );
 export const useMarkTranslationReviewed = () =>
   useTranslationCommand((input: TranslationReviewInput) =>
-    idempotent(() => repositories.translations.markReviewed(input)),
+    repositories.translations.markReviewed(input),
   );

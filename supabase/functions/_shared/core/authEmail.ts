@@ -7,7 +7,7 @@ export type AuthEmailTemplate =
   | 'auth.emailChange.current'
   | 'auth.emailChange.new'
   | 'auth.reauthentication'
-  // The defensive message for `signup`, `invite` and `magiclink`, which should never fire.
+  // The defensive message for `signup` and `invite`, which should never fire.
   | 'signup.code';
 
 export interface AuthEmailPayload {
@@ -26,7 +26,6 @@ const SINGLE: Readonly<Record<string, AuthEmailTemplate>> = {
   reauthentication: 'auth.reauthentication',
   signup: 'signup.code',
   invite: 'signup.code',
-  magiclink: 'signup.code',
 };
 
 function message(
@@ -40,6 +39,12 @@ function message(
 function all(messages: (AuthEmailMessage | null)[]): AuthEmailMessage[] | null {
   return messages.every((m) => m !== null) ? messages : null;
 }
+
+/**
+ * A one-time sign-in code. The app has no such sign-in, yet anyone can ask GoTrue for one for a known
+ * address, so it is neither sent nor counted.
+ */
+export const isUnusedCode = (type: string): boolean => type === 'magiclink';
 
 /**
  * The messages to send: none for a notification GoTrue only reports, `null` when the payload cannot

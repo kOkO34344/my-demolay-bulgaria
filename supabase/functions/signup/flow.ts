@@ -19,7 +19,6 @@ import { randomDigits } from '../_shared/core/hmac.ts';
 import { normalizeLanguage, type Language } from '../_shared/core/locale.ts';
 import type { Logger } from '../_shared/core/log.ts';
 import type { Providers } from '../_shared/core/providers/factory.ts';
-import { normalizeRecipient } from '../_shared/core/providers/recipient.ts';
 import { wrapEmail } from '../_shared/core/render.ts';
 import {
   emailCodeHash,
@@ -28,7 +27,12 @@ import {
   phoneCodeHash,
   toBytea,
 } from '../_shared/core/signupCodes.ts';
-import { callRpc, takeCounter, type RpcClient } from '../_shared/core/signupCounters.ts';
+import {
+  callRpc,
+  counterPhone,
+  takeCounter,
+  type RpcClient,
+} from '../_shared/core/signupCounters.ts';
 import { renderSystem } from '../_shared/core/templates.ts';
 import { clientIp } from '../_shared/deno/clients.ts';
 import { allowedOrigins, loadConfig, type Env } from '../_shared/deno/env.ts';
@@ -51,6 +55,7 @@ export interface SignupService extends RpcClient {
   auth: {
     admin: {
       createUser(attributes: {
+        id: string;
         email: string;
         phone: string;
         password_hash: string;
@@ -60,6 +65,10 @@ export interface SignupService extends RpcClient {
       }): PromiseLike<{
         data: { user: { id: string } | null };
         error: { code?: string | undefined } | null;
+      }>;
+      getUserById(id: string): PromiseLike<{
+        data: { user: { app_metadata?: Record<string, unknown> | undefined } | null };
+        error: { code?: string | undefined; status?: number | undefined } | null;
       }>;
       deleteUser(id: string): PromiseLike<{ error: unknown }>;
     };
@@ -131,7 +140,7 @@ async function sendCodes(
   // The narrow limits first, so one number or address cannot use up the shared budgets.
   await take({
     kind: 'sms_number',
-    subject: normalizeRecipient(to.phone),
+    subject: counterPhone(to.phone),
     max: config.SMS_PER_NUMBER_PER_HOUR,
     unit: 'hour',
   });
@@ -247,6 +256,19 @@ async function finalize(run: Run, signupId: string, userId: string | null) {
   })) as { status: 'pending_verification' | 'active' };
 }
 
+/**
+ * Whether the user with the signup's id is the one an earlier or parallel `verify` of this signup made.
+ * A lookup that fails is an error and keeps the draft: nothing says whose account holds the address.
+ */
+async function ownUserExists(run: Run, signupId: string): Promise<boolean> {
+  const { data, error } = await run.service.auth.admin.getUserById(signupId);
+  if (error && error.status !== 404 && error.code !== 'user_not_found') {
+    run.log.error('user_lookup_failed', { reason: error.code ?? 'unknown' });
+    throw new EdgeError('edgeErrors.errors.serverError', 500);
+  }
+  return data.user?.app_metadata?.created_by === 'signup';
+}
+
 export async function verify(
   run: Run,
   request: Extract<SignupRequest, { action: 'verify' }>,
@@ -264,7 +286,9 @@ export async function verify(
   if (!answer.verified) return answer;
   if (!draft) throw new EdgeError('edgeErrors.errors.serverError', 500);
 
+  // The signup's id is the user's id, so a repeated `verify` finds the user it already made.
   const { data, error } = await run.service.auth.admin.createUser({
+    id: signupId,
     email: draft.email,
     phone: draft.phone,
     password_hash: draft.password_hash,
@@ -272,12 +296,14 @@ export async function verify(
     phone_confirm: true,
     app_metadata: { created_by: 'signup' },
   });
+  let userId = data.user?.id;
   if (error?.code === 'email_exists' || error?.code === 'phone_exists') {
-    // The same answer as for a new account: nothing tells whether the address is registered.
-    return { verified: true, status: (await finalize(run, signupId, null)).status };
-  }
-  const userId = data.user?.id;
-  if (error || !userId) {
+    if (!(await ownUserExists(run, signupId))) {
+      // The same answer as for a new account: nothing tells whether the address is registered.
+      return { verified: true, status: (await finalize(run, signupId, null)).status };
+    }
+    userId = signupId;
+  } else if (error || !userId) {
     run.log.error('create_user_failed', { reason: error?.code ?? 'no_user' });
     throw new EdgeError('edgeErrors.errors.serverError', 500);
   }
@@ -286,8 +312,9 @@ export async function verify(
   try {
     status = (await finalize(run, signupId, userId)).status;
   } catch (failure) {
-    // A lost answer may hide a committed row, so the user goes only if there is no member.
-    if ((await memberExists(run, userId)) !== true) await deleteUser(run, userId);
+    // A lost answer may hide a committed row, so the user goes only if there is surely no member.
+    // When that cannot be told, the `auth-orphans` job removes it later.
+    if ((await memberExists(run, userId)) === false) await deleteUser(run, userId);
     throw failure;
   }
   // Finalize writes nothing for an account that already exists: the new user would have no member.

@@ -28,6 +28,8 @@ export const TIME_BUDGET_MS = 20_000;
 export const DIGEST_TIME_BUDGET_MS = 60_000;
 export const DIGEST_CHUNK = 10;
 export const DIGEST_MAX_CLAIMS = 30;
+/** Resend allows a few requests a second, and every refusal costs a row one of its five attempts. */
+export const RESEND_INTERVAL_MS = 600;
 
 export interface CompleteOptions {
   error?: string;
@@ -37,19 +39,24 @@ export interface CompleteOptions {
 
 export interface WorkerDeps {
   claim(limit: number): Promise<OutboxClaimRow[]>;
-  claimDigests(period: 'daily' | 'weekly', limitUsers: number): Promise<OutboxDigestRow[]>;
+  claimDigests(
+    period: 'daily' | 'weekly',
+    limitUsers: number,
+    retryOnly: boolean,
+  ): Promise<OutboxDigestRow[]>;
   complete(ids: string[], outcome: OutboxOutcome, options?: CompleteOptions): Promise<void>;
   /** `service_counter_take` with a day window. */
   counter(kind: string, subject: string, max: number): Promise<ServiceCounter>;
   emailProvider: EmailProvider;
   /** Milliseconds. */
   clock: () => number;
+  pause(ms: number): Promise<void>;
   log: Logger;
 }
 
 export type WorkerConfig = Pick<
   Config,
-  'appBaseUrl' | 'EMAIL_DAILY_MAX' | 'EMAIL_SYSTEM_RESERVE' | 'OUTBOX_BATCH'
+  'appBaseUrl' | 'EMAIL_DAILY_MAX' | 'EMAIL_PROVIDER' | 'EMAIL_SYSTEM_RESERVE' | 'OUTBOX_BATCH'
 > & { CODE_HMAC_PEPPER: string };
 
 /** Null when there is room, else the time the daily budget resets. */
@@ -103,6 +110,20 @@ async function fail(deps: WorkerDeps, result: SendOutboxResponse, ids: string[])
 
 async function release(deps: WorkerDeps, ids: string[], error: string, retryAt: string) {
   if (ids.length > 0) await deps.complete(ids, 'release', { error, retryAt });
+}
+
+/** Makes two sends to Resend start at least `RESEND_INTERVAL_MS` apart; the sink needs no pace. */
+function paced(deps: WorkerDeps, config: WorkerConfig): EmailProvider {
+  if (config.EMAIL_PROVIDER !== 'resend') return deps.emailProvider;
+  let next = 0;
+  return {
+    async send(message) {
+      const wait = next - deps.clock();
+      if (wait > 0) await deps.pause(wait);
+      next = deps.clock() + RESEND_INTERVAL_MS;
+      return deps.emailProvider.send(message);
+    },
+  };
 }
 
 async function runImmediate(
@@ -159,13 +180,15 @@ async function runDigest(
   result: SendOutboxResponse,
   period: 'daily' | 'weekly',
   limitUsers: number,
+  retryOnly: boolean,
 ): Promise<void> {
   const started = deps.clock();
   let members = 0;
   for (let claims = 0; claims < DIGEST_MAX_CLAIMS && members < limitUsers; claims += 1) {
     // Checked between chunks only: a released digest would wait for the next day's run.
     if (deps.clock() - started >= DIGEST_TIME_BUDGET_MS) return;
-    const rows = await deps.claimDigests(period, Math.min(DIGEST_CHUNK, limitUsers - members));
+    const size = Math.min(DIGEST_CHUNK, limitUsers - members);
+    const rows = await deps.claimDigests(period, size, retryOnly);
     if (rows.length === 0) return;
     members += rows.length;
     for (const row of rows) result.claimed += row.ids.length;
@@ -219,12 +242,13 @@ export async function runOutbox(
     skipped: 0,
     capped: false,
   };
+  const run = { ...deps, emailProvider: paced(deps, config) };
   if (request.mode === 'immediate') {
     const limit = request.limit ?? MAX_CLAIMS * config.OUTBOX_BATCH;
-    await runImmediate(deps, config, result, limit);
+    await runImmediate(run, config, result, limit);
   } else {
     const limit = request.limit ?? DIGEST_MAX_CLAIMS * DIGEST_CHUNK;
-    await runDigest(deps, config, result, request.period, limit);
+    await runDigest(run, config, result, request.period, limit, request.retry ?? false);
   }
   return result;
 }

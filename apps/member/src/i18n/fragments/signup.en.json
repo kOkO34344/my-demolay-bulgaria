@@ -75,7 +75,7 @@
       "confirmation": "Your account is waiting for verification",
       "next": "An administrator will check your details against the DeMolay International member list and we will email you when your account is ready. Until then you cannot sign in.",
       "username": "Your username will be {{username}}.",
-      "signInWithEmail": "When your account is ready, sign in with your email address."
+      "signInWithEmail": "You sign in with your email address."
     },
     "errors": {
       "tooYoung": "Members must be at least 14 years old.",

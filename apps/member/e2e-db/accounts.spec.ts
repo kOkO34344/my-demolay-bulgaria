@@ -1,7 +1,15 @@
-import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
+import {
+  expect,
+  test,
+  type Browser,
+  type BrowserContext,
+  type Locator,
+  type Page,
+} from '@playwright/test';
 
 import { collectConsoleProblems } from './support/console';
 import { uniqueName } from './support/data';
+import { installFunctionFake } from './support/functions';
 import {
   installInvitationEmailFake,
   type InvitationEmailFake,
@@ -58,7 +66,7 @@ function newApplicant(label = 'Signup'): Applicant {
     lastName,
     email: `${slug}@example.org`,
     phone: freshSignupPhone(),
-    demId: `DEM-E2E-${slug.toUpperCase()}`,
+    demId: `DEM-E2E-${slug.slice(-14).replace(/^-+/, '').toUpperCase()}`,
     birthDate: `${new Date().getUTCFullYear() - 16}-03-20`,
   };
 }
@@ -86,7 +94,7 @@ async function fillDetails(page: Page, a: Applicant, { invited }: { invited: boo
     await page.getByRole('combobox', { name: 'Chapter' }).click();
     await page.getByRole('option').first().click();
   }
-  await page.getByLabel('DeM ID').fill(a.demId);
+  await page.getByLabel('DeM ID', { exact: true }).fill(a.demId);
   await page.getByRole('button', { name: 'Continue' }).click();
 }
 
@@ -112,6 +120,14 @@ async function signUpToCodes(page: Page, a: Applicant, { invited }: { invited: b
   await expect(
     page.getByRole('heading', { level: 2, name: /Confirm your email and phone/ }),
   ).toBeVisible();
+}
+
+/** Replaces the six digits of a code input (select-all differs between platforms, so delete by key). */
+async function retype(input: Locator, code: string) {
+  await input.click();
+  await input.press('End');
+  for (let i = 0; i < 6; i += 1) await input.press('Backspace');
+  await input.pressSequentially(code);
 }
 
 async function typeCodes(page: Page, codes: { emailCode: string; phoneCode: string }) {
@@ -216,7 +232,7 @@ test.describe('invitations and the signup through the link', () => {
     await expect(invitee).toHaveURL(/\/signup$/);
     expect(invitee.url()).not.toContain(token);
     await expect(invitee.getByLabel('First name')).toHaveValue('');
-    await expect(invitee.getByLabel('DeM ID')).toHaveValue('');
+    await expect(invitee.getByLabel('DeM ID', { exact: true })).toHaveValue('');
     await expect(invitee.getByText(/open the link from your email again/)).toBeVisible();
 
     await fillDetails(invitee, a, { invited: true });
@@ -237,9 +253,7 @@ test.describe('invitations and the signup through the link', () => {
     await typeCodes(invitee, { emailCode: codes.emailCode, phoneCode: wrongPhone });
     await invitee.getByRole('button', { name: 'Confirm' }).click();
     await expect(invitee.getByText('This code is not correct.')).toBeVisible();
-    await invitee.getByRole('textbox').nth(1).click();
-    await invitee.getByRole('textbox').nth(1).press('Control+a');
-    await invitee.getByRole('textbox').nth(1).pressSequentially(codes.phoneCode);
+    await retype(invitee.getByRole('textbox').nth(1), codes.phoneCode);
     await invitee.getByRole('button', { name: 'Confirm' }).click();
     await expect(invitee.getByText('Your account is waiting for verification')).toBeVisible();
     await expect(invitee.getByText(/sign in with your email address/i)).toBeVisible();
@@ -349,14 +363,23 @@ test.describe('invitations and the signup through the link', () => {
     await fillDetails(invitee, { ...a, demId: 'DEM-FOREIGN-9' }, { invited: true });
     await fillAccount(invitee, a, { invited: true });
     await acceptConsents(invitee);
+    await expect(
+      invitee.getByRole('heading', { level: 2, name: /Confirm your email and phone/ }),
+    ).toBeVisible();
     const codes = latestSignup(fake);
     await typeCodes(invitee, codes);
     await invitee.getByRole('button', { name: 'Confirm' }).click();
     // The inviter may approve accounts, so the account opens at once.
-    await expect(invitee.getByText('Your account is ready')).toBeVisible();
+    await expect(invitee.getByText('Your account is ready', { exact: true })).toBeVisible();
 
-    await invitee.goto('/login');
     await signInByEmail(invitee, a.email);
+    await expect(
+      invitee.getByRole('heading', { level: 1, name: `Welcome, ${a.firstName}` }),
+    ).toBeVisible();
+    await invitee.getByRole('button', { name: 'Later' }).click();
+    await expect(
+      invitee.getByRole('heading', { level: 1, name: /^Good (morning|afternoon|evening), / }),
+    ).toBeVisible();
     await invitee.goto('/profile');
     await expect(invitee.getByText(a.demId)).toBeVisible();
     await expect(invitee.getByText('DEM-FOREIGN-9')).toHaveCount(0);
@@ -386,12 +409,8 @@ test.describe('the code step', () => {
     const codes = latestSignup(fake);
     const wrong = codes.emailCode === '000000' ? '111111' : '000000';
     for (let attempt = 1; attempt <= 5; attempt += 1) {
-      await page.getByRole('textbox').nth(0).click();
-      await page.getByRole('textbox').nth(0).press('Control+a');
-      await page.getByRole('textbox').nth(0).pressSequentially(wrong);
-      await page.getByRole('textbox').nth(1).click();
-      await page.getByRole('textbox').nth(1).press('Control+a');
-      await page.getByRole('textbox').nth(1).pressSequentially(wrong);
+      await retype(page.getByRole('textbox').nth(0), wrong);
+      await retype(page.getByRole('textbox').nth(1), wrong);
       await page.getByRole('button', { name: 'Confirm' }).click();
       if (attempt < 5)
         await expect(page.getByText('This code is not correct.').first()).toBeVisible();
@@ -400,18 +419,25 @@ test.describe('the code step', () => {
       page.getByText('Too many wrong codes. Start again to get new ones.'),
     ).toBeVisible();
     await expect(page.getByRole('button', { name: 'Start again' })).toBeVisible();
-    expect(problems).toEqual([]);
+    // The 409 of the cooldown is the only network error the browser reports.
+    expect(problems.filter((p) => !/409/.test(p))).toEqual([]);
     await context.close();
   });
 
   test('signup says it is not connected yet when the function is missing', async ({ browser }) => {
     const context = await browser.newContext();
+    // The gateway answers 404 for a function that is not deployed (with CORS headers, like Supabase).
+    await installFunctionFake(context, 'signup', () => ({
+      status: 404,
+      body: { message: 'Requested function was not found' },
+    }));
     const page = await context.newPage();
     const problems = collectConsoleProblems(page);
     await page.goto('/signup');
-    await signUpToCodes(page, newApplicant('NoFunction'), { invited: false }).catch(
-      () => undefined,
-    );
+    const a = newApplicant('NoFunction');
+    await fillDetails(page, a, { invited: false });
+    await fillAccount(page, a, { invited: false });
+    await acceptConsents(page);
     await expect(
       page.getByText('Signup is not connected yet. Please try again later.'),
     ).toBeVisible();
@@ -480,7 +506,7 @@ test.describe('the verification queue', () => {
     const confirm = page.getByRole('alertdialog');
     await confirm.getByLabel(/Reason/).fill('no');
     await confirm.getByRole('button', { name: 'Reject' }).click();
-    await expect(confirm.getByText(/at least 5/i)).toBeVisible();
+    await expect(confirm.getByText('Give a reason of at least 5 characters.')).toBeVisible();
     await confirm.getByLabel(/Reason/).fill('Not on the member list');
     await confirm.getByRole('button', { name: 'Reject' }).click();
     await expect(page.getByText(`${fullName(a)} rejected.`)).toBeVisible();

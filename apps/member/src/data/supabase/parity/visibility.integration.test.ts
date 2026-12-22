@@ -98,13 +98,13 @@ describe('policy against SQL, per persona', () => {
       views.set(key, view);
 
       const mismatches: string[] = [];
-      const check = (
+      function check<T extends { id: string }>(
         entity: string,
-        rows: Array<{ id: string }>,
+        rows: T[],
         seen: ReadonlySet<string>,
-        allowed: (row: never) => boolean,
-      ) => {
-        const expected = new Set(rows.filter((row) => allowed(row as never)).map((row) => row.id));
+        allowed: (row: T) => boolean,
+      ) {
+        const expected = new Set(rows.filter((row) => allowed(row)).map((row) => row.id));
         for (const id of difference(expected, seen)) {
           mismatches.push(`${key} ${entity} ${id}: TypeScript allows, SQL hides`);
         }
@@ -112,16 +112,16 @@ describe('policy against SQL, per persona', () => {
           mismatches.push(`${key} ${entity} ${id}: SQL returns, TypeScript refuses`);
         }
         return expected.size;
-      };
+      }
 
       const posts = check('post', universe.posts, view.posts, (row) =>
-        canViewAnnouncement(view.subject, row as never),
+        canViewAnnouncement(view.subject, row),
       );
       const events = check('event', universe.events, view.events, (row) =>
-        canViewEvent(view.subject, row as never),
+        canViewEvent(view.subject, row),
       );
       const resources = check('resource', universe.resources, view.resources, (row) =>
-        canViewResource(view.subject, row as never),
+        canViewResource(view.subject, row),
       );
       table.push([key.padEnd(18), String(posts), String(events), String(resources)]);
       expect(mismatches).toEqual([]);

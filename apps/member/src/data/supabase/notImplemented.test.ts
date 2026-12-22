@@ -4,6 +4,7 @@ import path from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
+import { ForbiddenError, NotFoundError } from '@/data/errors';
 import { createMockRepositories } from '@/data/mock';
 
 import { createSupabaseRepositories } from './index';
@@ -68,15 +69,9 @@ describe('adapter implementation sweep', () => {
 
   it('refuses by design only where it is listed, with a typed answer', async () => {
     expect(BY_DESIGN).toHaveLength(4);
-    await expect(supabase.auth.switchDemoRole('x' as never)).rejects.toMatchObject({
-      name: expect.any(String),
-    });
-    await expect(supabase.members.sendMessage({} as never)).rejects.toMatchObject({
-      name: expect.any(String),
-    });
+    await expect(supabase.auth.switchDemoRole('x' as never)).rejects.toBeInstanceOf(ForbiddenError);
+    await expect(supabase.members.sendMessage({} as never)).rejects.toBeInstanceOf(ForbiddenError);
     await expect(supabase.members.listMyMessages()).resolves.toEqual([]);
-    await expect(supabase.members.markMessageRead('m-1')).rejects.toMatchObject({
-      name: expect.any(String),
-    });
+    await expect(supabase.members.markMessageRead('m-1')).rejects.toBeInstanceOf(NotFoundError);
   });
 });

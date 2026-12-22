@@ -5,7 +5,8 @@
  */
 import type { z } from 'zod';
 
-import { announcementViewDbSchema, postListDbSchema } from '@db/contracts/content';
+import type { announcementViewDbSchema } from '@db/contracts/content';
+import { postListDbSchema } from '@db/contracts/content';
 import { eventListSchema } from '@db/contracts/events';
 import { resourceListSchema } from '@db/contracts/resources';
 
@@ -103,7 +104,7 @@ export async function fetchVisible(deps: SupabaseDeps): Promise<Universe> {
       ),
     { pageSize: 50, maxItems: 5000 },
   );
-  return { posts, events, resources } as Universe;
+  return { posts, events, resources };
 }
 
 /** The persona's subject (through `assembleSession`) and the ids the list RPCs return for it. */

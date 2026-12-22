@@ -15,7 +15,7 @@ test('@mobile a member changes the phone number with the code of the SMS', async
 }, testInfo) => {
   test.setTimeout(90_000);
   const language = testInfo.project.name === 'mobile' ? 'en' : 'bg';
-  const member = await newActiveMember('M4bPhone', language);
+  const member = await newActiveMember('Phone', language);
   const phone = nextSmsPhone();
   const problems = collectConsoleProblems(page);
   await signInByEmail(page, member.email);

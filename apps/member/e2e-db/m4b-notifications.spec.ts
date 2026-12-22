@@ -83,8 +83,8 @@ test('@mobile a published post is mailed in each language, and as one digest to 
 }) => {
   test.setTimeout(240_000);
   const problems = collectConsoleProblems(page);
-  const member = await newActiveMember('M4bMailBg', 'bg');
-  const digest = await newActiveMember('M4bDigest', 'en');
+  const member = await newActiveMember('MailBg', 'bg');
+  const digest = await newActiveMember('Digest', 'en');
   const parent = persona('u-parent').email;
 
   // The digest member chooses a daily summary on the screen.

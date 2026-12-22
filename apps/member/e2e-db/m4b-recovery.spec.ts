@@ -15,7 +15,7 @@ test('@mobile a member recovers the password with the code, in their language', 
   test.setTimeout(90_000);
   // Desktop checks the Bulgarian mail, mobile the English one.
   const language = testInfo.project.name === 'mobile' ? 'en' : 'bg';
-  const member = await newActiveMember('M4bRecover', language);
+  const member = await newActiveMember('Recov', language);
   const problems = collectConsoleProblems(page);
   const before = (await sinkMessages({ to: member.email }))[0]?.id ?? 0;
 

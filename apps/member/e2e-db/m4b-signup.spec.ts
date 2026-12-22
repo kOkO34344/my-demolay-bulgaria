@@ -24,7 +24,7 @@ test('@mobile a visitor signs up with the sent codes, is approved and signs in',
 }) => {
   test.setTimeout(120_000);
   const problems = collectConsoleProblems(page);
-  const a = newApplicant('M4bSignup');
+  const a = newApplicant('Signup');
 
   await page.goto('/signup');
   await signUpToCodes(page, a, { invited: false });

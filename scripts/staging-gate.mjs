@@ -25,6 +25,13 @@ const LOCKED = {
   suspended: 'account_suspended',
   expelled: 'account_expelled',
 };
+/**
+ * Whether a sign-in was refused for the member's status. A member suspended or expelled through the
+ * app is also banned in GoTrue, which then refuses before the access-token hook runs.
+ */
+const refusedAs = (answer, status) =>
+  (answer.status === 403 && answer.json?.msg === LOCKED[status]) ||
+  (status !== 'pending' && answer.json?.error_code === 'user_banned');
 const BAD_ORIGIN = 'https://not-allowed.example.org';
 const MIB = 1024 * 1024;
 
@@ -482,16 +489,13 @@ export const STEPS = {
 
   async locked(context) {
     const { api, config } = context;
-    for (const [key, message] of [
-      ['u-s11', 'account_pending'],
-      ['u-s10', 'account_suspended'],
+    for (const [key, status] of [
+      ['u-s11', 'pending'],
+      ['u-s10', 'suspended'],
     ]) {
       const persona = context.persona(key);
       const answer = await api.signIn(persona.email, persona.password);
-      check(
-        answer.status === 403 && answer.json?.msg === message,
-        `${key} was not refused with ${message}`,
-      );
+      check(refusedAs(answer, status), `${key} was not refused with ${LOCKED[status]}`);
     }
     const email = `gate-${context.run}-nomember@example.org`;
     const password = `Gate!${randomBytes(9).toString('base64url')}a1`;
@@ -527,10 +531,7 @@ export const STEPS = {
       const answer = await api.signIn(persona.email, persona.password);
       const locked = LOCKED[persona.status];
       if (locked) {
-        check(
-          answer.status === 403 && answer.json?.msg === locked,
-          `${key} was not refused with ${locked}`,
-        );
+        check(refusedAs(answer, persona.status), `${key} was not refused with ${locked}`);
         refused += 1;
       } else {
         check(answer.status === 200, `sign-in of ${key} answered ${answer.status}`);

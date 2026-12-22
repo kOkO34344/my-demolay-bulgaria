@@ -100,6 +100,7 @@ type Fault =
   | 'production'
   | 'ipFollowsHeaders'
   | 'hookOff'
+  | 'lockedAreBanned'
   | 'publicPasswordWorks'
   | 'secretaryApproves'
   | 'sessionsKept'
@@ -186,6 +187,9 @@ function fakeProject(config: Config, faults: Fault[] = []) {
       (user.password !== body.password &&
         !(has('publicPasswordWorks') && body.password === config.publicPassword));
     if (wrong) return json({ msg: 'Invalid login credentials' }, 400);
+    if (has('lockedAreBanned') && (user.status === 'suspended' || user.status === 'expelled')) {
+      return json({ error_code: 'user_banned', msg: 'User is banned' }, 400);
+    }
     if (!has('hookOff')) {
       if (user.status === null) return json({ msg: 'account_missing' }, 403);
       if (user.status !== 'active') return json({ msg: `account_${user.status}` }, 403);
@@ -519,6 +523,12 @@ describe('staging gate', () => {
     expect(output).toContain('SKIP 10 ritual download');
     expect(project.writes).toEqual([]);
     expect(gate.exitCode(result)).toBe(1);
+  });
+
+  it('accepts the ban of GoTrue for a suspended or expelled member', async () => {
+    const { output } = await run(['lockedAreBanned']);
+    expect(output).toContain('PASS 2 locked accounts');
+    expect(output).toContain('PASS 3 persona sign-in');
   });
 
   it('says that an absent env row would be production', async () => {

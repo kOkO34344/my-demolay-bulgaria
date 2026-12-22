@@ -14,7 +14,7 @@ const AVATAR = path.resolve(import.meta.dirname, 'fixtures/avatar.png');
 
 test('@mobile an uploaded photo is resized, shown and the original removed', async ({ page }) => {
   test.setTimeout(90_000);
-  const member = await newActiveMember('M4bAvatar');
+  const member = await newActiveMember('Avatar');
   const problems = collectConsoleProblems(page);
   await signInByEmail(page, member.email);
   await expect(

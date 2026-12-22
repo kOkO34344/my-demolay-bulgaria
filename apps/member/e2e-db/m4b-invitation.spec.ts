@@ -90,7 +90,7 @@ test('@mobile an officer invites, the mail links to the app, the invitee waits f
 }) => {
   test.setTimeout(120_000);
   const problems = collectConsoleProblems(page);
-  const a = newApplicant('M4bInvite');
+  const a = newApplicant('Invite');
   const calls: string[] = [];
   page.on('request', (request) => {
     const call = /\/(rpc\/invitation_create|functions\/v1\/invitation-email)$/.exec(request.url());
@@ -134,7 +134,7 @@ test('@mobile an officer invites, the mail links to the app, the invitee waits f
 test("@mobile an administrator's invitee is active at once", async ({ page, baseURL }) => {
   test.setTimeout(90_000);
   const problems = collectConsoleProblems(page);
-  const a = newApplicant('M4bAdminInvite');
+  const a = newApplicant('Admin');
   const { invitation, session } = await invitationAs('u-admin', a);
   expect(
     await callFunction(session, { invitationId: invitation.id, token: invitation.token }),
@@ -150,7 +150,7 @@ test.describe('refusals', () => {
   test.skip(({ isMobile }) => isMobile, 'no screen involved');
 
   test('a foreign token or a link in the body mails nothing', async () => {
-    const a = newApplicant('M4bForeign');
+    const a = newApplicant('Foreign');
     const { invitation, session } = await invitationAs('u-officer', a);
     const body = { invitationId: invitation.id, token: invitation.token };
     expect(await callFunction(session, { ...body, token: 'f'.repeat(64) })).toBe(403);
@@ -159,7 +159,7 @@ test.describe('refusals', () => {
   });
 
   test("a form email that is not the invitation's gets nothing; the codes go to the invited address", async () => {
-    const a = newApplicant('M4bOtherEmail');
+    const a = newApplicant('Other');
     const other = `other-${a.email}`;
     const { invitation } = await invitationAs('u-officer', a);
     const options = (await (await apiAs('u-officer')).rpc('signup_options')).data as {

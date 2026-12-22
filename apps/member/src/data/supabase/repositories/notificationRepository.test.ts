@@ -36,6 +36,26 @@ describe('notification list', () => {
     expect(fake.rpcCalls('notification_list').map((c) => c.args.p_limit)).toEqual([200, 200, 1]);
   });
 
+  it('reads the codes that SQL stores as texts', async () => {
+    const fake = createFakeSupabase({
+      rpc: {
+        notification_list: [
+          notificationFixture({
+            body: {
+              kind: 'key',
+              key: 'messages.notifications.roleChanged.body',
+              params: { role: 'ch_sec', scope: 'chapter' },
+            },
+          }),
+        ],
+      },
+    });
+    const [item] = await createSupabaseNotificationRepository(fake.deps).list();
+    expect(item?.body).toMatchObject({
+      params: { role: { en: 'Chapter Secretary' }, scope: { en: 'Chapter', bg: 'Обител' } },
+    });
+  });
+
   it('hides notifications whose link entity type is message (row N3)', async () => {
     const fake = createFakeSupabase({
       rpc: {

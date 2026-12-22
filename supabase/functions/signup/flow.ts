@@ -287,6 +287,8 @@ export async function verify(
   if (!draft) throw new EdgeError('edgeErrors.errors.serverError', 500);
 
   // The signup's id is the user's id, so a repeated `verify` finds the user it already made.
+  // Of two calls inside GoTrue at the same moment, it may answer the loser with a 500 instead: that
+  // one fails here and the other finishes the signup.
   const { data, error } = await run.service.auth.admin.createUser({
     id: signupId,
     email: draft.email,

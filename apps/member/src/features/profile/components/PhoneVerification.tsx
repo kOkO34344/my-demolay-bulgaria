@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { CircleCheckIcon, ClockIcon } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -46,6 +46,9 @@ export function PhoneVerification({
   const [demoCode, setDemoCode] = useState<string | null>(null);
   const [smsSent, setSmsSent] = useState(false);
   const pending = member.pendingPhone;
+  const currentRef = useRef<HTMLSpanElement>(null);
+  const requestFormRef = useRef<HTMLFormElement>(null);
+  const lastPending = useRef(pending);
 
   const phoneForm = useForm<PhoneValues>({
     resolver: zodResolver(phoneChangeRequestSchema),
@@ -55,6 +58,21 @@ export function PhoneVerification({
     resolver: zodResolver(phoneChangeConfirmSchema),
     defaultValues: { code: '' },
   });
+
+  const { setFocus: focusCodeForm } = codeForm;
+  // The next step appears above the button, and a confirmed code takes its form away: move the focus
+  // along, but never away from something the person has moved on to.
+  useEffect(() => {
+    if (lastPending.current === pending) return;
+    lastPending.current = pending;
+    const active = document.activeElement;
+    const focusLost = !active || active === document.body;
+    if (pending) {
+      if (focusLost || requestFormRef.current?.contains(active)) focusCodeForm('code');
+    } else if (focusLost) {
+      currentRef.current?.focus();
+    }
+  }, [pending, focusCodeForm]);
 
   const onRequest = phoneForm.handleSubmit(async (values) => {
     try {
@@ -96,7 +114,11 @@ export function PhoneVerification({
       <div className="flex flex-col gap-5">
         <div className="flex flex-col gap-1 text-sm">
           <span className="text-muted-foreground">{t('profile.phone.current')}</span>
-          <span className="flex flex-wrap items-center gap-2 font-medium">
+          <span
+            ref={currentRef}
+            tabIndex={-1}
+            className="flex flex-wrap items-center gap-2 rounded-sm font-medium focus-ring"
+          >
             <span>{member.private.phone ?? t('profile.phone.none')}</span>
             {member.private.phone && member.private.phoneVerifiedAt ? (
               <span className="inline-flex items-center gap-1 text-success-soft-foreground">
@@ -172,6 +194,7 @@ export function PhoneVerification({
         {canEdit ? (
           <Form {...phoneForm}>
             <form
+              ref={requestFormRef}
               noValidate
               onSubmit={(event) => void onRequest(event)}
               className="flex flex-col gap-3"

@@ -39,6 +39,8 @@ export function EventImagePicker({
       toast.error(t(`eventEditor.image.errors.${reason}`, { name: file.name }));
     } finally {
       setWorking(false);
+      // The button was disabled while the picture was prepared, which drops the focus.
+      requestAnimationFrame(() => addRef.current?.focus());
     }
   };
 

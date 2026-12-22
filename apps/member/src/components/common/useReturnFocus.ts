@@ -8,8 +8,8 @@ import { useCallback, useRef, type RefObject } from 'react';
  * focus on `<body>` and keyboard users had to start again from the top of the page.
  *
  * Pass both handlers to the overlay's Content. A caller with its own `onOpenAutoFocus` calls this
- * one first. If the element is gone by the time the overlay closes (the action removed it),
- * Radix's default applies.
+ * one first. If the element is gone by the time the overlay closes (the action removed it, like a
+ * revoked invitation leaving the list) and nothing else took the focus, it goes to the page heading.
  *
  * `fallback` is used when nothing but `<body>` has focus as the overlay opens: an overlay that
  * replaces another one (a loading dialog swapped for the loaded form) opens after its predecessor
@@ -38,6 +38,12 @@ export function useReturnFocus(
       if (target?.isConnected) {
         event.preventDefault();
         target.focus();
+        return;
+      }
+      const heading = document.querySelector<HTMLElement>('[data-page-heading]');
+      if (heading && (!document.activeElement || document.activeElement === document.body)) {
+        event.preventDefault();
+        heading.focus({ preventScroll: true });
       }
     },
     [opener],

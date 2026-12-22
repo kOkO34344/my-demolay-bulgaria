@@ -120,6 +120,10 @@ describe('InvitationsPage', () => {
     await user.click(within(confirm).getByRole('button', { name: 'Revoke' }));
     expect(await screen.findByText('Invitation for Stoyan Marinov revoked.')).toBeInTheDocument();
     expect(db.get('invitations', 'inv-demo-1')?.status).toBe('revoked');
+    // The card and its button are gone, so the focus goes to the page heading, not to nowhere.
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { level: 1, name: 'Invitations' })).toHaveFocus(),
+    );
   });
 
   it('has no axe violations', async () => {

@@ -178,7 +178,7 @@ export class NotImplementedError extends AppError {
   }
 }
 
-/** 503 — the FastAPI backend is not available in the prototype (VITE_DATA_SOURCE=api without a server). */
+/** 503 — a server part that is not connected yet (an edge function that is off or not deployed). */
 export class ApiUnavailableError extends AppError {
   readonly code = 'api_unavailable' as const;
   readonly status = 503;

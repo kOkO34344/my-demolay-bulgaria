@@ -121,6 +121,8 @@ describe('ProfilePage', () => {
     const code = /\d{6}/.exec(demo.textContent ?? '')?.[0] ?? '';
     const input = screen.getByRole('textbox', { name: /Confirmation code/ });
     expect(input).toHaveAttribute('autocomplete', 'one-time-code');
+    // The next step is the code, so the focus goes there.
+    await waitFor(() => expect(input).toHaveFocus());
     await user.type(input, code === '123456' ? '654321' : '123456');
     await user.click(screen.getByRole('button', { name: 'Confirm number' }));
     expect(await screen.findByText('This code is not correct.')).toBeInTheDocument();
@@ -131,7 +133,8 @@ describe('ProfilePage', () => {
       expect(screen.queryByText('Waiting for confirmation')).not.toBeInTheDocument(),
     );
     expect(db.get('members', 'u-member')?.private.phone).toBe('+359 000 000 999');
-    expect(screen.getByText('+359 000 000 999')).toBeInTheDocument();
+    // The code form is gone; the focus goes to the number that is confirmed now.
+    await waitFor(() => expect(document.activeElement).toHaveTextContent('+359 000 000 999'));
     expect(document.title).not.toContain('999');
   });
 

@@ -60,13 +60,9 @@ end $$;
 
 -- ---------------------------------------------------------------------------------------------
 -- One digest per member whose current digest setting equals the period: up to 30 oldest rows.
--- A retry run (p_retry_only) takes only rows that an earlier run touched: claimed (attempts) or given
--- back with a later time (next_attempt_at). A new row waits for the run of its period, and the retried
--- digest holds the same rows, so it keeps its idempotency key.
 -- ---------------------------------------------------------------------------------------------
 create function public.outbox_claim_digests(
-  p_period text, p_limit_users int default 25, p_worker text default 'worker', p_lease_seconds int default 300,
-  p_retry_only boolean default false)
+  p_period text, p_limit_users int default 25, p_worker text default 'worker', p_lease_seconds int default 300)
 returns table (user_id uuid, email text, language text, ids uuid[], items jsonb)
 language plpgsql security definer set search_path = '' as $$
 #variable_conflict use_column
@@ -109,7 +105,6 @@ begin
       join public.member_private mp on mp.user_id = o.user_id
      where o.state = 'pending' and o.mode = 'digest' and o.next_attempt_at <= v_now
        and (o.locked_until is null or o.locked_until < v_now)
-       and (not coalesce(p_retry_only, false) or o.attempts > 0 or o.next_attempt_at > o.created_at)
      group by o.user_id, mp.email
      order by pg_catalog.min(o.created_at), o.user_id
      limit greatest(coalesce(p_limit_users, 25), 0)
@@ -119,7 +114,6 @@ begin
         from public.email_outbox o
        where o.user_id = v_member.uid and o.state = 'pending' and o.mode = 'digest' and o.next_attempt_at <= v_now
          and (o.locked_until is null or o.locked_until < v_now)
-         and (not coalesce(p_retry_only, false) or o.attempts > 0 or o.next_attempt_at > o.created_at)
        order by o.created_at, o.id
        limit 30
        for update skip locked
@@ -188,7 +182,7 @@ begin
   return v_count;
 end $$;
 
-revoke all on function public.outbox_claim(int, text, int), public.outbox_claim_digests(text, int, text, int, boolean),
+revoke all on function public.outbox_claim(int, text, int), public.outbox_claim_digests(text, int, text, int),
   public.outbox_complete(uuid[], text, text, text, timestamptz) from public, anon, authenticated;
-grant execute on function public.outbox_claim(int, text, int), public.outbox_claim_digests(text, int, text, int, boolean),
+grant execute on function public.outbox_claim(int, text, int), public.outbox_claim_digests(text, int, text, int),
   public.outbox_complete(uuid[], text, text, text, timestamptz) to service_role;

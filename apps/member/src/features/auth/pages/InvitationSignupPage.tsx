@@ -59,8 +59,8 @@ export default function InvitationSignupPage() {
       ) : (
         <EmptyState
           icon={LinkIcon}
-          title={t('invitations.accept.invalidTitle')}
-          description={t('invitations.accept.invalidBody')}
+          title={t('claim.invalid.title')}
+          description={t('claim.invalid.body')}
           headingLevel={2}
           action={
             <div className="flex flex-col gap-2">

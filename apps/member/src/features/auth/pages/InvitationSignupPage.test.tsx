@@ -34,8 +34,7 @@ async function completeInvitedSignup(user: User, demId = 'DEM-BG-10950', age = 1
   await user.type(screen.getByLabelText('Password'), 'Test!Invite2026');
   await user.type(screen.getByLabelText('Confirm password'), 'Test!Invite2026');
   await user.click(screen.getByRole('button', { name: 'Continue' }));
-  await user.click(await screen.findByRole('checkbox', { name: /privacy notice/ }));
-  await user.click(screen.getByRole('checkbox', { name: /terms of use/ }));
+  await user.click(await screen.findByRole('checkbox', { name: /terms of use/ }));
   await user.click(screen.getByRole('button', { name: 'Create account' }));
 
   const notice = await screen.findByText('Simulated codes');
@@ -130,7 +129,8 @@ describe('InvitationSignupPage', () => {
 
   it('explains a link that no longer works', async () => {
     renderInvite('ffffffffffffffffffffffffffffffff');
-    expect(await screen.findByText("This invitation link doesn't work")).toBeInTheDocument();
+    expect(await screen.findByText("This link doesn't work")).toBeInTheDocument();
+    expect(screen.getByText(/Ask your chapter or the national office for a new link/)).toBeVisible();
     expect(screen.getByRole('link', { name: 'Create an account' })).toHaveAttribute(
       'href',
       '/signup',

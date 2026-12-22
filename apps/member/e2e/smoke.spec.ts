@@ -130,7 +130,6 @@ test('a new member signs up, is verified by a coordinator and signs in', async (
   await page.getByRole('textbox', { name: 'Confirm password' }).fill('Test!Signup2026');
   await page.getByRole('button', { name: 'Continue' }).click();
 
-  await page.getByRole('checkbox', { name: /privacy notice/ }).click();
   await page.getByRole('checkbox', { name: /terms of use/ }).click();
   await page.getByRole('button', { name: 'Create account' }).click();
 

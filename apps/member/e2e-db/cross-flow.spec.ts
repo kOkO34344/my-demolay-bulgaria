@@ -118,7 +118,7 @@ test.describe('the whole story', () => {
     ).rpc('publish_post', { p_id: postId, p_request_id: crypto.randomUUID() });
     expect(published.error, published.error?.message).toBeNull();
     const notice = await (
-      await apiAs('u-s01')
+      await apiAs('u-national-officer')
     ).rpc('notification_broadcast', {
       p_request_id: crypto.randomUUID(),
       p_audience: { scope: 'chapter', chapterId: CHAPTER_1 },
@@ -129,7 +129,8 @@ test.describe('the whole story', () => {
     });
     expect(notice.error, notice.error?.message).toBeNull();
 
-    // The notice comes from the second councillor: a sender may broadcast five times an hour.
+    // The notice comes from the National Coordinator: a sender may broadcast five times an hour, and
+    // the notifications integration test uses up the quota of the Master Councillor (u-s01).
     // 4. The member's day: answer the event, read the post with its photo, open the notification, change the bio.
     const member = await newPage(browser, 'u-member');
     const problems = collectConsoleProblems(member);

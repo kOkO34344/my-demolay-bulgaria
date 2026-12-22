@@ -47,12 +47,22 @@ function readable(key: string, name: string, value: string): LocalizedText | nul
       return key === 'messages.audit.memberStatusChanged' && includes(ACCOUNT_STATUSES, value)
         ? localizedLabel(labelKeys.accountStatus(value))
         : null;
+    case 'reason':
+      // The one reason the database writes itself; every other one is a person's text.
+      return key === 'messages.audit.roleRemoved' && value === 'mapping_changed'
+        ? localizedLabel('messages.audit.reasonMappingChanged')
+        : null;
     case 'start':
     case 'end':
       return ISO_TIMESTAMP.test(value) && !Number.isNaN(Date.parse(value)) ? dateText(value) : null;
     default:
       return null;
   }
+}
+
+/** Why a role ended, as a person wrote it. The codes SQL writes itself say nothing the row does not. */
+export function writtenReason(reason: string | null): string | null {
+  return reason === 'mapping_changed' || reason === 'account_locked' ? null : reason;
 }
 
 export function labelMessage(message: LocalizedMessage): LocalizedMessage {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { labelMessage } from './messageLabels';
+import { labelMessage, writtenReason } from './messageLabels';
 
 const key = (k: string, params: Record<string, string>) => ({
   kind: 'key' as const,
@@ -36,6 +36,25 @@ describe('labelMessage', () => {
     expect(labelMessage(key('other.key', { status: 'suspended' }))).toMatchObject({
       params: { status: 'suspended' },
     });
+  });
+
+  it('reads the reason a mapping change leaves, and hides it where a person writes', () => {
+    const removed = (reason: string) => labelMessage(key('messages.audit.roleRemoved', { reason }));
+    expect(removed('mapping_changed')).toMatchObject({
+      params: {
+        reason: {
+          en: 'the position or its mapping changed',
+          bg: 'длъжността или съответствието ѝ се промени',
+        },
+      },
+    });
+    expect(removed('Rotation')).toMatchObject({ params: { reason: 'Rotation' } });
+    expect(['mapping_changed', 'account_locked', 'Rotation', null].map(writtenReason)).toEqual([
+      null,
+      null,
+      'Rotation',
+      null,
+    ]);
   });
 
   it('leaves unknown codes, other texts and literal messages as they are', () => {

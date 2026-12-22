@@ -32,6 +32,7 @@
     "fixtures/*.json",
     "functions/_shared/core/**/*.ts",
     "functions/_shared/templates/*.json",
+    "functions/tests/**/*.ts",
     "ops/*.ts",
     "scripts-tests/*.ts"
   ]

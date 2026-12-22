@@ -143,7 +143,7 @@ Deno.test('a file without a watermark gets a short signed URL of the stored obje
   assertEquals(url.searchParams.get('token'), 'signed-secret');
   assertEquals([...url.searchParams.keys()], ['token', 'download']);
   const take = w.calls.find((call) => call.fn === 'service_counter_take')!;
-  assertEquals([take.args.p_kind, take.args.p_max, take.args.p_unit], ['fn_user', 30, 'hour']);
+  assertEquals([take.args.p_kind, take.args.p_max, take.args.p_unit], ['download', 30, 'hour']);
   assertEquals(w.calls.find((c) => c.fn === 'request_resource_download')!.as, 'user');
 });
 

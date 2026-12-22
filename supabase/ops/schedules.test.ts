@@ -48,7 +48,8 @@ describe('schedules.sql', () => {
     expect([...unscheduled.matchAll(/'([^']+)'/g)].map((m) => m[1]).sort()).toEqual(
       jobs.map((job) => job.name).sort(),
     );
-    expect(sql.indexOf('cron.unschedule')).toBeLessThan(sql.indexOf('cron.schedule('));
+    expect(sql).toContain("where j.jobname = 'accounts-purge';");
+    expect(sql.lastIndexOf('cron.unschedule')).toBeLessThan(sql.indexOf('cron.schedule('));
     for (const name of ['project_url', 'scheduler_key']) {
       expect(sql).toMatch(
         new RegExp(`vault\\.update_secret\\(s\\.id, :'${name}'\\).*s\\.name = '${name}'`),

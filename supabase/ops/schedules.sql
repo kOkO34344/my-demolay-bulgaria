@@ -24,6 +24,8 @@ select cron.unschedule(j.jobid) from cron.job j
  where j.jobname in (
    'dm-outbox', 'dm-digest-daily', 'dm-digest-weekly', 'dm-digest-daily-retry', 'dm-digest-weekly-retry',
    'dm-purge', 'dm-sweep-storage', 'dm-auth-orphans', 'dm-audit-checkpoint');
+-- A migration schedules this one where pg_cron already exists; dm-purge does the same work and records it.
+select cron.unschedule(j.jobid) from cron.job j where j.jobname = 'accounts-purge';
 
 -- Times are UTC. 04:00 is about 06:00 to 07:00 in Sofia.
 select cron.schedule('dm-outbox', '* * * * *', $job$

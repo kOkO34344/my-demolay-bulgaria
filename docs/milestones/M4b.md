@@ -480,7 +480,7 @@ Every agent passes `model: 'sonnet'`. The complete args object (`repo` is requir
 
 **Files owned (new):** `supabase/functions/resource-download/index.ts`, `flow.ts`, `watermark.ts`, `fonts/` (**exists from M4b.0**: `latoRegular.ts`, Lato 2.015 with Latin and Cyrillic as a base64 TTF module, and `OFL.txt`; import it, never read a font from disk), `*.deno.test.ts`, `fixtures/` (generated tiny PDFs: one page, 30 pages, encrypted, malformed; fictional text); `supabase/functions/avatar-resize/index.ts`, `flow.ts`, `*.deno.test.ts`, `fixtures/` (small JPEG with an EXIF GPS tag, PNG, WebP, a 20-megapixel header-only file, a corrupt file; fictional); `supabase/functions/_shared/core/paths.ts` (+ test): `isOwnAvatarPath(uid, path)` (`^<uid>/avatar/<uuid>\.(jpg|jpeg|png|webp)$`) and `safeFileName(name)`. `supabase/functions/deno.json` gets **one edit** adding `npm:pdf-lib`, `npm:@pdf-lib/fontkit`, the image library chosen by the spike below and the **test-only text reader `npm:pdfjs-dist`** (pinned exact version; `getTextContent` is the extractor, because `pdf-lib` cannot extract text and a subset Cyrillic font puts glyph ids, not text, in the content stream; the embedded font is therefore written with a ToUnicode map so extraction works, and the test fails if it does not) (exact versions); fixtures also include a **100-page PDF** and a **15 MiB PDF**; no other file of M4b.2 is edited.
 
-**Interfaces, tables and permissions used:** `watermark_leftovers` (M4b.7 sweeps; the function's own best-effort cleanup lists the caller's prefix through Storage `list`); RPC `request_resource_download(p_id)` **with the caller's JWT** (the only download authorization point: counts the download, logs rituals per reader, returns `{resourceId, bucket, path, fileName, contentType, fileSize, watermark, reader: {id, displayName {en,bg}, avatarUrl}, requestedAt}`, `PT403 invalid_transition` for archived, `PT404` for hidden or missing); Storage with the service key (`createSignedUrl`, `download`, `upload`, `remove`, `list`); `service_counter_take('fn_user', uid, 30, 'hour')` per downloader; `RPC update_own_profile` is **not** called by the function (the app calls it with the returned path under the key `avatarUrl`).
+**Interfaces, tables and permissions used:** `watermark_leftovers` (M4b.7 sweeps; the function's own best-effort cleanup lists the caller's prefix through Storage `list`); RPC `request_resource_download(p_id)` **with the caller's JWT** (the only download authorization point: counts the download, logs rituals per reader, returns `{resourceId, bucket, path, fileName, contentType, fileSize, watermark, reader: {id, displayName {en,bg}, avatarUrl}, requestedAt}`, `PT403 invalid_transition` for archived, `PT404` for hidden or missing); Storage with the service key (`createSignedUrl`, `download`, `upload`, `remove`, `list`); `service_counter_take('download', uid, 30, 'hour')` per downloader; `RPC update_own_profile` is **not** called by the function (the app calls it with the returned path under the key `avatarUrl`).
 
 **Behaviour: `resource-download`.**
 1. `requireUser`; rate limit 30 downloads per hour per user; parse `{resourceId}`; call `request_resource_download` as the user. SQL errors pass through with their keys.
@@ -564,6 +564,27 @@ Every agent passes `model: 'sonnet'`. The complete args object (`repo` is requir
 **Acceptance criteria:** the tests above; `npm run functions:gen:check`, `npm run functions:ci`, `npm test` green; no change to `package.json`, `config.jsonc` or SQL.
 
 ---
+
+#### As built in stages 2 and 3 (read this before M4b.8 and M4b.9)
+
+**Tests on a running stack**
+- `supabase/vitest.integration.config.ts` exists: `npm run functions:integration` runs `functions/tests/*.integration.test.ts` one file at a time, and `npm run typecheck` and `npm run lint` cover that folder. `hooks.integration.test.ts` is done; add the other files beside it.
+- **Leave accounts as they were seeded.** The app's integration tests, the browser tests, these tests and the gate share one stack, and M4b.8 must pass twice in a row. An unfinished phone change on `u-member` broke two app tests once: confirm a change and put it back, or use a member no other suite signs in as (`u-s01`, `u-s02`, `u-s03` and `u-s05` already carry an unfinished phone change from the hooks test).
+- GoTrue sends one mail per user and second and one text per user and five seconds; faster calls answer 429 with GoTrue's own code, which is not a hook failure.
+- Fixture accounts store the phone with `+`, GoTrue itself stores digits. So GoTrue does not notice a signup with a fixture's number; SQL does, and the answer is the same.
+- Large files: `resource-download/fixtures/generate.ts <directory> --large` writes the 100-page and the 15 MiB PDF; `resource-download/testing/pdfText.ts` reads the text of a PDF. After many rituals the local edge runtime used about 1 GB.
+- `jobs.integration.test.ts`: the project URL that `pg_net` reaches from inside the stack is `http://kong:8000`. This machine has no `psql`; put a small `psql` wrapper around `docker exec -i supabase_db_dm-slot<N> psql` on `PATH` for `scripts/apply-schedules.sh`.
+
+**What the functions answer**
+- Of two `verify` calls at the same moment one answers 200 and the other 404 `signup.errors.expired` or 500; exactly one account results. The app's button is disabled while a call runs.
+- `signInWithOtp` with a phone is refused by the local GoTrue itself (`phone_provider_disabled`); with an email it answers 200 and sends nothing.
+- Rate limits per member and hour: `download` 30, `avatar` 10, `fn_user` 30 (invitation emails only).
+- The browser already crops a profile picture to 256 pixels before the upload, so the stored copy is 256 pixels; only a direct upload is larger (at most 512).
+- The digest cron has hourly retry runs (`{mode:'digest', period, retry:true}`), nine schedules in all.
+
+**For M4b.9**
+- `scripts/apply-schedules.sh` reads `SCHEDULE_PROJECT_URL`, `SCHEDULE_DB_URL` (session pooler, password percent-encoded) and `SCHEDULER_KEY`, and needs `psql` (`brew install libpq`); without it, `--dry-run` prints SQL for the dashboard's editor.
+- `SCHEDULER_KEY` has at least 16 characters of `A-Za-z0-9._~+/=-`; generate it from that set.
 
 ### M4b.8 `flows-e2e`: full-stack flows, the gate script, the CI job, app hunks (stage 4)
 

@@ -256,6 +256,7 @@
       "translationReviewedEn": "Reviewed the English version of “{{title}}”",
       "translationReviewedBg": "Reviewed the Bulgarian version of “{{title}}”",
       "roleRemoved": "Ended {{name}}’s role “{{role}}” ({{scope}}): {{reason}}",
+      "reasonMappingChanged": "the position or its mapping changed",
       "signupSubmitted": "{{name}} signed up and confirmed their email and phone",
       "accountApproved": "Approved the account of {{name}}",
       "accountRejected": "Rejected the signup of {{name}}: {{reason}}",

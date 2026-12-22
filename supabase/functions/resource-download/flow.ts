@@ -178,7 +178,7 @@ export function resourceDownloadHandler(env: Env, deps: DownloadDeps) {
       await takeCounter(
         service,
         config.CODE_HMAC_PEPPER,
-        { kind: 'fn_user', subject: userId, max: DOWNLOADS_PER_HOUR, unit: 'hour' },
+        { kind: 'download', subject: userId, max: DOWNLOADS_PER_HOUR, unit: 'hour' },
         now,
       );
 
@@ -207,7 +207,7 @@ export function resourceDownloadHandler(env: Env, deps: DownloadDeps) {
       }
 
       const folder = `${WATERMARK_PREFIX}/${userId}`;
-      // Best effort: the hourly sweep removes what stays behind.
+      // Best effort: the daily sweep removes what stays behind.
       await removeStaleCopies(bucket, folder, now()).catch(() => log.warn('cleanup_failed'));
       const watermarkedFor = {
         en: pickLocalized(grant.reader.displayName, 'en'),

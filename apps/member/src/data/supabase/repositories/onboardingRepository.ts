@@ -3,7 +3,7 @@ import { audienceInsightsSchema, onboardingStatusSchema } from '@db/contracts/ac
 import { isUuid } from '@/data/supabase/dto';
 import { NotFoundError } from '@/data/errors';
 import type { OnboardingRepository } from '@/data/repositories';
-import type { AudienceInsights, OnboardingStatus } from '@/domain';
+import type { OnboardingStatus } from '@/domain';
 
 import { callRpc, type SupabaseDeps } from '../rpc';
 
@@ -63,7 +63,7 @@ export function createSupabaseOnboardingRepository(deps: SupabaseDeps): Onboardi
           contract: audienceInsightsSchema,
         },
       );
-      return dto as unknown as AudienceInsights;
+      return dto;
     },
   };
 }

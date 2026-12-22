@@ -10,7 +10,7 @@ import {
 
 import { NotFoundError, ValidationError } from '@/data/errors';
 import type { SignupRepository } from '@/data/repositories';
-import type { SignupInput, SignupOptions, SignupTicket } from '@/domain';
+import type { SignupInput, SignupTicket } from '@/domain';
 
 import { isUuid } from '../dto';
 import { invokeFunction } from '../functions';
@@ -69,7 +69,7 @@ export function createSupabaseSignupRepository(deps: SupabaseDeps): SignupReposi
   return {
     async options() {
       const dto = await callRpc(deps, 'signup_options', {}, { contract: signupOptionsSchema });
-      return dto as SignupOptions;
+      return dto;
     },
 
     async start(input) {

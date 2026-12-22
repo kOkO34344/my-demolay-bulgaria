@@ -36,7 +36,7 @@ function toView(dto: InvitationDto, chapters: readonly Chapter[]): InvitationVie
     chapterName: chapters.find((chapter) => chapter.id === dto.chapterId)?.name ?? null,
     ...(token ? { token } : {}),
     ...(link ? { link } : {}),
-  } as InvitationView;
+  };
 }
 
 /**

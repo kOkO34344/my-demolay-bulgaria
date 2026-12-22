@@ -54,8 +54,7 @@ export function onboardingAnswerErrors(
   return errors;
 }
 
-const INSIGHT_GROUPS = ['interests', 'availability', 'ageBands', 'helpOffers'] as const;
-type InsightGroup = (typeof INSIGHT_GROUPS)[number];
+type InsightGroup = 'interests' | 'availability' | 'ageBands' | 'helpOffers';
 
 /**
  * The k rule for audience insights (logic bug 7); a port of `internal.suppress_insights`, pinned

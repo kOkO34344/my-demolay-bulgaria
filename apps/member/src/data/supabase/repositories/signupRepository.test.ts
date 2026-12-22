@@ -1,3 +1,4 @@
+import { FunctionsHttpError } from '@supabase/supabase-js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { signupOptionsSchema } from '@db/contracts/accounts';
@@ -27,6 +28,11 @@ const input: SignupInput = {
   language: 'en',
 };
 
+/** What supabase-js hands back for a function that answered with an error status. */
+function httpError(status: number, error: Record<string, unknown>) {
+  return fail(new FunctionsHttpError(new Response(JSON.stringify({ error }), { status })));
+}
+
 const expiresAt = '2026-12-21T10:30:00.000Z';
 
 describe('signup options', () => {
@@ -43,10 +49,10 @@ describe('signup options', () => {
 
 describe('signup start', () => {
   it('invokes the signup function with the contract body and answers a ticket without codes', async () => {
-    const handler = vi.fn(() => ({ signupId: uuid(900), expiresAt }));
+    const handler = vi.fn((_body: unknown) => ({ signupId: uuid(900), expiresAt }));
     const fake = createFakeSupabase({ functions: { signup: handler } });
     const ticket = await createSupabaseSignupRepository(fake.deps).start(input);
-    const body = handler.mock.calls[0]?.[0] as unknown;
+    const body = handler.mock.calls[0]?.[0];
     expect(signupRequestSchema.safeParse(body).success).toBe(true);
     expect(body).toMatchObject({
       action: 'start',
@@ -64,7 +70,7 @@ describe('signup start', () => {
   });
 
   it('sends the invitation token and no email or chapter of the invitee', async () => {
-    const handler = vi.fn(() => ({ signupId: uuid(900), expiresAt }));
+    const handler = vi.fn((_body: unknown) => ({ signupId: uuid(900), expiresAt }));
     const fake = createFakeSupabase({ functions: { signup: handler } });
     await createSupabaseSignupRepository(fake.deps).start({
       ...input,
@@ -92,17 +98,7 @@ describe('signup start', () => {
     const fake = createFakeSupabase({
       functions: {
         signup: () =>
-          fail(
-            new (class extends Error {
-              name = 'FunctionsHttpError';
-              context = new Response(
-                JSON.stringify({
-                  error: { status: 422, key: 'validation.invalidEmail', field: 'email' },
-                }),
-                { status: 422 },
-              );
-            })(),
-          ),
+          httpError(422, { status: 422, key: 'validation.invalidEmail', field: 'email' }),
       },
     });
     const error = await createSupabaseSignupRepository(fake.deps)
@@ -115,8 +111,8 @@ describe('signup start', () => {
 
 describe('signup resend and verify', () => {
   it('resend returns a ticket for the address the codes went to and maps the cooldown', async () => {
-    const answers = [{ signupId: uuid(900), expiresAt }, { expiresAt }];
-    const handler = vi.fn(() => answers.shift());
+    const answers: unknown[] = [{ signupId: uuid(900), expiresAt }, { expiresAt }];
+    const handler = vi.fn((_body: unknown) => answers.shift());
     const fake = createFakeSupabase({ functions: { signup: handler } });
     const repo = createSupabaseSignupRepository(fake.deps);
     await repo.start(input);
@@ -129,16 +125,7 @@ describe('signup resend and verify', () => {
   it('maps the 60 second cooldown and the cap to a conflict', async () => {
     const fake = createFakeSupabase({
       functions: {
-        signup: () =>
-          fail(
-            new (class extends Error {
-              name = 'FunctionsHttpError';
-              context = new Response(
-                JSON.stringify({ error: { status: 409, key: 'accounts.errors.rateLimited' } }),
-                { status: 409 },
-              );
-            })(),
-          ),
+        signup: () => httpError(409, { status: 409, key: 'accounts.errors.rateLimited' }),
       },
     });
     const error = await createSupabaseSignupRepository(fake.deps)
@@ -167,7 +154,7 @@ describe('signup resend and verify', () => {
   });
 
   it('turns a wrong code into a field error and the fifth into the form error', async () => {
-    const answers = [
+    const answers: unknown[] = [
       { verified: false, error: 'signup.errors.wrongCode', field: 'phoneCode', attemptsLeft: 3 },
       { verified: false, error: 'signup.errors.tooManyAttempts', field: null, attemptsLeft: 0 },
     ];

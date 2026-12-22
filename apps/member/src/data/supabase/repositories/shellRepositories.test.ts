@@ -62,7 +62,7 @@ describe('all 16 repositories', () => {
       (n, repo) => n + Object.keys(repo).length,
       0,
     );
-    expect(count).toBe(123);
+    expect(count).toBe(124);
   });
 
   const implemented = new Set([
@@ -126,6 +126,21 @@ describe('all 16 repositories', () => {
     'audit.forMember',
     'audit.exportEntries',
     'onboarding.mine',
+    // M4a.11: accounts
+    'onboarding.submit',
+    'onboarding.skip',
+    'onboarding.insights',
+    'signup.options',
+    'signup.start',
+    'signup.resend',
+    'signup.verify',
+    'invitations.list',
+    'invitations.create',
+    'invitations.revoke',
+    'invitations.resend',
+    'invitations.preview',
+    'verifications.list',
+    'verifications.decide',
     // M4a.7: events
     'events.list',
     'events.get',

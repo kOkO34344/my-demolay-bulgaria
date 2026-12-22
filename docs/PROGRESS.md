@@ -26,12 +26,12 @@ Working rules (agreed 2026-11-30):
 
 | | |
 |---|---|
-| Last updated | 2026-12-22 (**M4a merged**, [#57](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/57); **M4b.0 and build stages 1 to 3 done, stage 4 started; stages 1 and 2 are already on `main`**, [#67](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/67)) |
+| Last updated | 2026-12-23 (**M4a merged**, [#57](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/57); **all four M4b build stages done; the review round and the closing PR are next; stages 1 and 2 are already on `main`**, [#67](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/67)) |
 | Current milestones | **M4b** edge functions, services and staging (`kOkO34344`): M4b.0 done, the four-stage build is running. **M2d** member registry (`gio-atp`): in progress on their own branch. M2i, M2e, M2f, M2g and M2h follow M2d, also by `gio-atp` |
 | Branches | `milestone/M4b-edge-staging` (worktree `.claude/worktrees/milestone-M4b`, from `main` `7712529`). `milestone/M2d-member-registry` belongs to `gio-atp`; this side does not touch it. The tracker is on `docs/progress-tracker` in the main checkout |
 | Launch target | **Phase 1 (M6) in February 2027** (owner, 2026-12-13); 50 to 150 users in year one. M4b, M5, M6 and M2d to M2i remain; the owed external items below are the main schedule risk |
-| In flight | M4b build, stage 4 of 4 (full-stack flow tests and the staging gate; staging scripts, deploy workflow and docs), then the review round. Open PR: this tracker |
-| Next | (1) The M4b build, review, orchestrator checklist and PR. (2) Staging with the owner: Supabase token and database password, Vercel settings, GitHub `staging` environment, then the staging gate. (3) Owed before testers and launch: Resend account and DNS (early January), an SMS provider and DPA, privacy texts, named sysadmins, the production plans |
+| In flight | Nothing runs. M4b is **paused after its build** at the owner's request; `milestone/M4b-edge-staging` (`c7d61c3`) is pushed and has no open PR on purpose. Open PR: this tracker |
+| Next | (1) M4b: show the owner the site on localhost, then the review round (8 lenses, compared with `739c282`), the open points of 2026-12-23 below, the orchestrator checklist and the closing PR. (2) Staging with the owner: Supabase token and database password, Vercel settings, GitHub `staging` environment, then the staging gate. (3) Owed before testers and launch: Resend account and DNS (early January), an SMS provider and DPA, privacy texts, named sysadmins, the production plans |
 
 ## Architecture (decided 2026-11-30)
 
@@ -213,7 +213,16 @@ Working rules (agreed 2026-11-30):
 - **After stage 3 (Claude):** the hooks test left an unfinished phone change on the demo member and made two app integration tests fail when it ran first; it now cleans up after itself (hooks 6, integration 169, hooks again 6: green). Downloads have their own rate limit. The code `mapping_changed` no longer shows in the audit log.
 - **#65, #66 and #67 merged by `kOkO34344` on 2026-12-22.** #67 was the unfinished `milestone/M4b-edge-staging` branch (M4b.0, stages 1 and 2). `main` is green on all four workflows and the app does not call the functions yet (`VITE_FUNCTIONS_ENABLED` is off), so nothing is reverted. Two consequences: band 92 migrations up to `20260101920040` are fixed now (the digest retry moved to its own file, `20260101920050`), and the review round compares against `main` before #67 (`739c282`), so it still covers all of M4b.
 - **For M2d to M2i:** the nightly sweep deletes files in `post-photos`, `avatars` and `event-images` that no known column references. A migration that stores such a path in a new column or table must extend `storage_orphans` (DECISIONS, M4b item 40).
-- **Next:** the M4b build in four stages, with a private copy of the workflow that stops when an integration skips a branch (the M4a lesson) and runs two builders at a time.
+- **M4b stage 4** (run `wf_3772d16a-a2c`, 3 agents, 58 minutes): M4b.8 (functions integration tests, seven browser flows against the real functions, the staging gate script, the CI steps) and M4b.9 (staging scripts, manual deploy workflow, production gate, secret scan, `docs/STAGING.md`) merged with no conflict and no lost item.
+- **Checks on the merged tree (`c7d61c3`, 2026-12-23):** by the integration agent: typecheck, lint, format, unit 2,387 + 385, Deno 167. By Claude: integration 170, full-stack e2e 126, functions integration 49, staging gate in local mode 13 of 13, `check:bundle`, migration lint and secret scan: green. Mock e2e: 289 passed, 8 skipped, **1 failed** (`helpdesk.spec.ts:175`, mobile), while the full-stack suite ran beside it; alone it passed 12 of 12 times.
+- **Open points before the closing M4b PR:**
+  - `/members` at 320 px scrolls sideways by 30 px when a name is about 32 characters long. The flow tests use shorter names now, so no test shows it. To fix, with a test.
+  - Helpdesk: under load one Escape closed the confirmation and the drawer behind it (the failed test above). The screen is from M2b; to look at.
+  - The production gate wants `service_gate_probe` to be absent, but a migration on `main` creates it everywhere. Decide: a migration that drops it before the first production apply, or another check (M6).
+  - Not proven until the owner's first staging run: the Management API's field names, `functions deploy --use-api`, and whether hosted GoTrue sends the phone change code with the default phone provider setting.
+  - Claude has read the app changes and the deploy workflow of stage 4, not yet the staging scripts line by line. The spec needs an "as built in stage 4" note, the README a staging section.
+- **Owner:** the watermark is a pale grey diagonal line of name, date and code plus a small footer; it can be made stronger (one constant).
+- **Done with:** the M4b build in four stages, with a private copy of the workflow that stops when an integration skips a branch (the M4a lesson) and runs two builders at a time.
 
 ### 2026-12-22 (late night): M4a checklist finished; #57 ready for the owner
 

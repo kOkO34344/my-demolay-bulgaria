@@ -26,11 +26,11 @@ Working rules (agreed 2026-11-30):
 
 | | |
 |---|---|
-| Last updated | 2026-12-22 (**M4a merged**, [#57](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/57); **M4b.0 and build stage 1 done, stage 2 started**) |
+| Last updated | 2026-12-22 (**M4a merged**, [#57](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/57); **M4b.0 and build stages 1 and 2 done, stage 3 started**) |
 | Current milestones | **M4b** edge functions, services and staging (`kOkO34344`): M4b.0 done, the four-stage build is running. **M2d** member registry (`gio-atp`): in progress on their own branch. M2i, M2e, M2f, M2g and M2h follow M2d, also by `gio-atp` |
 | Branches | `milestone/M4b-edge-staging` (worktree `.claude/worktrees/milestone-M4b`, from `main` `7712529`). `milestone/M2d-member-registry` belongs to `gio-atp`; this side does not touch it. The tracker is on `docs/progress-tracker` in the main checkout |
 | Launch target | **Phase 1 (M6) in February 2027** (owner, 2026-12-13); 50 to 150 users in year one. M4b, M5, M6 and M2d to M2i remain; the owed external items below are the main schedule risk |
-| In flight | M4b build, stage 2 of 4 (outbox worker, auth hooks, signup). Open PR: this tracker ([#65](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/65)) |
+| In flight | M4b build, stage 3 of 4 (ritual watermark and avatars, scheduled jobs, follow-ups of stage 2, readable notification texts). Open PR: this tracker ([#65](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/65)) |
 | Next | (1) The M4b build, review, orchestrator checklist and PR. (2) Staging with the owner: Supabase token and database password, Vercel settings, GitHub `staging` environment, then the staging gate. (3) Owed before testers and launch: Resend account and DNS (early January), an SMS provider and DPA, privacy texts, named sysadmins, the production plans |
 
 ## Architecture (decided 2026-11-30)
@@ -204,9 +204,11 @@ Working rules (agreed 2026-11-30):
   - 26 of the 30 seeded resources have ids a strict check refuses; the function contracts now accept every Postgres id.
   - A full stack with the edge runtime needs about 0.6 GB, so two builders can each run one.
 - **M4b.0, shared edits:** ten function stubs, contracts for all ten functions, `edgeErrors` texts in bg and en, the sink table, band 92, `db-slot.sh` with the edge runtime, `sync`, `logs` and a limit of two full stacks.
-- **Known flaky test:** `PositionMappingPage.test.tsx` ("creates NAT_INSPECTOR...") timed out once in CI on this docs-only branch; the same code passed on `main`. It nests async waits under a 1 s limit. Not fixed here, because M2d works on that screen.
+- **Known flaky test:** `PositionMappingPage.test.tsx` ("creates NAT_INSPECTOR...") timed out once in CI on this docs-only branch; the same code passed on `main`. A second run failed on another test. Cause: slow GitHub runners (the same suite takes 190 to 310 s) and a wait limit of 1 s. **Fixed by [#66](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/66)** (limit 4 s), merged by the owner.
 - **M4b.0 committed** (`a072c1e`, merged with `main` after #64 as `644905e`). Checks: typecheck, lint, format, unit 2,355 + 49, `functions:ci`, mock e2e 290 passed and 8 skipped, bundle; database block on slot 8 (pgTAP 3,194); full stack with the edge runtime: integration 169, e2e 108. Vite allows one preview per checkout, so the two e2e suites cannot run at once in one worktree.
 - **M4b stage 1** (run `wf_c4d4dc08-af9`, 3 agents, 21 minutes): M4b.1 (19 service-only SQL functions, three closed tables) and M4b.2 (function core, providers, sinks, `health`, `dev-sink`) merged with no conflict and no lost item. Claude read the SQL and the core. One fix: a mail whose worker crashes five times now ends as failed instead of being retried for ever. Checks on the merged tree: pgTAP 3,340, unit 2,355 + 150, Deno 21, integration 169, both functions answer through the real gateway.
+- **M4b stage 2** (run `wf_c2fcdd5c-718`, 4 agents, 26 minutes): M4b.3 (outbox worker, notification emails from the app's own texts), M4b.4 (GoTrue email and SMS hooks, M4a's mail helpers moved to the sink) and M4b.5 (signup codes, verify and finalize, invitation emails) merged with no conflict. Checks on the merged tree: unit 2,355 + 196, Deno 80, hooks against real GoTrue 6, integration 169, full-stack e2e 108.
+- **Found by Claude's reading of stage 2, now items M4b.10 and M4b.11:** the limit of texts per phone number was counted under two spellings; a repeated confirmation could lose a signup; anyone could trigger sign-in codes the app does not use; a digest that could not be sent waited for the next day or week; notifications show `chapter_secretary` instead of the role's name (in the app since M4a, and now in emails).
 - **For M2d to M2i:** the nightly sweep deletes files in `post-photos`, `avatars` and `event-images` that no known column references. A migration that stores such a path in a new column or table must extend `storage_orphans` (DECISIONS, M4b item 40).
 - **Next:** the M4b build in four stages, with a private copy of the workflow that stops when an integration skips a branch (the M4a lesson) and runs two builders at a time.
 

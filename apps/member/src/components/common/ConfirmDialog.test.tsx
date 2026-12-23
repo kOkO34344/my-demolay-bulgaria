@@ -112,7 +112,7 @@ describe('ConfirmDialog', () => {
     );
     await user.click(screen.getByRole('button', { name: 'Отвори' }));
     expect(screen.getByRole('button', { name: 'Отказ' })).toBeInTheDocument();
-    expect(screen.getByLabelText(/За потвърждение въведете/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/За потвърждение въведи/)).toBeInTheDocument();
   });
 
   describe('inside another form', () => {

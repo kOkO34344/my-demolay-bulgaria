@@ -12,7 +12,7 @@ const PASSWORD = 'abcdefghijklmnop';
 const TO = 'member@example.org';
 const message = {
   to: TO,
-  subject: 'Добре дошли в DeMolay',
+  subject: 'Добре дошъл в DeMolay',
   text: 'Здравейте!\n.точка в началото',
   html: '<p>Здравейте!</p>',
   idempotencyKey: 'outbox:1',

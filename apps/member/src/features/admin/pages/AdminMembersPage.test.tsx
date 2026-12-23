@@ -80,7 +80,7 @@ describe('AdminMembersPage', () => {
     expect(summarizeViolations(await axeViolations(view.container))).toEqual([]);
     view.unmount();
     const bg = renderPage('/admin/members', 'bg');
-    expect(await screen.findByRole('table', { name: 'Членове на всички глави' })).toBeVisible();
+    expect(await screen.findByRole('table', { name: 'Членове на всички обители' })).toBeVisible();
     expect(summarizeViolations(await axeViolations(bg.container))).toEqual([]);
   });
 });

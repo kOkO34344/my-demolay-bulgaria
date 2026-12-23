@@ -84,7 +84,7 @@ test('the Chairman expels a suspended member, who can then no longer sign in', a
   await page.getByRole('radio', { name: /Български/ }).click();
   await page.getByRole('button', { name: 'Вход' }).click();
   await expect(
-    page.getByText('Този акаунт не може да влиза в системата. Свържете се с вашата обител.'),
+    page.getByText('Този акаунт не може да влиза в системата. Свържи се с твоята обител.'),
   ).toBeVisible();
   expect(problems).toEqual([]);
 });

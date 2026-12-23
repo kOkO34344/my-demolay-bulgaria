@@ -461,7 +461,7 @@ describe('EventEditorPage: Bulgarian and accessibility', () => {
       await screen.findByRole('heading', { level: 1, name: 'Ново събитие' }),
     ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Запази черновата' })).toBeInTheDocument();
-    expect(screen.getByText('Не качвайте снимки на членове.')).toBeInTheDocument();
+    expect(screen.getByText('Не качвай снимки на членове.')).toBeInTheDocument();
   });
 
   it.each(['en', 'bg'] as const)('has no axe violations in %s (create)', async (lang) => {

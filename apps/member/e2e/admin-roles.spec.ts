@@ -237,7 +237,7 @@ test('the screen shows in Bulgarian', async ({ page }) => {
   await page.getByRole('button', { name: 'Задай роля' }).click();
   const dialog = page.getByRole('dialog', { name: 'Задаване на роля' });
   await expect(dialog.getByLabel('Член', { exact: true })).toBeVisible();
-  await expect(dialog.getByText(/не назовавайте непълнолетни/)).toBeVisible();
+  await expect(dialog.getByText(/не назовавай непълнолетни/)).toBeVisible();
   await noHorizontalScroll(page);
   expect(problems).toEqual([]);
 });

@@ -154,7 +154,7 @@ describe('WelcomePage', () => {
     db.upsert('personRecords', { ...db.require('personRecords', id, 'p'), needsChapter: true });
     const { user } = renderPage({ lang: 'bg' });
     await user.click(await screen.findByRole('button', { name: 'Пропусни засега' }));
-    expect(await stepHeading('Вашият чаптър')).toBeInTheDocument();
+    expect(await stepHeading('Твоята обител')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Пропусни засега' })).not.toBeInTheDocument();
   });
 
@@ -262,7 +262,7 @@ describe('WelcomePage', () => {
   it.each(['en', 'bg'] as const)('is axe clean in %s', async (lang) => {
     bindPerson(USER);
     const { container } = renderPage({ lang });
-    await stepHeading(/^(Is your data correct\?|Верни ли са данните ви\?)$/);
+    await stepHeading(/^(Is your data correct\?|Верни ли са данните ти\?)$/);
     expect(summarizeViolations(await axeViolations(container))).toEqual([]);
   });
 });

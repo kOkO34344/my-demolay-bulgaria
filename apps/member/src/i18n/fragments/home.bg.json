@@ -9,8 +9,8 @@
     "keyDates": {
       "title": "Важни дати",
       "viewAll": "Всички събития",
-      "awaitingReply_one": "{{count}} събитие очаква вашия отговор.",
-      "awaitingReply_other": "{{count}} събития очакват вашия отговор."
+      "awaitingReply_one": "{{count}} събитие очаква твоя отговор.",
+      "awaitingReply_other": "{{count}} събития очакват твоя отговор."
     },
     "news": {
       "title": "Последни новини",

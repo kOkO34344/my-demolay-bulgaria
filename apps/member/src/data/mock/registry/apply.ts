@@ -75,7 +75,7 @@ export function failedResult(importId: ID): SyncResult {
         code: APPLY_FAILURE_CODE,
         message: {
           en: 'The import could not be applied and nothing was changed. Upload the file again.',
-          bg: 'Импортът не можа да бъде приложен и нищо не е променено. Качете файла отново.',
+          bg: 'Импортът не можа да бъде приложен и нищо не е променено. Качи файла отново.',
         } satisfies LocalizedText,
       },
     ],

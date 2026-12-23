@@ -228,7 +228,7 @@ export function createMockClaimRepository(): ClaimRepository {
             scope: 'self',
             summary: auditText(
               'Picked a chapter at first sign-in',
-              'Избран чаптър при първо влизане',
+              'Избрана обител при първо влизане',
             ),
             metadata: { chapterId },
           });

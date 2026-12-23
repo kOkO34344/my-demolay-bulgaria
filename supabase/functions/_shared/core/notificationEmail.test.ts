@@ -93,7 +93,7 @@ describe('a single notification', () => {
 
   it('offers no unsubscribing for account notices', () => {
     const email = render('dbCore.notifications.accountSuspended', {}, 'bg', 'account');
-    expect(email.text).toContain('Профилът ви беше спрян');
+    expect(email.text).toContain('Профилът ти беше спрян');
     expect(email.text).not.toContain('tab=preferences');
     expect(email.html).not.toContain('tab=preferences');
   });
@@ -159,7 +159,7 @@ describe('the digest', () => {
 
   it.each([
     ['en', 'weekly', 'Your weekly summary', 'Announcements', 'Events'],
-    ['bg', 'daily', 'Вашето дневно обобщение', 'Съобщения', 'Събития'],
+    ['bg', 'daily', 'Твоето дневно обобщение', 'Съобщения', 'Събития'],
   ] as const)('lists the titles by category in %s', (language, period, subject, first, second) => {
     const email = renderDigestEmail({ items, language, period, appBaseUrl });
     expect(email.subject).toBe(`My DeMolay: ${subject}`);

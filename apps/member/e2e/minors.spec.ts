@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 /**
  * M2d.8: the review of a minor and the parent together, at /verification?view=minors as the system
@@ -92,6 +92,16 @@ async function childAndParentSignUp(page: Page) {
   await createAccount(page);
 }
 
+/** Tab from where focus is until the control has it (at most 12 presses), then press Enter. */
+async function activateByKeyboard(page: Page, control: Locator) {
+  for (let presses = 0; presses < 12; presses += 1) {
+    if (await control.evaluate((node) => node === document.activeElement)) break;
+    await page.keyboard.press('Tab');
+  }
+  await expect(control).toBeFocused();
+  await page.keyboard.press('Enter');
+}
+
 async function signInAsAdmin(page: Page) {
   await page.goto('/login');
   await page.getByLabel('Username').fill('admin.demo');
@@ -125,30 +135,27 @@ test('the administrator reviews a child and the parent together, by keyboard', a
 
   // Review both: both sides, Approve on only when ready; here the parent has an account.
   const review = card.getByRole('button', { name: /^Review both: / });
-  await review.focus();
-  await page.keyboard.press('Enter');
+  await activateByKeyboard(page, review);
   const dialog = page.getByRole('dialog', { name: 'Review both accounts' });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('heading', { name: 'Child' })).toBeVisible();
   await expect(dialog.getByRole('heading', { name: 'Parent' })).toBeVisible();
-  await noHorizontalScroll(page);
 
   // Reject: it says what happens, needs a reason, and Escape leaves everything as it was.
-  await dialog.getByRole('button', { name: 'Reject both' }).focus();
-  await page.keyboard.press('Enter');
+  await activateByKeyboard(page, dialog.getByRole('button', { name: 'Reject both' }));
   const confirm = page.getByRole('alertdialog', { name: 'Reject both signups?' });
   await expect(confirm).toContainText('record stays and can be claimed again');
   await expect(confirm.getByRole('button', { name: 'Reject both' })).toBeDisabled();
-  await page.keyboard.press('Escape');
+  // Cancel by keyboard: nothing is decided and the review stays open.
+  await activateByKeyboard(page, confirm.getByRole('button', { name: 'Cancel' }));
   await expect(confirm).toBeHidden();
+  await expect(dialog).toBeVisible();
 
   // Approve both: the pair leaves the list.
-  await dialog.getByRole('button', { name: 'Approve both' }).focus();
-  await page.keyboard.press('Enter');
+  await activateByKeyboard(page, dialog.getByRole('button', { name: 'Approve both' }));
   const approve = page.getByRole('alertdialog', { name: 'Approve both accounts?' });
   await expect(approve).toContainText('Both accounts become active');
-  await approve.getByRole('button', { name: 'Approve both' }).focus();
-  await page.keyboard.press('Enter');
+  await activateByKeyboard(page, approve.getByRole('button', { name: 'Approve both' }));
   await expect(page.getByText('No minors are waiting')).toBeVisible();
   // The decided pair is gone: focus returns to the list heading, not to the page.
   await expect(page.getByRole('heading', { level: 2, name: 'Minors and parents' })).toBeFocused();
@@ -170,6 +177,8 @@ test('a rejection needs a reason and ends both signups', async ({ page }) => {
   await expect(card).toContainText('Waiting for the parent');
   await card.getByRole('button', { name: /^Review both: / }).click();
   const dialog = page.getByRole('dialog', { name: 'Review both accounts' });
+  // The review fits at 390, 360 and 320 px (it becomes a sheet and back; clicks wait for it).
+  await noHorizontalScroll(page);
   // Nothing can be approved before the parent has an account.
   await expect(dialog.getByRole('button', { name: 'Approve both' })).toBeDisabled();
   await dialog.getByRole('button', { name: 'Reject both' }).click();

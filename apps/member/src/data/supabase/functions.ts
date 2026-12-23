@@ -15,6 +15,7 @@ import {
   NetworkError,
   NotFoundError,
   RateLimitedError,
+  ServiceError,
   UnauthorizedError,
   UnknownError,
   ValidationError,
@@ -69,6 +70,12 @@ function fromErrorBody(name: string, body: FunctionErrorBody['error']): AppError
       return field ? new ValidationError({ [field]: message }) : new ValidationError({}, key);
     case 429:
       return new RateLimitedError(retryAfterSeconds ?? DEFAULT_RETRY_SECONDS, key);
+    case 500:
+    case 503:
+      // `avatar-resize` keeps the upload when it is unavailable, whatever the reason.
+      return key === 'edgeErrors.errors.notConfigured' || name === 'avatar-resize'
+        ? new ApiUnavailableError(name)
+        : new ServiceError(key, scalarParams(params));
     default:
       return new ApiUnavailableError(name);
   }

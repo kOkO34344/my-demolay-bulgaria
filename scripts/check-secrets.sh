@@ -41,6 +41,11 @@ const PATTERNS = [
   ['SendGrid key', /(?<![A-Za-z0-9_])SG\.[A-Za-z0-9_-]{16,}\.[A-Za-z0-9_-]{16,}/g],
   ['Twilio account SID', /(?<![A-Za-z0-9])AC[0-9a-f]{32}(?![A-Za-z0-9])/g],
   ['auth token', /AUTH_TOKEN=["']?[A-Za-z0-9]{8,}/g],
+  // An app password may be written as Google shows it, in four groups of letters.
+  [
+    'password setting',
+    /(?:GMAIL_APP_PASSWORD|SUPABASE_DB_PASSWORD)=["']?(?:[a-z]{4}(?: [a-z]{4}){3}|[^\s"'`<>$(){}]{8,})/g,
+  ],
   ['private key', /-----BEGIN (?:[A-Z]+ )*PRIVATE KEY-----/g],
   ['database password', /postgres(?:ql)?:\/\/[^\s:/@"'`]+:(?![<[$*{])[^\s/@"'`]+@/g],
 ];

@@ -103,7 +103,8 @@ Every command refuses to run when `STAGING_PROJECT_REF` is empty, equals `PRODUC
     testers non-admin accounts only; their passwords are in `.env.staging.local`.
 14. **GitHub settings (once).** Settings, Environments: create `staging` with you as required reviewer and
     a deployment-branch rule limited to `main`. Add the secrets listed below. Settings, Code security:
-    turn on **secret scanning and push protection**. Check that `e2e-supabase` and `db` are required
+    turn on **secret scanning and push protection**. Once a production project exists, add
+    `PRODUCTION_PROJECT_REF` to the environment's secrets, so the workflow can refuse it. Check that `e2e-supabase` and `db` are required
     checks on `main`.
 15. **Backups.** The Free plan has none. Staging holds only fictional data and is rebuilt with `apply`
     (`scripts/staging.sh status` repeats this).
@@ -119,7 +120,7 @@ as the commands above, without `secrets`.
 | Name | Where it lives | Who sets it |
 |---|---|---|
 | `STAGING_PROJECT_REF` | `.env.staging.local`, GitHub `staging` | owner |
-| `PRODUCTION_PROJECT_REF` | `.env.staging.local`, once production exists | owner |
+| `PRODUCTION_PROJECT_REF` | `.env.staging.local`, GitHub `staging`, once production exists | owner |
 | `SUPABASE_ACCESS_TOKEN` | `.env.staging.local`, GitHub `staging` | owner |
 | `SUPABASE_DB_PASSWORD` | `.env.staging.local`, GitHub `staging` | owner |
 | `CODE_HMAC_PEPPER`, `CRON_SECRET`, `SCHEDULER_KEY`, `SINK_VIEW_TOKEN`, `SEND_EMAIL_HOOK_SECRET`, `SEND_SMS_HOOK_SECRET` | `.env.staging.local`, Supabase function secrets | `secrets --generate` |
@@ -146,6 +147,9 @@ the database connection; without it the connection is encrypted but the server i
 **Changing a secret.** Delete its line in `.env.staging.local`, run `secrets --generate`, then what uses it:
 hook secrets need `auth-config`, `SCHEDULER_KEY` needs `schedules`. `CODE_HMAC_PEPPER` only protects
 signups in progress (30 minutes), so change it when nobody is signing up.
+GitHub keeps its own copy: before you run the deploy workflow again, replace the GitHub `staging` secret
+`FUNCTION_SECRETS` (and `SINK_VIEW_TOKEN`, if it changed) with the new values. Otherwise the workflow
+writes the old ones back, and sign-in codes and scheduled jobs stop working.
 
 ## When a step fails
 

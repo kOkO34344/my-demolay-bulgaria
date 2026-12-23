@@ -176,7 +176,10 @@ describe('Gmail provider', () => {
     const log = vi.fn();
     const server = fakeServer({ auth: `535 5.7.8 bad ${PASSWORD} ${TO}` });
     const result = await provider(server, { log }).send(message);
-    expect(result).toEqual({ ok: false, error: { class: 'permanent', code: 'smtp_auth_failed' } });
+    expect(result).toEqual({
+      ok: false,
+      error: { class: 'permanent', code: 'smtp_auth_failed', senderFault: true },
+    });
     expect(log).toHaveBeenCalledWith('error', 'email_provider_auth_failed', { provider: 'gmail' });
     expect(server.received.some((line) => line.startsWith('MAIL'))).toBe(false);
   });
@@ -213,7 +216,12 @@ describe('Gmail provider', () => {
     ).send(message);
     expect(result).toEqual({
       ok: false,
-      error: { class: 'transient', code: 'smtp_quota', retryAfterSeconds: 3600 },
+      error: {
+        class: 'transient',
+        code: 'smtp_quota',
+        retryAfterSeconds: 3600,
+        senderFault: true,
+      },
     });
   });
 

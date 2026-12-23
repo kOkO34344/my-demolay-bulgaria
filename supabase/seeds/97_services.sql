@@ -57,6 +57,7 @@ insert into tests.lint_allow (kind, name, domain, reason) values
   ('service_function', 'public.outbox_claim_digests', 'services', 'Claims the digest rows of members whose digest period is due.'),
   ('service_function', 'public.outbox_complete', 'services', 'Records the outcome of a send: sent, retry, failed, skipped or released.'),
   ('service_function', 'public.service_counter_take', 'services', 'Rate limits and SMS and e-mail budgets of the edge functions.'),
+  ('service_function', 'public.service_counter_release', 'services', 'Returns a budget hit when nothing was sent.'),
   ('service_function', 'public.service_invitation_email', 'services', 'The address of a usable invitation, for signup codes.'),
   ('service_function', 'public.service_invitation_get', 'services', 'Loads an invitation and checks its token before the invitation e-mail is sent.'),
   ('service_function', 'public.service_member_exists', 'services', 'Detects that signup_finalize wrote no member.'),

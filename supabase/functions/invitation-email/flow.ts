@@ -11,7 +11,7 @@ import {
 import type { ServiceInvitation } from '../../contracts/services.ts';
 import type { Config } from '../_shared/core/config.ts';
 import { EdgeError } from '../_shared/core/errors.ts';
-import { sha256Hex } from '../_shared/core/hmac.ts';
+import { counterKey, sha256Hex } from '../_shared/core/hmac.ts';
 import { pickLocalized, type Language } from '../_shared/core/locale.ts';
 import type { Providers } from '../_shared/core/providers/factory.ts';
 import { wrapEmail, type EmailBlock } from '../_shared/core/render.ts';
@@ -119,21 +119,41 @@ export function invitationEmailHandler(env: Env, deps: InvitationDeps) {
         throw new EdgeError('edgeErrors.errors.notFound', 404);
       }
 
-      await takeCounter(
-        service,
-        pepper,
-        { kind: 'email_day_total', subject: 'all', max: config.EMAIL_DAILY_MAX, unit: 'day' },
-        now,
-      );
-      const link = `${config.appBaseUrl}/invite/${encodeURIComponent(body.token)}`;
-      const sent = await providers.email.send({
-        to: invitation.email,
-        ...renderInvitation(invitation, link),
-        idempotencyKey: `invitation:${invitation.id}:${(await sha256Hex(body.token)).slice(0, 8)}`,
-      });
-      if (!sent.ok) {
-        log.warn('email_failed', { reason: sent.error.code });
-        throw new EdgeError('edgeErrors.errors.deliveryFailed', 503);
+      // One mail per token and day: Gmail ignores the idempotency key, so a replay stops here.
+      const tokenHash = await sha256Hex(body.token);
+      const once = {
+        p_kind: 'invite_token',
+        p_subject: await counterKey(pepper, 'invite_token', `${invitation.id}:${tokenHash}`),
+        p_unit: 'day',
+      };
+      const claim = (await callRpc(service, 'service_counter_take', { ...once, p_max: 1 })) as {
+        allowed: boolean;
+      };
+      if (!claim.allowed) return { queued: true };
+
+      try {
+        await takeCounter(
+          service,
+          pepper,
+          { kind: 'email_day_total', subject: 'all', max: config.EMAIL_DAILY_MAX, unit: 'day' },
+          now,
+        );
+        const link = `${config.appBaseUrl}/invite/${encodeURIComponent(body.token)}`;
+        const sent = await providers.email.send({
+          to: invitation.email,
+          ...renderInvitation(invitation, link),
+          idempotencyKey: `invitation:${invitation.id}:${tokenHash.slice(0, 8)}`,
+        });
+        if (!sent.ok) {
+          log.warn('email_failed', { reason: sent.error.code });
+          throw new EdgeError('edgeErrors.errors.deliveryFailed', 503);
+        }
+      } catch (error) {
+        // Nothing was sent, so the same call may be made again.
+        await callRpc(service, 'service_counter_release', once).catch(() =>
+          log.warn('invite_token_release_failed'),
+        );
+        throw error;
       }
       return { queued: true };
     },

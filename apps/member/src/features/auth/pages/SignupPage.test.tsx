@@ -1,10 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { ApiUnavailableError } from '@/data/errors';
+import { ApiUnavailableError, ServiceError } from '@/data/errors';
 import { repositories } from '@/data/registry';
 import { db } from '@/data/store';
+import { i18n } from '@/i18n';
 import { clock } from '@/lib/clock';
 import {
+  act,
   axeViolations,
   renderWithProviders,
   screen,
@@ -133,6 +135,26 @@ describe('SignupPage', () => {
     expect(
       await screen.findByText('Signup is not connected yet. Please try again later.'),
     ).toBeInTheDocument();
+  });
+
+  it.each([
+    ['en', 'We could not deliver the message. Please try again in a moment.'],
+    ['bg', 'Не успяхме да изпратим съобщението. Опитайте отново след малко.'],
+  ] as const)('says why the codes could not be sent, in %s', async (lang, expected) => {
+    vi.spyOn(repositories.signup, 'start').mockRejectedValue(
+      new ServiceError('edgeErrors.errors.deliveryFailed'),
+    );
+    const { user } = renderSignup();
+    await fillDetails(user);
+    await user.click(screen.getByRole('button', { name: 'Continue' }));
+    await fillAccount(user);
+    await user.click(screen.getByRole('button', { name: 'Continue' }));
+    await user.click(await screen.findByRole('checkbox', { name: /privacy notice/ }));
+    await user.click(screen.getByRole('checkbox', { name: /terms of use/ }));
+    // The form is filled in English; the answer is read in the language chosen when it arrives.
+    await act(() => i18n.changeLanguage(lang));
+    await user.click(screen.getByRole('button', { name: i18n.t('signup.createAccount') }));
+    expect(await screen.findByText(expected)).toBeInTheDocument();
   });
 
   it('sends the interface language with the signup (decision 42)', async () => {

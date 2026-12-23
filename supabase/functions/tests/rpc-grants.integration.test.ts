@@ -22,6 +22,7 @@ const SERVICE_FUNCTIONS: Record<string, Record<string, unknown>> = {
   outbox_claim_digests: { p_period: 'daily' },
   outbox_complete: { p_ids: [uuid], p_outcome: 'sent' },
   service_counter_take: { p_kind: 'x', p_subject: 'a'.repeat(64), p_max: 1 },
+  service_counter_release: { p_kind: 'x', p_subject: 'a'.repeat(64) },
   service_invitation_email: { p_token: 'x' },
   service_invitation_get: { p_id: uuid, p_token: 'x' },
   service_member_exists: { p_user_id: uuid },

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 import { chapterScope } from '@/auth/scope';
 import { ForbiddenError } from '@/data/errors';
@@ -7,7 +7,7 @@ import { signInAsCustom } from '@/data/mock/testing';
 import { db } from '@/data/store';
 import { renderWithProviders, screen } from '@/test';
 
-import { childClaims, parentSignsUp } from '../minorTesting';
+import { childClaims, parentSignsUp, withoutSeededMinor } from '../minorTesting';
 import { MinorReviewList } from './MinorReviewList';
 
 /** A reviewer who verifies accounts in the child's chapter only; the parent lives elsewhere. */
@@ -21,6 +21,8 @@ async function pairAcrossChapters() {
 }
 
 describe('account.verify over both chapters', () => {
+  beforeEach(withoutSeededMinor);
+
   it('disables the review with the reason when the parent’s chapter is out of reach', async () => {
     const { childChapter } = await pairAcrossChapters();
     renderWithProviders(<MinorReviewList />, {

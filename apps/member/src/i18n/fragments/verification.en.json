@@ -29,6 +29,7 @@
       "ageOk": "Aged {{age}}, which fits the member type.",
       "demIdFree": "No other account uses this DeM ID.",
       "demIdInUse": "This DeM ID already belongs to {{name}}.",
+      "minorReview": "Under 18: a parent must be linked and the review of minors approves them.",
       "childFound": "Child found: {{name}}, same chapter.",
       "childOtherChapter": "Child found: {{name}}, but in {{chapter}}.",
       "childNotFound": "No member has this child's DeM ID.",
@@ -40,6 +41,8 @@
       "description": "The account opens and DeM ID {{demId}} is recorded. The member is notified.",
       "descriptionParent": "The account opens and is linked to {{child}}. The parent is notified.",
       "needsChild": "A parent can be approved once their child's DeM ID matches a member in your scope.",
+      "needsReview": "Members under 18 are approved with a parent in the review of minors.",
+      "needsReviewLink": "Open the review of minors",
       "done": "{{name}} approved."
     },
     "reject": {

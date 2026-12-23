@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
 
 import { RoleBadge } from '@/components/common/Badges';
@@ -28,6 +28,7 @@ import { Button } from '@/components/ui/button';
 import { ValidationError } from '@/data/errors';
 import { useDecideVerification, useVerificationQueue } from '@/data/hooks';
 import { CONSENT_KINDS, type VerificationRequestView } from '@/domain';
+import { ADULT_AGE } from '@/domain/rules/members';
 import { MIN_REASON_LENGTH } from '@/domain/schemas';
 import { MinorReviewList } from '@/features/minors/components/MinorReviewList';
 import { useLocalized } from '@/i18n/public';
@@ -42,6 +43,15 @@ interface CheckLine {
   id: string;
   tone: CheckTone;
   text: string;
+}
+
+/**
+ * A member under 18 who is not a parent is approved with a parent in the review of minors (SQL: `verification_decide`
+ * refuses with `peopleDb.errors.minorNeedsReview`). Reject stays here.
+ */
+function needsMinorReview(request: VerificationRequestView): boolean {
+  const age = request.checks.age;
+  return request.memberType !== 'parent' && age !== null && age < ADULT_AGE;
 }
 
 /** Plain-language results of the automatic checks; "attention" lines need a human look. */
@@ -91,6 +101,9 @@ function useCheckLines(request: VerificationRequestView): CheckLine[] {
           }
         : { id: 'demId', tone: 'ok', text: t('verification.checks.demIdFree') },
     );
+  }
+  if (needsMinorReview(request)) {
+    lines.push({ id: 'minor', tone: 'attention', text: t('verification.checks.minorReview') });
   }
   return lines;
 }
@@ -195,7 +208,8 @@ function ReviewDrawer({
   const lines = useCheckLines(request);
   const name = text(request.displayName);
   const isParent = request.memberType === 'parent';
-  const canApprove = !isParent || request.checks.child?.inVerifierScope === true;
+  const minorReview = needsMinorReview(request);
+  const canApprove = !minorReview && (!isParent || request.checks.child?.inVerifierScope === true);
 
   const approve = () =>
     decide.mutateAsync({ userId: request.userId, decision: 'approve', reason: '' }).then(() => {
@@ -257,7 +271,18 @@ function ReviewDrawer({
       <div className="flex flex-col gap-6">
         <Section title={t('verification.checks.title')} headingLevel={3}>
           <CheckList lines={lines} />
-          {!canApprove ? (
+          {minorReview ? (
+            <p className="mt-2 text-sm text-muted-foreground">
+              {t('verification.approve.needsReview')}{' '}
+              <Link
+                to="/verification?view=minors"
+                onClick={onClose}
+                className="font-medium text-primary underline underline-offset-2"
+              >
+                {t('verification.approve.needsReviewLink')}
+              </Link>
+            </p>
+          ) : !canApprove ? (
             <p className="mt-2 text-sm text-muted-foreground">
               {t('verification.approve.needsChild')}
             </p>

@@ -111,7 +111,7 @@ test('member reads a post and changes an event reply', async ({ page }) => {
 
 test('a new member signs up, is verified by a coordinator and signs in', async ({ page }) => {
   const problems = collectConsoleProblems(page);
-  const year = new Date().getFullYear() - 16;
+  const year = new Date().getFullYear() - 19;
 
   await page.goto('/login');
   await page.getByRole('link', { name: 'Create an account' }).click();

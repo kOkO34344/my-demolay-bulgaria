@@ -76,6 +76,17 @@ describe('mock minor repository', () => {
     expect(JSON.stringify(items)).not.toMatch(/parent\.fifteen@/);
   });
 
+  it('lists a self-signup minor with no parent (the demo seed holds one), as waiting for a parent', async () => {
+    signInAs('sysadmin');
+    const item = (await minors.list()).find((i) => i.childId === 'u-s11');
+    expect(item).toMatchObject({ childAge: 14, status: 'waiting_parent', parentId: null });
+    const refused = await minors
+      .decide({ childId: 'u-s11', decision: 'approve' })
+      .catch((e: unknown) => e);
+    expect(refused).toBeInstanceOf(ConflictError);
+    expect(db.get('users', 'u-s11')?.status).toBe('pending');
+  });
+
   it('keeps a child of 13 pending until the parent consents, then approves both', async () => {
     const { userId, parentId } = await childWithParent(
       DEMO_CLAIM_TOKENS.minor13,

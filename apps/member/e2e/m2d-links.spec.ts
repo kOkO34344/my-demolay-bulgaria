@@ -227,7 +227,8 @@ test('the launch flow: wave, claim, wizard, registry, minors, parent consent and
   await signIn(page, ...ADMIN);
   await page.goto('/verification?view=minors');
   await expect(page.getByRole('heading', { level: 2, name: 'Minors and parents' })).toBeVisible();
-  await expect(page.getByTestId('minor-card')).toHaveCount(2);
+  // Two claims and the demo seed's self-signup 14-year-old, who waits for a parent.
+  await expect(page.getByTestId('minor-card')).toHaveCount(3);
 
   const card15 = page.getByTestId('minor-card').filter({ hasText: '15 years old' });
   await expect(card15).toContainText('example.org');
@@ -237,7 +238,7 @@ test('the launch flow: wave, claim, wizard, registry, minors, parent consent and
   await activateByKeyboard(page, review15.getByRole('button', { name: 'Approve both' }));
   const approve = page.getByRole('alertdialog', { name: 'Approve both accounts?' });
   await activateByKeyboard(page, approve.getByRole('button', { name: 'Approve both' }));
-  await expect(page.getByTestId('minor-card')).toHaveCount(1);
+  await expect(page.getByTestId('minor-card')).toHaveCount(2);
 
   // 6. The person of 13 stays waiting for the parent's consent; Approve is off.
   const card13 = page.getByTestId('minor-card').filter({ hasText: '13 years old' });

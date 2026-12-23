@@ -1,6 +1,7 @@
 /* eslint-disable no-restricted-imports -- test support: it signs people up through the mock repository */
 import { DEMO_CLAIM_TOKENS } from '@/data/mock/seed';
 import { createMockSignupRepository } from '@/data/mock/repositories/signupRepository';
+import { eraseSignup } from '@/data/mock/services/minors';
 import { db } from '@/data/store';
 import type { SignupInput } from '@/domain';
 
@@ -63,4 +64,12 @@ export async function parentSignsUp(
   });
   const parent = db.find('members', (m) => m.private.email === parentEmail)[0]!;
   return { parentId: parent.userId };
+}
+
+/**
+ * The demo seed holds one pending self-signup minor (Lyubomir, `u-s11`, no parent). The review list shows him, so a
+ * test that counts cards starts without him.
+ */
+export function withoutSeededMinor(): void {
+  eraseSignup('u-s11');
 }

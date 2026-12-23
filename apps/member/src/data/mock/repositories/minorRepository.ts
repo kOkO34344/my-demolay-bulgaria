@@ -41,7 +41,8 @@ interface PendingChild {
 
 /**
  * A pending minor: one who named a parent address, or a self-signup minor (SQL: any pending member under 18). The
- * mock's review list keeps to the first kind, so that the demo seed's pending adults-to-be stay in the verification queue.
+ * review list and `pendingChild` use the same test. The verification queue keeps these members in view (with the
+ * reason) but refuses to approve them: `verification_decide` raises `peopleDb.errors.minorNeedsReview`.
  */
 function isPendingMinorRequest(request: SignupRequest, member: MemberRecord): boolean {
   return !!request.parentEmail || isMinor(member.private.birthDate, clock.now());
@@ -99,11 +100,12 @@ export function createMockMinorRepository(): MinorRepository {
         assertMayVerify(subject);
         return db
           .list('signupRequests')
-          .filter((r) => !!r.parentEmail)
           .map((request) => ({ request, member: db.get('members', request.userId) }))
           .filter(
             (row): row is { request: SignupRequest; member: MemberRecord } =>
               !!row.member &&
+              row.member.memberType !== 'parent' &&
+              isPendingMinorRequest(row.request, row.member) &&
               db.get('users', row.request.userId)?.status === 'pending' &&
               canVerifyAccount(subject, row.member),
           )

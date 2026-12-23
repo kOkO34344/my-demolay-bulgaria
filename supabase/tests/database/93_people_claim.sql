@@ -35,7 +35,7 @@ create function pg_temp.pl(tok text, k text, over jsonb default '{}') returns js
     'chapterId', 'c0a00000-0000-4000-8000-000000000002', 'demId', 'FORM-ID', 'email', 'own-' || k || '@example.org',
     'phone', '+359' || lpad((abs(hashtext(k)) % 1000000000)::text, 9, '0'), 'password', 'Str0ng!Passw0rd', 'invitationToken', tok,
     'consents', jsonb_build_object('privacy', true, 'terms', true, 'photo', true),
-    'consentVersions', jsonb_build_object('privacy', '2026-09', 'terms', '2026-09', 'photo', '2026-09')) || over
+    'consentVersions', jsonb_build_object('privacy', '2027-01', 'terms', '2027-01', 'photo', '2027-01')) || over
 $$;
 create function pg_temp.start_sql(pl jsonb, ip text default '10.9.0.1') returns text language sql as $$
   select format('select public.signup_start(%L::jsonb, %L, %L::bytea, %L::bytea)', pl, ip, '\xe1', '\xb1')
@@ -90,7 +90,7 @@ create temp table d_adult as select pg_temp.draft(pg_temp.pl(pg_temp.tok('adult'
 select is((select member_type || '/' || first_name || '/' || last_name || '/' || chapter_id::text || '/' || dem_id from public.signup_drafts where id = (select id from d_adult)),
   'active/Claim/Adult/c0a00000-0000-4000-8000-000000000001/CL-ADULT', 'type, names, chapter and DeM ID come from the record');
 select is((select birth_date::text from public.signup_drafts where id = (select id from d_adult)), '2006-05-05', 'the birth date comes from the record');
-select is((select consents from public.signup_drafts where id = (select id from d_adult)), '{"privacy":"2026-09","terms":"2026-09","photo":"2026-09"}'::jsonb, 'the single box holds three consents');
+select is((select consents from public.signup_drafts where id = (select id from d_adult)), '{"privacy":"2027-01","terms":"2027-01","photo":"2027-01"}'::jsonb, 'the single box holds three consents');
 select is(pg_temp.finish((select id from d_adult), tests.uid('c-adult'), 'own-adult@example.org'), '{"status":"active"}'::jsonb, 'an adult with a pre-approved invitation is activated');
 select is((select status || '/' || member_type || '/' || coalesce(dem_id, '-') || '/' || first_name_bg from public.members where user_id = tests.uid('c-adult')), 'active/active/CL-ADULT/Клейм', 'the member carries the record''s DeM ID and Bulgarian name');
 select is((select claimed_user_id from public.person_records where id = tests.uid('adult')), tests.uid('c-adult'), 'the person record points at the account');
@@ -112,8 +112,8 @@ select pg_temp.finish((select id from d_nobirth), tests.uid('c-nobirth'), 'own-n
 select is((select birth_date::text || '/' || birth_date_self_declared::text from public.person_records where id = tests.uid('nobirth')), '2001-02-02/true', 'the supplied birth date is stored as self declared');
 
 -- the single box ------------------------------------------------------------------------------------------------------------
-select is(pg_temp.err(pg_temp.start_sql(pg_temp.pl(pg_temp.tok('minor'), 'box', '{"consents":{"privacy":true,"terms":true,"photo":false},"parentEmail":"parent-box@example.org"}'), '10.9.3.1')), 'PT422|signup.errors.consentRequired', 'a claim with the photo box unticked is refused');
-select is(pg_temp.err(pg_temp.start_sql(pg_temp.pl(null, 'self', '{"invitationToken":null,"consents":{"privacy":true,"terms":true,"photo":false},"chapterId":"c0a00000-0000-4000-8000-000000000001","birthDate":"2000-01-01"}'), '10.9.3.2')), 'PT422|signup.errors.consentRequired', 'self-signup needs the single box too');
+select is(pg_temp.err(pg_temp.start_sql(pg_temp.pl(pg_temp.tok('minor'), 'box', '{"consents":{"privacy":true,"terms":false,"photo":true},"parentEmail":"parent-box@example.org"}'), '10.9.3.1')), 'PT422|signup.errors.consentRequired', 'a claim with the terms box unticked is refused');
+select is(pg_temp.err(pg_temp.start_sql(pg_temp.pl(null, 'self', '{"invitationToken":null,"consents":{"privacy":true,"terms":false,"photo":true},"chapterId":"c0a00000-0000-4000-8000-000000000001","birthDate":"2000-01-01"}'), '10.9.3.2')), 'PT422|signup.errors.consentRequired', 'self-signup needs the terms box too');
 select is((select count(*)::int from public.signup_drafts where email in ('own-box@example.org', 'own-self@example.org')), 0, 'a refusal writes no draft');
 
 -- a minor ---------------------------------------------------------------------------------------------------------------------

@@ -9,7 +9,7 @@ create function pg_temp.ids(p text, q text) returns text[] language sql as $$
 $$;
 
 -- anon
-select is(jsonb_array_length(tests.rows_as('anon', 'select kind from public.consent_documents')), 4, 'anon reads the consent documents (three current versions and one stale one)');
+select is(jsonb_array_length(tests.rows_as('anon', 'select kind from public.consent_documents')), 7, 'anon reads the consent documents (three current versions and four earlier ones)');
 select ok(tests.throws_code('anon', 'select id from public.invitations', '42501'), 'anon cannot read invitations');
 select ok(tests.throws_code('anon', 'select id from public.signup_drafts', '42501'), 'anon cannot read signup drafts');
 select ok(tests.throws_code('anon', 'select user_id from public.signup_requests', '42501'), 'anon cannot read signup requests');

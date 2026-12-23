@@ -1,6 +1,6 @@
 -- Services (M4b.1): outbox claim, completion with backoff, and digests.
 begin;
-select plan(40);
+select plan(48);
 select tests.set_now('2026-06-01T00:00:00Z');
 
 delete from public.email_outbox;
@@ -146,6 +146,41 @@ select pg_temp.q('u-member', 'd.crash', 'events', 'digest');
 update public.email_outbox set attempts = 5, last_error = 'provider_500' where key = 'd.crash';
 select is(tests.rows_as('service', 'select * from public.outbox_claim_digests(''daily'')'), '[]'::jsonb, 'a digest row out of attempts is not handed out');
 select is((select (pg_temp.row_of('d.crash')).state || ' ' || (pg_temp.row_of('d.crash')).last_error), 'failed provider_500', 'it fails and keeps its last error');
+
+-- a retry run takes only the rows an earlier run touched: released, failed or lost
+delete from public.email_outbox;
+select tests.set_now('2026-06-01T00:00:00Z');
+select tests.set_prefs('u-officer', '{"digest":"daily"}');
+-- as notify_users writes them: next_attempt_at equals created_at
+create function pg_temp.fresh(p text, k text) returns void language sql as $$
+  insert into public.email_outbox (user_id, category, key, params, mode, created_at, next_attempt_at)
+  values (tests.uid(p), 'events', k, '{"n":1}', 'digest', internal.now() - interval '1 hour', internal.now() - interval '1 hour')
+$$;
+create function pg_temp.digests(retry boolean) returns jsonb language sql as $$
+  select tests.rows_as('service', format('select * from public.outbox_claim_digests(''daily'', 25, ''w'', 300, %L)', retry))
+$$;
+create function pg_temp.ids_of(j jsonb, p text) returns jsonb language sql as $$
+  select e -> 'ids' from jsonb_array_elements(j) e where e ->> 'user_id' = tests.uid(p)::text
+$$;
+select pg_temp.fresh('u-member', 'r.released');
+select pg_temp.fresh('u-parent', 'r.failed');
+select pg_temp.fresh('u-officer', 'r.lost');
+select is(pg_temp.digests(true), '[]'::jsonb, 'a fresh row is not claimed by a retry run');
+create temp table r1 on commit drop as select pg_temp.digests(false) as j;
+select is((select jsonb_array_length(j) from r1), 3, 'the run of the period claims them');
+select pg_temp.done('r.released', 'release', 'daily_cap', null, '2026-06-01T00:10:00Z');
+select pg_temp.done('r.failed', 'transient', 'http_500');
+-- r.lost: no outcome, the lease of five minutes runs out
+select tests.set_now('2026-06-01T01:00:00Z');
+select pg_temp.fresh('u-member', 'r.new');
+create temp table r2 on commit drop as select pg_temp.digests(true) as j;
+select is((select jsonb_array_length(j) from r2), 3, 'released, failed and lost rows are claimed again');
+select is((select pg_temp.ids_of(j, 'u-member') from r2), (select pg_temp.ids_of(j, 'u-member') from r1),
+  'the released digest has the same rows, without the new one, so the same idempotency key');
+select is((select pg_temp.ids_of(j, 'u-parent') from r2), (select pg_temp.ids_of(j, 'u-parent') from r1), 'so has the failed one');
+select is((select pg_temp.ids_of(j, 'u-officer') from r2), (select pg_temp.ids_of(j, 'u-officer') from r1), 'and the lost one');
+select is((pg_temp.row_of('r.new')).attempts, 0, 'the new row was left alone');
+select is(jsonb_array_length(pg_temp.ids_of(pg_temp.digests(false), 'u-member')), 1, 'and waits for the run of its period');
 
 select * from finish();
 rollback;

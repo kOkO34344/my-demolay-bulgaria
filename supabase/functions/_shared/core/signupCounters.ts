@@ -30,6 +30,12 @@ export interface CounterRequest {
   key?: string;
 }
 
+/**
+ * The one spelling of a phone number in a counter subject: its digits. `signup` holds `+<digits>` and
+ * GoTrue sends the digits only, and both have to reach the same limit.
+ */
+export const counterPhone = (phone: string): string => phone.replace(/\D/g, '');
+
 export async function takeCounter(
   client: RpcClient,
   pepper: string,

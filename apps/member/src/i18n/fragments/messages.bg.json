@@ -135,7 +135,7 @@
       },
       "positionUpdated": {
         "title": "Импортираната ви длъжност е обновена",
-        "body": "Според регистъра на членовете вашата длъжност е {{position}} (демо данни)."
+        "body": "Според регистъра на членовете вашата длъжност е {{position}}."
       },
       "syncSucceeded": {
         "title": "Импортът от регистъра приключи",
@@ -256,6 +256,7 @@
       "translationReviewedEn": "Прегледа английската версия на „{{title}}“",
       "translationReviewedBg": "Прегледа българската версия на „{{title}}“",
       "roleRemoved": "Прекрати ролята „{{role}}“ на {{name}} ({{scope}}): {{reason}}",
+      "reasonMappingChanged": "длъжността или съответствието ѝ се промени",
       "signupSubmitted": "{{name}} се регистрира и потвърди имейла и телефона си",
       "accountApproved": "Одобри профила на {{name}}",
       "accountRejected": "Отхвърли регистрацията на {{name}}: {{reason}}",

@@ -4,7 +4,7 @@
  * seconds, and the user can ask again (decision 8). No address or code is ever logged.
  */
 import { sendEmailHookSchema } from '../../contracts/functions.ts';
-import { authEmailMessages } from '../_shared/core/authEmail.ts';
+import { authEmailMessages, isUnusedCode } from '../_shared/core/authEmail.ts';
 import {
   HOOK_KEYS,
   HookRefusal,
@@ -46,6 +46,10 @@ export function sendEmailHandler(env: Env, deps: HookDeps) {
           schema: sendEmailHookSchema,
           now: deps.now,
         });
+        if (isUnusedCode(payload.email_data.email_action_type)) {
+          log.warn('unused_code_ignored');
+          return;
+        }
         const messages = authEmailMessages(payload);
         if (!messages) throw new HookRefusal(500, HOOK_KEYS.deliveryFailed);
         if (messages.length === 0) {

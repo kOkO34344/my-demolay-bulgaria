@@ -1,6 +1,7 @@
 import { memberDetailSchema, memberListSchema, directorySchema } from '@db/contracts/foundation';
 
 import {
+  ApiUnavailableError,
   ForbiddenError,
   NotFoundError,
   ValidationError,
@@ -23,6 +24,7 @@ import { clock } from '@/lib/clock';
 
 import { isUuid } from '../dto';
 import { toSupabaseError } from '../errors';
+import { resizeAvatar } from '../functions';
 import { readNames } from '../people';
 import { normalizePhone } from '../phone';
 import { callRpc, type SupabaseDeps } from '../rpc';
@@ -113,11 +115,25 @@ export function createSupabaseMemberRepository(deps: SupabaseDeps): MemberReposi
       if (!extension) throw new ValidationError({ file: 'validation.invalid' });
       const path = `${await currentUserId()}/avatar/${newRequestId()}.${extension}`;
       await uploadObject(deps.client, 'avatars', path, blob);
-      return { path, uploaded: true };
+      return { path: await resized(path), uploaded: true };
     }
     // A signed URL is what is on screen: it means "unchanged", it is never stored.
     if (/^(https?:|blob:)/i.test(value)) return { path: null, uploaded: false };
     return { path: value, uploaded: false };
+  }
+
+  /**
+   * The copy `avatar-resize` makes of an upload. Without the function (switched off or not
+   * deployed) the upload itself is kept. Any other refusal removes the upload and is shown.
+   */
+  async function resized(path: string): Promise<string> {
+    try {
+      return (await resizeAvatar(deps, path)).path;
+    } catch (error) {
+      if (error instanceof ApiUnavailableError) return path;
+      await removeObjects(deps.client, 'avatars', [path]).catch(() => {});
+      throw error;
+    }
   }
 
   async function memberDetail(userId: string): Promise<MemberDetail> {

@@ -23,8 +23,21 @@ export const DEMO_NEEDLES = [
   'buildSeedState',
 ];
 
-/** Plain words that only a service-role key (or code that handles one) contains. */
-export const SECRET_NEEDLES = ['service_role', 'SERVICE_ROLE'];
+/**
+ * Plain words that only a service-role key (or code that handles one) contains, and the names of the
+ * secrets of the edge functions (M4b), which the browser never needs.
+ */
+export const SECRET_NEEDLES = [
+  'service_role',
+  'SERVICE_ROLE',
+  'RESEND_API_KEY',
+  'TWILIO_AUTH_TOKEN',
+  'CRON_SECRET',
+  'SCHEDULER_KEY',
+  'SINK_VIEW_TOKEN',
+  'HOOK_SECRET',
+  'CODE_HMAC_PEPPER',
+];
 
 /** Regular expressions for secrets: a `sb_secret_` key value, not the bare prefix. */
 export const SECRET_PATTERNS = [{ name: 'sb_secret_<key>', regex: /sb_secret_[A-Za-z0-9_-]{8,}/ }];

@@ -8,9 +8,11 @@ export default defineConfig([
     'node_modules',
     'generated',
     'tests/golden',
-    // Deno code: checked by `npm run functions:ci`. Only the plain TypeScript core is checked here too.
+    // Deno code: checked by `npm run functions:ci`. Only the plain TypeScript core and the Node
+    // integration tests are checked here.
     'functions/*',
     '!functions/_shared',
+    '!functions/tests',
     'functions/_shared/*',
     '!functions/_shared/core',
   ]),

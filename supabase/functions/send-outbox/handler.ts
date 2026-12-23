@@ -34,11 +34,12 @@ function databaseDeps(
   }
   return {
     claim: (limit) => call<OutboxClaimRow[]>('outbox_claim', { p_limit: limit, p_worker: worker }),
-    claimDigests: (period, limitUsers) =>
+    claimDigests: (period, limitUsers, retryOnly) =>
       call<OutboxDigestRow[]>('outbox_claim_digests', {
         p_period: period,
         p_limit_users: limitUsers,
         p_worker: worker,
+        p_retry_only: retryOnly,
       }),
     async complete(ids, outcome, options = {}) {
       await call('outbox_complete', {
@@ -64,6 +65,7 @@ export function sendOutboxHandler(
   connect: (config: Config) => Services,
   write?: (line: string) => void,
   clock: () => number = Date.now,
+  pause: (ms: number) => Promise<void> = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
 ) {
   return handle(
     {
@@ -106,6 +108,7 @@ export function sendOutboxHandler(
           ...databaseDeps(services.database, requestId),
           emailProvider: services.emailProvider,
           clock,
+          pause,
           log,
         },
         { ...config, CODE_HMAC_PEPPER: pepper },

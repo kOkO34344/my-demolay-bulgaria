@@ -110,7 +110,7 @@ export async function memberLanguage(rpc: Rpc, userId: string, log: Logger): Pro
 export interface Budget {
   /** The counter's name. It is also the `kind` of the keyed subject. */
   kind: string;
-  /** An address or number in the one spelling all functions use, or `all`. */
+  /** An address, a number as `counterPhone` writes it, or `all`. */
   subject: string;
   max: number;
   unit: 'hour' | 'day';

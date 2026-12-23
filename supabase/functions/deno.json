@@ -10,9 +10,15 @@
     "check": "deno check . && deno lint ."
   },
   "imports": {
+    "@jsquash/jpeg": "npm:@jsquash/jpeg@1.6.0",
+    "@jsquash/png": "npm:@jsquash/png@3.1.1",
+    "@jsquash/webp": "npm:@jsquash/webp@1.5.0",
+    "@pdf-lib/fontkit": "npm:@pdf-lib/fontkit@1.1.1",
     "@std/assert": "jsr:@std/assert@1.0.14",
     "@std/encoding": "jsr:@std/encoding@1.0.10",
     "@supabase/supabase-js": "npm:@supabase/supabase-js@2.121.0",
+    "pdf-lib": "npm:pdf-lib@1.17.1",
+    "pdfjs-dist": "npm:pdfjs-dist@6.5.438",
     "postgres": "npm:postgres@3.4.11",
     "zod": "npm:zod@4.6.7"
   }

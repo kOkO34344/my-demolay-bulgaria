@@ -78,16 +78,21 @@ describe('security headers (vercel.json)', () => {
   });
 
   it('loads signed images from Supabase and connects to it, and nothing else remote', () => {
+    // One project host (production on main; the staging branch carries its own, docs/STAGING.md).
+    const host = /^https:\/\/([a-z0-9]{20})\.supabase\.co$/.exec(
+      directive(csp, 'img-src')[3] ?? '',
+    )?.[1];
+    expect(host).toBeDefined();
     expect(directive(csp, 'img-src')).toEqual([
       "'self'",
       'data:',
       'blob:',
-      'https://acysokrrrlhdkurbooqu.supabase.co',
+      `https://${host}.supabase.co`,
     ]);
     expect(directive(csp, 'connect-src')).toEqual([
       "'self'",
-      'https://acysokrrrlhdkurbooqu.supabase.co',
-      'wss://acysokrrrlhdkurbooqu.supabase.co',
+      `https://${host}.supabase.co`,
+      `wss://${host}.supabase.co`,
       'https://*.ingest.de.sentry.io',
     ]);
   });

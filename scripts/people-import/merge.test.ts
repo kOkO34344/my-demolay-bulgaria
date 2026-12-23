@@ -369,30 +369,55 @@ describe('merge: overrides', () => {
     expect(JSON.stringify(p.ledger?.fields)).not.toContain('"active"');
   });
 
-  it('lets set.<ledger-row>.chapter_code fix a create row whose town does not resolve', () => {
+  it('imports a create row whose town does not resolve with no chapter and a flag', () => {
     const ledger = fixtureText('ledger.csv').replace(
       'Пловдив,Мария Георгиева Тестова',
       'Несъществуващ,Мария Георгиева Тестова',
     );
     const create = { exclude: ['990011'], create: ['ledger-row-12'] };
-    let message = '';
-    let details: string[] = [];
-    try {
-      runMerge({ ledger, overrides: create });
-    } catch (error) {
-      message = (error as ImportAbort).message;
-      details = (error as ImportAbort).details;
-    }
-    expect(message).toBe('The overrides cannot be applied');
-    expect(details).toEqual([
-      'ledger-row-12: the chapter town does not resolve (overrides set.ledger-row-12.chapter_code)',
-    ]);
-    expect(details.join()).not.toMatch(/Несъществуващ|Мария/);
-    const { merged } = runMerge({
+    const { merged } = runMerge({ ledger, overrides: create });
+    const flagged = person(merged, 'ledger-row-12');
+    expect(flagged.core.chapter_code).toBeNull();
+    expect(flagged.core.needs_chapter).toBe(true);
+    expect(person(merged, '990001').core.needs_chapter).toBeUndefined();
+    // set.<ledger-row>.chapter_code still fixes it, and then there is nothing to ask.
+    const fixed = runMerge({
       ledger,
       overrides: { ...create, set: { 'ledger-row-12': { chapter_code: '066037' } } },
     });
-    expect(person(merged, 'ledger-row-12').core.chapter_code).toBe('066037');
+    expect(person(fixed.merged, 'ledger-row-12').core.chapter_code).toBe('066037');
+    expect(person(fixed.merged, 'ledger-row-12').core.needs_chapter).toBeUndefined();
+  });
+
+  it('flags a person whose birth date differs between eScribe and the ledger', () => {
+    const ledger = fixtureText('ledger.csv').replace('15.03.2002', '16.03.2002');
+    const { merged } = runMerge({ ledger });
+    expect(person(merged, '990001').core.needs_birth_date_confirm).toBe(true);
+    expect(person(merged, '990001').core.birth_date).toBe('2002-03-15');
+    expect(person(merged, '990002').core.needs_birth_date_confirm).toBeUndefined();
+    // the owner settling the date with set.birth_date answers the question
+    const settled = runMerge({
+      ledger,
+      overrides: { set: { '990001': { birth_date: '2002-03-16' } } },
+    });
+    expect(person(settled.merged, '990001').core.needs_birth_date_confirm).toBeUndefined();
+  });
+
+  it('aborts when a member who is not an advisor would be at large, with keys only', () => {
+    let details: string[] = [];
+    try {
+      runMerge({ overrides: { set: { '990001': { chapter_code: '066999' } } } });
+    } catch (error) {
+      details = (error as ImportAbort).details;
+    }
+    expect(details).toEqual([
+      '990001: only advisors can be at large (overrides set.990001.chapter_code or member_type)',
+    ]);
+    // an advisor at large is allowed
+    const ok = runMerge({
+      overrides: { set: { '990002': { chapter_code: '066999' } } },
+    });
+    expect(person(ok.merged, '990002').core.member_type).toBe('advisor');
   });
 
   it('splitMulti splits on newline or semicolon', () => {

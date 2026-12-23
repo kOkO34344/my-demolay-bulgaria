@@ -65,6 +65,8 @@ export function buildSummary(ctx: ReportContext): Record<string, unknown> {
       activesWithoutBirthDate: noBirth.filter((p) => p.core.member_type === 'active').length,
       noEmail: people.filter((p) => !p.core.email).length,
       minors: minors.length,
+      needsChapter: people.filter((p) => p.core.needs_chapter === true).length,
+      needsBirthDateConfirm: people.filter((p) => p.core.needs_birth_date_confirm === true).length,
     },
     chapterSource: merged.chapterSources,
     ledger: ledger

@@ -91,9 +91,14 @@ The commands below are the whole interface; there is no `--help`.
   who is not in eScribe becomes a person with no DeM ID only through `create` (`import_key`
   `ledger-row-<n>`). A name for such a person comes from the ledger name column (`Активен член`, set as
   `ledgerNameColumn` in `columns.json`), or from `set` in the overrides. If the town in `Обител`
-  does not resolve to a chapter, the run aborts naming the row and the key to set:
-  `set.ledger-row-<n>.chapter_code`. A DeM ID is never
-  guessed or generated.
+  does not resolve to a chapter, the person is imported with no chapter and the flag `needs_chapter`
+  (they pick a chapter at the first sign-in; `set.ledger-row-<n>.chapter_code` settles it earlier).
+  A DeM ID is never guessed or generated.
+- **Questions asked at the first sign-in.** A birth date that differs between eScribe and the ledger keeps
+  the eScribe date and sets `needs_birth_date_confirm` (`set.<id>.birth_date` settles it). The report
+  summary counts both flags. A chapter of kind `at_large` holds advisors only: a person who is not an
+  advisor and would be at large aborts the run, naming the key (`set.<id>.chapter_code` or `member_type`).
+- The script sends `core` and `restricted` to `service_person_import` with camelCase keys (`rpcPayload.ts`).
 
 ## Amounts and phones
 

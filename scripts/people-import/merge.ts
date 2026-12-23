@@ -619,7 +619,11 @@ export function merge(input: MergeInput): MergeResult {
       } else if (field === 'birth_date' || field === 'majority_on') {
         const iso = typeof value === 'string' ? normalizeRegistryDate(value) : null;
         if (!iso) createProblems.push(`${where} is not a date`);
-        else person.core[field] = iso;
+        else {
+          person.core[field] = iso;
+          // The owner settled the date: nothing is left to confirm.
+          if (field === 'birth_date') delete person.core.needs_birth_date_confirm;
+        }
       } else if (SET_RESTRICTED.has(field)) {
         person.restricted[field] = value;
       } else if (SET_CORE.has(field)) {
@@ -629,8 +633,13 @@ export function merge(input: MergeInput): MergeResult {
   }
   for (const p of people) {
     if (p.origin === 'ledger' && !p.core.chapter_code) {
+      // No chapter: imported with a flag; the person picks one at the first sign-in.
+      p.core.needs_chapter = true;
+    }
+    const kind = chapterCodes.codes[String(p.core.chapter_code ?? '')]?.kind;
+    if (kind === 'at_large' && p.core.member_type !== 'advisor') {
       createProblems.push(
-        `${p.importKey}: the chapter town does not resolve (overrides set.${p.importKey}.chapter_code)`,
+        `${p.importKey}: only advisors can be at large (overrides set.${p.importKey}.chapter_code or member_type)`,
       );
     }
     if (p.origin === 'ledger' && (!p.core.first_name_en || !p.core.last_name_en)) {
@@ -694,6 +703,8 @@ function applyLedger(
       core[field] = field === 'email' ? ledgerValue.toLowerCase() : ledgerValue;
     } else if (!same(kind, current, ledgerValue)) {
       discrepancies.push({ demId, field, csvValue: current, ledgerValue });
+      // The person confirms or corrects the date at the first sign-in.
+      if (field === 'birth_date') core.needs_birth_date_confirm = true;
     }
   };
   fill('birth_date', 'birthDate', fields.birthDate);

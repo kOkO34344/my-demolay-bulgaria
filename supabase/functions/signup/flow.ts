@@ -34,6 +34,7 @@ import {
   type RpcClient,
 } from '../_shared/core/signupCounters.ts';
 import { renderSystem } from '../_shared/core/templates.ts';
+import { verifyHuman, type Fetch } from '../_shared/core/turnstile.ts';
 import { clientIp } from '../_shared/deno/clients.ts';
 import { allowedOrigins, loadConfig, type Env } from '../_shared/deno/env.ts';
 import { handle } from '../_shared/deno/serve.ts';
@@ -81,6 +82,8 @@ export interface SignupDeps {
   providers: (config: Config) => Providers;
   now?: () => number;
   write?: (line: string) => void;
+  /** Reaches Cloudflare's siteverify (tests stub it). */
+  fetch?: Fetch;
 }
 
 interface Draft {
@@ -169,7 +172,16 @@ async function sendCodes(
       key: 'edgeErrors.errors.smsBudget',
     });
   }
-  await take({ kind: 'email_day_total', subject: 'all', max: config.EMAIL_DAILY_MAX, unit: 'day' });
+  // Anonymous sign-up has its own slice of the day, and the shared total only up to EMAIL_DAILY_MAX minus the system
+  // reserve: recovery and invitations, which count against the whole EMAIL_DAILY_MAX, always keep the reserve.
+  const open = config.EMAIL_DAILY_MAX - config.EMAIL_SYSTEM_RESERVE;
+  await take({
+    kind: 'email_day_signup',
+    subject: 'all',
+    max: Math.min(config.EMAIL_SIGNUP_DAILY_MAX, open),
+    unit: 'day',
+  });
+  await take({ kind: 'email_day_total', subject: 'all', max: open, unit: 'day' });
 
   const minutes = config.SMS_CODE_MINUTES;
   const template = renderSystem('signup.code', language, { minutes });
@@ -215,6 +227,20 @@ export async function start(
   input: SignupFunctionInput,
   language: Language,
 ): Promise<SignupStartResponse> {
+  // One signup start per client address and day, whoever the person is (the counter holds only a keyed hash).
+  if (run.ip) {
+    await takeCounter(
+      run.service,
+      run.pepper,
+      {
+        kind: 'signup_ip_day',
+        subject: run.ip,
+        max: run.config.SIGNUP_IP_DAILY_MAX,
+        unit: 'day',
+      },
+      run.now,
+    );
+  }
   const token = input.invitationToken?.trim() ? input.invitationToken : null;
   // With an invitation SQL stores the invitation's address, whatever the form says. An invalid token
   // answers null; SQL then refuses the call itself.
@@ -393,8 +419,10 @@ export function signupHandler(env: Env, deps: SignupDeps) {
       }
       switch (body.action) {
         case 'start':
+          await verifyHuman(run.config, body.turnstileToken, run.ip, log, deps.fetch);
           return await start(run, body.input, requestLanguage(body.input, req));
         case 'resend':
+          await verifyHuman(run.config, body.turnstileToken, run.ip, log, deps.fetch);
           return await resend(run, body.signupId);
         case 'verify':
           return await verify(run, body);

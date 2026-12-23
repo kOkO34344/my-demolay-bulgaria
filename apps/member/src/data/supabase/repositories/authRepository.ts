@@ -10,10 +10,12 @@ import {
 } from '@/data/errors';
 import type { AuthRepository } from '@/data/repositories';
 import { isRestrictedSession } from '@/auth/policy';
-import type { Session } from '@/domain';
+import type { MfaEnrolment, MfaState, Session } from '@/domain';
+
+import { mfaStatusSchema } from '@db/contracts/accounts';
 
 import { toSupabaseError } from '../errors';
-import type { SupabaseDeps } from '../rpc';
+import { callRpc, type SupabaseDeps } from '../rpc';
 import { toIsoDateTime } from '../dto';
 import { assembleSession, emitSessionEvent, subscribeSessionEvents } from '../session';
 
@@ -216,6 +218,58 @@ export function createSupabaseAuthRepository(deps: SupabaseDeps): AuthRepository
         await endLocalSession(deps);
       }
       throw mapped;
+    },
+
+    async getMfaState(): Promise<MfaState> {
+      const status = await callRpc(deps, 'mfa_status', {}, { contract: mfaStatusSchema });
+      // The session's own level is read from GoTrue: it knows the level the stored token was issued at.
+      const { data, error } = await client.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (error) throw toSupabaseError(error);
+      return {
+        required: status.required,
+        enforced: status.enforced,
+        enrolled: status.enrolled,
+        level: data.currentLevel === 'aal2' ? 'aal2' : 'aal1',
+      };
+    },
+
+    async startMfaEnrolment(): Promise<MfaEnrolment> {
+      // An attempt that was never finished would block a new one with the same name: drop it first.
+      const factors = await client.auth.mfa.listFactors();
+      if (factors.error) throw toSupabaseError(factors.error);
+      for (const factor of factors.data.all) {
+        if (factor.factor_type === 'totp' && factor.status === 'unverified') {
+          await client.auth.mfa.unenroll({ factorId: factor.id });
+        }
+      }
+      const { data, error } = await client.auth.mfa.enroll({
+        factorType: 'totp',
+        issuer: 'My DeMolay Bulgaria',
+      });
+      if (error) throw toSupabaseError(error);
+      return {
+        factorId: data.id,
+        qrCode: data.totp.qr_code,
+        secret: data.totp.secret,
+        uri: data.totp.uri,
+      };
+    },
+
+    async verifyMfaEnrolment(factorId, code) {
+      const { error } = await client.auth.mfa.challengeAndVerify({ factorId, code: code.trim() });
+      if (error) throw toSupabaseError(error);
+    },
+
+    async challengeMfa(code) {
+      const factors = await client.auth.mfa.listFactors();
+      if (factors.error) throw toSupabaseError(factors.error);
+      const factor = factors.data.totp[0];
+      if (!factor) throw new UnauthorizedError('session_expired');
+      const { error } = await client.auth.mfa.challengeAndVerify({
+        factorId: factor.id,
+        code: code.trim(),
+      });
+      if (error) throw toSupabaseError(error);
     },
 
     onSessionEvent(listener) {

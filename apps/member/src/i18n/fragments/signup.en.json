@@ -60,6 +60,10 @@
       "photoHint": "Optional: you can join without it. Photos of members never appear on public pages.",
       "version": "Version {{version}}."
     },
+    "humanCheck": {
+      "label": "Security check",
+      "hint": "Complete the security check to continue. It keeps automatic sign-ups out."
+    },
     "verify": {
       "simulatedTitle": "Simulated codes",
       "simulatedBody": "In production the first code would arrive by email and the second by SMS. This prototype shows them here.",

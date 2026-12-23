@@ -13,6 +13,8 @@ export interface RawEnv {
   VITE_CONTRACT_CHECK?: string;
   VITE_FUNCTIONS_ENABLED?: string;
   VITE_PHONE_VERIFICATION?: string;
+  /** The Cloudflare Turnstile SITE key (public by design; the secret lives only in the signup function). */
+  VITE_TURNSTILE_SITE_KEY?: string;
   MODE?: string;
   /** True in the dev server and in tests; false in production builds. */
   DEV?: boolean;
@@ -50,6 +52,8 @@ export interface AppEnv {
    * (docs/PRODUCTION-RUNBOOK.md).
    */
   phoneVerification: boolean;
+  /** Turnstile site key of the human check on sign-up; null = no widget (local, staging without keys). */
+  turnstileSiteKey: string | null;
   mockLatency: LatencyRange;
   isTest: boolean;
 }
@@ -99,6 +103,7 @@ export function parseEnv(raw: RawEnv): AppEnv {
     contractCheck: parseFlag(raw.VITE_CONTRACT_CHECK, raw.DEV === true || raw.MODE === 'test'),
     functionsEnabled: parseFlag(raw.VITE_FUNCTIONS_ENABLED, false),
     phoneVerification: parseFlag(raw.VITE_PHONE_VERIFICATION, false),
+    turnstileSiteKey: raw.VITE_TURNSTILE_SITE_KEY?.trim() || null,
     mockLatency: parseLatency(raw),
     isTest: raw.MODE === 'test',
   };

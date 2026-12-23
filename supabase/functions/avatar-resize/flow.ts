@@ -6,12 +6,13 @@
 import { avatarResizeRequestSchema, type AvatarResizeResponse } from '../../contracts/functions.ts';
 import type { Config } from '../_shared/core/config.ts';
 import { EdgeError } from '../_shared/core/errors.ts';
-import { isOwnAvatarPath } from '../_shared/core/paths.ts';
+import { isEventImagePath, isOwnAvatarPath, isPostPhotoPath } from '../_shared/core/paths.ts';
 import { takeCounter, type RpcClient } from '../_shared/core/signupCounters.ts';
 import { requireUser, type ClaimsVerifier } from '../_shared/deno/clients.ts';
 import { allowedOrigins, loadConfig, type Env } from '../_shared/deno/env.ts';
 import { handle } from '../_shared/deno/serve.ts';
 import type { Codecs } from './codecs.ts';
+import { fitThumbnail, uprightAny } from './photo.ts';
 import {
   imageSize,
   jpegOrientation,
@@ -27,6 +28,10 @@ export const MAX_BYTES = 2 * 1024 * 1024;
 export const MAX_PIXELS = 16_000_000;
 export const LONGEST_SIDE = 512;
 const UPLOADS_PER_HOUR = 10;
+/** Event and post photos keep their whole picture; the bucket limits are 2 MiB (events) and 3 MiB (posts). */
+export const PHOTO_LONGEST_SIDE = 1600;
+const PHOTO_BUCKET_LIMITS = { 'event-images': 2 * 1024 * 1024, 'post-photos': 3 * 1024 * 1024 };
+const PHOTOS_PER_HOUR = 60;
 
 type Answer<T> = PromiseLike<{ data: T | null; error: unknown }>;
 
@@ -51,7 +56,7 @@ export interface AvatarDeps {
   write?: (line: string) => void;
 }
 
-async function resize(bytes: Uint8Array, codecs: Codecs) {
+async function resize(bytes: Uint8Array, codecs: Codecs, mode: 'square' | 'fit' = 'square') {
   const unreadable = () => new EdgeError('edgeErrors.errors.imageUnreadable', 422);
   const format = sniff(bytes);
   if (!format) throw new EdgeError('edgeErrors.errors.imageUnsupported', 415);
@@ -62,14 +67,54 @@ async function resize(bytes: Uint8Array, codecs: Codecs) {
     throw new EdgeError('edgeErrors.errors.imageTooLarge', 413);
   }
   const orientation = format === 'jpeg' ? jpegOrientation(bytes) : 1;
-  let square: Raster;
+  let raster: Raster;
   try {
-    square = squareThumbnail(await codecs.decode(format, bytes), LONGEST_SIDE);
+    const decoded = await codecs.decode(format, bytes);
+    raster =
+      mode === 'square'
+        ? squareThumbnail(decoded, LONGEST_SIDE)
+        : fitThumbnail(decoded, PHOTO_LONGEST_SIDE);
   } catch {
     throw unreadable();
   }
-  const picture = upright(square, orientation);
+  const picture =
+    mode === 'square' ? upright(raster, orientation) : uprightAny(raster, orientation);
   return { bytes: await codecs.encode(picture), width: picture.width, height: picture.height };
+}
+
+type Log = { error(message: string): void; warn(message: string): void };
+
+/**
+ * An event or post photo: a copy without EXIF or GPS data, the whole picture at most 1600 pixels on the
+ * longest side. Read, written next to the original and removed with the caller's own rights, so Storage's
+ * policies (event.update, post edit) decide who may do it; the service key touches nothing.
+ */
+async function cleanPhoto(
+  deps: AvatarDeps,
+  req: Request,
+  bucketName: 'event-images' | 'post-photos',
+  path: string,
+  log: Log,
+): Promise<AvatarResizeResponse> {
+  const wellFormed = bucketName === 'event-images' ? isEventImagePath(path) : isPostPhotoPath(path);
+  if (!wellFormed) throw new EdgeError('edgeErrors.errors.forbidden', 403);
+  const bucket = deps.user(req).storage.from(bucketName);
+  const original = await bucket.download(path);
+  if (original.error || !original.data) throw new EdgeError('edgeErrors.errors.fileMissing', 404);
+  if (original.data.size > PHOTO_BUCKET_LIMITS[bucketName]) {
+    throw new EdgeError('edgeErrors.errors.imageTooLarge', 413);
+  }
+  const copy = await resize(new Uint8Array(await original.data.arrayBuffer()), deps.codecs, 'fit');
+  const folder = path.slice(0, path.lastIndexOf('/') + 1);
+  const next = `${folder}${crypto.randomUUID()}.webp`;
+  const stored = await bucket.upload(next, copy.bytes, { contentType: 'image/webp' });
+  if (stored.error) {
+    log.error('copy_not_stored');
+    throw new EdgeError('edgeErrors.errors.serverError', 500);
+  }
+  const removed = await bucket.remove([path]);
+  if (removed.error) log.warn('original_not_removed');
+  return { path: next, width: copy.width, height: copy.height, bytes: copy.bytes.byteLength };
 }
 
 export function avatarResizeHandler(env: Env, deps: AvatarDeps) {
@@ -94,12 +139,16 @@ export function avatarResizeHandler(env: Env, deps: AvatarDeps) {
         throw new EdgeError('edgeErrors.errors.notConfigured', 503);
       }
       if (!config.CODE_HMAC_PEPPER) throw new EdgeError('edgeErrors.errors.notConfigured', 503);
+      const photoBucket = body.bucket;
       await takeCounter(
         service,
         config.CODE_HMAC_PEPPER,
-        { kind: 'avatar', subject: userId, max: UPLOADS_PER_HOUR, unit: 'hour' },
+        photoBucket
+          ? { kind: 'photo', subject: userId, max: PHOTOS_PER_HOUR, unit: 'hour' }
+          : { kind: 'avatar', subject: userId, max: UPLOADS_PER_HOUR, unit: 'hour' },
         now,
       );
+      if (photoBucket) return await cleanPhoto(deps, req, photoBucket, body.path, log);
       if (!isOwnAvatarPath(userId, body.path)) {
         throw new EdgeError('edgeErrors.errors.forbidden', 403);
       }

@@ -287,6 +287,19 @@ export function createMockAuthRepository(): AuthRepository {
       });
     },
 
+    // The demo backend has no second step: nobody is required to use one.
+    getMfaState() {
+      return Promise.resolve({
+        required: false,
+        enforced: false,
+        enrolled: false,
+        level: 'aal1' as const,
+      });
+    },
+    startMfaEnrolment: () => Promise.reject(new ForbiddenError('demo_mode_disabled')),
+    verifyMfaEnrolment: () => Promise.reject(new ForbiddenError('demo_mode_disabled')),
+    challengeMfa: () => Promise.reject(new ForbiddenError('demo_mode_disabled')),
+
     async switchDemoRole(persona) {
       await simulateLatency();
       if (!isDemoModeEnabled()) throw new ForbiddenError('demo_mode_disabled');

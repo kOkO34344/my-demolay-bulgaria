@@ -23,6 +23,7 @@ export const EDGE_ERROR_NAMES = [
   'payloadTooLarge',
   'notFound',
   'originNotAllowed',
+  'humanCheckFailed',
 ] as const;
 
 export const EDGE_ERROR_KEYS: readonly string[] = EDGE_ERROR_NAMES.map(

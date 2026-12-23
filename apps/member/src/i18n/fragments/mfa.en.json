@@ -1,0 +1,33 @@
+{
+  "mfa": {
+    "pageTitle": "Two-step sign-in",
+    "enrol": {
+      "title": "Protect your account with a second step",
+      "intro": "Your account has extended access, so signing in also needs a code from an authenticator app. You do this once; afterwards the app asks for a new code at each sign-in.",
+      "step1": "Install an authenticator app (for example Google Authenticator, Microsoft Authenticator or Authy) on your phone.",
+      "step2": "Scan the QR code with the app, or enter the key by hand.",
+      "step3": "Enter the 6-digit code that the app shows.",
+      "qrAlt": "QR code to add My DeMolay Bulgaria to your authenticator app",
+      "secretLabel": "Key for manual entry",
+      "preparing": "Preparing your code…",
+      "retry": "Try again",
+      "submit": "Confirm and continue",
+      "submitting": "Checking…"
+    },
+    "challenge": {
+      "title": "Enter your code",
+      "description": "Open your authenticator app and enter the 6-digit code for My DeMolay Bulgaria.",
+      "submit": "Continue",
+      "submitting": "Checking…",
+      "lostPhone": "No access to your phone? Ask a system administrator to reset your second step."
+    },
+    "code": {
+      "label": "Code from the app",
+      "hint": "6 digits"
+    },
+    "errors": {
+      "invalidCode": "The code is not right or has expired. Try again with the new code.",
+      "codeFormat": "Enter the 6 digits of the code."
+    }
+  }
+}

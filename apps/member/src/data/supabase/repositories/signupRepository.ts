@@ -73,13 +73,16 @@ export function createSupabaseSignupRepository(deps: SupabaseDeps): SignupReposi
   return {
     options: loadOptions,
 
-    async start(input) {
+    async start(input, humanToken) {
       // The versions the form was rendered with, never the ones that are current now: a document
       // changed in between must be refused by SQL (consentRequired), not signed unseen. Only when the
       // form never loaded the options is the current answer used.
       const versions = shownVersions ?? (await loadOptions()).consentVersions;
       const body = startBody(input, versions);
-      const answer = await call({ action: 'start', input: body }, signupStartResponseSchema);
+      const answer = await call(
+        { action: 'start', input: body, ...(humanToken ? { turnstileToken: humanToken } : {}) },
+        signupStartResponseSchema,
+      );
       const target = { email: body.email.trim().toLowerCase(), phone: body.phone };
       sentTo.set(answer.signupId, target);
       return {
@@ -91,9 +94,12 @@ export function createSupabaseSignupRepository(deps: SupabaseDeps): SignupReposi
       };
     },
 
-    async resend(signupId) {
+    async resend(signupId, humanToken) {
       if (!isUuid(signupId)) throw new NotFoundError('signup', signupId);
-      const answer = await call({ action: 'resend', signupId }, signupResendResponseSchema);
+      const answer = await call(
+        { action: 'resend', signupId, ...(humanToken ? { turnstileToken: humanToken } : {}) },
+        signupResendResponseSchema,
+      );
       const target = sentTo.get(signupId) ?? { email: '', phone: '' };
       const ticket: SignupTicket = {
         signupId,

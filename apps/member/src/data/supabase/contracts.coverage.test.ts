@@ -27,6 +27,8 @@ const NOT_USED: Record<string, string> = {
   signup_resend: 'service-only; the signup function calls it (M4b)',
   signup_verify: 'service-only; the signup function calls it (M4b)',
   signup_finalize: 'service-only; the signup function calls it (M4b)',
+  mfa_reset:
+    'no screen yet: a system administrator resets a lost second step with the runbook call (audited RPC)',
   check_assign_role:
     'the role dialog shows the rule through the policy (checkAssignRole, display only); assign_role re-checks on the server',
 };

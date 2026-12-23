@@ -173,3 +173,20 @@ export function resizeAvatar(deps: SupabaseDeps, path: string): Promise<AvatarRe
     avatarResizeResponseSchema,
   );
 }
+
+/**
+ * `avatar-resize` with a bucket: the same function cleans event and post photos (no EXIF or GPS, at most 1600
+ * pixels, the whole picture). It removes the original, so the returned path is the one to store.
+ */
+export function cleanPhoto(
+  deps: SupabaseDeps,
+  bucket: 'event-images' | 'post-photos',
+  path: string,
+): Promise<AvatarResizeResponse> {
+  return invokeFunction(
+    deps,
+    'avatar-resize',
+    avatarResizeRequestSchema.parse({ path, bucket }),
+    avatarResizeResponseSchema,
+  );
+}

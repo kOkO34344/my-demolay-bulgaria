@@ -58,6 +58,13 @@ const schema = z.object({
   STAGING_MAIL_ALLOWLIST: list,
   EMAIL_DAILY_MAX: count(90),
   EMAIL_SYSTEM_RESERVE: count(40),
+  /**
+   * The slice of EMAIL_DAILY_MAX anonymous sign-up may use per day. Sign-up is also held below
+   * EMAIL_DAILY_MAX - EMAIL_SYSTEM_RESERVE, so recovery and invitations always keep the reserve.
+   */
+  EMAIL_SIGNUP_DAILY_MAX: count(60),
+  /** Sign-up `start` calls per client address and day. */
+  SIGNUP_IP_DAILY_MAX: count(20),
   SMS_DAILY_MAX_SIGNUP: count(20),
   SMS_DAILY_MAX_ACCOUNT: count(20),
   SMS_IP_DAILY_MAX: count(5),
@@ -72,6 +79,10 @@ const schema = z.object({
   CRON_SECRET: text,
   SCHEDULER_KEY: text,
   SINK_VIEW_TOKEN: text,
+  /** Cloudflare Turnstile secret (the human check of sign-up); see _shared/core/turnstile.ts for the modes. */
+  TURNSTILE_SECRET_KEY: text,
+  /** The owner's explicit choice to run production without the check (only read while no secret is set). */
+  TURNSTILE_DISABLED: choice(['true', 'false'], 'false').transform((value) => value === 'true'),
   SEND_EMAIL_HOOK_SECRET: text,
   SEND_SMS_HOOK_SECRET: text,
   RESEND_API_KEY: text,

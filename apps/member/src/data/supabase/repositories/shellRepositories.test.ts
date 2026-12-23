@@ -62,7 +62,7 @@ describe('all 20 repositories', () => {
       (n, repo) => n + Object.keys(repo).length,
       0,
     );
-    expect(count).toBe(150);
+    expect(count).toBe(154);
   });
 
   const implemented = new Set([
@@ -73,6 +73,10 @@ describe('all 20 repositories', () => {
     'auth.requestPasswordReset',
     'auth.resetPassword',
     'auth.onSessionEvent',
+    'auth.getMfaState',
+    'auth.startMfaEnrolment',
+    'auth.verifyMfaEnrolment',
+    'auth.challengeMfa',
     'auth.switchDemoRole',
     'members.getMe',
     'chapters.list',

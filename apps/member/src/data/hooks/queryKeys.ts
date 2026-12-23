@@ -61,6 +61,7 @@ export const queryKeys = {
     totals: (eventId: ID) => [...root, 'events', 'totals', eventId] as const,
     attendance: (eventId: ID) => [...root, 'events', 'attendance', eventId] as const,
     attendanceGaps: () => [...root, 'events', 'attendanceGaps'] as const,
+    prompts: () => [...root, 'events', 'prompts'] as const,
     obligatoryDayEvents: (year: number) =>
       [...root, 'events', 'obligatoryDayEvents', year] as const,
   },

@@ -576,6 +576,9 @@ function event(overrides: Partial<Event> = {}): Event {
     createdBy: 'u-officer',
     createdAt: '2026-10-01T00:00:00.000Z',
     updatedAt: '2026-10-01T00:00:00.000Z',
+    needsDetails: false,
+    revision: 1,
+    addedByMember: false,
     ...overrides,
   };
 }

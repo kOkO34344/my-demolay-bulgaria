@@ -411,10 +411,13 @@ export function canViewAnnouncement(
 // Events
 // ---------------------------------------------------------------------------------------------
 
-type EventLike = Pick<
-  Event,
-  'status' | 'scope' | 'chapterId' | 'participantVisibility' | 'organizerId'
->;
+export type EventLike = Pick<Event, 'status' | 'scope' | 'chapterId' | 'participantVisibility'> & {
+  /** `null` when the database hides the person of a member-added event from the viewer. */
+  organizerId: ID | null;
+  /** Only the open-event rules read these two (M2i). */
+  createdBy?: ID | null;
+  addedByMember?: boolean;
+};
 
 export function canCreateEvent(
   subject: Subject | null | undefined,
@@ -430,6 +433,49 @@ export function canManageEvent(
   now: Date = clock.now(),
 ): boolean {
   return event.status !== 'cancelled' && can(subject, 'event.update', eventTarget(event), now);
+}
+
+/**
+ * The creator's own rights on an event a member added (M2i, `update_event` and `cancel_event`):
+ * the viewer created it and still holds `event.add` in its chapter. A creator who lost the
+ * permission (moved chapter, suspended, parent type) is refused. Managers use `canManageEvent`.
+ */
+export function isOwnOpenEvent(
+  subject: Subject | null | undefined,
+  event: EventLike,
+  now: Date = clock.now(),
+): boolean {
+  return (
+    !!subject &&
+    event.addedByMember === true &&
+    event.createdBy === subject.userId &&
+    event.chapterId !== null &&
+    can(subject, 'event.add', { chapterId: event.chapterId }, now)
+  );
+}
+
+/** Edit: a manager, or the creator of an open-added event that is not cancelled. */
+export function canEditEvent(
+  subject: Subject | null | undefined,
+  event: EventLike,
+  now: Date = clock.now(),
+): boolean {
+  return (
+    canManageEvent(subject, event, now) ||
+    (event.status !== 'cancelled' && isOwnOpenEvent(subject, event, now))
+  );
+}
+
+/** Cancel: a canceller, or the creator of a published open-added event. */
+export function canCancelOwnOrAnyEvent(
+  subject: Subject | null | undefined,
+  event: EventLike,
+  now: Date = clock.now(),
+): boolean {
+  return (
+    canCancelEvent(subject, event, now) ||
+    (event.status === 'published' && isOwnOpenEvent(subject, event, now))
+  );
 }
 
 /** Publishing a draft event is its approval (docs/ROLES-AND-PERMISSIONS.md §4 "Approve chapter event"). */

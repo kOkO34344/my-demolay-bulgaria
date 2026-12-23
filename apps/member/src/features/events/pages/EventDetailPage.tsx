@@ -301,7 +301,9 @@ export default function EventDetailPage() {
     {
       id: 'organizer',
       label: t('common.labels.organizer'),
-      value: (
+      // The person of a member-added event is hidden from everyone but its creator and the managers.
+      hidden: !event.organizer,
+      value: event.organizer ? (
         <span className="inline-flex items-center gap-2">
           <UserAvatar
             name={event.organizer.displayName}
@@ -311,7 +313,7 @@ export default function EventDetailPage() {
           />
           {text(event.organizer.displayName)}
         </span>
-      ),
+      ) : null,
     },
     {
       id: 'chapter',

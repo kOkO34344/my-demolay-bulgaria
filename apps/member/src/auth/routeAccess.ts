@@ -48,7 +48,8 @@ export const ROUTE_ACCESS: Record<RouteId, RouteAccessRule> = {
   eventAdd: { allOf: ['event.add'] },
   eventsFill: { allOf: ['event.details.fill'] },
   eventDetail: { allOf: ['event.read'] },
-  eventEdit: { allOf: ['event.update'] },
+  /** The creator of a member-added event edits it too (the page checks the event itself). */
+  eventEdit: { anyOf: ['event.update', 'event.add'] },
   eventAttendance: { anyOf: ['attendance.read', 'attendance.manage'] },
   chapter: { allOf: ['chapter.read'] },
   resources: { allOf: ['resource.read'] },

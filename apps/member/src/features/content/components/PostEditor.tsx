@@ -11,7 +11,7 @@ import {
   Undo2Icon,
   UploadIcon,
 } from 'lucide-react';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useForm, useFormState, useWatch, type FieldPath, type Resolver } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
@@ -140,6 +140,8 @@ export function PostEditor({ post }: { post: AnnouncementView | null }) {
   const [previewOpen, setPreviewOpen] = useState(false);
   // Someone else saved the post first: offer to load their version (the edits here are dropped).
   const [stale, setStale] = useState(false);
+  // Counts the reloads that still owe the title its focus (see the effect below).
+  const [titleFocusRequest, setTitleFocusRequest] = useState(0);
   const latest = usePost(post?.id, { enabled: false });
   // A new post whose text was stored but whose photos were not: saving again completes this draft.
   const unfinishedDraft = useRef<string | null>(null);
@@ -253,6 +255,14 @@ export function PostEditor({ post }: { post: AnnouncementView | null }) {
     }
   };
 
+  // form.reset() drops the registered fields; they register again while the form renders. Focusing
+  // in an animation frame can run before that render, so focus from an effect, after the commit.
+  useEffect(() => {
+    if (titleFocusRequest > 0) form.setFocus(`translations.${language}.title`);
+    // Only a new request moves the focus; a later language switch must not.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [titleFocusRequest]);
+
   const onReload = async () => {
     const result = await latest.refetch();
     if (result.isError || !result.data) {
@@ -265,8 +275,8 @@ export function PostEditor({ post }: { post: AnnouncementView | null }) {
     form.clearErrors();
     setStale(false);
     toast.success(t('content.editor.stale.reloaded'));
-    // The button that had focus is gone now (WCAG 2.4.3): go on from the title.
-    requestAnimationFrame(() => form.setFocus(`translations.${language}.title`));
+    // The button that had focus is gone now (WCAG 2.4.3): go on from the title, once the form has rendered.
+    setTitleFocusRequest((count) => count + 1);
   };
 
   const onSave = async () => {

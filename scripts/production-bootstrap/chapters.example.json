@@ -1,0 +1,77 @@
+{
+  "chapters": [
+    {
+      "slug": "sveta-sofia",
+      "code": "066033",
+      "name": { "en": "Sveta Sofia Chapter", "bg": "Обител „Света София“" },
+      "city": { "en": "Sofia", "bg": "София" },
+      "status": "active",
+      "foundedAt": "2000-01-01",
+      "description": { "en": "Fictional example text.", "bg": "Измислен примерен текст." },
+      "meeting": {
+        "schedule": { "en": "Example schedule, fictional", "bg": "Примерен график, измислен" },
+        "venue": { "en": "Example venue, fictional", "bg": "Примерно място, измислено" },
+        "address": { "en": "Example address 1, fictional", "bg": "Примерен адрес 1, измислен" }
+      }
+    },
+    {
+      "slug": "sv-anastasia",
+      "code": "066036",
+      "name": { "en": "Sveta Anastasia Chapter", "bg": "Обител „Св. Анастасия“" },
+      "city": { "en": "Burgas", "bg": "Бургас" },
+      "status": "active",
+      "foundedAt": "2000-01-01",
+      "description": { "en": "Fictional example text.", "bg": "Измислен примерен текст." },
+      "meeting": {
+        "schedule": { "en": "Example schedule, fictional", "bg": "Примерен график, измислен" },
+        "venue": { "en": "Example venue, fictional", "bg": "Примерно място, измислено" },
+        "address": { "en": "Example address 2, fictional", "bg": "Примерен адрес 2, измислен" }
+      }
+    },
+    {
+      "slug": "kapitan-petko-voyvoda",
+      "code": "066037",
+      "name": {
+        "en": "Kapitan Petko Voyvoda Chapter",
+        "bg": "Обител „Капитан Петко войвода“"
+      },
+      "city": { "en": "Plovdiv", "bg": "Пловдив" },
+      "status": "active",
+      "foundedAt": "2000-01-01",
+      "description": { "en": "Fictional example text.", "bg": "Измислен примерен текст." },
+      "meeting": {
+        "schedule": { "en": "Example schedule, fictional", "bg": "Примерен график, измислен" },
+        "venue": { "en": "Example venue, fictional", "bg": "Примерно място, измислено" },
+        "address": { "en": "Example address 3, fictional", "bg": "Примерен адрес 3, измислен" }
+      }
+    },
+    {
+      "slug": "tsarevgrad-tarnov",
+      "code": "066038",
+      "name": { "en": "Tsarevgrad Tarnov Chapter", "bg": "Обител „Царевград Търнов“" },
+      "city": { "en": "Veliko Tarnovo", "bg": "Велико Търново" },
+      "status": "active",
+      "foundedAt": "2000-01-01",
+      "description": { "en": "Fictional example text.", "bg": "Измислен примерен текст." },
+      "meeting": {
+        "schedule": { "en": "Example schedule, fictional", "bg": "Примерен график, измислен" },
+        "venue": { "en": "Example venue, fictional", "bg": "Примерно място, измислено" },
+        "address": { "en": "Example address 4, fictional", "bg": "Примерен адрес 4, измислен" }
+      }
+    },
+    {
+      "slug": "sv-arhangel-mihail",
+      "code": "066039",
+      "name": { "en": "Sveti Arhangel Mihail Chapter", "bg": "Обител „Св. Архангел Михаил“" },
+      "city": { "en": "Varna", "bg": "Варна" },
+      "status": "active",
+      "foundedAt": "2000-01-01",
+      "description": { "en": "Fictional example text.", "bg": "Измислен примерен текст." },
+      "meeting": {
+        "schedule": { "en": "Example schedule, fictional", "bg": "Примерен график, измислен" },
+        "venue": { "en": "Example venue, fictional", "bg": "Примерно място, измислено" },
+        "address": { "en": "Example address 5, fictional", "bg": "Примерен адрес 5, измислен" }
+      }
+    }
+  ]
+}

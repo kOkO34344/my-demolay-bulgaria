@@ -970,6 +970,7 @@
       "phone_changed": "Changed phone number",
       "email_changed": "Changed email address",
       "consent_changed": "Changed consent",
+      "admin_bootstrapped": "Set up the first system administrator",
       "promoted_senior": "Moved to senior at 21"
     },
     "role": {
@@ -986,6 +987,7 @@
       "deleted": "Deleted position mapping"
     },
     "chapter": {
+      "code_mapped": "Linked a registry code to a chapter",
       "created": "Created chapter",
       "updated": "Edited chapter"
     },

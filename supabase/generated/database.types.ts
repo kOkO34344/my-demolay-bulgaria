@@ -3889,6 +3889,19 @@ export type Database = {
         Returns: Json;
       };
       rsvp_set: { Args: { p_event_id: string; p_status: string }; Returns: Json };
+      service_bootstrap_first_admin: {
+        Args: {
+          p_first_name: string;
+          p_last_name: string;
+          p_request_id?: string;
+          p_user_id: string;
+        };
+        Returns: Json;
+      };
+      service_chapter_create: {
+        Args: { p_actor: string; p_code: string; p_input: Json; p_request_id?: string };
+        Returns: Json;
+      };
       service_counter_release: {
         Args: { p_kind: string; p_subject: string; p_unit?: string };
         Returns: undefined;

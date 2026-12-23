@@ -83,7 +83,11 @@
       "history": "History of this record",
       "noHistory": "Nothing recorded yet.",
       "edit": "Edit",
-      "assignWave": "Assign wave"
+      "assignWave": "Assign wave",
+      "confirmFields": {
+        "chapter": "Asks for a chapter at first sign-in",
+        "birthDate": "Asks to confirm the birth date at first sign-in"
+      }
     },
     "sources": {
       "di_csv": "DeMolay International export",

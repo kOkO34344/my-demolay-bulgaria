@@ -3,6 +3,7 @@ import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@
 import type { PersonRepository } from '@/data/repositories';
 import { appendAudit, db, mockCall, requireSubject, type PersonRecordRow } from '@/data/store';
 import type { ID, PageQuery, Paginated } from '@/domain';
+import { mayBeAtLarge } from '@/domain/rules/people';
 import { WAVE_ASSIGN_MAX } from '@/domain/rules/waves';
 import { personQuerySchema, personUpdateSchema, waveAssignSchema } from '@/domain/schemas/people';
 import type {
@@ -19,6 +20,7 @@ import { matchesSearch, paginate, validateInput } from '../helpers';
 import {
   assertNational,
   auditText,
+  chapterKindOf,
   contactOf,
   detailOf,
   memberOf,
@@ -236,10 +238,20 @@ export function createMockPersonRepository(): PersonRepository {
           }
         }
         if (fields.length === 0) return detailOf(person);
+        // A chapter of kind at_large holds advisors only (SQL: internal.at_large_guard).
+        if (!mayBeAtLarge(chapterKindOf(next.chapterId), next.memberType)) {
+          throw new ValidationError({ chapterId: 'peopleDb.errors.atLargeAdvisorsOnly' });
+        }
         const touchedBirthDate = fields.includes('birthDate');
         const saved: PersonRecordRow = {
           ...next,
           birthDateSelfDeclared: touchedBirthDate ? false : next.birthDateSelfDeclared,
+          // An administrator who sets a real chapter or a birth date answers the first sign-in question.
+          needsChapter:
+            fields.includes('chapterId') && chapterKindOf(next.chapterId) === 'chapter'
+              ? false
+              : next.needsChapter,
+          needsBirthDateConfirm: touchedBirthDate ? false : next.needsBirthDateConfirm,
           updatedAt: clock.nowIso(),
         };
         db.transaction(() => {

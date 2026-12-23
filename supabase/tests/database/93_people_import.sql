@@ -80,12 +80,12 @@ insert into public.member_private (user_id, email, phone, birth_date) values (te
 update public.person_records set claimed_user_id = tests.uid('claimed-1'), claimed_at = now() where import_key = 'a1';
 select is((select claim_state from (select internal.person_claim_state(p) as claim_state from public.person_records p where import_key = 'a1') x), 'claimed', 'the person counts as claimed');
 create temp table imp4 as select pg_temp.imp(jsonb_build_object('people', jsonb_build_array(
-  pg_temp.entry('a1', repeat('d', 64), '{"firstNameEn":"Changed","email":"changed@example.org","phone":"+359000000999","birthDate":"1990-01-01","city":"Elsewhere","chapterCode":"066999"}',
+  pg_temp.entry('a1', repeat('d', 64), '{"firstNameEn":"Changed","email":"changed@example.org","phone":"+359000000999","birthDate":"1990-01-01","city":"Elsewhere","chapterCode":"066000"}',
                 '{"beliefAnswer":"Updated answer"}')))) as r;
 select is((select r from imp4), '{"created":0,"updated":1,"unchanged":0}'::jsonb, 'the claimed person is updated');
 select is((select first_name_en || '|' || coalesce(email::text, '') || '|' || coalesce(phone, '') || '|' || coalesce(birth_date::text, '') || '|' || coalesce(city, 'none') from public.person_records where import_key = 'a1'),
   'Imp|a1@example.org|+359000000601||none', 'names, contacts, address and birth date of a claimed person do not change');
-select is((select c.kind from public.person_records p join public.chapters c on c.id = p.chapter_id where p.import_key = 'a1'), 'at_large', 'the chapter (organisation-owned) changes');
+select is((select c.kind from public.person_records p join public.chapters c on c.id = p.chapter_id where p.import_key = 'a1'), 'national_staff', 'the chapter (organisation-owned) changes');
 select is((select belief_answer from public.person_restricted r join public.person_records p on p.id = r.person_id where p.import_key = 'a1'), 'Updated answer', 'restricted data changes');
 select is((select email::text from public.member_private where user_id = tests.uid('claimed-1')), 'claimed1@example.org', 'the member''s own private row is untouched');
 

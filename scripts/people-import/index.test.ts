@@ -29,21 +29,21 @@ function deps(over: Partial<RunDeps> = {}): RunDeps & { lines: string[] } {
   };
 }
 
-/** An in-memory fake of service_person_import: upsert by import_key, equal hash changes nothing. */
+/** An in-memory fake of service_person_import: upsert by importKey, equal hash changes nothing. */
 function fakeClient() {
   const store = new Map<string, string>();
   const calls: { fn: string; size: number }[] = [];
   const client: ServiceClient = {
     resolveActor: () => Promise.resolve('00000000-0000-4000-8000-000000000001'),
     rpc: (fn, args) => {
-      const people = (args.p as { people: { core: { import_key: string }; sourceHash: string }[] })
+      const people = (args.p as { people: { core: { importKey: string }; sourceHash: string }[] })
         .people;
       calls.push({ fn, size: people.length });
       let created = 0;
       let updated = 0;
       let unchanged = 0;
       for (const p of people) {
-        const key = p.core.import_key;
+        const key = p.core.importKey;
         const prior = store.get(key);
         if (prior === undefined) created += 1;
         else if (prior === p.sourceHash) unchanged += 1;

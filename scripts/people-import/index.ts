@@ -19,6 +19,7 @@ import { deriveLegacyEntries, loadLegacyDues } from './legacy-dues.ts';
 import { merge, parseOverrides, suggestCandidates, type MergeResult } from './merge.ts';
 import { checkColumnsConfig, ImportAbort, readCsv, readTextFile } from './readCsv.ts';
 import { readLedger, type ReadLedgerResult } from './readLedger.ts';
+import { toRpcPerson } from './rpcPayload.ts';
 import { buildReport, suggestionsCsv, writeReport } from './report.ts';
 import type { ChapterCodes, ColumnsConfig } from './types.ts';
 
@@ -157,8 +158,15 @@ export async function run(argv: string[], deps: RunDeps): Promise<RunResult> {
   log(
     `People: ${merged.people.length} (${merged.createdFromLedger.length} created from the ledger).`,
   );
+  log(
+    `Asked at the first sign-in: ${merged.people.filter((p) => p.core.needs_chapter === true).length} chapter, ` +
+      `${merged.people.filter((p) => p.core.needs_birth_date_confirm === true).length} birth date.`,
+  );
   log(`Excluded by the overrides: ${merged.excludedIds.length}.`);
   log(`Discrepancies: ${merged.discrepancies.length}.`);
+  log(
+    `Unclear phones: ${merged.unclearPhones.length} in the CSV, ${ledger?.unclearPhones.length ?? 0} in the ledger.`,
+  );
   if (ledger) {
     log(
       `Ledger: ${merged.unmatched.length} unmatched, ${merged.ambiguous.length} ambiguous, ` +
@@ -185,7 +193,7 @@ export async function run(argv: string[], deps: RunDeps): Promise<RunResult> {
   const requestId = randomUUID();
 
   const totals = { created: 0, updated: 0, unchanged: 0, skippedClaimed: 0 };
-  const payloads = merged.people.map((p) => p.payload);
+  const payloads = merged.people.map((p) => toRpcPerson(p.payload));
   for (let i = 0; i < payloads.length; i += BATCH_SIZE) {
     const batch = payloads.slice(i, i + BATCH_SIZE);
     const result = (await client.rpc('service_person_import', {

@@ -77,6 +77,8 @@ export const AUDIT_ACTIONS = [
   'person.updated',
   'person.chapter_listed',
   'person.birth_date_supplied',
+  'person.chapter_picked',
+  'person.birth_date_confirmed',
   'person.claim_sent',
   'person.claimed',
   'wave.opened',

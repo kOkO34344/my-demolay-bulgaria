@@ -153,6 +153,39 @@ export const invitationEmailResponseSchema = z.strictObject({ queued: z.literal(
 export type InvitationEmailRequest = z.infer<typeof invitationEmailRequestSchema>;
 export type InvitationEmailResponse = z.infer<typeof invitationEmailResponseSchema>;
 
+// ---- claim-send (signed-in system administrator, M2d.9) ---------------------------------------
+
+/**
+ * Opens a rollout wave or sends reminders: the function checks the caller's JWT for `system.manage`,
+ * asks `service_wave_claim_batch` for the links and mails each one itself, so a link never reaches
+ * the browser. `personIds` (one to five) is the "Send link now" action; then `wave` may be left out
+ * and the function reads the person's own wave. `requestId` is the audit request id of the action
+ * (a repeat answers with nothing new). The answer holds counts only: `sent` links mailed, `failed`
+ * links created whose mail failed (a reminder renews them), `skipped` people asked for and not
+ * linked.
+ *
+ * Not in `FUNCTION_NAMES` and `FUNCTION_CONTRACTS` yet: those lists are pinned to `config.jsonc`,
+ * which is M4b's. Add the name there with `"verify_jwt": false` and these two schemas as its entry.
+ */
+export const claimSendRequestSchema = z
+  .strictObject({
+    wave: z.number().int().min(1).max(3).optional(),
+    requestId: uuid,
+    reminder: z.boolean().optional(),
+    chapterId: uuid.optional(),
+    personIds: z.array(uuid).min(1).max(5).optional(),
+  })
+  .refine((value) => value.wave !== undefined || value.personIds !== undefined);
+export const claimSendResponseSchema = z.strictObject({
+  wave: z.number().int().min(1).max(3),
+  sent: z.number().int().nonnegative(),
+  failed: z.number().int().nonnegative(),
+  skipped: z.number().int().nonnegative(),
+  delivery: z.literal('email'),
+});
+export type ClaimSendRequest = z.infer<typeof claimSendRequestSchema>;
+export type ClaimSendResponse = z.infer<typeof claimSendResponseSchema>;
+
 // ---- avatar-resize (signed-in member) ---------------------------------------------------------
 
 /** `path` is an object the caller uploaded to the `avatars` bucket under `<uid>/avatar/`. */

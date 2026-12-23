@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 
 import { detectDelimiter, parseCsv } from '../../apps/member/src/domain/rules/csvRead.ts';
+import { stripLeadingApostrophe } from './phone.ts';
 import type { ColumnsConfig, CsvColumn, CsvPersonRow } from './types.ts';
 
 /** Case, spaces, underscores and hyphens are ignored when headers are matched. */
@@ -103,7 +104,7 @@ export function readCsv(text: string, config: ColumnsConfig): ReadCsvResult {
     if (record.fields.every((f) => f.trim() === '')) continue;
     const cells: Record<string, string> = {};
     headers.forEach((header, i) => {
-      cells[header] = (record.fields[i] ?? '').trim();
+      cells[header] = stripLeadingApostrophe((record.fields[i] ?? '').trim()).trim();
     });
     rows.push({ line: record.line, cells });
   }

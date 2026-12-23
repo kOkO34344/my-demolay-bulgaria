@@ -1378,6 +1378,8 @@ export type Database = {
           middle_name_bg: string | null;
           middle_name_en: string | null;
           minor_review_note: string | null;
+          needs_birth_date_confirm: boolean;
+          needs_chapter: boolean;
           parent_email: string | null;
           phone: string | null;
           positions: NonNullable<Json>;
@@ -1422,6 +1424,8 @@ export type Database = {
           middle_name_bg?: string | null;
           middle_name_en?: string | null;
           minor_review_note?: string | null;
+          needs_birth_date_confirm?: boolean;
+          needs_chapter?: boolean;
           parent_email?: string | null;
           phone?: string | null;
           positions?: NonNullable<Json>;
@@ -1465,6 +1469,8 @@ export type Database = {
           middle_name_bg?: string | null;
           middle_name_en?: string | null;
           minor_review_note?: string | null;
+          needs_birth_date_confirm?: boolean;
+          needs_chapter?: boolean;
           parent_email?: string | null;
           phone?: string | null;
           positions?: NonNullable<Json>;
@@ -3565,6 +3571,12 @@ export type Database = {
         Args: { p_role: string; p_scope: Json; p_target: string };
         Returns: Json;
       };
+      claim_birth_date_confirm: {
+        Args: { p_birth_date: string; p_request_id?: string };
+        Returns: Json;
+      };
+      claim_chapter_options: { Args: Record<PropertyKey, never>; Returns: Json };
+      claim_chapter_pick: { Args: { p_chapter: string; p_request_id?: string }; Returns: Json };
       claim_confirm: { Args: { p: Json; p_request_id?: string }; Returns: Json };
       claim_mine: { Args: Record<PropertyKey, never>; Returns: Json };
       claim_set_step: { Args: { p_step: string }; Returns: Json };
@@ -3680,6 +3692,7 @@ export type Database = {
       };
       minor_review_list: { Args: Record<PropertyKey, never>; Returns: Json };
       my_linked_children: { Args: Record<PropertyKey, never>; Returns: Json };
+      my_parent_children: { Args: Record<PropertyKey, never>; Returns: Json };
       my_subject: { Args: Record<PropertyKey, never>; Returns: Json };
       notification_broadcast: {
         Args: {

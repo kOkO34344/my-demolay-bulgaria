@@ -82,6 +82,82 @@ describe('WelcomePage', () => {
     expect(await screen.findByText('Questionnaire page')).toBeInTheDocument();
   });
 
+  it('asks a person whose birth date differs to confirm or correct it, then moves on', async () => {
+    const id = bindPerson(USER, { birthDate: '2005-05-05' });
+    db.upsert('personRecords', {
+      ...db.require('personRecords', id, 'p'),
+      needsBirthDateConfirm: true,
+    });
+    const { user } = renderPage();
+    await user.click(await screen.findByRole('button', { name: 'Yes, this is correct' }));
+    const heading = await stepHeading('Check your date of birth');
+    await waitFor(() => expect(heading).toHaveFocus());
+    const field = screen.getByLabelText(/Date of birth/);
+    expect(field).toHaveValue('2005-05-05');
+    await user.clear(field);
+    await user.type(field, '2005-05-06');
+    await user.click(screen.getByRole('button', { name: 'Confirm and continue' }));
+    await stepHeading('Add a profile photo');
+    const stored = db.require('personRecords', id, 'p');
+    expect(stored.needsBirthDateConfirm).toBe(false);
+    expect(stored.birthDate).toBe('2005-05-06');
+    expect(db.require('members', USER, 'm').private.birthDate).toBe('2005-05-06');
+  });
+
+  it('refuses an implausible date in the birth date check', async () => {
+    const id = bindPerson(USER, { birthDate: '2005-05-05' });
+    db.upsert('personRecords', {
+      ...db.require('personRecords', id, 'p'),
+      needsBirthDateConfirm: true,
+    });
+    const { user } = renderPage();
+    await user.click(await screen.findByRole('button', { name: 'Yes, this is correct' }));
+    await stepHeading('Check your date of birth');
+    const field = screen.getByLabelText(/Date of birth/);
+    await user.clear(field);
+    await user.type(field, '2020-01-01');
+    await user.click(screen.getByRole('button', { name: 'Confirm and continue' }));
+    expect(field).toBeInvalid();
+    expect(db.require('personRecords', id, 'p').needsBirthDateConfirm).toBe(true);
+  });
+
+  it('asks a person with no chapter to pick one, with no way to skip, and has no axe violations', async () => {
+    const id = bindPerson(USER, { step: 'enrichment' });
+    db.remove('onboarding', USER);
+    db.upsert('personRecords', {
+      ...db.require('personRecords', id, 'p'),
+      chapterId: 'ch-national-staff',
+      needsChapter: true,
+    });
+    db.update('members', USER, (member) => ({ ...member, chapterId: 'ch-national-staff' }));
+    const { user, container } = renderPage();
+    await user.click(await screen.findByRole('button', { name: 'Skip for now' }));
+    const heading = await stepHeading('Your chapter');
+    await waitFor(() => expect(heading).toHaveFocus());
+    expect(screen.queryByRole('button', { name: 'Skip for now' })).not.toBeInTheDocument();
+    expect(screen.getByText(/sees no chapter page, event or member list/)).toBeInTheDocument();
+    expect(summarizeViolations(await axeViolations(container))).toEqual([]);
+    await user.click(screen.getByRole('button', { name: 'Save chapter and continue' }));
+    expect(await screen.findByText('Select an option.')).toBeInTheDocument();
+    await user.click(screen.getByRole('combobox', { name: /Your chapter/ }));
+    await user.click(await screen.findByRole('option', { name: /Sofia/ }));
+    await user.click(screen.getByRole('button', { name: 'Save chapter and continue' }));
+    expect(await screen.findByText('Questionnaire page')).toBeInTheDocument();
+    const stored = db.require('personRecords', id, 'p');
+    expect(stored.needsChapter).toBe(false);
+    expect(stored.chapterId).toBe('ch-1');
+    expect(db.require('members', USER, 'm').chapterId).toBe('ch-1');
+  });
+
+  it('shows the same steps in Bulgarian', async () => {
+    const id = bindPerson(USER, { step: 'enrichment' });
+    db.upsert('personRecords', { ...db.require('personRecords', id, 'p'), needsChapter: true });
+    const { user } = renderPage({ lang: 'bg' });
+    await user.click(await screen.findByRole('button', { name: 'Пропусни засега' }));
+    expect(await stepHeading('Вашият чаптър')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Пропусни засега' })).not.toBeInTheDocument();
+  });
+
   it('resumes at the saved step after a reload', async () => {
     bindPerson(USER, { step: 'enrichment' });
     renderPage();

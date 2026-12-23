@@ -201,6 +201,10 @@ export interface PersonRecordRow {
   /** A claimant's correction note (never applied). */
   corrections: string | null;
   claimStep: ClaimStep;
+  /** No chapter on file: the person waits in the hidden holding chapter and picks one at first sign-in. */
+  needsChapter?: boolean;
+  /** The birth date differs between eScribe and the ledger: confirmed at first sign-in. */
+  needsBirthDateConfirm?: boolean;
   isFictional: boolean;
   createdAt: ISODateTime;
   updatedAt: ISODateTime;

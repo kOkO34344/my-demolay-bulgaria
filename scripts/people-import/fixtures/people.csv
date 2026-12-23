@@ -5,7 +5,7 @@ Second Award",,,,,Fictional history one; Fictional history two,Fictional: @alext
 Course B",,,,,,,alpha,beta,gamma
 990003,Chris Minorov,Active,,066039,,Full,,01/06/2011,,Chris,,Minorov,,,Fictional Chapter Five #066039,,,,,,,,,chris.minor@example.test,,,,,,Bulgaria,,,,Dana Minorov,dana@example.test,+359 000 000 103,,,,,,,,,,,,,,No,,,,,,,,,,,,,,,,,,,,,,,alpha,beta,gamma
 990004,Dimo Nodate,Active,,066036,,Full,,,,Dimo,,Nodate,,,Fictional Chapter Three #066036,,,,,,,,,,,,,,,Bulgaria,,,,,,,,,,,,,,,,,,,,No,,,,,,,,,,,,,,,,,,,,,,,alpha,beta,gamma
-990005,Emil Atlarge,Active,,066999,,Full,,1999-12-01,,Emil,,Atlarge,,,Chapter at Large #066999,,,,,,,,,emil@example.test,,,,,,Bulgaria,,,,,,,,,,,,,,,,,,,,No,,,,,,,,,,,,,,,,,,,,,,,alpha,beta,gamma
+990005,Emil Atlarge,Active,Advisor,066999,,Full,,1999-12-01,,Emil,,Atlarge,,,Chapter at Large #066999,,,,,,,,,emil@example.test,,,,,,Bulgaria,,,,,,,,,,,,,,,,,,,,No,,,,,,,,,,,,,,,,,,,,,,,alpha,beta,gamma
 990006,Filip Jurisdiction,Active,,066000,,Full,,1990-01-31,,Filip,,Jurisdiction,,,Jurisdiction #066000,,,,,,,,,filip@example.test,,,,,,Bulgaria,,,,,,,,,,,,,,,,,,,,No,,,,,,,,,,,,,,,,,,,,Executive Officer,,,alpha,beta,gamma
 990007,Иван Петров,Active,,066033,,Full,,2003-07-07,,Ivan,,Petrov,,,Fictional Chapter One #066033,,,,,,,,,ivan.petrov@example.test,,,,,,Bulgaria,,,,,,,,,,,,,,,,,,,,No,,,,,,,,,,,,,,,,,,,,,,,alpha,beta,gamma
 990008,Georgi Testov,Active,,066038,,Full,,2001-02-02,,Georgi,,Testov,,,Fictional Chapter Six #066038,,,,,,,,,georgi.a@example.test,,,,,,Bulgaria,,,,,,,,,,,,,,,,,,,,No,,,,,,,,,,,,,,,,,,,,,,,alpha,beta,gamma

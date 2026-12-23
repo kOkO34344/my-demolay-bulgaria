@@ -139,19 +139,27 @@ describe('invitations against the stack', () => {
     ).rejects.toMatchObject({ reasonKey: 'invitations.errors.alreadyInvited' });
   });
 
-  it('previews anonymously with six fields and nothing about the invitee (logic bug 8)', async () => {
+  it('previews anonymously with six server fields and nothing about the invitee (logic bug 8)', async () => {
     const officer = await signIn('u-officer');
     const input = fresh();
     const created = await idempotent(() => officer.repositories.invitations.create(input));
     const preview = await anonymous().invitations.preview(created.token ?? '');
+    // The server sends the six fields; the adapter adds only the defaults of the later M2d fields.
     expect(Object.keys(preview).sort()).toEqual([
       'chapterName',
       'emailHint',
       'expiresAt',
+      'firstName',
       'inviterName',
+      'isMinor',
+      'kind',
       'memberType',
+      'needsBirthDate',
+      'requiresParentEmail',
+      'underParentConsentAge',
       'valid',
     ]);
+    expect(preview.firstName).toBeNull();
     expect(preview.valid).toBe(true);
     expect(preview.emailHint).toMatch(/^.\*\*\*@example\.org$/);
     expect(JSON.stringify(preview)).not.toContain(input.firstName);

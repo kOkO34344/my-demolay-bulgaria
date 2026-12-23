@@ -169,7 +169,7 @@ select is((tests.rows_as('u-admin', pg_temp.q('list') || ' as r') -> 0 -> 'r' ->
 insert into auth.users (id, email) values (tests.uid('x-national-member'), 'x-national-member@example.org');
 insert into public.members (user_id, username, first_name_en, first_name_bg, last_name_en, last_name_bg, display_name_en, display_name_bg,
                             member_type, status, chapter_id, is_fictional)
-select tests.uid('x-national-member'), 'x-national-member', 'Test', 'Тест', 'National', 'National', 'Test National', 'Тест National', 'active', 'active', c.id, true
+select tests.uid('x-national-member'), 'x-national-member', 'Test', 'Тест', 'National', 'National', 'Test National', 'Тест National', 'advisor', 'active', c.id, true
   from public.chapters c where c.slug = 'bulgaria-chapter-at-large';
 select is(internal.can_for(tests.uid('x-national-member'), 'chapter.read', jsonb_build_object('chapterId', (select id from public.chapters where slug = 'bulgaria-chapter-at-large')), internal.now()),
   true, 'a national member reads the placeholder chapter as a member does');

@@ -48,7 +48,7 @@ select is(pg_temp.call('u-s01', 'public.enrichment_skip()') ->> 'answered', 'fal
 create temp table el as select pg_temp.call('u-admin', 'public.enrichment_list(''{}'')') as r;
 select is((select r ->> 'total' from el), '2', 'the system administrator lists both rows');
 select is((select tests.keys(x) from el, jsonb_array_elements(r -> 'items') x limit 1),
-  array['chapterId', 'chapterName', 'completedAt', 'displayName', 'interestsText', 'preferredEventType', 'skillsToDevelop', 'skippedAt', 'socialMedia', 'studyWorkField', 'userId'], 'an item has the listed keys');
+  array['chapterId', 'chapterName', 'completedAt', 'displayName', 'interestsText', 'personId', 'preferredEventType', 'skillsToDevelop', 'skippedAt', 'socialMedia', 'studyWorkField', 'userId'], 'an item has the listed keys');
 select is(pg_temp.audit_since('enrichment.viewed'), 1, 'the read is audited once');
 select is((select metadata from public.audit_log l where l.seq > (select seq from audit_mark) and l.action = 'enrichment.viewed'), '{"count":2}'::jsonb, 'with a count only');
 select is(pg_temp.err('u-member', 'select public.enrichment_list(''{}'')'), 'PT403|dbCore.errors.forbidden', 'a member cannot list the answers');

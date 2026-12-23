@@ -1,4 +1,6 @@
+import type { ID, ISODate } from '@/domain';
 import type {
+  ChapterOption,
   ClaimConfirmInput,
   ClaimStep,
   EnrichmentAnswers,
@@ -26,4 +28,23 @@ export interface ClaimRepository {
   /** Each answer is optional (50 to 500 characters); at least one is needed. No audit row. */
   submitEnrichment(input: EnrichmentInput): Promise<EnrichmentAnswers>;
   skipEnrichment(): Promise<void>;
+  /**
+   * The active chapters a person with no chapter may pick: empty unless `confirmFields` holds
+   * `chapter`. Contract of `claim_chapter_options`.
+   */
+  chapterOptions(): Promise<ChapterOption[]>;
+  /**
+   * Sets the chapter of the signed-in person whose record has none, on the record and the account,
+   * and clears the question. Own record only, audited, idempotent by request id. Until it is
+   * called the account sits in the hidden national holding chapter and sees nothing of any chapter.
+   * Contract of `claim_chapter_pick`.
+   */
+  pickChapter(chapterId: ID): Promise<MyPersonRecord>;
+  /**
+   * Confirms or corrects the birth date of a person whose record differs between eScribe and the
+   * ledger, and clears the question. A date that would make an adult a minor is refused
+   * (`peopleDb.errors.birthDateNeedsAdmin`). Own record only, audited, idempotent by request id.
+   * Contract of `claim_birth_date_confirm`.
+   */
+  confirmBirthDate(birthDate: ISODate): Promise<MyPersonRecord>;
 }

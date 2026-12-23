@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 
 import { normalizeRegistryDate } from '../../apps/member/src/domain/rules/registry.ts';
+import { normalizePhone } from './phone.ts';
 import { comparable } from './readLedger.ts';
 import { ImportAbort, normalizeHeader, type ReadCsvResult } from './readCsv.ts';
 import { toCyrillic, toLatin, nameKey } from './translit.ts';
@@ -101,10 +102,17 @@ export interface MergeResult {
   createdFromLedger: LedgerRow[];
   excludedIds: string[];
   dateIssues: CellIssue[];
+  /** CSV phone cells that fit no known shape: DeM ID and header only. */
+  unclearPhones: { key: string; column: string }[];
   chapterSources: { listedOrgNo: number; primaryChapter: number };
   dualChapterCount: number;
   statuses: string[];
   unusedSet: string[];
+}
+
+/** An unmapped header that names a phone (Alternate Phone, Parent/guardian 1 Phone, ...). */
+function isPhoneHeader(header: string): boolean {
+  return normalizeHeader(header).includes('phone');
 }
 
 export function emptyToNull(value: string | undefined): string | null {
@@ -236,7 +244,10 @@ export function parseOverrides(json: unknown): Overrides {
   const o = json as Record<string, unknown>;
   const problems: string[] = [];
   const known = new Set(['exclude', 'set', 'match', 'create']);
-  for (const key of Object.keys(o)) if (!known.has(key)) problems.push(`unknown key: ${key}`);
+  // A key that starts with `_` is a comment (for example `_note`) and is ignored.
+  for (const key of Object.keys(o)) {
+    if (!key.startsWith('_') && !known.has(key)) problems.push(`unknown key: ${key}`);
+  }
   const strings = (v: unknown, name: string): string[] => {
     if (v === undefined) return [];
     if (!Array.isArray(v) || v.some((x) => typeof x !== 'string')) {
@@ -337,7 +348,13 @@ export function merge(input: MergeInput): MergeResult {
     return header === undefined ? '' : (cells[header] ?? '');
   };
   const dateIssues: CellIssue[] = [];
+  const unclearPhones: { key: string; column: string }[] = [];
   const problems: string[] = [];
+  const phoneOf = (value: string, key: string, column: string): string => {
+    const result = normalizePhone(value);
+    if (!result.clear) unclearPhones.push({ key, column });
+    return result.value;
+  };
   const dualHeader = csv.headers.find((h) => normalizeHeader(h) === 'dualchapter');
   const primaryHeader = csv.headers.find((h) => normalizeHeader(h) === 'primarychapter');
   const excludeSet = new Set(overrides.exclude);
@@ -377,7 +394,7 @@ export function merge(input: MergeInput): MergeResult {
       const column: CsvColumn | null = csv.columnOf[i] ?? null;
       const value = row.cells[header] ?? '';
       if (column === null || column.target === 'extra') {
-        extraColumns[header] = value;
+        extraColumns[header] = isPhoneHeader(header) ? phoneOf(value, demId, header) : value;
         return;
       }
       const target = column.target;
@@ -407,6 +424,8 @@ export function merge(input: MergeInput): MergeResult {
         store[name] = parseParentStatus(value);
       } else if (name === 'email') {
         store[name] = emptyToNull(value)?.toLowerCase() ?? null;
+      } else if (target === 'core.phone') {
+        store[name] = emptyToNull(phoneOf(value, demId, header));
       } else {
         store[name] = emptyToNull(value);
       }
@@ -513,14 +532,11 @@ export function merge(input: MergeInput): MergeResult {
   for (const lrow of ledgerRowsToCreate) {
     const key = `ledger-row-${lrow.row}`;
     const code = chapterCodeByCity(lrow.ledger.fields.city, chapterCodes);
-    if (code === null) {
-      createProblems.push(`${key}: the chapter city does not resolve`);
-      continue;
-    }
     const fields = lrow.ledger.fields;
     const core: Record<string, unknown> = {
       import_key: key,
       dem_id: null,
+      // Null when the town does not resolve: `set.<key>.chapter_code` must then supply it.
       chapter_code: code,
       birth_date: fields.birthDate ?? null,
       email: fields.email?.toLowerCase() ?? null,
@@ -557,9 +573,6 @@ export function merge(input: MergeInput): MergeResult {
       payload: undefined as unknown as PersonPayload,
     });
     createdFromLedger.push(lrow);
-    for (const d of lrow.blockDifferences) {
-      discrepancies.push({ demId: key, field: d.field, csvValue: d.earlier, ledgerValue: d.later });
-    }
   }
 
   // The member type and the suggested wave follow the merged birth date.
@@ -606,7 +619,11 @@ export function merge(input: MergeInput): MergeResult {
       } else if (field === 'birth_date' || field === 'majority_on') {
         const iso = typeof value === 'string' ? normalizeRegistryDate(value) : null;
         if (!iso) createProblems.push(`${where} is not a date`);
-        else person.core[field] = iso;
+        else {
+          person.core[field] = iso;
+          // The owner settled the date: nothing is left to confirm.
+          if (field === 'birth_date') delete person.core.needs_birth_date_confirm;
+        }
       } else if (SET_RESTRICTED.has(field)) {
         person.restricted[field] = value;
       } else if (SET_CORE.has(field)) {
@@ -615,6 +632,16 @@ export function merge(input: MergeInput): MergeResult {
     }
   }
   for (const p of people) {
+    if (p.origin === 'ledger' && !p.core.chapter_code) {
+      // No chapter: imported with a flag; the person picks one at the first sign-in.
+      p.core.needs_chapter = true;
+    }
+    const kind = chapterCodes.codes[String(p.core.chapter_code ?? '')]?.kind;
+    if (kind === 'at_large' && p.core.member_type !== 'advisor') {
+      createProblems.push(
+        `${p.importKey}: only advisors can be at large (overrides set.${p.importKey}.chapter_code or member_type)`,
+      );
+    }
     if (p.origin === 'ledger' && (!p.core.first_name_en || !p.core.last_name_en)) {
       createProblems.push(
         `${p.importKey}: a person created from the ledger needs a name (overrides set)`,
@@ -643,6 +670,7 @@ export function merge(input: MergeInput): MergeResult {
     createdFromLedger,
     excludedIds,
     dateIssues,
+    unclearPhones,
     chapterSources,
     dualChapterCount,
     statuses: [...statuses].sort(),
@@ -675,6 +703,8 @@ function applyLedger(
       core[field] = field === 'email' ? ledgerValue.toLowerCase() : ledgerValue;
     } else if (!same(kind, current, ledgerValue)) {
       discrepancies.push({ demId, field, csvValue: current, ledgerValue });
+      // The person confirms or corrects the date at the first sign-in.
+      if (field === 'birth_date') core.needs_birth_date_confirm = true;
     }
   };
   fill('birth_date', 'birthDate', fields.birthDate);
@@ -692,9 +722,6 @@ function applyLedger(
   }
   if (fields.lodge) person.restricted.sponsor_lodge = fields.lodge;
   if (fields.orient) person.restricted.sponsor_lodge_town = fields.orient;
-  for (const d of lrow.blockDifferences) {
-    discrepancies.push({ demId, field: d.field, csvValue: d.earlier, ledgerValue: d.later });
-  }
 }
 
 /** Candidates for a ledger name among the CSV people by exact transliteration: suggestions only. */

@@ -12,6 +12,7 @@ import {
 } from '@/domain/rules/people';
 import type {
   ClaimState,
+  ConfirmField,
   MyPersonRecord,
   PersonDetail,
   PersonSummary,
@@ -150,6 +151,14 @@ export function summaryOf(person: PersonRecordRow, now: Date = clock.now()): Per
   };
 }
 
+/** The first sign-in questions still open for a person. */
+export function confirmFieldsOf(person: PersonRecordRow): ConfirmField[] {
+  return [
+    ...(person.needsChapter ? (['chapter'] as const) : []),
+    ...(person.needsBirthDateConfirm ? (['birthDate'] as const) : []),
+  ];
+}
+
 export function detailOf(person: PersonRecordRow, now: Date = clock.now()): PersonDetail {
   const contact = contactOf(person);
   const names = personNames(person);
@@ -178,6 +187,7 @@ export function detailOf(person: PersonRecordRow, now: Date = clock.now()): Pers
     source: person.source,
     ledgerMatched: person.ledgerMatched,
     corrections: person.corrections,
+    confirmFields: confirmFieldsOf(person),
     createdAt: person.createdAt,
     updatedAt: person.updatedAt,
   };
@@ -213,6 +223,7 @@ export function myRecordOf(person: PersonRecordRow, now: Date = clock.now()): My
       addressLine: contact.addressLine,
       city: person.city,
     }),
+    confirmFields: confirmFieldsOf(person),
     step: person.claimStep,
     corrections: person.corrections,
   };

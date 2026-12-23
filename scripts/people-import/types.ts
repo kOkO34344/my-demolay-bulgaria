@@ -46,7 +46,8 @@ export interface LedgerYear {
 
 export interface LedgerFields {
   city: string;
-  active: string;
+  /** The full name from the column `Активен член`: a name, never a status. */
+  name?: string;
   birthDate?: string;
   phone?: string;
   email?: string;
@@ -76,11 +77,9 @@ export interface LedgerRow {
   /** The row number in the exported sheet (1-based line of the record). */
   row: number;
   demId: string | null;
-  /** The ledger name, only when `ledgerNameColumn` is configured. */
+  /** The ledger name (the column `Активен член`), only when `ledgerNameColumn` is configured. */
   name: string | null;
   ledger: LedgerImportV1;
-  /** Differences between year blocks for identity and contact columns. */
-  blockDifferences: { field: string; earlier: string; later: string }[];
 }
 
 export interface Overrides {

@@ -1,6 +1,7 @@
 import type { Session as AuthSession } from '@supabase/supabase-js';
 
 import { currentMemberSchema, subjectSchema } from '@db/contracts/foundation';
+import { parentChildrenSchema } from '@db/contracts/people';
 import type { Database } from '@db/generated/database.types';
 
 import { toIsoDateTime } from './dto';
@@ -154,17 +155,15 @@ const isStoragePath = (value: string): boolean => !/^(https?:|data:|blob:)/i.tes
 
 /**
  * `get_me` as the app's `CurrentMember`: the own restricted fields, the avatar path signed, and for
- * parents the linked children by name (`my_linked_children`, the same people the subject lists).
+ * parents the children by name with the parent-consent flag (`my_parent_children`: a parent still
+ * waiting for approval sees the child who named them, so the consent step is reachable).
  * `pendingPhone` is read from GoTrue by the member item (M4a.4); here it is null.
  */
 export async function loadCurrentMember(deps: SupabaseDeps): Promise<CurrentMember> {
   const me = await callRpc(deps, 'get_me', {}, { contract: currentMemberSchema });
   const linked =
     me.memberType === 'parent'
-      ? await callRpc<Array<{ id: string; displayName: { en: string; bg: string } }>>(
-          deps,
-          'my_linked_children',
-        )
+      ? await callRpc(deps, 'my_parent_children', {}, { contract: parentChildrenSchema })
       : [];
   const [avatarUrl] = await signAvatar(deps, [me.avatarUrl]);
   const { account, private: privateBlock, ...profile } = me;
@@ -189,7 +188,11 @@ export async function loadCurrentMember(deps: SupabaseDeps): Promise<CurrentMemb
       consents: privateBlock.consents,
     },
     pendingPhone: null,
-    linkedMembers: linked.map((child) => ({ id: child.id, displayName: child.displayName })),
+    linkedMembers: linked.map((child) => ({
+      id: child.id,
+      displayName: child.displayName,
+      parentConsent: child.parentConsent,
+    })),
   } as unknown as CurrentMember;
 }
 

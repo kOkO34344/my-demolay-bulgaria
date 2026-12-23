@@ -40,7 +40,7 @@ export function createDeps(): SupabaseDeps {
   };
 }
 
-/** All 20 repositories on one set of dependencies (the last four are empty until M2d.9). */
+/** All 20 repositories on one set of dependencies. */
 export function createSupabaseRepositories(deps: SupabaseDeps = createDeps()): Repositories {
   return {
     auth: createSupabaseAuthRepository(deps),

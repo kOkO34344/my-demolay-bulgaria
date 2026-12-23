@@ -10,7 +10,7 @@ import {
   toEntries,
 } from './merge.ts';
 import { ImportAbort, readCsv } from './readCsv.ts';
-import { chapterCodes, columns, NOW, person, runMerge } from './testSupport.ts';
+import { chapterCodes, columns, fixtureText, NOW, person, runMerge } from './testSupport.ts';
 
 const HEADER =
   'DeMolay ID,Last Name,First Name,Listed Org No,Primary Chapter,Birth Date,Preferred Email\n';
@@ -159,7 +159,7 @@ describe('merge: the ledger enriches, field by field', () => {
   it('fills an empty CSV field from the ledger: birth date (serial), phone, email, sponsor lodge', () => {
     const p = person(merged, '990004');
     expect(p.core.birth_date).toBe('2004-05-20');
-    expect(p.core.phone).toBe('+359 000 000 104');
+    expect(p.core.phone).toBe('+359000000104');
     expect(p.core.email).toBe('dimo@example.test');
     expect(p.restricted.sponsor_lodge).toBe('Fictional Lodge No. 1');
     expect(p.restricted.sponsor_lodge_town).toBe('Пловдив');
@@ -173,8 +173,30 @@ describe('merge: the ledger enriches, field by field', () => {
     expect(merged.discrepancies.filter((d) => d.demId === '990002')).toEqual([]);
   });
 
-  it('lists differences between year blocks', () => {
-    expect(merged.discrepancies.map((d) => d.field)).toContain('email (ledger 2022 vs 2026)');
+  it('does not list the same phone written two ways, and lists a real difference', () => {
+    const text = fixtureText('people.csv').replace('+359 000 000 101', "'+359 000 000 101");
+    const same = runMerge({ csv: text }).merged;
+    expect(person(same, '990001').core.phone).toBe('+359000000101');
+    expect(same.discrepancies.filter((d) => d.field === 'phone')).toEqual([]);
+    const other = runMerge({
+      csv: fixtureText('people.csv').replace('+359 000 000 101', '0 88 000 0999'),
+    }).merged;
+    const diff = other.discrepancies.filter((d) => d.field === 'phone');
+    expect(diff).toHaveLength(1);
+    expect(diff[0]).toMatchObject({ demId: '990001', csvValue: '+359880000999' });
+  });
+
+  it('normalises the extra phone columns and lists the unclear phones by key and header', () => {
+    const text = fixtureText('people.csv')
+      .replace('+359 000 000 101', '12-34')
+      .replace('990001,Alex', '990001,Alex');
+    const { merged } = runMerge({ csv: text });
+    expect(person(merged, '990001').core.phone).toBe('1234');
+    expect(merged.unclearPhones).toEqual([{ key: '990001', column: 'Preferred Phone' }]);
+  });
+
+  it('lists no difference between year blocks: the identity columns stand once', () => {
+    expect(merged.discrepancies.map((d) => d.field)).toEqual(['email', 'chapter']);
   });
 
   it('stores the matched ledger row whole in ledger_import', () => {
@@ -323,6 +345,79 @@ describe('merge: overrides', () => {
     expect(named.people.find((p) => p.importKey === 'ledger-row-12')?.core.first_name_en).toBe(
       'Maria',
     );
+  });
+
+  it('accepts a key that starts with an underscore as a comment', () => {
+    const o = parseOverrides({ _note: 'free text', _other: [1], exclude: ['990011'] });
+    expect(o.exclude).toEqual(['990011']);
+    expect(() => parseOverrides({ note: 'free text' })).toThrow(ImportAbort);
+    expect(() => parseOverrides({ _note: 'x', nope: 1 })).toThrow(ImportAbort);
+    const { merged } = runMerge({
+      overrides: { _note: 'comment', exclude: ['990011'], create: ['ledger-row-12'] },
+    });
+    expect(merged.createdFromLedger.map((r) => r.row)).toEqual([12]);
+  });
+
+  it('feeds a create row from the ledger name column (the Активен член header)', () => {
+    const { merged } = runMerge({
+      overrides: { exclude: ['990011'], create: ['ledger-row-12'] },
+    });
+    const p = person(merged, 'ledger-row-12');
+    expect(p.core.first_name_bg).toBe('Мария');
+    expect(p.core.last_name_bg).toBe('Тестова');
+    expect(p.core.first_name_en).toBe('Maria');
+    expect(JSON.stringify(p.ledger?.fields)).not.toContain('"active"');
+  });
+
+  it('imports a create row whose town does not resolve with no chapter and a flag', () => {
+    const ledger = fixtureText('ledger.csv').replace(
+      'Пловдив,Мария Георгиева Тестова',
+      'Несъществуващ,Мария Георгиева Тестова',
+    );
+    const create = { exclude: ['990011'], create: ['ledger-row-12'] };
+    const { merged } = runMerge({ ledger, overrides: create });
+    const flagged = person(merged, 'ledger-row-12');
+    expect(flagged.core.chapter_code).toBeNull();
+    expect(flagged.core.needs_chapter).toBe(true);
+    expect(person(merged, '990001').core.needs_chapter).toBeUndefined();
+    // set.<ledger-row>.chapter_code still fixes it, and then there is nothing to ask.
+    const fixed = runMerge({
+      ledger,
+      overrides: { ...create, set: { 'ledger-row-12': { chapter_code: '066037' } } },
+    });
+    expect(person(fixed.merged, 'ledger-row-12').core.chapter_code).toBe('066037');
+    expect(person(fixed.merged, 'ledger-row-12').core.needs_chapter).toBeUndefined();
+  });
+
+  it('flags a person whose birth date differs between eScribe and the ledger', () => {
+    const ledger = fixtureText('ledger.csv').replace('15.03.2002', '16.03.2002');
+    const { merged } = runMerge({ ledger });
+    expect(person(merged, '990001').core.needs_birth_date_confirm).toBe(true);
+    expect(person(merged, '990001').core.birth_date).toBe('2002-03-15');
+    expect(person(merged, '990002').core.needs_birth_date_confirm).toBeUndefined();
+    // the owner settling the date with set.birth_date answers the question
+    const settled = runMerge({
+      ledger,
+      overrides: { set: { '990001': { birth_date: '2002-03-16' } } },
+    });
+    expect(person(settled.merged, '990001').core.needs_birth_date_confirm).toBeUndefined();
+  });
+
+  it('aborts when a member who is not an advisor would be at large, with keys only', () => {
+    let details: string[] = [];
+    try {
+      runMerge({ overrides: { set: { '990001': { chapter_code: '066999' } } } });
+    } catch (error) {
+      details = (error as ImportAbort).details;
+    }
+    expect(details).toEqual([
+      '990001: only advisors can be at large (overrides set.990001.chapter_code or member_type)',
+    ]);
+    // an advisor at large is allowed
+    const ok = runMerge({
+      overrides: { set: { '990002': { chapter_code: '066999' } } },
+    });
+    expect(person(ok.merged, '990002').core.member_type).toBe('advisor');
   });
 
   it('splitMulti splits on newline or semicolon', () => {

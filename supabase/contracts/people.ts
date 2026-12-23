@@ -12,6 +12,9 @@ import { z } from 'zod';
  *  - person_set_wave(p_ids uuid[], p_wave smallint | null, p_request_id); wave_preview(p_wave, p_filter {chapterId?}); wave_close(p_wave, p_request_id).
  *  - service_wave_claim_batch(p_wave, p_actor, p_filter {personIds?, chapterId?, reminder?}, p_request_id).
  *  - claim_confirm(p {address?, birthDate?, parentEmail?, corrections?}, p_request_id); claim_set_step(p_step).
+ *  - claim_chapter_pick(p_chapter, p_request_id) and claim_birth_date_confirm(p_birth_date, p_request_id): answer the first sign-in
+ *    questions (confirmFields) of the caller's own record; both return the claim_mine shape. claim_chapter_options() lists the chapters.
+ *  - my_parent_children(): the caller's children with the consent flag.
  *  - enrichment_submit(p {interestsText?, studyWorkField?, skillsToDevelop?, preferredEventType?, socialMedia?}).
  *  - minor_review_decide(p_child_id, p_decision 'approve' | 'reject', p_reason, p_request_id).
  * No result holds a restricted field except person_restricted_get and enrichment_list, and no list holds a birth date, address or
@@ -30,6 +33,8 @@ export const claimStateSchema = z.enum([
   'minor_waiting',
   'lost',
 ]);
+/** The questions a person answers at the first sign-in: a chapter (none on file), a birth date (eScribe and the ledger differ). */
+export const confirmFieldSchema = z.enum(['chapter', 'birthDate']);
 export const chapterKindSchema = z.enum(['chapter', 'at_large', 'national_staff']);
 export const claimStepSchema = z.enum([
   'confirm',
@@ -112,6 +117,7 @@ export const personViewSchema = z.strictObject({
   ageBand: z.string().nullable(),
   source: z.enum(['di_csv', 'ledger', 'manual']),
   ledgerMatched: z.boolean(),
+  confirmFields: z.array(confirmFieldSchema),
   createdAt: iso,
   updatedAt: iso,
 });
@@ -176,6 +182,8 @@ export const enrichmentMineSchema = z.strictObject({
 
 export const enrichmentListItemSchema = z.strictObject({
   userId: z.uuid(),
+  /** The person record claimed by this account; null when the account has none. */
+  personId: z.uuid().nullable(),
   displayName: localized,
   chapterId: z.uuid(),
   chapterName: localized,
@@ -280,8 +288,21 @@ export const claimMineSchema = z.strictObject({
     })
     .nullable(),
   missingFields: z.array(z.enum(['birthDate', 'phone', 'address'])),
+  confirmFields: z.array(confirmFieldSchema),
   step: claimStepSchema,
 });
+
+/** claim_chapter_options: the active chapters a person without a chapter may pick (empty when no question is open). */
+export const claimChapterOptionsSchema = z.array(z.strictObject({ id: z.uuid(), name: localized }));
+
+/** my_parent_children: the children of a parent, pending parents included. A flag, never a birth date. */
+export const parentChildrenSchema = z.array(
+  z.strictObject({
+    id: z.uuid(),
+    displayName: localized,
+    parentConsent: z.enum(['needed', 'given', 'not_needed']),
+  }),
+);
 
 export const minorReviewItemSchema = z.strictObject({
   childId: z.uuid(),

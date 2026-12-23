@@ -8,6 +8,7 @@ import { InfoNotice } from '@/components/common/InfoNotice';
 import { KeyValueList, type KeyValueItem } from '@/components/common/KeyValueList';
 import { DetailSkeleton } from '@/components/common/LoadingSkeletons';
 import { SideDrawer } from '@/components/common/SideDrawer';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useEntityAudit, usePerson } from '@/data/hooks';
@@ -46,7 +47,18 @@ export function PersonDrawer({ personId, onClose, onEdit, onAssignWave }: Person
       onOpenChange={(open) => !open && onClose()}
       title={person ? text(person.displayName) : t('adminPeople.drawer.title')}
       description={t('adminPeople.drawer.description')}
-      meta={person ? <ClaimStateBadge state={person.claimState} /> : null}
+      meta={
+        person ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <ClaimStateBadge state={person.claimState} />
+            {person.confirmFields.map((field) => (
+              <Badge key={field} variant="outline">
+                {t(`adminPeople.drawer.confirmFields.${field}`)}
+              </Badge>
+            ))}
+          </div>
+        ) : null
+      }
       footer={
         person && canManage ? (
           <>

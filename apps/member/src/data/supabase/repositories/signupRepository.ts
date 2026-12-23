@@ -44,6 +44,8 @@ function startBody(
     consentVersions,
     invitationToken: input.invitationToken ?? null,
     ...(input.language ? { language: input.language } : {}),
+    // A minor's claim only: SQL requires it below 18 and refuses the child's own address.
+    ...(input.parentEmail?.trim() ? { parentEmail: input.parentEmail.trim() } : {}),
   };
 }
 

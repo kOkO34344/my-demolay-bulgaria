@@ -10,12 +10,15 @@ import {
   type MemberRecord,
   type PersonRecordRow,
 } from '@/data/store';
-import type { ID } from '@/domain';
+import type { ID, ISODate } from '@/domain';
 import { ageOn, meetsMinimumAge } from '@/domain/rules/members';
 import { isMinor } from '@/domain/rules/people';
+import { DB_LIMITS } from '@/domain/limits';
+import { isoDateSchema } from '@/domain/schemas/common';
 import { claimConfirmSchema, enrichmentInputSchema } from '@/domain/schemas/people';
 import {
   CLAIM_STEPS,
+  type ChapterOption,
   type ClaimStep,
   type EnrichmentAnswers,
   type MyPersonRecord,
@@ -185,6 +188,95 @@ export function createMockClaimRepository(): ClaimRepository {
           updatedAt: now,
         });
         return enrichmentOf(subject.userId) ?? EMPTY_ANSWERS;
+      }),
+
+    chapterOptions: () =>
+      mockCall((): ChapterOption[] => {
+        const person = ownPerson(requireSubject().userId);
+        if (!person.needsChapter) return [];
+        return db
+          .find('chapters', (c) => (c.kind ?? 'chapter') === 'chapter' && c.status === 'active')
+          .map((c) => ({ id: c.id, name: c.name }))
+          .sort((a, b) => a.name.en.localeCompare(b.name.en, 'en'));
+      }),
+
+    pickChapter: (chapterId: ID) =>
+      mockCall((): MyPersonRecord => {
+        const subject = requireSubject();
+        const person = ownPerson(subject.userId);
+        if (!person.needsChapter) throw new ConflictError('peopleDb.errors.nothingToConfirm');
+        const chapter = db.get('chapters', chapterId);
+        if (!chapter || (chapter.kind ?? 'chapter') !== 'chapter' || chapter.status !== 'active') {
+          throw new ValidationError({ chapterId: 'validation.selectOption' });
+        }
+        const member = db.require('members', subject.userId, 'member');
+        db.transaction(() => {
+          db.upsert('personRecords', {
+            ...person,
+            chapterId,
+            chapterCode: null,
+            needsChapter: false,
+            updatedAt: clock.nowIso(),
+          });
+          db.upsert('members', { ...member, chapterId });
+          appendAudit(subject, {
+            action: 'person.chapter_picked',
+            entityType: 'member',
+            entityId: subject.userId,
+            chapterId,
+            scope: 'self',
+            summary: auditText(
+              'Picked a chapter at first sign-in',
+              'Избран чаптър при първо влизане',
+            ),
+            metadata: { chapterId },
+          });
+        });
+        return myRecordOf(db.require('personRecords', person.id, 'person'));
+      }),
+
+    confirmBirthDate: (birthDate: ISODate) =>
+      mockCall((): MyPersonRecord => {
+        const subject = requireSubject();
+        const person = ownPerson(subject.userId);
+        if (!person.needsBirthDateConfirm) {
+          throw new ConflictError('peopleDb.errors.nothingToConfirm');
+        }
+        const parsed = isoDateSchema.safeParse(birthDate);
+        if (!parsed.success) throw new ValidationError({ birthDate: 'validation.invalidDate' });
+        const member = db.require('members', subject.userId, 'member');
+        const age = ageOn(birthDate, clock.now()) ?? -1;
+        if (age < DB_LIMITS.MIN_AGE || age > 110) {
+          throw new ValidationError({ birthDate: 'signup.errors.tooYoung' });
+        }
+        const wasAdult = !isMinor(member.private.birthDate, clock.now());
+        if (isMinor(birthDate, clock.now()) && wasAdult) {
+          throw new ConflictError('peopleDb.errors.birthDateNeedsAdmin');
+        }
+        const changed = member.private.birthDate !== birthDate;
+        db.transaction(() => {
+          db.upsert('personRecords', {
+            ...person,
+            birthDate,
+            birthDateSelfDeclared: true,
+            needsBirthDateConfirm: false,
+            updatedAt: clock.nowIso(),
+          });
+          db.upsert('members', { ...member, private: { ...member.private, birthDate } });
+          appendAudit(subject, {
+            action: 'person.birth_date_confirmed',
+            entityType: 'member',
+            entityId: subject.userId,
+            chapterId: member.chapterId,
+            scope: 'self',
+            summary: auditText(
+              'Confirmed a date of birth at first sign-in',
+              'Потвърдена дата на раждане при първо влизане',
+            ),
+            metadata: { changed },
+          });
+        });
+        return myRecordOf(db.require('personRecords', person.id, 'person'));
       }),
 
     skipEnrichment: () =>

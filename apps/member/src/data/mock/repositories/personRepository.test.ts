@@ -132,4 +132,56 @@ describe('mock person repository', () => {
       await people.listChapter('ch-2', { page: 1, pageSize: 50 }).catch((e: unknown) => e),
     ).toBeInstanceOf(ForbiddenError);
   });
+
+  it('refuses a non-advisor at large and lets an advisor be there', async () => {
+    signInAs('sysadmin');
+    const active = db
+      .list('personRecords')
+      .find((p) => p.memberType === 'active' && !p.claimedUserId)!;
+    const refused = await people
+      .update(active.id, { chapterId: 'ch-national-at-large' })
+      .catch((e: unknown) => e);
+    expect(refused).toBeInstanceOf(ValidationError);
+    expect(db.require('personRecords', active.id, 'p').chapterId).toBe(active.chapterId);
+    const advisor = db
+      .list('personRecords')
+      .find((p) => p.memberType === 'advisor' && !p.claimedUserId)!;
+    const moved = await people.update(advisor.id, { chapterId: 'ch-national-at-large' });
+    expect(moved.chapterKind).toBe('at_large');
+    // changing the class of someone already at large is refused too
+    const atLarge = db
+      .list('personRecords')
+      .find((p) => p.chapterId === 'ch-national-at-large' && p.memberType === 'advisor')!;
+    expect(
+      await people.update(atLarge.id, { memberType: 'active' }).catch((e: unknown) => e),
+    ).toBeInstanceOf(ValidationError);
+  });
+
+  it('shows the open first sign-in questions and clears them when an administrator answers them', async () => {
+    signInAs('sysadmin');
+    const target = db
+      .list('personRecords')
+      .find((p) => !p.claimedUserId && p.memberType !== 'advisor')!;
+    db.upsert('personRecords', {
+      ...target,
+      chapterId: 'ch-national-staff',
+      needsChapter: true,
+      needsBirthDateConfirm: true,
+    });
+    expect((await people.get(target.id)).confirmFields).toEqual(['chapter', 'birthDate']);
+    const afterChapter = await people.update(target.id, { chapterId: 'ch-1' });
+    expect(afterChapter.confirmFields).toEqual(['birthDate']);
+    const afterDate = await people.update(target.id, { birthDate: '2005-05-05' });
+    expect(afterDate.confirmFields).toEqual([]);
+  });
+
+  it('gives the person id of the claimed account in the enrichment list', async () => {
+    signInAs('sysadmin');
+    const page = await people.listEnrichment({ page: 1, pageSize: 100 });
+    const linked = page.items.filter((row) => row.personId);
+    expect(linked.length).toBeGreaterThan(0);
+    for (const row of linked) {
+      expect(db.require('personRecords', row.personId!, 'p').claimedUserId).toBe(row.userId);
+    }
+  });
 });

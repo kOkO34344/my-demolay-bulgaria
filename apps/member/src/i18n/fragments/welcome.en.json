@@ -42,6 +42,10 @@
       "waiting": {
         "title": "Thank you",
         "short": "Thank you"
+      },
+      "birthcheck": {
+        "title": "Check your date of birth",
+        "short": "Birth date"
       }
     },
     "confirm": {
@@ -98,6 +102,19 @@
     },
     "waiting": {
       "body": "Your account is waiting for an administrator to check you and your parent. We sent your parent an email. You can sign in again once it has been checked."
+    },
+    "birthcheck": {
+      "intro": "The date of birth we hold for you comes from two records that do not match. Check it and correct it if it is wrong.",
+      "label": "Date of birth",
+      "hint": "Members must be at least 12. The date you confirm replaces the one on file.",
+      "confirm": "Confirm and continue"
+    },
+    "chapter": {
+      "intro": "We could not place you in a chapter from our records. Pick the chapter you belong to.",
+      "waits": "Until you choose, your account sees no chapter page, event or member list.",
+      "label": "Your chapter",
+      "placeholder": "Choose a chapter",
+      "save": "Save chapter and continue"
     }
   }
 }

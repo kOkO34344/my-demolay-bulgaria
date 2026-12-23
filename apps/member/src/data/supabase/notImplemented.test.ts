@@ -11,7 +11,7 @@ import { createSupabaseRepositories } from './index';
 import { createFakeSupabase } from './testing/fakeClient';
 
 /**
- * M4a.13 implementation sweep: every method of the 16 repository interfaces exists on the adapter, and the only
+ * M4a.13 implementation sweep: every method of the 20 repository interfaces exists on the adapter, and the only
  * methods that refuse by design are the four listed here. A `NotImplementedError` left in an adapter file is a stub
  * nobody replaced.
  */
@@ -34,7 +34,7 @@ describe('adapter implementation sweep', () => {
   const supabase = createSupabaseRepositories(createFakeSupabase().deps);
   const mock = createMockRepositories();
 
-  it('implements every method of the 16 interfaces', () => {
+  it('implements every method of the 20 interfaces', () => {
     const demoOnly = new Set(['sync.demoSample']);
     for (const key of Object.keys(mock) as Array<keyof typeof mock>) {
       const expected = Object.keys(mock[key]).filter((m) => !demoOnly.has(`${key}.${m}`));

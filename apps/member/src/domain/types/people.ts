@@ -54,6 +54,19 @@ export const CLAIM_STEPS = [
 ] as const;
 export type ClaimStep = (typeof CLAIM_STEPS)[number];
 
+/**
+ * Questions asked at the first sign-in because of how the person was imported: a chapter (none on
+ * file) and a birth date (eScribe and the dues ledger differ).
+ */
+export const CONFIRM_FIELDS = ['chapter', 'birthDate'] as const;
+export type ConfirmField = (typeof CONFIRM_FIELDS)[number];
+
+/** A chapter a person with no chapter may pick. */
+export interface ChapterOption {
+  id: ID;
+  name: LocalizedText;
+}
+
 /** Fields a claimant may be asked for when the record lacks them. */
 export const CLAIM_FIELDS = ['birthDate', 'phone', 'address'] as const;
 export type ClaimField = (typeof CLAIM_FIELDS)[number];
@@ -123,6 +136,8 @@ export interface PersonDetail extends PersonSummary {
   ledgerMatched: boolean;
   /** A correction the claimant noted at first sign-in (names, chapter or DeM ID); never applied. */
   corrections: string | null;
+  /** The first sign-in questions still open for this person (an administrator sees them as a badge). */
+  confirmFields: ConfirmField[];
   createdAt: ISODateTime;
   updatedAt: ISODateTime;
 }
@@ -298,6 +313,8 @@ export interface MyPersonRecord {
   isMinor: boolean;
   claimState: ClaimState;
   missingFields: ClaimField[];
+  /** Questions still to answer at the first sign-in: pick a chapter, confirm the birth date. */
+  confirmFields: ConfirmField[];
   step: ClaimStep;
   corrections: string | null;
 }

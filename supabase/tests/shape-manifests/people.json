@@ -79,6 +79,22 @@
       "sql": "select public.claim_mine()",
       "contract": "people",
       "schema": "claimMineSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "claim_chapter_options",
+      "persona": "u-member",
+      "sql": "select public.claim_chapter_options()",
+      "contract": "people",
+      "schema": "claimChapterOptionsSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "my_parent_children",
+      "persona": "u-member",
+      "sql": "select public.my_parent_children()",
+      "contract": "people",
+      "schema": "parentChildrenSchema"
     }
   ]
 }

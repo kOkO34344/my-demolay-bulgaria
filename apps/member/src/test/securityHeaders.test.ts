@@ -82,14 +82,18 @@ describe('security headers (vercel.json)', () => {
       "'self'",
       'data:',
       'blob:',
-      'https://*.supabase.co',
+      'https://acysokrrrlhdkurbooqu.supabase.co',
     ]);
     expect(directive(csp, 'connect-src')).toEqual([
       "'self'",
-      'https://*.supabase.co',
-      'wss://*.supabase.co',
+      'https://acysokrrrlhdkurbooqu.supabase.co',
+      'wss://acysokrrrlhdkurbooqu.supabase.co',
       'https://*.ingest.de.sentry.io',
     ]);
+  });
+
+  it('names the project host, never a wildcard of all Supabase projects', () => {
+    expect(csp).not.toContain('*.supabase.co');
   });
 
   it('lets only Cloudflare Turnstile load its script and frame, for the sign-up human check', () => {

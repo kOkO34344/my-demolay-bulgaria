@@ -72,8 +72,11 @@ export function encodeWords(value: string): string {
 }
 
 function safeAddress(value: string): boolean {
-  return /^[^\s<>"',;:()[\]\\\x00-\x1f\x7f-\uffff]+@[^\s<>"',;:()[\]\\\x00-\x1f\x7f-\uffff]+$/.test(
-    value,
+  // Printable ASCII only, one address, nothing that could end the command or the header.
+  return (
+    /^[\x21-\x7e]+@[\x21-\x7e]+$/.test(value) &&
+    !/[<>"',;:()[\]\\]/.test(value) &&
+    value.split('@').length === 2
   );
 }
 

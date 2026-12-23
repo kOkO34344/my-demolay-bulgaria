@@ -20,12 +20,15 @@ export interface SmtpReply {
 
 /** Stops the session; carries the result the caller reports. */
 export class SmtpFailure extends Error {
-  constructor(
-    readonly kind: 'transient' | 'permanent',
-    readonly code: string,
-    readonly retryAfterSeconds?: number,
-  ) {
+  readonly kind: 'transient' | 'permanent';
+  readonly code: string;
+  readonly retryAfterSeconds: number | undefined;
+
+  constructor(kind: 'transient' | 'permanent', code: string, retryAfterSeconds?: number) {
     super(code);
+    this.kind = kind;
+    this.code = code;
+    this.retryAfterSeconds = retryAfterSeconds;
     this.name = 'SmtpFailure';
   }
 }
@@ -40,8 +43,11 @@ export function bytes(text: string): Uint8Array {
 
 export class SmtpSession {
   private buffer = '';
+  private readonly socket: SmtpSocket;
 
-  constructor(private readonly socket: SmtpSocket) {}
+  constructor(socket: SmtpSocket) {
+    this.socket = socket;
+  }
 
   /** Reads one complete (possibly multi-line) reply. */
   async reply(): Promise<SmtpReply> {

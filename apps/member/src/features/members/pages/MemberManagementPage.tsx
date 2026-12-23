@@ -1,5 +1,5 @@
 import { UserPlusIcon } from 'lucide-react';
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
 
@@ -43,8 +43,15 @@ export default function MemberManagementPage() {
     [chapters.data, subject],
   );
 
+  // Updates can come from several places before the URL change has rendered: the debounced search
+  // fires while the drawer is opening. Build each one on the last state requested, not on the
+  // state of the render that created the callback, or the later one drops what the earlier set.
+  const latest = useRef({ params, state });
+  if (latest.current.params !== params) latest.current = { params, state };
   const update = (patch: Partial<MemberUrlState>, options?: { replace?: boolean }) => {
-    setParams(serializeMemberQuery({ ...state, ...patch }), options);
+    const next = { ...latest.current.state, ...patch };
+    latest.current = { params: latest.current.params, state: next };
+    setParams(serializeMemberQuery(next), options);
   };
   const changeFilters = (patch: Partial<MemberUrlState>) => update({ ...patch, page: 1 });
   const total = members.data?.total;

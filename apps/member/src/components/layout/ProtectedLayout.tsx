@@ -7,12 +7,14 @@ import { paths } from '@/lib/routes';
 
 import { AppLayout } from './AppLayout';
 import { OnboardingGate } from './OnboardingGate';
+import { RestrictedParentGate } from './RestrictedParentGate';
 import { useIsSigningOut } from './signOutState';
 
 /**
  * Layout route for every signed-in page: core `RequireAuth` (signed-out visitors →
  * `/login?redirect=<page>`) around the app frame. After a deliberate sign-out it goes to a clean
  * `/login` instead, so the next person to sign in is not sent to the previous user's page.
+ * A pending parent (restricted session) sees only the parent screen (RestrictedParentGate).
  * New accounts are sent to the onboarding questionnaire once (OnboardingGate).
  */
 export function ProtectedLayout() {
@@ -26,9 +28,11 @@ export function ProtectedLayout() {
   if (signingOut && status === 'anonymous') return <Navigate to={paths.login()} replace />;
   return (
     <RequireAuth loadingFallback={<FullPageLoader />}>
-      <OnboardingGate>
-        <AppLayout />
-      </OnboardingGate>
+      <RestrictedParentGate>
+        <OnboardingGate>
+          <AppLayout />
+        </OnboardingGate>
+      </RestrictedParentGate>
     </RequireAuth>
   );
 }

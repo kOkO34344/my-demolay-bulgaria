@@ -12,10 +12,12 @@ import {
   appendAudit,
   assignmentsFor,
   db,
+  getSessionRecord,
   mockCall,
   requireSubject,
   type MemberRecord,
 } from '@/data/store';
+import { pendingParentAwaitsConsent } from '../services/minors';
 import { compareDirectoryEntries } from '@/domain/rules/directory';
 import { isKnownTransition } from '@/domain/rules/memberStatus';
 import {
@@ -95,6 +97,11 @@ export function createMockMemberRepository(): MemberRepository {
   return {
     getMe: () =>
       mockCall((): CurrentMember => {
+        // A pending parent holds a restricted session and reads only their own profile (M2d.8).
+        const record = getSessionRecord();
+        if (record && pendingParentAwaitsConsent(record.userId)) {
+          return toCurrentMember(db.require('members', record.userId, 'member'));
+        }
         const subject = requireSubject();
         return toCurrentMember(db.require('members', subject.userId, 'member'));
       }),

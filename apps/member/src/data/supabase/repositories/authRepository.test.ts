@@ -355,6 +355,29 @@ describe('login refusals', () => {
   });
 });
 
+describe('getSession of a pending parent (restricted session)', () => {
+  it('keeps the session: the token hook only issues one to a parent whose child awaits consent', async () => {
+    const { fake, repo } = setup({
+      rpc: {
+        my_subject: subjectFixture({ memberType: 'parent', accountStatus: 'pending' }),
+        get_me: meFixture({ memberType: 'parent' }),
+        my_parent_children: [],
+      },
+    });
+    const session = await repo.getSession();
+    expect(session?.subject).toMatchObject({ memberType: 'parent', accountStatus: 'pending' });
+    expect(authCalls(fake)).not.toContain('signOut');
+  });
+
+  it('still ends the session of any other pending account', async () => {
+    const { fake, repo } = setup({
+      rpc: { my_subject: subjectFixture({ accountStatus: 'pending' }), get_me: meFixture() },
+    });
+    await expect(repo.getSession()).resolves.toBeNull();
+    expect(authCalls(fake)).toContain('signOut');
+  });
+});
+
 describe('getSession of a locked account', () => {
   it('ends the stored session and says why', async () => {
     const { fake, repo } = setup({

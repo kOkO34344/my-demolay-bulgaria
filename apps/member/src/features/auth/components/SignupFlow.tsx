@@ -931,6 +931,11 @@ export function SignupFlow({
               <SuccessCheck size="md">{t('invitations.accept.readyTitle')}</SuccessCheck>
               <p>{t('invitations.accept.readyBody')}</p>
             </>
+          ) : invitation?.kind === 'minor_claim' ? (
+            <>
+              <SuccessCheck size="md">{t('signup.done.confirmation')}</SuccessCheck>
+              <p>{t('signup.done.nextParent')}</p>
+            </>
           ) : (
             <>
               <SuccessCheck size="md">{t('signup.done.confirmation')}</SuccessCheck>

@@ -12,6 +12,7 @@ import type {
   Subject,
 } from '@/domain';
 import { PERMISSIONS, ROLES } from '@/domain';
+import type { RouteId } from '@/lib/routes';
 import { PERMISSION_CATALOGUE } from './permissions';
 import { SPECIAL_ASSIGNABLE_PERMISSIONS } from './specialAssignments';
 import { bindPolicy } from './boundPolicy';
@@ -42,12 +43,14 @@ import {
   canViewResource,
   checkAssignRole,
   effectivePermissions,
+  isRestrictedSession,
   specialAssignmentState,
 } from './policy';
 import { COLUMNS, MATRIX, type Column, columnSubject, isNationalColumn } from './matrix';
 import { ROLE_DEFINITIONS } from './roles';
 import {
   ADMIN_TABS,
+  RESTRICTED_ROUTES,
   ROUTE_ACCESS,
   canAccessRoute,
   visibleAdminTabs,
@@ -770,6 +773,24 @@ describe('navigation visibility per persona', () => {
       'events',
       'more',
     ]);
+  });
+
+  it('a pending parent holds a restricted session: only the welcome route opens, no permission, no navigation', () => {
+    const pendingParent = { ...S.parent, accountStatus: 'pending' as const };
+    const pendingMember = { ...S.active_member, accountStatus: 'pending' as const };
+    expect(isRestrictedSession(pendingParent)).toBe(true);
+    expect(isRestrictedSession(S.parent)).toBe(false);
+    expect(isRestrictedSession({ ...S.parent, accountStatus: 'suspended' })).toBe(false);
+    expect(isRestrictedSession(pendingMember)).toBe(false);
+    expect(isRestrictedSession(null)).toBe(false);
+    for (const id of Object.keys(ROUTE_ACCESS) as RouteId[]) {
+      expect(canAccessRoute(pendingParent, id, NOW), id).toBe(
+        ROUTE_ACCESS[id].public ? true : RESTRICTED_ROUTES.includes(id),
+      );
+    }
+    expect(RESTRICTED_ROUTES).toEqual(['welcome']);
+    expect(effectivePermissions(pendingParent, NOW)).toEqual([]);
+    expect(visibleNavItems(pendingParent, 'sidebar', NOW).map((i) => i.id)).toEqual([]);
   });
 
   it('route guards follow the same table', () => {

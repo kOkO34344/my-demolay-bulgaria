@@ -36,8 +36,8 @@ Run the steps in order. Do not skip one. Every command runs from the repository 
   secrets and they are never sent anywhere (the real values go in through the env-file of step 5):
 
   ```
-  export SEND_EMAIL_HOOK_SECRET='v1,whsec_bm90LXVzZWQtYnktdGhpcy1jb21tYW5k'
-  export SEND_SMS_HOOK_SECRET='v1,whsec_bm90LXVzZWQtYnktdGhpcy1jb21tYW5k'
+  ROOT="$PWD" source scripts/lib/local-hook-secrets.sh   # the fake values of supabase/functions/.env.example
+  export SEND_EMAIL_HOOK_SECRET SEND_SMS_HOOK_SECRET
   ```
 
   Check that the reference is the production project and not staging: `echo $PRODUCTION_PROJECT_REF`, then
@@ -87,7 +87,7 @@ file under `supabase/migrations/` and nothing else.
   `scripts/check-migrations.sh` treats every later migration (band numbers are refused afterwards).
 - Later applies use `supabase db push --include-all`, after a rehearsal on a restored production dump
   (restore the latest dump into a scratch database, apply the new migrations there, run the pgTAP and shape
-  checks, then apply to production). Per DECISIONS <date>: pending. The owner decides before the second apply.
+  checks, then apply to production). Per DECISIONS 2026-12-23 "Production goes live after M2d": no marker yet, later applies use --include-all after a rehearsal.
 
 Verify:
 
@@ -359,5 +359,5 @@ owner has decided.
 ## Decisions pending
 
 - Whether `supabase/.remote-applied` is committed after the first apply, and the `--include-all` rule with its
-  rehearsal on a restored dump: per DECISIONS <date>: pending.
+  rehearsal on a restored dump: per DECISIONS 2026-12-23 "Production goes live after M2d".
 - The SMS provider for production (the health check in the gate needs a real one).

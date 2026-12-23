@@ -651,3 +651,13 @@ Answer from the product owner; open to correction by the product owner.
 5. **A failing sender costs no email.** When Gmail cannot be reached, rejects the password or has reached its daily limit, the outbox stops, keeps every waiting email without using up one of its five attempts, and tries again: after 5 minutes for a hiccup, after an hour for a rejected password or the daily limit. Before, waiting emails were given up after about 81 minutes. The five attempts still apply to a failure of one message.
 6. **One invitation email per link and day.** Gmail ignores the key with which Resend recognised a repeated request, so `invitation-email` remembers the link itself. "Send again" makes a new link and is always sent.
 7. **Known limit: a worker that stops between sending and recording the result sends that one email twice.** Gmail offers no way to recognise it. Accepted, because the alternative is to lose the email.
+
+## 2026-12-23: Production goes live after M2d, before the other milestones
+
+Answer from the product owner; open to correction by the product owner.
+
+1. **Production is installed right after M2d merges**, so the real-data demo can start, instead of waiting for M6. This moves the first production apply ahead of M2i, M2e, M2f, M2g, M2h and M2j.
+2. **No `supabase/.remote-applied` marker yet.** The later milestones keep their band-numbered migrations (94 to 99) and `check-migrations.sh` keeps accepting them. The marker is written when the band milestones are finished.
+3. **Later applies use `supabase db push --include-all`, rehearsed first.** Production then applies migrations in build order (93, then 98 for M2i, then 94 to 97, then 99), not in the numeric order a fresh reset proves. Before each production apply the operator restores the latest production dump into a local stack, applies the new migrations there with `--include-all`, runs pgTAP and the production gate, and only then applies to production.
+4. **Inactive members cannot sign in** (the claim moves them to `suspended`).
+5. **The first system administrator and the five real chapters are created by `scripts/production-bootstrap`** (service-role functions that refuse to run twice), as `docs/PRODUCTION-RUNBOOK.md` lists. Auth email stays on the Send Email hook into `send-email` (Gmail); the dashboard SMTP page stays empty.

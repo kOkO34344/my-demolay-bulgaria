@@ -190,3 +190,36 @@ test('layout: no horizontal scroll at 390, 320 and 768 px, and the header split 
   }
   expect(problems).toEqual([]);
 });
+
+test('Latin letters find a Cyrillic event, a typo gets a suggestion, and a section opens', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'one pass on the desktop project is enough');
+  const problems = collectConsoleProblems(page);
+  await signIn(page, ...MEMBER);
+
+  // A Latin query finds the event whose title is only in Cyrillic letters in the Bulgarian text.
+  await page.goto('/search?q=rabotna%20sreshta');
+  await expect(page.getByRole('heading', { level: 2, name: /^Events \(\d+\)$/ })).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: 'Working meeting: public speaking' }).first(),
+  ).toBeVisible();
+
+  // A typo of a section name offers the right section as a suggestion.
+  await page.goto('/search?q=evnets');
+  await expect(page.getByText('Did you mean')).toBeVisible();
+  await page.getByRole('button', { name: 'Events' }).click();
+  await expect(page.getByRole('searchbox', { name: /Search news/ })).toHaveValue('Events');
+
+  // A section is found by its Bulgarian name in Latin letters and opened.
+  await page.goto('/search?q=sabitiya');
+  await expect(page.getByRole('heading', { level: 2, name: /^Sections \(\d+\)$/ })).toBeVisible();
+  await page
+    .getByRole('heading', { level: 2, name: /^Sections/ })
+    .locator('xpath=ancestor::section')
+    .getByRole('link', { name: 'Events' })
+    .click();
+  await expect(page).toHaveURL(/\/events$/);
+  expect(problems).toEqual([]);
+});

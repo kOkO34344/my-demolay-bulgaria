@@ -27,7 +27,7 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-KNOWN_BANDS="00 10 20 30 40 50 60 70 80 90 91 92 93"
+KNOWN_BANDS="00 10 20 30 40 50 60 70 80 90 91 92 93 98"
 fail=0
 err() { echo "check-migrations: $*" >&2; fail=1; }
 
@@ -154,6 +154,7 @@ if [ "$LINT" = "1" ]; then
       || "$b" =~ ^89_registry_[a-z0-9_]+\.sql$ \
       || "$b" =~ ^93_(people|events|production)_[a-z0-9_]+\.sql$ \
       || "$b" =~ ^92_services_[a-z0-9_]+\.sql$ \
+      || "$b" =~ ^98_(events|legal|feed)_[a-z0-9_]+\.sql$ \
       || "$b" =~ ^88_(helpdesk|event_days)_[a-z0-9_]+\.sql$ ]] || err "$f: pgTAP file name is not in the numbering table (non-test files live outside supabase/tests/database)"
   done
 

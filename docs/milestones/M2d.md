@@ -677,6 +677,18 @@ Closed by the owner's answers of 2026-12-22 and built as decisions: the eScribe 
 - **Q16. The belief answer and the sponsors' names have no column in the export.** **Answered (owner, 2026-12-22):** they stay empty for existing members, and both are **mandatory fields in the application form for new members** (a later item; the belief answer is special-category data, so counsel confirms the notice text with Q18). *Default was: they stay empty and no screen asks for them; the columns exist for a later source or a manual override.*
 - **Q18. For counsel: restricted-category data (the Masonic and parent statuses, spouse, children, employer, awards) held for administration and statistics.** *Default: stored restricted, read by three roles, every read audited; counsel confirms the legal basis and the notice text.*
 
+## Owner amendments, 23 December 2026
+
+The owner added five follow-ups. Migrations `20260101930140_people_first_signin.sql` and `20260101930150_people_first_signin_rpcs.sql` carry them.
+
+1. **Questions at first sign-in.** The import accepts a ledger-created `create` row with no resolvable chapter and no `set.chapter_code`. It stores the person in the hidden national holding chapter (code `066000`, kind `national_staff`) and sets `person_records.needs_chapter`. A birth date that differs between eScribe and the ledger sets `needs_birth_date_confirm`. Both flags reach the app as `confirmFields` (`chapter`, `birthDate`). The welcome wizard shows a step only for a flagged person. `claim_chapter_pick` and `claim_birth_date_confirm` check that the caller owns the claimed person, write an audit entry, clear the flag and replay on the same request id. The audit entry for the birth date records only whether the value changed. A date that would turn an adult into a minor goes to an administrator. The admin drawer shows one badge per open flag. List rows carry no flags; the drawer detail does.
+   - **A member with no chapter yet** claims and signs in as usual. The holding chapter has no content and no officers, so the account sees no chapter feed, events, directory or officer pages. It sees its own profile, the wizard, national content and the help desk. The chapter step cannot be skipped; picking a chapter opens the chapter views.
+   - The import script sent snake_case keys while `service_person_import` reads camelCase. `rpcPayload.ts` now converts the first level of `core` and `restricted`.
+2. **Inactive members.** A person whose `di_status` is "inactive" (any case) gets the account status `suspended` when the claim activates it. That status blocks adding events and posting. It also blocks sign-in; the owner confirms whether a softer status is wanted.
+3. **At large only for advisors.** Chapter kind `at_large` holds advisors only. The import aborts with keys only, the admin edit path refuses, and a trigger on `person_records` and `members` enforces it in SQL.
+4. **Parent consent flag.** `my_parent_children` serves an active or pending parent and returns `parentConsent` (`needed`, `given`, `not_needed`) per child. It never returns a birth date. `CurrentMember.linkedMembers[].parentConsent` is filled from it.
+5. **Enrichment person id.** `enrichment_list` returns `personId`, joined through the claimed user and never by name.
+
 ## Out of scope
 
 - **Officer terms and role records, the Scribe's minutes and attendance, and the officer changes by the MC, Chairman and Scribe** (M2e). M2d's senior job never ends a role (checked by M2d.1's pgTAP and by M2e.0).

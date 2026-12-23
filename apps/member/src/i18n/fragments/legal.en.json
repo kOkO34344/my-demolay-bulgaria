@@ -71,6 +71,67 @@
       "current": "Current version {{version}}",
       "newer": "A newer version is available",
       "upToDate": "Up to date"
+    },
+    "gate": {
+      "title": "We updated these documents",
+      "intro": "Before you continue, read what changed and accept the new versions.",
+      "upToDateTitle": "Your documents are up to date",
+      "upToDateBody": "You have accepted the current version of every document.",
+      "continue": "Continue",
+      "requiredLabel": "Required",
+      "kinds": {
+        "privacy": {
+          "heading": "Privacy notice and data protection",
+          "label": "I have read and accept the privacy notice and the data protection information"
+        },
+        "terms": {
+          "heading": "Terms of use",
+          "label": "I have read and accept the terms of use, the youth protection policy and the parent consent"
+        }
+      },
+      "photo": {
+        "heading": "Photo and video consent (optional)",
+        "label": "Photos of me may be shown in the member area",
+        "hint": "This is your choice and never stops you from continuing. If you leave it unticked, your photo stays hidden from other members."
+      },
+      "documents": {
+        "label": "Documents",
+        "open": "Read {{title}} (opens in a new tab)",
+        "version": "Version {{version}}, in force from {{date}}"
+      },
+      "documentsUnavailable": "The documents could not be shown here. Read them on the legal documents page.",
+      "allDocuments": "All legal documents",
+      "needAll": "Tick every required box to continue.",
+      "accept": "Accept and continue",
+      "accepting": "Saving…",
+      "signOut": "Sign out instead",
+      "errorTitle": "The documents could not be saved",
+      "waiting": {
+        "title": "A parent has to accept these documents",
+        "body": "You are under 14, so a parent or guardian has to accept the updated documents for you. Ask them to sign in to their own account and confirm. You can read the documents below. Until then you can only sign out."
+      },
+      "review": "Review the new version",
+      "parent": {
+        "title": "{{name}} needs your confirmation of the updated documents",
+        "body": "The documents changed. Read them, then confirm on {{name}}'s behalf.",
+        "confirm": "Confirm",
+        "confirming": "Saving…",
+        "done": "Confirmed for {{name}}.",
+        "errorTitle": "The confirmation could not be saved"
+      }
+    },
+    "boxes": {
+      "label": "Consents",
+      "version": "Version {{version}}",
+      "terms": "I accept the <terms>terms of use</terms>, including the <youth>youth protection policy</youth> and the <parent>parent consent</parent>",
+      "privacy": "I accept the <privacy>privacy notice</privacy> and the data protection information",
+      "photo": "Photos of me may be shown in the member area (<photo>photo and video consent</photo>)",
+      "photoHint": "Optional. You can join without it. Photos of members never appear on public pages.",
+      "parentConfirms": "You are under 14, so a parent will confirm this for you. Nothing is saved from these boxes until they do.",
+      "errors": {
+        "terms": "Accept the terms of use to continue.",
+        "privacy": "Accept the privacy notice and the data protection information to continue."
+      }
     }
   }
 }

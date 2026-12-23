@@ -138,7 +138,7 @@ describe('mock signup repository', () => {
     expect(error).toBeInstanceOf(ValidationError);
     expect((error as ValidationError).fieldErrors).toMatchObject({
       birthDate: 'signup.errors.tooYoung',
-      'consents.privacy': 'signup.errors.consentRequired',
+      'consents.privacy': 'legal.boxes.errors.privacy',
     });
   });
 

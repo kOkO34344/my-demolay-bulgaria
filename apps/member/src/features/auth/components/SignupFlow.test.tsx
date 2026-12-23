@@ -49,6 +49,7 @@ async function throughAccount(user: User) {
 
 async function tickAndCreate(user: User) {
   await user.click(await screen.findByRole('checkbox', { name: /terms of use/ }));
+  await user.click(screen.getByRole('checkbox', { name: /privacy notice/ }));
   await user.click(screen.getByRole('button', { name: 'Create account' }));
 }
 
@@ -209,17 +210,30 @@ describe('claim at the first link click', () => {
     expect(memberOfPerson(DEMO_CLAIM_TOKENS.minor13).private.consents).toEqual([]);
   });
 
-  it('blocks submit while the single box is unchecked and moves focus to it', async () => {
+  it('blocks submit while a required box is unchecked, with its own text, and moves focus to it', async () => {
     const { user } = renderClaim(DEMO_CLAIM_TOKENS.adult);
     await throughDetails(user);
     await throughAccount(user);
-    const box = await screen.findByRole('checkbox', { name: /terms of use/ });
-    expect(box).not.toBeChecked();
+    const terms = await screen.findByRole('checkbox', { name: /terms of use/ });
+    const privacy = screen.getByRole('checkbox', { name: /privacy notice/ });
+    await user.click(screen.getByRole('button', { name: 'Create account' }));
+    expect(await screen.findByText('Accept the terms of use to continue.')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'Accept the privacy notice and the data protection information to continue.',
+      ),
+    ).toBeInTheDocument();
+    expect(terms).toHaveFocus();
+    // One box ticked: only the other one is still refused.
+    await user.click(terms);
     await user.click(screen.getByRole('button', { name: 'Create account' }));
     expect(
-      await screen.findByText('You need to accept this to create an account.'),
+      await screen.findByText(
+        'Accept the privacy notice and the data protection information to continue.',
+      ),
     ).toBeInTheDocument();
-    expect(box).toHaveFocus();
+    expect(screen.queryByText('Accept the terms of use to continue.')).not.toBeInTheDocument();
+    expect(privacy).toHaveFocus();
     expect(screen.queryByText('Simulated codes')).not.toBeInTheDocument();
   });
 

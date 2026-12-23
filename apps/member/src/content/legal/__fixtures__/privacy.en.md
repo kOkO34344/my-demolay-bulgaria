@@ -4,13 +4,14 @@ version: 2027-01
 effective: 2027-01-15
 status: final
 ---
+
 The Bulgarian text is binding. FICTIONAL TEST TEXT, not a legal document.
 
 # Fixture privacy notice
 
 ## What we keep
 
-We keep **fictional** details about *imaginary* members, for example `member-code`.
+We keep **fictional** details about _imaginary_ members, for example `member-code`.
 
 - Names of the made-up members
 - Made-up chapter names
@@ -19,10 +20,10 @@ We keep **fictional** details about *imaginary* members, for example `member-cod
 
 ## How long
 
-| Item | Kept for |
-| --- | :---: |
-| Imaginary profile | 5 years |
-| Imaginary message | 1 year |
+| Item              | Kept for |
+| ----------------- | :------: |
+| Imaginary profile | 5 years  |
+| Imaginary message |  1 year  |
 
 ## Your questions
 

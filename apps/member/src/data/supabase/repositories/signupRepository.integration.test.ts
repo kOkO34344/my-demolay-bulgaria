@@ -114,7 +114,7 @@ function signupInput(overrides: Partial<SignupInput> = {}): SignupInput {
     demId: `DEM-SU-${run.toUpperCase()}-${counter}`,
     childDemId: null,
     password: PASSWORD,
-    consents: { privacy: true, terms: true, photo: false },
+    consents: { privacy: true, terms: true, photo: true },
     language: 'en',
     ...overrides,
   };

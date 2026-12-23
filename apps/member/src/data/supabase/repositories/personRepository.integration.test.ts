@@ -138,6 +138,9 @@ describe('enrichment and chapter lists', () => {
     const page = await admin.people.listEnrichment({ page: 1, pageSize: 50 });
     const row = page.items.find((item) => item.userId === personaTable()['u-member']?.id);
     expect(row?.socialMedia[0]?.handle).toBe(`@fictional${RUN}`);
+    expect(row).toBeDefined();
+    // The id comes from the claimed account, never from the name; an unclaimed answer carries none.
+    if (row?.personId !== undefined) expect(row.personId).toMatch(/^[0-9a-f-]{36}$/);
     const audit = await admin.audit.list({ action: 'enrichment.viewed', pageSize: 5 });
     expect(JSON.stringify(audit.items[0])).not.toContain('fictional');
     await expect(member.people.listEnrichment({})).rejects.toBeInstanceOf(ForbiddenError);

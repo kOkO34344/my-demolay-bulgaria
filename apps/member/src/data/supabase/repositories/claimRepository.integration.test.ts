@@ -7,6 +7,8 @@ import { idempotent } from '@/data/requestId';
 
 import { disposeAll, signIn } from '../testing/peopleStack';
 
+const CHAPTER = 'c0a00000-0000-4000-8000-000000000001';
+
 afterAll(() => disposeAll());
 
 describe('claim', () => {
@@ -21,6 +23,19 @@ describe('claim', () => {
       NotFoundError,
     );
     await expect(member.claims.setStep('confirm')).rejects.toBeInstanceOf(NotFoundError);
+  });
+});
+
+describe('first sign-in questions', () => {
+  it('offers no chapter list and refuses the answers to a member who has no flag', async () => {
+    const member = await signIn('u-member');
+    expect(await member.claims.chapterOptions()).toEqual([]);
+    await expect(idempotent(() => member.claims.pickChapter(CHAPTER))).rejects.toBeInstanceOf(
+      NotFoundError,
+    );
+    await expect(
+      idempotent(() => member.claims.confirmBirthDate('2000-01-01')),
+    ).rejects.toBeInstanceOf(NotFoundError);
   });
 });
 

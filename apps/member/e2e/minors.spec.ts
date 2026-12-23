@@ -93,13 +93,13 @@ async function childAndParentSignUp(page: Page) {
 }
 
 /** Tab from where focus is until the control has it (at most 12 presses), then press Enter. */
-async function activateByKeyboard(page: Page, control: Locator) {
+async function activateByKeyboard(page: Page, control: Locator, press = true) {
   for (let presses = 0; presses < 12; presses += 1) {
     if (await control.evaluate((node) => node === document.activeElement)) break;
     await page.keyboard.press('Tab');
   }
   await expect(control).toBeFocused();
-  await page.keyboard.press('Enter');
+  if (press) await page.keyboard.press('Enter');
 }
 
 async function signInAsAdmin(page: Page) {
@@ -159,6 +159,34 @@ test('the administrator reviews a child and the parent together, by keyboard', a
   await expect(page.getByText('No minors are waiting')).toBeVisible();
   // The decided pair is gone: focus returns to the list heading, not to the page.
   await expect(page.getByRole('heading', { level: 2, name: 'Minors and parents' })).toBeFocused();
+  expect(problems).toEqual([]);
+});
+
+test('Escape closes only the confirmation on top, never the review sheet beneath it', async ({
+  page,
+}, testInfo) => {
+  // The review is a bottom sheet on a phone (vaul) and a dialog on a desktop: both must stack.
+  const problems = collectConsoleProblems(page);
+  await childAndParentSignUp(page);
+  await signInAsAdmin(page);
+  await page.goto('/verification?view=minors');
+  const card = page.getByTestId('minor-card').filter({ hasText: '15 years old' });
+  await card.getByRole('button', { name: /^Review both: / }).click();
+  const dialog = page.getByRole('dialog', { name: 'Review both accounts' });
+  await expect(dialog).toBeVisible();
+
+  await activateByKeyboard(page, dialog.getByRole('button', { name: 'Reject both' }));
+  const confirm = page.getByRole('alertdialog', { name: 'Reject both signups?' });
+  await expect(confirm).toBeVisible();
+  // Reach the confirmation with Tab, as a keyboard user does: focus inside it means it is ready.
+  await activateByKeyboard(page, confirm.getByRole('button', { name: 'Cancel' }), false);
+  await page.keyboard.press('Escape');
+  await expect(confirm).toBeHidden();
+  await expect(dialog, `${testInfo.project.name}: the review stays open`).toBeVisible();
+
+  // A second Escape now closes the review itself.
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
   expect(problems).toEqual([]);
 });
 

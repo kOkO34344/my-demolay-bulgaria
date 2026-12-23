@@ -30,6 +30,7 @@ import {
 import { fieldWithFallback } from '@/domain/rules/translations';
 import { labelKeys } from '@/i18n/labels';
 import { useLocalized } from '@/i18n/public';
+import { env } from '@/lib/env';
 
 import { ResourceCard } from '../components/ResourceCard';
 import {
@@ -222,7 +223,9 @@ export default function ResourcesPage() {
               headingLevel={2}
             >
               {group.category === 'rituals' ? (
-                <InfoNotice tone="info">{t('resources.ritualsNote')}</InfoNotice>
+                <InfoNotice tone="info">
+                  {t(env.functionsEnabled ? 'resources.ritualsNoteLive' : 'resources.ritualsNote')}
+                </InfoNotice>
               ) : null}
               <ul className="flex flex-col gap-3">
                 {group.items.map((resource) => (

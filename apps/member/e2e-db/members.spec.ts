@@ -17,10 +17,14 @@ import { apiAs, signInAs } from './support/session';
 const AVATAR = path.resolve(import.meta.dirname, 'fixtures/avatar.png');
 
 async function expectNoHorizontalScroll(page: Page) {
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  );
-  expect(overflow).toBeLessThanOrEqual(0);
+  // Polled: after a resize a long list swaps its table for cards a moment later.
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      ),
+    )
+    .toBeLessThanOrEqual(0);
 }
 
 async function expectReflow(page: Page, url: string, heading: string) {
@@ -167,7 +171,11 @@ test.describe('own profile', () => {
     );
     const image = page.locator('#personal img').first();
     await expect(image).toBeVisible();
-    await expect(image).toHaveAttribute('src', /\/storage\/v1\/object\/sign\/avatars\//);
+    // `avatar-resize` saved its own copy of the picture.
+    await expect(image).toHaveAttribute(
+      'src',
+      /\/storage\/v1\/object\/sign\/avatars\/[^?]+\.webp\?/,
+    );
 
     // The message language is saved and shown again after a reload.
     const language = page.locator('#personal').getByRole('combobox', {

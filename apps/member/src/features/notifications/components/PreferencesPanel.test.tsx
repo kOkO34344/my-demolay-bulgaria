@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type * as EnvModule from '@/lib/env';
 import { toast } from 'sonner';
 
 import { DEMO_USER_IDS } from '@/data/mock/seed/demoAccounts';
@@ -9,7 +10,22 @@ import { axeViolations, renderWithProviders, screen, summarizeViolations, waitFo
 
 import { PreferencesPanel } from './PreferencesPanel';
 
+const build = vi.hoisted(() => ({ functionsEnabled: false }));
+vi.mock('@/lib/env', async (importOriginal) => {
+  const actual = await importOriginal<typeof EnvModule>();
+  return {
+    ...actual,
+    env: {
+      ...actual.env,
+      get functionsEnabled() {
+        return build.functionsEnabled;
+      },
+    },
+  };
+});
+
 afterEach(() => {
+  build.functionsEnabled = false;
   toast.dismiss();
   vi.restoreAllMocks();
 });
@@ -92,6 +108,18 @@ describe('PreferencesPanel', () => {
     en.unmount();
     const bg = renderPanel('active_member', 'bg');
     expect(await screen.findByText(/не се изпращат реални имейли/)).toBeInTheDocument();
+    expect(summarizeViolations(await axeViolations(bg.container))).toEqual([]);
+  });
+
+  it('says where emails go in a build with the functions, in both languages', async () => {
+    build.functionsEnabled = true;
+    const en = renderPanel();
+    expect(await screen.findByText(/Emails go to the address in your profile/)).toBeInTheDocument();
+    expect(screen.queryByText(/No real emails/)).not.toBeInTheDocument();
+    expect(summarizeViolations(await axeViolations(en.container))).toEqual([]);
+    en.unmount();
+    const bg = renderPanel('active_member', 'bg');
+    expect(await screen.findByText(/Имейлите се изпращат на адреса/)).toBeInTheDocument();
     expect(summarizeViolations(await axeViolations(bg.container))).toEqual([]);
   });
 });

@@ -1,13 +1,12 @@
 /// <reference types="node" />
 /**
  * M4a.11 integration test: signup against the local full stack
- * (`npm run test:integration -- signup`). The real adapter runs in Node; the `signup` function is
- * the test-side fake of `e2e-db/support/fakes/signup.ts` (same HMAC code as the browser spec), so
- * the SQL half is real: drafts, code hashes, the bcrypt password hash, GoTrue user creation,
- * finalize, the verification queue and sign-in.
+ * (`npm run test:integration -- signup`). The real adapter runs in Node and calls the real `signup`
+ * function; the codes are read from the message sink, so drafts, code hashes, GoTrue user creation,
+ * finalize, the verification queue and sign-in are all real.
  */
-import { FunctionsHttpError } from '@supabase/supabase-js';
-import { afterAll, describe, expect, it } from 'vitest';
+import type { FunctionsHttpError } from '@supabase/supabase-js';
+import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 
 import {
   ApiUnavailableError,
@@ -21,11 +20,9 @@ import { idempotent } from '@/data/requestId';
 import type { InvitationInput, SignupInput } from '@/domain';
 import { e2eCredentials, personaTable, stackEnv } from '@/test/stack/env';
 
-import {
-  createSignupFake,
-  freshSignupPhone,
-  type SignupFake,
-} from '../../../../e2e-db/support/fakes/signup';
+import { resetFunctionLimits } from '@/test/stack/limits';
+import { codesFor, nextSmsPhone } from '@/test/stack/sink';
+
 import { createSupabaseClient, createSwitchableStorage } from '../client';
 import { createSupabaseRepositories } from '../index';
 import type { SupabaseDeps } from '../rpc';
@@ -34,28 +31,6 @@ import { createUrlSigner } from '../storage';
 const CH1 = 'c0a00000-0000-4000-8000-000000000001';
 const PASSWORD = 'Strong!Pass2026';
 const open: SupabaseDeps[] = [];
-
-/** Sends `client.functions.invoke(name)` to the fake the way supabase-js reports a function answer. */
-function routeFunctions(deps: SupabaseDeps, fake: SignupFake): void {
-  const functions = {
-    invoke: async (name: string, init: { body: unknown }) => {
-      if (name !== 'signup') {
-        return { data: null, error: new FunctionsHttpError(new Response('{}', { status: 404 })) };
-      }
-      const answer = await fake.handle(init.body);
-      if ((answer.status ?? 200) >= 400) {
-        return {
-          data: null,
-          error: new FunctionsHttpError(
-            new Response(JSON.stringify(answer.body), { status: answer.status }),
-          ),
-        };
-      }
-      return { data: answer.body, error: null };
-    },
-  };
-  Object.defineProperty(deps.client, 'functions', { value: functions });
-}
 
 function makeDeps(functionsEnabled = true): SupabaseDeps {
   const env = stackEnv();
@@ -74,11 +49,9 @@ function makeDeps(functionsEnabled = true): SupabaseDeps {
   return deps;
 }
 
-/** The invitee or applicant: no session, the function is the fake. */
-function applicant(fake: SignupFake): Repositories {
-  const deps = makeDeps();
-  routeFunctions(deps, fake);
-  return createSupabaseRepositories(deps);
+/** The invitee or applicant: no session. */
+function applicant(): Repositories {
+  return createSupabaseRepositories(makeDeps());
 }
 
 async function signInAs(key: string): Promise<Repositories> {
@@ -108,7 +81,7 @@ function signupInput(overrides: Partial<SignupInput> = {}): SignupInput {
     firstName: 'Kalin',
     lastName: `Signup${counter}`,
     email: `signup-${run}-${counter}@example.org`,
-    phone: freshSignupPhone(),
+    phone: nextSmsPhone(),
     birthDate: `${new Date().getUTCFullYear() - 16}-03-20`,
     chapterId: CH1,
     demId: `DEM-SU-${run.toUpperCase()}-${counter}`,
@@ -120,38 +93,55 @@ function signupInput(overrides: Partial<SignupInput> = {}): SignupInput {
   };
 }
 
-async function startAndVerify(fake: SignupFake, input: SignupInput) {
-  const repo = applicant(fake);
+/** The two codes of a signup, from the mail and the SMS in the sink. */
+async function codesOf(input: SignupInput) {
+  return { emailCode: await codesFor(input.email), phoneCode: await codesFor(input.phone) };
+}
+
+async function startAndVerify(input: SignupInput) {
+  const repo = applicant();
   const ticket = await repo.signup.start(input);
-  const codes = fake.codesFor(ticket.signupId);
-  const result = await repo.signup.verify({ signupId: ticket.signupId, ...codes });
+  const result = await repo.signup.verify({
+    signupId: ticket.signupId,
+    ...(await codesOf(input)),
+  });
   return { ticket, result, repo };
 }
 
+// One machine reaches the per-address signup and SMS limits within this file.
+beforeEach(resetFunctionLimits);
+
 describe('signup against the stack', () => {
   it('lists the active chapters and the current consent versions anonymously', async () => {
-    const options = await applicant(createSignupFake()).signup.options();
+    const options = await applicant().signup.options();
     expect(options.chapters.length).toBeGreaterThan(0);
     expect(options.consentVersions.privacy).toMatch(/\d/);
   });
 
   it('refuses a signed consent version that is no longer current (consentRequired)', async () => {
-    const fake = createSignupFake();
-    const options = await applicant(fake).signup.options();
+    const options = await applicant().signup.options();
     const { language, ...input } = signupInput();
     const stale = { ...options.consentVersions, privacy: 'v0-stale' };
-    const answer = await fake.handle({
-      action: 'start',
-      input: { ...input, ...(language ? { language } : {}), consentVersions: stale },
+    const answer = await makeDeps().client.functions.invoke('signup', {
+      body: {
+        action: 'start',
+        input: {
+          ...input,
+          ...(language ? { language } : {}),
+          childDemId: null,
+          invitationToken: null,
+          consentVersions: stale,
+        },
+      },
     });
-    expect(answer.status).toBe(422);
-    expect(answer.body).toMatchObject({
+    const response = (answer.error as FunctionsHttpError).context as Response;
+    expect(response.status).toBe(422);
+    expect(await response.json()).toMatchObject({
       error: { key: 'signup.errors.consentRequired', field: 'consents.privacy' },
     });
   });
 
   it('is "not connected yet" when the functions are switched off', async () => {
-    // The local stack runs the real function; M4b's own integration tests cover it.
     const repositories = createSupabaseRepositories(makeDeps(false));
     await expect(repositories.signup.start(signupInput())).rejects.toBeInstanceOf(
       ApiUnavailableError,
@@ -159,9 +149,8 @@ describe('signup against the stack', () => {
   });
 
   it('starts, confirms both codes, waits in the queue, is approved and signs in with the typed password (language en)', async () => {
-    const fake = createSignupFake();
     const input = signupInput();
-    const { ticket, result } = await startAndVerify(fake, input);
+    const { ticket, result } = await startAndVerify(input);
     expect(ticket.delivery).toBe('email_sms');
     expect(ticket).not.toHaveProperty('simulatedEmailCode');
     expect(result).toEqual({ status: 'pending_verification' });
@@ -200,10 +189,10 @@ describe('signup against the stack', () => {
   });
 
   it('reports a wrong code per field and the fifth wrong attempt deletes the draft', async () => {
-    const fake = createSignupFake();
-    const repo = applicant(fake);
-    const ticket = await repo.signup.start(signupInput());
-    const codes = fake.codesFor(ticket.signupId);
+    const repo = applicant();
+    const input = signupInput();
+    const ticket = await repo.signup.start(input);
+    const codes = await codesOf(input);
     const wrong = codes.phoneCode === '000000' ? '111111' : '000000';
 
     const first = await repo.signup
@@ -228,8 +217,7 @@ describe('signup against the stack', () => {
   });
 
   it('allows a resend only after the cooldown (conflict, rateLimited)', async () => {
-    const fake = createSignupFake();
-    const repo = applicant(fake);
+    const repo = applicant();
     const ticket = await repo.signup.start(signupInput());
     const refused = await repo.signup.resend(ticket.signupId).catch((e: unknown) => e);
     expect(refused).toBeInstanceOf(ConflictError);
@@ -237,14 +225,13 @@ describe('signup against the stack', () => {
   });
 
   it('a parent whose child DeM ID is unknown waits and cannot be approved (childNotFound)', async () => {
-    const fake = createSignupFake();
     const input = signupInput({
       memberType: 'parent',
       demId: null,
       childDemId: `DEM-NOBODY-${run.toUpperCase()}`,
       birthDate: '1980-05-05',
     });
-    const { result } = await startAndVerify(fake, input);
+    const { result } = await startAndVerify(input);
     expect(result.status).toBe('pending_verification');
     const admin = await signInAs('u-admin');
     const row = (await admin.verifications.list()).find((r) => r.email === input.email);
@@ -265,9 +252,8 @@ describe('signup against the stack', () => {
   });
 
   it('rejecting erases the applicant: nothing is left to sign in with', async () => {
-    const fake = createSignupFake();
     const input = signupInput();
-    await startAndVerify(fake, input);
+    await startAndVerify(input);
     const admin = await signInAs('u-admin');
     const row = (await admin.verifications.list()).find((r) => r.email === input.email);
     await idempotent(() =>
@@ -285,7 +271,6 @@ describe('signup against the stack', () => {
   });
 
   it('an invitation decides email, type, chapter and DeM ID; typed foreign values change nothing (logic bug 1)', async () => {
-    const fake = createSignupFake();
     const admin = await signInAs('u-admin');
     counter += 1;
     const invited: InvitationInput = {
@@ -309,7 +294,12 @@ describe('signup against the stack', () => {
       invitationToken: invitation.token ?? '',
       birthDate: `${new Date().getUTCFullYear() - 16}-03-20`,
     });
-    const { result } = await startAndVerify(fake, { ...typed, memberType: 'active' });
+    const repo = applicant();
+    const ticket = await repo.signup.start({ ...typed, memberType: 'active' });
+    const result = await repo.signup.verify({
+      signupId: ticket.signupId,
+      ...(await codesOf({ ...typed, email: invited.email })),
+    });
     // A pre-approved invitation opens the account at once.
     expect(result.status).toBe('active');
 

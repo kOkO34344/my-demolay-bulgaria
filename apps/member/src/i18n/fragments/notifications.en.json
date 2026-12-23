@@ -34,6 +34,7 @@
       "heading": "Notification preferences",
       "description": "Choose how you hear about each kind of update. These settings are personal.",
       "simulatedNotice": "No real emails are sent in this prototype. Email choices are saved but nothing leaves the app.",
+      "emailNotice": "Emails go to the address in your profile. Messages about your account and its security are always sent. Summaries arrive in the morning.",
       "categoryGroup": "{{category}} notifications",
       "inApp": "In the app",
       "email": "By email",

@@ -10,7 +10,13 @@ export default defineConfig({
   test: {
     environment: 'node',
     include: ['**/*.test.ts'],
-    exclude: ['node_modules', 'tests/**', 'functions/**/*.deno.test.ts'],
+    exclude: [
+      'node_modules',
+      'tests/**',
+      'functions/**/*.deno.test.ts',
+      // They need a running stack: `npm run functions:integration`.
+      'functions/tests/**',
+    ],
     globals: false,
     // Script tests spawn shells and Node processes (supabase/scripts-tests).
     testTimeout: 30_000,

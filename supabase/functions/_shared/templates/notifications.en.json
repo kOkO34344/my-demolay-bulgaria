@@ -119,7 +119,7 @@
   },
   "messages.notifications.positionUpdated": {
     "title": "Your imported position was updated",
-    "body": "The member registry now lists you as {{position}} (demo data)."
+    "body": "The member registry now lists you as {{position}}."
   },
   "messages.notifications.syncSucceeded": {
     "title": "Registry import finished",

@@ -160,7 +160,7 @@ test.describe('invitations and the signup through the link', () => {
     const stranger = await browser.newContext();
     const visitor = await stranger.newPage();
     await visitor.goto(`/invite/${token}`);
-    await expect(visitor.getByText("This invitation link doesn't work")).toBeVisible();
+    await expect(visitor.getByText("This link doesn't work")).toBeVisible();
     await visitor.goto(new URL(new URL(newLink).pathname, page.url()).toString());
     await expect(
       visitor.getByRole('heading', { level: 1, name: 'Accept your invitation' }),
@@ -208,7 +208,12 @@ test.describe('invitations and the signup through the link', () => {
       'emailHint',
       'expiresAt',
       'inviterName',
+      'isMinor',
+      'kind',
       'memberType',
+      'needsBirthDate',
+      'requiresParentEmail',
+      'underParentConsentAge',
       'valid',
     ]);
     // Nothing about the invitee is in the page.
@@ -340,7 +345,7 @@ test.describe('the verification queue', () => {
         demId: null,
         childDemId: 'DEM-NOBODY-HOLDS-THIS',
         password: SIGNUP_PASSWORD,
-        consents: { privacy: true, terms: true, photo: false },
+        consents: { privacy: true, terms: true, photo: true },
         consentVersions: options.consentVersions,
         invitationToken: null,
       },

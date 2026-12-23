@@ -178,7 +178,7 @@ test.describe('refusals', () => {
         demId: a.demId,
         childDemId: null,
         password: 'Strong!Pass2026',
-        consents: { privacy: true, terms: true, photo: false },
+        consents: { privacy: true, terms: true, photo: true },
         consentVersions: options.consentVersions,
         invitationToken: invitation.token,
       },

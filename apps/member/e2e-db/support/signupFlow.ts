@@ -33,7 +33,6 @@ export interface Applicant {
   birthDate: string;
 }
 
-/** Keep `label` short: a long name overflows the member cards at 320 px (see the roster spec). */
 export function newApplicant(label = 'Signup'): Applicant {
   const lastName = uniqueName(label);
   const slug = lastName.toLowerCase().replace(/[^a-z0-9]+/g, '-');

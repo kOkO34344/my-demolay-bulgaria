@@ -90,7 +90,8 @@ async function parentLinkAndChildDemId(page: Page) {
     const person = Object.values(collections.personRecords ?? {}).find(
       (record) => record.claimedUserId === open?.childUserId,
     );
-    return { token: String(open?.token ?? ''), demId: String(person?.demId ?? '') };
+    const text = (value: unknown) => (typeof value === 'string' ? value : '');
+    return { token: text(open?.token), demId: text(person?.demId) };
   });
 }
 
@@ -280,7 +281,7 @@ test('the launch flow: wave, claim, wizard, registry, minors, parent consent and
   expect(problems).toEqual([]);
 });
 
-test('the new parent of a person under 14 cannot give the consent before the account opens', async () => {
+test('the new parent of a person under 14 cannot give the consent before the account opens', () => {
   test.skip(
     true,
     'Mock gap, reported as a finding: a pending parent cannot sign in ("Until then you cannot sign in"), ' +
@@ -388,8 +389,11 @@ test('the National Secretary sees People without restricted data and is denied W
   // Coordinator is swapped in the tab's mock database (fictional data) before the page reloads.
   await signIn(page, 'national.officer.demo', 'Demo!National2026');
   await page.evaluate(() => {
-    const raw = JSON.parse(sessionStorage.getItem('mdb.db') ?? '{}');
-    raw.state.collections.roleAssignments['ra-u-national-officer-pos'].role = 'nat_sec';
+    const raw = JSON.parse(sessionStorage.getItem('mdb.db') ?? '{}') as {
+      state: { collections: { roleAssignments: Record<string, { role: string }> } };
+    };
+    const assignment = raw.state.collections.roleAssignments['ra-u-national-officer-pos'];
+    if (assignment) assignment.role = 'nat_sec';
     sessionStorage.setItem('mdb.db', JSON.stringify(raw));
   });
   await page.reload();

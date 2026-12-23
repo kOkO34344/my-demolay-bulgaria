@@ -274,6 +274,7 @@ export const SCHEDULED_JOBS = [
   'sweep-storage',
   'audit-checkpoint',
   'auth-orphans',
+  'senior-transition',
 ] as const;
 export type ScheduledJob = (typeof SCHEDULED_JOBS)[number];
 export const scheduledRequestSchema = z.strictObject({ job: z.enum(SCHEDULED_JOBS) });

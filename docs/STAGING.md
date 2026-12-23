@@ -160,6 +160,7 @@ signups in progress (30 minutes), so change it when nobody is signing up.
 | `schedules` says `psql` is missing | `brew install libpq`, or use `--dry-run` and the SQL editor |
 | The gate shows FAIL | send Claude the line; for a ritual download failure the gate says to lower `RITUAL_MAX_BYTES` |
 | "answered HTTP 401" on the address | turn Vercel Authentication off (step 4) |
+| The gate says "signup start answered 429" | the daily limit of codes for one address was reached: every run sends three texts and `SMS_IP_DAILY_MAX` is 5. Set `SMS_IP_DAILY_MAX=50` in `.env.staging.local` while SMS is a sink, run `secrets`, then `gate` again |
 | Free project paused | open it in the dashboard and restore it; no cron runs while paused |
 
 ## Turning on real providers (settings only)

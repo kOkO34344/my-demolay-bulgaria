@@ -1,6 +1,12 @@
 import type { ZodType } from 'zod';
 
-import { functionErrorBodySchema, type FunctionErrorBody } from '@db/contracts/functions';
+import {
+  avatarResizeRequestSchema,
+  avatarResizeResponseSchema,
+  functionErrorBodySchema,
+  type AvatarResizeResponse,
+  type FunctionErrorBody,
+} from '@db/contracts/functions';
 
 import {
   ApiUnavailableError,
@@ -9,6 +15,7 @@ import {
   NetworkError,
   NotFoundError,
   RateLimitedError,
+  ServiceError,
   UnauthorizedError,
   UnknownError,
   ValidationError,
@@ -63,6 +70,12 @@ function fromErrorBody(name: string, body: FunctionErrorBody['error']): AppError
       return field ? new ValidationError({ [field]: message }) : new ValidationError({}, key);
     case 429:
       return new RateLimitedError(retryAfterSeconds ?? DEFAULT_RETRY_SECONDS, key);
+    case 500:
+    case 503:
+      // `avatar-resize` keeps the upload when it is unavailable, whatever the reason.
+      return key === 'edgeErrors.errors.notConfigured' || name === 'avatar-resize'
+        ? new ApiUnavailableError(name)
+        : new ServiceError(key, scalarParams(params));
     default:
       return new ApiUnavailableError(name);
   }
@@ -146,4 +159,17 @@ export async function invokeFunction<T>(
 function isFunctionErrorBody(body: unknown, status: number): boolean {
   const parsed = functionErrorBodySchema.safeParse(body);
   return parsed.success && parsed.data.error.status === status;
+}
+
+/**
+ * `avatar-resize`: a square copy of an uploaded picture, without EXIF data. The function removes the
+ * original, so the returned path is the one to store.
+ */
+export function resizeAvatar(deps: SupabaseDeps, path: string): Promise<AvatarResizeResponse> {
+  return invokeFunction(
+    deps,
+    'avatar-resize',
+    avatarResizeRequestSchema.parse({ path }),
+    avatarResizeResponseSchema,
+  );
 }

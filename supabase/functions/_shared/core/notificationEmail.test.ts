@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest';
 
+import { labelMessage } from '@/data/supabase/messageLabels';
+import { PERMISSIONS, ROLES, SCOPE_LEVELS, type LocalizedMessage } from '@/domain';
+import { formatDate } from '@/i18n/format';
+import { resolveParam } from '@/i18n/message';
+
+import authz from '../../../generated/authz.json' with { type: 'json' };
+import labelsBg from '../templates/labels.bg.json' with { type: 'json' };
+import labelsEn from '../templates/labels.en.json' with { type: 'json' };
+import notificationsBg from '../templates/notifications.bg.json' with { type: 'json' };
+import notificationsEn from '../templates/notifications.en.json' with { type: 'json' };
+import { interpolate } from './render.ts';
+
 import {
   notificationTitle,
   renderDigestEmail,
@@ -153,7 +165,10 @@ describe('the digest', () => {
     expect(email.subject).toBe(`My DeMolay: ${subject}`);
     expect(email.html).toContain(`>${first}</h2>`);
     expect(email.html).toContain(`>${second}</h2>`);
-    expect(email.html).toContain('One &lt;i&gt;');
+    expect(email.html).toMatch(/<li>[^<]+: One &lt;i&gt;<\/li>/);
+    expect(email.html.match(/<ul /g)).toHaveLength(2);
+    expect(email.html.match(/<li>/g)).toHaveLength(3);
+    expect(email.html).not.toMatch(/>- |<br>- /);
     expect(email.text.indexOf(first)).toBeLessThan(email.text.indexOf('Three'));
     expect(email.text.indexOf('Three')).toBeLessThan(email.text.indexOf(second));
     expect(email.text).toContain(`${appBaseUrl}/notifications?tab=preferences`);
@@ -163,5 +178,136 @@ describe('the digest', () => {
     const base = { language: 'en', period: 'daily', appBaseUrl } as const;
     expect(() => renderDigestEmail({ ...base, items: [] })).toThrow(TemplateError);
     expect(() => notificationTitle({ key: 'nothing', params: {} }, 'en')).toThrow(TemplateError);
+  });
+});
+
+describe('codes and times in params', () => {
+  const labels = { en: labelsEn, bg: labelsBg } as const;
+  const notifications = { en: notificationsEn, bg: notificationsBg } as const;
+  const codes = {
+    role: authz.roles.map((role) => role.code),
+    scope: [...new Set(authz.permissions.flatMap((permission) => permission.scopeLevels))],
+    permission: authz.permissions.map((permission) => permission.code),
+  };
+
+  /** What the app shows: the adapter's params, resolved as `formatMessage` resolves them. */
+  function appText(key: string, params: Record<string, string>, language: 'bg' | 'en'): string {
+    const message = labelMessage({ kind: 'key', key, params }) as Extract<
+      LocalizedMessage,
+      { kind: 'key' }
+    >;
+    const [, name = '', field] = /^(.*)\.(title|body)$/.exec(key) ?? [];
+    const template = (notifications[language] as Record<string, Record<string, string>>)[name]?.[
+      field ?? ''
+    ];
+    const resolved = Object.fromEntries(
+      Object.entries(message.params ?? {}).map(([k, v]) => [k, resolveParam(v, language)]),
+    );
+    return interpolate(template ?? '', resolved, language);
+  }
+
+  function emailText(key: string, params: Record<string, string>, language: 'bg' | 'en') {
+    return render(key.replace(/\.body$/, ''), params, language, 'chapter').text;
+  }
+
+  it('covers every code of the database and of the app', () => {
+    expect([...codes.role].sort()).toEqual([...ROLES].sort());
+    expect([...codes.scope].sort()).toEqual([...SCOPE_LEVELS].sort());
+    for (const code of codes.permission) expect(PERMISSIONS).toContain(code);
+  });
+
+  it.each(['en', 'bg'] as const)('has a label in %s for every code', (language) => {
+    for (const name of ['role', 'scope', 'permission'] as const) {
+      for (const code of codes[name]) {
+        const label = (labels[language][name] as Record<string, string>)[code];
+        expect(label, `${name} ${code}`).toBeTruthy();
+        expect(label).not.toBe(code);
+        const inApp = labelMessage({ kind: 'key', key: 'k', params: { [name]: code } });
+        expect(inApp.kind === 'key' && resolveParam(inApp.params?.[name], language)).toBe(label);
+      }
+    }
+  });
+
+  const SAMPLES: [string, Record<string, string>][] = [
+    ['messages.notifications.roleChanged.body', { role: 'ch_sec', scope: 'chapter' }],
+    ['messages.notifications.roleChanged.body', { role: '', scope: '' }],
+    ['messages.notifications.roleRemoved.body', { role: 'advisor', scope: 'national' }],
+    [
+      'messages.notifications.specialAssignmentGranted.body',
+      {
+        permission: 'event.create',
+        start: '2026-12-31T22:30:00.000Z',
+        end: '2027-06-30T12:00:00.000Z',
+      },
+    ],
+    [
+      'messages.notifications.specialAssignmentRevoked.body',
+      { permission: 'attendance.manage', reason: 'chapter' },
+    ],
+    [
+      'messages.notifications.specialAssignmentNotice.body',
+      { permission: 'attendance.read', end: '2027-06-30T12:00:00.000Z' },
+    ],
+  ];
+
+  describe.each(['en', 'bg'] as const)('in %s', (language) => {
+    it.each(SAMPLES)('email and app say the same: %s %o', (key, params) => {
+      const text = appText(key, params, language);
+      expect(emailText(key, params, language)).toContain(text);
+      expect(text).not.toMatch(/ch_sec|event\.create|attendance\.|T\d\d:/);
+    });
+  });
+
+  it('dates are the app long date in Sofia time', () => {
+    const params = {
+      permission: 'event.create',
+      start: '2026-12-31T22:30:00.000Z',
+      end: '2027-06-30T12:00:00.000Z',
+    };
+    for (const language of ['en', 'bg'] as const) {
+      const email = emailText(
+        'messages.notifications.specialAssignmentGranted.body',
+        params,
+        language,
+      );
+      expect(email).toContain(formatDate(params.start, language, 'long'));
+      expect(email).toContain(formatDate(params.end, language, 'long'));
+    }
+    expect(formatDate(params.start, 'en', 'long')).toBe('1 January 2027');
+  });
+
+  it('reads role changes in both languages', () => {
+    const params = { role: 'ch_sec', scope: 'chapter' };
+    const key = 'messages.notifications.roleChanged';
+    expect(render(key, params, 'en').text).toContain(
+      `Your application role is now ${labelsEn.role.ch_sec} (${labelsEn.scope.chapter}).`,
+    );
+    expect(render(key, params, 'bg').text).toContain(labelsBg.role.ch_sec);
+    expect(render(key, params, 'bg').text).toContain(labelsBg.scope.chapter);
+  });
+
+  it('leaves unknown codes, other params and officer text alone', () => {
+    const unknown = render('messages.notifications.roleRemoved', {
+      role: 'new_role',
+      scope: 'galaxy',
+    });
+    expect(unknown.text).toContain('new_role (galaxy)');
+    const title = render('messages.notifications.postPublished', {
+      title: 'chapter',
+      summary: 'event.create 2027-06-30T12:00:00.000Z',
+    });
+    expect(title.subject).toContain('New announcement: chapter');
+    expect(title.text).toContain('event.create 2027-06-30T12:00:00.000Z');
+    const revoked = render('messages.notifications.specialAssignmentRevoked', {
+      permission: 'event.create',
+      reason: 'advisor',
+    });
+    expect(revoked.text).toContain(`${labelsEn.permission['event.create']}: advisor`);
+    const notADate = render('messages.notifications.specialAssignmentNotice', {
+      permission: 'event.create',
+      end: 'next week',
+      name: 'x',
+    });
+    expect(notADate.text).toContain('until next week.');
   });
 });

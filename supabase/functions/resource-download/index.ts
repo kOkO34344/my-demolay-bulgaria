@@ -1,8 +1,13 @@
-// M4B-STUB: work item M4b.6 replaces this file. The CLI needs an entry point for every function in config.jsonc.
-import type { FunctionErrorBody } from '../../contracts/functions.ts';
+import type { RpcClient } from '../_shared/core/signupCounters.ts';
+import { claimsVerifier, serviceClient, userClient } from '../_shared/deno/clients.ts';
+import { resourceDownloadHandler, type ServiceClient } from './flow.ts';
 
-const body: FunctionErrorBody = {
-  error: { status: 503, key: 'edgeErrors.errors.notConfigured' },
-};
+const env = Deno.env.toObject();
 
-Deno.serve(() => Response.json(body, { status: 503 }));
+Deno.serve(
+  resourceDownloadHandler(env, {
+    service: () => serviceClient(env) as unknown as ServiceClient,
+    user: (req) => userClient(req, env) as unknown as RpcClient,
+    verify: claimsVerifier(env),
+  }),
+);

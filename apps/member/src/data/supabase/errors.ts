@@ -37,6 +37,7 @@ import { mapSqlError, type SqlErrorLike } from '@db/errors';
  * | 422    | phone_exists                           | Conflict(phoneInUse)                                |
  * | 422    | email_exists                           | Conflict(emailInUse)                                |
  * | 500    | sms_send_failed, "SMS provider" (V7)   | Conflict(smsSendFailed)                             |
+ * | any    | message `edgeErrors.errors.*` (hooks)  | Conflict(message); 429: RateLimited(message)        |
  * | 403    | user_banned                            | Forbidden(account_suspended)                        |
  * | 4xx    | validation_failed, bad_json            | Validation({})                                      |
  * | 401    | session_not_found, bad_jwt,            | Unauthorized(session_expired)                       |
@@ -150,6 +151,14 @@ function fromAuthError(error: ErrorShape, options: ErrorOptions): AppError | nul
   const message = str(error.message);
   const status = typeof error.status === 'number' ? error.status : undefined;
   const name = str(error.name);
+
+  // A send hook that refuses (M4b.4): GoTrue forwards its message, our i18n key, with its status.
+  // A 500 or 503 comes as a retryable fetch error, which is not a network failure.
+  if (status && message.startsWith('edgeErrors.errors.')) {
+    return status === 429
+      ? new RateLimitedError(retryAfterSeconds(error), message)
+      : new ConflictError(message);
+  }
 
   if (name === 'AuthRetryableFetchError') {
     if (!status) return new NetworkError();

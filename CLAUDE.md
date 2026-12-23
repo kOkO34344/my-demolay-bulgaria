@@ -37,7 +37,8 @@ My DeMolay Bulgaria: a bilingual (Bulgarian/English) member area and public webs
 
 ```
 apps/member/   Vite + React 19 SPA (member area), React Router data router, TanStack Query
-supabase/      migrations, RLS, contracts, seeds and fixtures (fictional), pgTAP tests, email templates
+supabase/      migrations, RLS, contracts, seeds and fixtures (fictional), pgTAP tests, email templates,
+               functions/ (Deno edge functions; shared code in _shared/core and _shared/deno)
 scripts/       db-slot.sh (one local Supabase stack per slot), stack-prepare, type generation
 docs/          BRIEF, ROADMAP, ROLES-AND-PERMISSIONS, DESIGN-SYSTEM (imported, change only with the source),
                DECISIONS (append only), PROGRESS (tracker), milestones/ (specs)
@@ -46,7 +47,6 @@ docs/          BRIEF, ROADMAP, ROLES-AND-PERMISSIONS, DESIGN-SYSTEM (imported, c
 
 Planned:
 - `apps/web`: Next.js public site, M5.
-- `supabase/functions`: edge functions, M4b.
 - `packages/*`: shared domain and brand code, extracted when a second consumer appears.
 
 ## Commands (run from the repo root)

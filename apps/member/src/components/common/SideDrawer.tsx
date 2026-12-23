@@ -22,6 +22,7 @@ import {
 import { useIsDesktop } from '@/lib/hooks';
 import { cn } from '@/lib/utils';
 
+import { leaveEscapeToConfirmation } from './confirmationEscape';
 import { useReturnFocus } from './useReturnFocus';
 
 const SHEET_WIDTH = {
@@ -73,6 +74,7 @@ export function SideDrawer({
           side="right"
           className={cn(SHEET_WIDTH[size], className)}
           {...returnFocus}
+          onEscapeKeyDown={leaveEscapeToConfirmation}
           {...(description ? {} : { 'aria-describedby': undefined })}
         >
           <SheetHeader>
@@ -94,6 +96,7 @@ export function SideDrawer({
       <DrawerContent
         className={cn('h-[92dvh] max-h-[92dvh]', className)}
         {...returnFocus}
+        onEscapeKeyDown={leaveEscapeToConfirmation}
         {...(description ? {} : { 'aria-describedby': undefined })}
       >
         <DrawerHeader className="relative border-b pr-14">

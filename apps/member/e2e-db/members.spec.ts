@@ -7,6 +7,7 @@ import { collectConsoleProblems } from './support/console';
 import { nextTestPhone } from './support/data';
 import { persona } from './support/personas';
 import { apiAs, signInAs } from './support/session';
+import { fullName, newActiveMember } from './support/signupFlow';
 
 /**
  * M4a.4 members, chapters and profile against the local stack: the officer roster with a suspension
@@ -17,10 +18,14 @@ import { apiAs, signInAs } from './support/session';
 const AVATAR = path.resolve(import.meta.dirname, 'fixtures/avatar.png');
 
 async function expectNoHorizontalScroll(page: Page) {
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  );
-  expect(overflow).toBeLessThanOrEqual(0);
+  // Polled: after a resize a long list swaps its table for cards a moment later.
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      ),
+    )
+    .toBeLessThanOrEqual(0);
 }
 
 async function expectReflow(page: Page, url: string, heading: string) {
@@ -140,6 +145,22 @@ test.describe('officer roster', () => {
     await expectReflow(page, '/members', 'Member Management');
     expect(problems).toEqual([]);
   });
+
+  test('a long name wraps on the phone card instead of widening the page', async ({ page }) => {
+    const problems = collectConsoleProblems(page);
+    const member = await newActiveMember('Aleksandrova-Konstantinopolska');
+    await signInAs(page, 'u-officer');
+    const query = `/members?q=${encodeURIComponent(member.lastName)}`;
+    await expectReflow(page, query, 'Member Management');
+    const name = page.getByRole('button', { name: new RegExp(fullName(member)) });
+    await expect(name).toBeVisible();
+    // The whole name can be read: nothing of it is cut off.
+    const clipped = await name.getByText(fullName(member)).evaluate((node) => {
+      return node.scrollWidth > node.clientWidth;
+    });
+    expect(clipped).toBe(false);
+    expect(problems).toEqual([]);
+  });
 });
 
 test.describe('own profile', () => {
@@ -167,7 +188,11 @@ test.describe('own profile', () => {
     );
     const image = page.locator('#personal img').first();
     await expect(image).toBeVisible();
-    await expect(image).toHaveAttribute('src', /\/storage\/v1\/object\/sign\/avatars\//);
+    // `avatar-resize` saved its own copy of the picture.
+    await expect(image).toHaveAttribute(
+      'src',
+      /\/storage\/v1\/object\/sign\/avatars\/[^?]+\.webp\?/,
+    );
 
     // The message language is saved and shown again after a reload.
     const language = page.locator('#personal').getByRole('combobox', {

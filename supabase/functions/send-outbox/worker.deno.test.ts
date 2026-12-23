@@ -7,6 +7,7 @@ import { resendEmailProvider } from '../_shared/core/providers/emailResend.ts';
 import type { EmailMessage, EmailProvider, EmailResult } from '../_shared/core/providers/types.ts';
 import { sendOutboxHandler, type Database } from './handler.ts';
 import {
+  DIGEST_TIME_BUDGET_MS,
   runOutbox,
   TIME_BUDGET_MS,
   type CompleteOptions,
@@ -19,6 +20,7 @@ const config: WorkerConfig = {
   EMAIL_DAILY_MAX: 90,
   EMAIL_SYSTEM_RESERVE: 40,
   OUTBOX_BATCH: 20,
+  EMAIL_PROVIDER: 'sink',
   CODE_HMAC_PEPPER: 'test-pepper',
 };
 const RESETS = '2026-12-23T00:00:00.000Z';
@@ -75,6 +77,8 @@ function fakes(
   const sent: EmailMessage[] = [];
   const completed: Completed[] = [];
   const claims: number[] = [];
+  const retries: boolean[] = [];
+  const pauses: number[] = [];
   const lines: string[] = [];
   const counters = options.counters ?? counterStore();
   const send = options.send ?? (() => Promise.resolve({ ok: true as const, providerId: 'p1' }));
@@ -83,8 +87,9 @@ function fakes(
       claims.push(limit);
       return Promise.resolve(batches.shift() ?? []);
     },
-    claimDigests(_period, limit) {
+    claimDigests(_period, limit, retryOnly) {
       claims.push(limit);
+      retries.push(retryOnly);
       return Promise.resolve(digests.shift() ?? []);
     },
     complete(ids, outcome, completeOptions = {}) {
@@ -99,9 +104,13 @@ function fakes(
       },
     },
     clock: options.clock ?? (() => 0),
+    pause(ms) {
+      pauses.push(ms);
+      return Promise.resolve();
+    },
     log: createLogger({}, (line) => lines.push(line)),
   };
-  return { deps, sent, completed, claims, lines, counters };
+  return { deps, sent, completed, claims, retries, pauses, lines, counters };
 }
 
 const immediate = (deps: WorkerDeps, overrides: Partial<WorkerConfig> = {}) =>
@@ -132,10 +141,10 @@ Deno.test(
   'provider answers 429, 500 and a network error are transient, 422 permanent',
   async () => {
     const answers: (() => Promise<Response>)[] = [
-      () => Promise.resolve(new Response('{}', { status: 429, headers: { 'retry-after': '2' } })),
       () => Promise.resolve(new Response('{}', { status: 500 })),
       () => Promise.reject(new TypeError('network')),
       () => Promise.resolve(new Response('{"name":"validation_error"}', { status: 422 })),
+      () => Promise.resolve(new Response('{}', { status: 429, headers: { 'retry-after': '120' } })),
     ];
     const rows = answers.map(() => row());
     const resend = resendEmailProvider(
@@ -144,16 +153,18 @@ Deno.test(
     );
     const f = fakes({ batches: [rows], send: (message) => resend.send(message) });
     const result = await immediate(f.deps);
-    assertEquals([result.sent, result.retried, result.failed], [0, 3, 1]);
+    assertEquals([result.sent, result.retried, result.failed], [0, 2, 1]);
     assertEquals(
       f.completed.map((c) => [c.outcome, c.options.error]),
       [
-        ['transient', 'http_429'],
         ['transient', 'http_500'],
         ['transient', 'network'],
         ['permanent', 'validation_error'],
+        ['release', 'http_429'],
       ],
     );
+    assertEquals(f.completed[3]!.options.retryAt, new Date(120_000).toISOString());
+    assert(result.capped);
   },
 );
 
@@ -309,6 +320,34 @@ Deno.test('two runs at once take different rows and send each once', async () =>
   assertEquals(keys, rows.map((r) => `outbox:${r.id}`).sort());
 });
 
+for (const [name, reply, seconds] of [
+  ['the Gmail quota', { class: 'transient', code: 'smtp_quota', retryAfterSeconds: 3600 }, 3600],
+  ['a revoked password', { class: 'permanent', code: 'smtp_auth_failed' }, 3600],
+  ['an unreachable provider', { class: 'transient', code: 'network' }, 300],
+] as const) {
+  Deno.test(`${name} stops the run and costs no row an attempt`, async () => {
+    const claimed = [row({ category: 'account', attempts: 5 }), row()];
+    const waiting = [row()];
+    const f = fakes({
+      batches: [claimed, waiting],
+      send: () => Promise.resolve({ ok: false, error: { ...reply, senderFault: true } }),
+    });
+    const result = await immediate(f.deps, { OUTBOX_BATCH: 2 });
+    assertEquals([f.sent.length, result.failed], [1, 0]);
+    assertEquals(result.capped, reply.code === 'smtp_quota');
+    assertEquals(
+      f.completed.map((c) => [c.ids, c.outcome]),
+      [
+        [[claimed[0]!.id], 'release'],
+        [[claimed[1]!.id], 'release'],
+        [[waiting[0]!.id], 'release'],
+      ],
+    );
+    const retryAt = new Date(seconds * 1000).toISOString();
+    assert(f.completed.every((c) => c.options.retryAt === retryAt));
+  });
+}
+
 function digest(language: 'bg' | 'en'): OutboxDigestRow {
   const item = (category: string, key: string, title: string) => ({
     id: uuid(),
@@ -362,6 +401,75 @@ Deno.test('the cap releases every claimed digest until the reset', async () => {
   assert(result.capped);
   assertEquals(f.completed[1]!.ids, [...members[1]!.ids, ...members[2]!.ids]);
   assertEquals(f.completed[1]!.options.retryAt, RESETS);
+});
+
+Deno.test('a retry run asks for touched rows only and keeps the key of the digest', async () => {
+  const member = digest('en');
+  const first = fakes({
+    digests: [[member]],
+    send: () => Promise.resolve({ ok: false, error: { class: 'transient', code: 'http_500' } }),
+  });
+  await daily(first.deps);
+  const again = fakes({ digests: [[member]] });
+  await runOutbox(again.deps, config, { mode: 'digest', period: 'daily', retry: true });
+  assertEquals(
+    [first.retries, again.retries],
+    [
+      [false, false],
+      [true, true],
+    ],
+  );
+  assertEquals(again.sent[0]!.idempotencyKey, first.sent[0]!.idempotencyKey);
+});
+
+/** A clock that `pause` and each send move, and the times the sends started. */
+function paceRun(provider: 'sink' | 'resend', sendTakes: number) {
+  let now = 1000;
+  const starts: number[] = [];
+  const f = fakes({
+    batches: [[row(), row(), row()]],
+    digests: [[digest('en'), digest('bg')]],
+    clock: () => now,
+    send: () => {
+      starts.push(now);
+      now += sendTakes;
+      return Promise.resolve({ ok: true });
+    },
+  });
+  const pauses: number[] = [];
+  f.deps.pause = (ms) => {
+    pauses.push(ms);
+    now += ms;
+    return Promise.resolve();
+  };
+  return { f, starts, pauses, overrides: { EMAIL_PROVIDER: provider } as const };
+}
+
+Deno.test('with Resend two sends start at least 600 ms apart, with the sink at once', async () => {
+  const resend = paceRun('resend', 100);
+  await immediate(resend.f.deps, resend.overrides);
+  assertEquals(resend.starts, [1000, 1600, 2200]);
+  assertEquals(resend.pauses, [500, 500]);
+
+  const slow = paceRun('resend', 700);
+  await immediate(slow.f.deps, slow.overrides);
+  assertEquals(slow.pauses, []);
+
+  const digests = paceRun('resend', 0);
+  await daily(digests.f.deps, digests.overrides);
+  assertEquals(digests.starts, [1000, 1600]);
+
+  const sink = paceRun('sink', 0);
+  await immediate(sink.f.deps, sink.overrides);
+  assertEquals([sink.starts, sink.pauses], [[1000, 1000, 1000], []]);
+});
+
+Deno.test('the pauses count into the time budget', async () => {
+  const run = paceRun('resend', 0);
+  run.f.deps.claim = (limit) => Promise.resolve(Array.from({ length: limit }, () => row()));
+  const result = await immediate(run.f.deps, { ...run.overrides, OUTBOX_BATCH: 50 });
+  // Sends start 0, 600, ... ms into the run, until the budget is used up.
+  assertEquals(result.sent, Math.ceil(TIME_BUDGET_MS / 600) + 1);
 });
 
 const env = {
@@ -441,4 +549,52 @@ Deno.test('a malformed request is refused', async () => {
     assertEquals((await h.post('test-cron', body)).status, 422);
   }
   assertEquals(h.calls.length, 0);
+});
+
+Deno.test(
+  'a stopped digest run marks the members it never claimed, a retry run does not',
+  async () => {
+    const chunks = () => [[digest('bg'), digest('en')], [digest('en')], [digest('bg')]];
+    const quota = () =>
+      Promise.resolve({
+        ok: false as const,
+        error: { class: 'transient' as const, code: 'smtp_quota', senderFault: true },
+      });
+    const cases = [{ overrides: { EMAIL_DAILY_MAX: 1, EMAIL_SYSTEM_RESERVE: 1 } }, { send: quota }];
+    for (const { overrides, send } of cases) {
+      const members = chunks();
+      const f = fakes({ digests: [...members], ...(send && { send }) });
+      await daily(f.deps, overrides);
+      const released = f.completed.filter((c) => c.outcome === 'release').flatMap((c) => c.ids);
+      assertEquals(
+        released,
+        members.flat().flatMap((m) => m.ids),
+      );
+
+      const retry = fakes({ digests: chunks(), ...(send && { send }) });
+      await runOutbox(
+        retry.deps,
+        { ...config, ...overrides },
+        { mode: 'digest', period: 'daily', retry: true },
+      );
+      assertEquals(retry.claims.length, 1);
+    }
+  },
+);
+
+Deno.test('out of time, the digests not yet claimed are marked for the retry runs', async () => {
+  let now = 0;
+  const members = [[digest('en')], [digest('bg')]];
+  const f = fakes({
+    digests: [...members],
+    clock: () => now,
+    send: () => {
+      now += DIGEST_TIME_BUDGET_MS;
+      return Promise.resolve({ ok: true });
+    },
+  });
+  await daily(f.deps);
+  assertEquals(f.completed[1]!.ids, members[1]![0]!.ids);
+  assertEquals(f.completed[1]!.outcome, 'release');
+  assertEquals(f.completed[1]!.options.retryAt, new Date(now + 60_000).toISOString());
 });

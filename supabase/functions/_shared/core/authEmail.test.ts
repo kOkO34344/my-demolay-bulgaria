@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { authEmailMessages, type AuthEmailPayload } from './authEmail.ts';
+import { authEmailMessages, isUnusedCode, type AuthEmailPayload } from './authEmail.ts';
 
 const payload = (
   type: string,
@@ -41,8 +41,15 @@ describe('authEmailMessages', () => {
     ).toEqual([{ template: 'auth.emailChange.new', to: 'b@example.org', code: '222222' }]);
   });
 
-  it('has a defensive message for signup, invite and magiclink', () => {
-    for (const type of ['signup', 'invite', 'magiclink']) {
+  it('treats only a one-time sign-in code as unused', () => {
+    expect(isUnusedCode('magiclink')).toBe(true);
+    for (const type of ['signup', 'invite', 'recovery', 'email_change', 'reauthentication']) {
+      expect(isUnusedCode(type)).toBe(false);
+    }
+  });
+
+  it('has a defensive message for signup and invite', () => {
+    for (const type of ['signup', 'invite']) {
       expect(authEmailMessages(payload(type))?.[0]?.template).toBe('signup.code');
     }
   });

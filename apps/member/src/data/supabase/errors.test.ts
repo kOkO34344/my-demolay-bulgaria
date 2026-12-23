@@ -293,6 +293,35 @@ describe('GoTrue errors (V4, V5, V7)', () => {
   });
 });
 
+describe('refusals of the send hooks (GoTrue forwards our key)', () => {
+  it.each([
+    'edgeErrors.errors.smsBudget',
+    'edgeErrors.errors.deliveryFailed',
+    'edgeErrors.errors.rateLimited',
+  ])('keeps %s for a 429 AuthApiError', (key) => {
+    const error = toSupabaseError(new AuthApiError(key, 429, 'unknown'));
+    expect(error).toBeInstanceOf(RateLimitedError);
+    expect(error.messageKey).toBe(key);
+  });
+
+  it.each([500, 503])(
+    'keeps the key of a %i retryable fetch error, which is not a network failure',
+    (status) => {
+      const raw = new AuthRetryableFetchError('edgeErrors.errors.deliveryFailed', status);
+      expect(isNetworkFailure(raw)).toBe(false);
+      const error = toSupabaseError(raw);
+      expect(error).toBeInstanceOf(ConflictError);
+      expect(error.messageKey).toBe('edgeErrors.errors.deliveryFailed');
+    },
+  );
+
+  it('leaves a failure without an edge key as before', () => {
+    const error = toSupabaseError(new AuthRetryableFetchError('Error sending sms', 500));
+    expect(error).toMatchObject({ reasonKey: 'common.errors.smsSendFailed' });
+    expect(toSupabaseError(new AuthRetryableFetchError('boom', 503))).toBeInstanceOf(NetworkError);
+  });
+});
+
 describe('storage and function errors', () => {
   it('maps 400 and 403 to Forbidden, 404 to NotFound, 413 to the size error', () => {
     expect(toSupabaseError(new StorageApiError('denied', 403, '403'))).toBeInstanceOf(

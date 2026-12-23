@@ -26,6 +26,7 @@ import { clock } from '@/lib/clock';
 
 import { isUuid, localized, toIsoDateTime } from '../dto';
 import { toSupabaseError } from '../errors';
+import { writtenReason } from '../messageLabels';
 import { readNames } from '../people';
 import { callRpc, type SupabaseDeps } from '../rpc';
 import { toRoleAssignment, toSpecialAssignment } from '../session';
@@ -102,7 +103,7 @@ export function createSupabaseRoleRepository(deps: SupabaseDeps): RoleRepository
         member: personOf(names, row.user_id),
         memberChapterId: row.member_chapter_id,
         endedBy: row.ended_at && row.ended_by ? personOf(names, row.ended_by) : null,
-        endedReason: row.ended_at ? (row.ended_reason ?? null) : null,
+        endedReason: row.ended_at ? writtenReason(row.ended_reason ?? null) : null,
       }));
       return deps.signer.signPersonRefs(views);
     },

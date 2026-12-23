@@ -1,5 +1,6 @@
 import { toast } from 'sonner';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type * as EnvModule from '@/lib/env';
 
 import { ApiUnavailableError, ValidationError } from '@/data/errors';
 import { repositories } from '@/data/registry';
@@ -16,8 +17,23 @@ import {
 
 import ResourcesPage from './ResourcesPage';
 
+const build = vi.hoisted(() => ({ functionsEnabled: false }));
+vi.mock('@/lib/env', async (importOriginal) => {
+  const actual = await importOriginal<typeof EnvModule>();
+  return {
+    ...actual,
+    env: {
+      ...actual.env,
+      get functionsEnabled() {
+        return build.functionsEnabled;
+      },
+    },
+  };
+});
+
 // Sonner replays toasts still on screen to the next test's Toaster; start every test clean.
 afterEach(() => {
+  build.functionsEnabled = false;
   toast.dismiss();
   vi.restoreAllMocks();
 });
@@ -456,4 +472,20 @@ describe('ResourcesPage language and accessibility', () => {
     await screen.findByRole('dialog');
     expect(summarizeViolations(await axeViolations(await screen.findByRole('dialog')))).toEqual([]);
   });
+});
+
+describe('ResourcesPage in a build with the functions', () => {
+  it.each([
+    ['en', /Every ritual you download carries your name on each page/],
+    ['bg', /носи името ви на всяка страница/],
+  ] as const)(
+    'says every ritual download is marked (%s), with no axe violations',
+    async (lang, note) => {
+      build.functionsEnabled = true;
+      const view = renderResources('active_member', '/resources', lang);
+      expect(await screen.findByText(note)).toBeInTheDocument();
+      expect(screen.queryByText(/later milestone|по-късен етап/)).not.toBeInTheDocument();
+      expect(summarizeViolations(await axeViolations(view.container))).toEqual([]);
+    },
+  );
 });

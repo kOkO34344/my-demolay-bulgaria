@@ -3,7 +3,7 @@
  * M4a.11 integration test: invitations against the local full stack
  * (`npm run test:integration -- invitation`). The real adapter signs in as fixture personas, so SQL
  * decides who may invite, what the list shows (never a token) and what a stranger can learn from a
- * link. The `invitation-email` fake is exercised against the same stack with its negative cases.
+ * link. The real `invitation-email` function is called against the same stack with its negative cases.
  */
 import { afterAll, describe, expect, it } from 'vitest';
 
@@ -11,12 +11,11 @@ import { ForbiddenError, NotFoundError } from '@/data/errors';
 import type { Repositories } from '@/data/repositories';
 import { idempotent } from '@/data/requestId';
 import type { InvitationInput } from '@/domain';
-import { e2eCredentials, personaTable, stackEnv } from '@/test/stack/env';
+import { e2eCredentials, personaTable, slotFrom, stackEnv } from '@/test/stack/env';
 
-import {
-  createInvitationEmailFake,
-  TEST_APP_ORIGIN,
-} from '../../../../e2e-db/support/fakes/invitationEmail';
+import { resetFunctionLimits } from '@/test/stack/limits';
+import { sinkMessages } from '@/test/stack/sink';
+
 import { createSupabaseClient, createSwitchableStorage } from '../client';
 import { createSupabaseRepositories } from '../index';
 import type { SupabaseDeps } from '../rpc';
@@ -86,12 +85,6 @@ function fresh(overrides: Partial<InvitationInput> = {}): InvitationInput {
     childDemId: null,
     ...overrides,
   };
-}
-
-async function accessToken(deps: SupabaseDeps): Promise<string> {
-  const { data } = await deps.client.auth.getSession();
-  if (!data.session) throw new Error('no session');
-  return `Bearer ${data.session.access_token}`;
 }
 
 describe('invitations against the stack', () => {
@@ -192,59 +185,42 @@ describe('invitations against the stack', () => {
   });
 });
 
-describe('the invitation-email fake (contract of the function)', () => {
+describe('the invitation-email function', () => {
+  /** The function's status for one call of the signed-in (or anonymous) repository set. */
+  async function send(deps: SupabaseDeps, body: Record<string, unknown>): Promise<number> {
+    resetFunctionLimits();
+    const answer = await deps.client.functions.invoke('invitation-email', { body });
+    const error = answer.error as { context: Response } | null;
+    return error ? error.context.status : 200;
+  }
+
   it('mails the invitation address with a link it builds itself', async () => {
-    const fake = createInvitationEmailFake();
     const officer = await signIn('u-officer');
     const input = fresh();
     const created = await idempotent(() => officer.repositories.invitations.create(input));
-    const answer = await fake.handle(await accessToken(officer.deps), {
-      invitationId: created.id,
-      token: created.token,
-    });
-    expect(answer).toEqual({ status: 200, body: { queued: true } });
-    expect(fake.mailed()).toEqual([
-      {
-        invitationId: created.id,
-        to: input.email,
-        link: `${TEST_APP_ORIGIN}/invite/${created.token}`,
-      },
-    ]);
+    expect(await send(officer.deps, { invitationId: created.id, token: created.token })).toBe(200);
+    const [mail] = await sinkMessages({ to: input.email, limit: 1 });
+    // The first of APP_ORIGINS, which is the app's preview address.
+    expect(mail?.text).toContain(`http://localhost:${5000 + slotFrom()}/invite/${created.token}`);
   });
 
   it('refuses a token that does not match, a body with a link, and no caller', async () => {
-    const fake = createInvitationEmailFake();
     const officer = await signIn('u-officer');
-    const created = await idempotent(() => officer.repositories.invitations.create(fresh()));
-    const bearer = await accessToken(officer.deps);
-    expect(
-      (await fake.handle(bearer, { invitationId: created.id, token: 'f'.repeat(32) })).status,
-    ).toBe(403);
-    expect(
-      (
-        await fake.handle(bearer, {
-          invitationId: created.id,
-          token: created.token,
-          link: 'https://evil.example/phish',
-        })
-      ).status,
-    ).toBe(422);
-    expect(
-      (await fake.handle(undefined, { invitationId: created.id, token: created.token })).status,
-    ).toBe(401);
-    expect(fake.mailed()).toEqual([]);
+    const input = fresh();
+    const created = await idempotent(() => officer.repositories.invitations.create(input));
+    const body = { invitationId: created.id, token: created.token };
+    expect(await send(officer.deps, { ...body, token: 'f'.repeat(32) })).toBe(403);
+    expect(await send(officer.deps, { ...body, link: 'https://evil.example/phish' })).toBe(422);
+    expect(await send(makeDeps(), body)).toBe(401);
+    expect(await sinkMessages({ to: input.email })).toEqual([]);
   });
 
-  it('refuses a caller who cannot see the invitation (another chapter, a plain member)', async () => {
-    const fake = createInvitationEmailFake();
+  it('refuses a caller who cannot see the invitation (a plain member)', async () => {
     const officer = await signIn('u-officer');
-    const created = await idempotent(() => officer.repositories.invitations.create(fresh()));
+    const input = fresh();
+    const created = await idempotent(() => officer.repositories.invitations.create(input));
     const member = await signIn('u-member');
-    const answer = await fake.handle(await accessToken(member.deps), {
-      invitationId: created.id,
-      token: created.token,
-    });
-    expect(answer.status).toBe(404);
-    expect(fake.mailed()).toEqual([]);
+    expect(await send(member.deps, { invitationId: created.id, token: created.token })).toBe(403);
+    expect(await sinkMessages({ to: input.email })).toEqual([]);
   });
 });

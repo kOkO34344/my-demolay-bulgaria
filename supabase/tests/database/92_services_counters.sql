@@ -1,6 +1,6 @@
 -- Services (M4b.1): budget counters in hour and day windows, without raising at the limit.
 begin;
-select plan(18);
+select plan(21);
 select tests.set_now('2026-06-01T10:15:00Z');
 
 create function pg_temp.take(kind text, subj text, max int, unit text default 'hour') returns jsonb language sql as $$
@@ -32,6 +32,13 @@ select ok(tests.throws_code('service', 'select public.service_counter_take(''k''
 select ok(tests.throws_code('service', 'select public.service_counter_take(''k'', ''s'', null)', 'PT422'), 'a null max is PT422');
 select ok(tests.throws_code('service', 'select public.service_counter_take(''k'', '''', 1)', 'PT422'), 'an empty subject is PT422');
 select ok(tests.throws_code('service', 'select public.service_counter_take(null, ''s'', 1)', 'PT422'), 'a null kind is PT422');
+
+select pg_temp.take('invite_token', 'r', 1, 'day');
+select tests.rows_as('service', 'select public.service_counter_release(''invite_token'', ''r'', ''day'') as r');
+select is(pg_temp.take('invite_token', 'r', 1, 'day') ->> 'allowed', 'true', 'a released hit can be taken again');
+select tests.rows_as('service', 'select public.service_counter_release(''invite_token'', ''none'', ''day'') as r');
+select is(pg_temp.take('invite_token', 'none', 1, 'day') ->> 'hits', '1', 'releasing nothing leaves the count at zero');
+select ok(tests.throws_code('service', 'select public.service_counter_release(''k'', ''s'', ''week'')', 'PT422'), 'releasing with an unknown unit is PT422');
 
 select * from finish();
 rollback;

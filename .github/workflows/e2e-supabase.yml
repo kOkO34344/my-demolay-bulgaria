@@ -28,7 +28,7 @@ jobs:
   e2e-supabase:
     name: e2e-supabase
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     env:
       DM_SLOT: '1'
       DM_STACK: 'full'
@@ -48,6 +48,8 @@ jobs:
       - run: npm run stack:prepare
       - run: npm run test:integration
       - run: npm run test:e2e:db
+      - run: npm run functions:integration
+      - run: node scripts/staging-gate.mjs --local
 
       - name: Upload Playwright report
         if: failure()

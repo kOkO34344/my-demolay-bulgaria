@@ -4,6 +4,7 @@ import type { AuditRepository } from '@/data/repositories';
 import type { AuditLogEntryView, AuditQuery } from '@/domain';
 
 import { isUuid } from '../dto';
+import { labelMessage } from '../messageLabels';
 import { callRpc, type SupabaseDeps } from '../rpc';
 
 /** The keys `audit_query_rows` reads; any other key of the app query is not sent. */
@@ -34,7 +35,12 @@ function toQuery(query: AuditQuery): Record<string, unknown> {
  */
 export function createSupabaseAuditRepository(deps: SupabaseDeps): AuditRepository {
   const toViews = (items: unknown): Promise<AuditLogEntryView[]> =>
-    deps.signer.signPersonRefs(items as AuditLogEntryView[]);
+    deps.signer.signPersonRefs(
+      (items as AuditLogEntryView[]).map((entry) => ({
+        ...entry,
+        summary: labelMessage(entry.summary),
+      })),
+    );
 
   return {
     async list(query = {}) {

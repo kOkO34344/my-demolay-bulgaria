@@ -56,12 +56,64 @@ the owner (`docs/STAGING.md`), never committed.
 | `CODE_HMAC_PEPPER`, `CRON_SECRET`, `SCHEDULER_KEY` | owner, random | function secrets (`SCHEDULER_KEY` also Vault) |
 | `SINK_VIEW_TOKEN` | owner, random, never production | function secrets |
 | `SEND_EMAIL_HOOK_SECRET`, `SEND_SMS_HOOK_SECRET` | owner, from the dashboard | function secrets and Auth hooks |
+| `GMAIL_USER`, `GMAIL_APP_PASSWORD` (`EMAIL_PROVIDER=gmail`; `EMAIL_FROM_NAME` is optional) | owner, from the Foundation's Gmail account | function secrets |
 | `RESEND_API_KEY`, `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM` | owner, when the account exists | function secrets |
 | `DM_VERSION` | optional, the deploy | function secrets; `health` shows it (`dev` when unset) |
 | `SUPABASE_URL`, `SUPABASE_DB_URL`, API keys, `SUPABASE_JWKS` | platform | set automatically |
 
 `EMAIL_DAILY_MAX` is one total for every email; the outbox may use at most
 `EMAIL_DAILY_MAX - EMAIL_SYSTEM_RESERVE` of it.
+
+## Email over Gmail
+
+Until the Foundation has its own domain, every email is sent from its Gmail account
+(`EMAIL_PROVIDER=gmail`). Supabase Edge Functions block outbound ports 25 and 587, so the provider
+speaks SMTPS on port 465 (`smtp.gmail.com`, implicit TLS); there is no other option here.
+
+- `GMAIL_USER` is the login and the only sender: the From address is always this account, and
+  `EMAIL_FROM` is used for its display name only (or set `EMAIL_FROM_NAME`).
+- `GMAIL_APP_PASSWORD` is a Google app password (the account needs 2-step verification). Google shows
+  it in groups of four; the spaces are removed for you.
+- In staging, `STAGING_MAIL_ALLOWLIST` works exactly as with any real provider.
+- The provider never logs an address, subject, body or link. Failures are recorded as codes in the
+  outbox row: `smtp_auth_failed` (the app password is wrong or revoked, fix it, the log also shows
+  `email_provider_auth_failed`), `smtp_4xx`, `timeout` and `network` (retried), `smtp_quota` (Gmail's
+  daily limit), `smtp_rcpt_rejected` and `smtp_message_rejected` (permanent for that message).
+- When the sending side fails (no connection, password, daily limit), the outbox stops and keeps every
+  waiting row without spending one of its five attempts. It tries again after 5 minutes, or after an
+  hour for a rejected password or the daily limit. The log shows `email_provider_unavailable`.
+
+Set the secrets from your own shell, never from a file that is kept (the values stay in your
+terminal's variables; type them at the prompts):
+
+```sh
+read -rs "GMAIL_USER?Gmail address: "; echo
+read -rs "GMAIL_APP_PASSWORD?App password: "; echo
+supabase secrets set --project-ref <project-ref> \
+  EMAIL_PROVIDER=gmail \
+  EMAIL_FROM_NAME="My DeMolay Bulgaria" \
+  GMAIL_USER="$GMAIL_USER" \
+  GMAIL_APP_PASSWORD="$GMAIL_APP_PASSWORD"
+unset GMAIL_USER GMAIL_APP_PASSWORD
+```
+
+(`read -s` with the `"name?prompt"` form is zsh; in bash use `read -rsp "App password: " GMAIL_APP_PASSWORD`.)
+
+**Daily limit.** A consumer Gmail account sends about 500 recipients a day. `EMAIL_DAILY_MAX` is the
+daily total for all email and `EMAIL_SYSTEM_RESERVE` the part kept for sign-in codes and hooks
+(the outbox gets the difference). Recommended with Gmail: `EMAIL_DAILY_MAX=400` and
+`EMAIL_SYSTEM_RESERVE=100`, which leaves room under Google's limit. Set them with
+`supabase secrets set EMAIL_DAILY_MAX=400 EMAIL_SYSTEM_RESERVE=100`. The defaults (90 and 40) are
+safe without any change.
+
+### Supabase Auth email over Gmail
+
+Sign-in and confirmation emails sent by Auth itself (not by these functions) need their own SMTP
+setting. In the dashboard: Authentication → SMTP Settings → enable custom SMTP, then host
+`smtp.gmail.com`, port `465`, username the Gmail address, password the app password, sender email
+the same Gmail address and sender name `My DeMolay Bulgaria`. This is a dashboard setting; no
+command or file here changes it. Where the project routes Auth mail through the `send-email` hook,
+that hook already uses this provider and the dashboard SMTP is not used.
 
 ## Using the shared code
 

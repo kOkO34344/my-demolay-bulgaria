@@ -56,7 +56,7 @@ describe.each(adapters)('$name', (adapter) => {
   it('treats 429 and 5xx as transient and honours retry-after', async () => {
     expect(await adapter.send(answer(429, {}, { 'retry-after': '30' }))).toEqual({
       ok: false,
-      error: { class: 'transient', code: 'http_429', retryAfterSeconds: 30 },
+      error: { class: 'transient', code: 'http_429', retryAfterSeconds: 30, senderFault: true },
     });
     expect(await adapter.send(answer(503))).toEqual({
       ok: false,

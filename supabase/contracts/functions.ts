@@ -297,7 +297,7 @@ export const healthResponseSchema = z.strictObject({
   ok: z.boolean(),
   env: z.enum(['local', 'staging', 'production']).optional(),
   providers: z
-    .strictObject({ email: z.enum(['sink', 'resend']), sms: z.enum(['sink', 'twilio']) })
+    .strictObject({ email: z.enum(['sink', 'resend', 'gmail']), sms: z.enum(['sink', 'twilio']) })
     .optional(),
   version: z.string().optional(),
   clientIpTag: z.string().nullable().optional(),

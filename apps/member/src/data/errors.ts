@@ -15,6 +15,7 @@ export type AppErrorCode =
   | 'rate_limited'
   | 'not_implemented'
   | 'api_unavailable'
+  | 'service_failed'
   | 'network'
   | 'unknown';
 
@@ -187,6 +188,16 @@ export class ApiUnavailableError extends AppError {
     super(`API not available in prototype: ${endpoint}`, 'common.errors.apiUnavailable');
     this.name = 'ApiUnavailableError';
     this.endpoint = endpoint;
+  }
+}
+
+/** 500/503 — a connected service that failed and said why, for example a message not delivered. */
+export class ServiceError extends AppError {
+  readonly code = 'service_failed' as const;
+  readonly status = 503;
+  constructor(messageKey: string, params?: MessageParams) {
+    super(`Service failed: ${messageKey}`, messageKey, params);
+    this.name = 'ServiceError';
   }
 }
 

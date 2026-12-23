@@ -21,6 +21,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { errorMessageKey } from '@/data/errors';
 import { cn } from '@/lib/utils';
 
+import { wasLeftToConfirmation } from './confirmationEscape';
 import { useReturnFocus } from './useReturnFocus';
 
 export interface ConfirmDetails {
@@ -195,6 +196,9 @@ function ConfirmDialogBody({
       onCloseAutoFocus={returnFocus.onCloseAutoFocus}
       onEscapeKeyDown={(event) => {
         if (pending) event.preventDefault();
+      }}
+      onKeyDown={(event) => {
+        if (!pending && wasLeftToConfirmation(event.nativeEvent)) onClose();
       }}
     >
       <form

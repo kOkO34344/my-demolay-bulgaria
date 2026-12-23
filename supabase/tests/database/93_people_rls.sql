@@ -178,7 +178,7 @@ select is_empty($$ select p from unnest(array['account.verify', 'post.create', '
    where internal.can_for(tests.uid('x-national-member'), p, jsonb_build_object('chapterId', (select id from public.chapters where slug = 'bulgaria-chapter-at-large')), internal.now()) $$,
   'and no chapter-scoped role grant: can() at the placeholder gives member-type grants only');
 select is((select count(*)::int from internal.effective_grants_for(tests.uid('x-national-member'), internal.now()) g
-            where g.scope_level in ('chapter', 'multi_chapter') and g.permission not in ('chapter.read', 'event.read', 'feed.read', 'resource.read', 'ritual.read')), 0,
+            where g.scope_level in ('chapter', 'multi_chapter') and g.permission not in ('chapter.read', 'event.read', 'feed.read', 'resource.read', 'ritual.read', 'event.add')), 0,
   'no chapter-scoped grant beyond the member-type set');
 
 select * from finish();

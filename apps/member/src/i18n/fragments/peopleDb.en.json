@@ -1,6 +1,8 @@
 {
   "peopleDb": {
     "errors": {
+      "atLargeAdvisorsOnly": "Only advisors can be at large. Choose a chapter for this person.",
+      "birthDateNeedsAdmin": "This date would make you a minor. Ask your chapter's officers to correct it.",
       "birthDateOnFile": "A birth date is already on file. Ask your chapter's officers to correct it.",
       "childGivesOwnConsent": "This member is 14 or older and gives their own consent.",
       "childNotMinor": "This member is not a minor.",
@@ -12,6 +14,7 @@
       "enrichmentEmpty": "Answer at least one question, or skip this step.",
       "enrichmentLength": "Each answer must be between 50 and 500 characters.",
       "invalidImport": "The import file is not valid.",
+      "nothingToConfirm": "There is nothing left to confirm.",
       "parentChildMismatch": "These two accounts cannot be linked.",
       "parentConsentMissing": "A parent must give consent first for a member under 14.",
       "parentEmailRequired": "A parent's e-mail address is required for a member under 18. It must differ from your own.",
@@ -27,8 +30,10 @@
       "waveNotOpen": "This wave is not open yet."
     },
     "audit": {
+      "birthDateConfirmed": "A person confirmed their birth date at first sign-in.",
       "birthDateSupplied": "A person supplied their birth date.",
       "chapterListed": "A chapter's people list was read.",
+      "chapterPicked": "A person picked their chapter at first sign-in.",
       "claimed": "A person claimed their record and created an account.",
       "enrichmentViewed": "Onboarding answers were read.",
       "imported": "People were imported into the registry.",

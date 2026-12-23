@@ -217,7 +217,7 @@ export default function LoginPage() {
             />
             <Link
               to={paths.forgotPassword()}
-              className="rounded-sm text-sm font-medium text-primary underline decoration-primary/40 underline-offset-4 focus-ring hover:decoration-primary"
+              className="touch-hitbox rounded-sm text-sm font-medium text-primary underline decoration-primary/40 underline-offset-4 focus-ring hover:decoration-primary"
             >
               {t('auth.login.forgotPassword')}
             </Link>
@@ -244,7 +244,7 @@ export default function LoginPage() {
         {t('signup.prompt')}{' '}
         <Link
           to={paths.signup()}
-          className="rounded-sm font-medium text-primary underline decoration-primary/40 underline-offset-4 focus-ring hover:decoration-primary"
+          className="touch-hitbox rounded-sm font-medium text-primary underline decoration-primary/40 underline-offset-4 focus-ring hover:decoration-primary"
         >
           {t('signup.promptLink')}
         </Link>

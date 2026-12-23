@@ -36,7 +36,7 @@ export function MobileTopBar() {
       <div className="flex h-14 items-center gap-2 px-3">
         <Link
           to={paths.home()}
-          className="flex min-w-0 items-center gap-2.5 rounded-md p-1 focus-ring"
+          className="flex min-h-11 min-w-0 items-center gap-2.5 rounded-md p-1 focus-ring"
           aria-label={t('shell.nav.homeLink', { app: t('app.name') })}
         >
           <img

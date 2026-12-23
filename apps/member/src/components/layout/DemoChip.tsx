@@ -26,7 +26,7 @@ export function DemoChip({ className }: { className?: string }) {
           variant="ghost"
           size="sm"
           className={cn(
-            'h-8 max-w-56 gap-1.5 rounded-full border border-dashed border-input px-2.5 text-xs font-semibold text-muted-foreground hover:text-foreground pointer-coarse:min-h-9',
+            'h-8 max-w-56 gap-1.5 rounded-full border border-dashed border-input px-2.5 text-xs font-semibold text-muted-foreground hover:text-foreground pointer-coarse:min-h-11',
             demoOverride && 'border-gold bg-gold-soft text-gold-soft-foreground hover:bg-gold-soft',
             className,
           )}

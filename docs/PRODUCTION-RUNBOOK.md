@@ -197,15 +197,28 @@ Deploy every function except `dev-sink`, with the platform JWT check off (each f
 
 ```
 supabase functions deploy signup resource-download invitation-email claim-send avatar-resize \
-  send-email send-sms send-outbox scheduled health --no-verify-jwt --project-ref "$PRODUCTION_PROJECT_REF"
+  send-email send-sms send-outbox scheduled health --no-verify-jwt --use-api \
+  --import-map supabase/functions/deno.json --project-ref "$PRODUCTION_PROJECT_REF"
 ```
 
-If bundling on the servers fails, start Docker and run it again. Verify: `supabase functions list --project-ref
+`--use-api` bundles on the Supabase servers: a local Docker bundle of `signup` is about 35 MB and the platform
+refuses it (status 413). `--import-map` is required with `--use-api`: without it the server bundler cannot
+resolve the bare imports (`zod`, `@supabase/supabase-js`) and refuses the bundle. Then call
+`curl -sS "https://$PRODUCTION_PROJECT_REF.supabase.co/functions/v1/health"`: expected `{"ok":true}`. Verify: `supabase functions list --project-ref
 "$PRODUCTION_PROJECT_REF"` shows ten functions, all ACTIVE, and no `dev-sink`.
 
 ## 7. Schedules
 
-Enable the extensions `pg_cron`, `pg_net` and `supabase_vault` (Dashboard, Database, Extensions), then:
+Enable the extensions `pg_cron`, `pg_net` and `supabase_vault` (Dashboard, Database, Extensions; `supabase_vault`
+is usually on already). The same from the shell:
+
+```
+psql "$PRODUCTION_DB_URL" -v ON_ERROR_STOP=1 \
+  -c "create extension if not exists pg_cron with schema pg_catalog" \
+  -c "create extension if not exists pg_net with schema extensions"
+```
+
+Then:
 
 ```
 export SCHEDULE_PROJECT_URL="https://$PRODUCTION_PROJECT_REF.supabase.co"

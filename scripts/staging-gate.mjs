@@ -353,7 +353,7 @@ export function createContext(config, deps) {
         email: `gate-${run}-${context.count}@example.org`,
         phone: `+3590005${String(randomInt(0, 100_000)).padStart(5, '0')}`,
         demId: `DEM-G-${run.slice(-10).toUpperCase()}-${context.count}`,
-        birthDate: `${new Date(deps.now()).getUTCFullYear() - 16}-03-20`,
+        birthDate: `${new Date(deps.now()).getUTCFullYear() - 19}-03-20`,
         password: `Gate!${randomBytes(9).toString('base64url')}a1`,
       };
     },
@@ -388,7 +388,7 @@ export async function signUp(context, person, { token = null, language = 'bg' } 
       demId: person.demId,
       childDemId: null,
       password: person.password,
-      consents: { privacy: true, terms: true, photo: false },
+      consents: { privacy: true, terms: true, photo: true },
       consentVersions: options.consentVersions,
       invitationToken: token,
       language,

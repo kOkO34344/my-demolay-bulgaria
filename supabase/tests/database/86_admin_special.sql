@@ -115,10 +115,10 @@ select ok(tests.throws_code('u-admin', format($$ select public.create_special_as
 select is((pg_temp.call('u-admin', pg_temp.mk('x-senior', perm => 'post.create', starts => '2026-06-01T00:00:00Z', ends => '2026-11-28T00:00:00Z') ) ->> 'endsAt'), '2026-11-28T00:00:00.000Z', 'exactly 180 days is allowed');
 select ok(tests.throws_code('u-admin', pg_temp.mk('x-senior', perm => 'post.update', starts => '2026-06-01T00:00:00Z', ends => '2026-11-28T00:00:01Z'), 'PT422'), '180 days and one second is refused');
 select ok(tests.throws_code('u-admin', pg_temp.mk('x-senior', perm => 'post.update', starts => '2026-05-01T00:00:00Z', ends => '2026-06-01T00:00:00Z'), 'PT422'), 'ends_at equal to now is refused');
-select is((pg_temp.call('u-admin', pg_temp.mk('x-senior', perm => 'post.update', starts => '2026-05-01T00:00:00Z', ends => '2026-06-01T00:00:01Z') ) ->> 'permission'), 'post.update', 'ends_at one second after now is allowed (already started)');
-select is(pg_temp.can('x-senior', 'post.update'), true, 'a grant that started in the past is active at once');
+select is((pg_temp.call('u-admin', pg_temp.mk('x-senior', perm => 'event.update', starts => '2026-05-01T00:00:00Z', ends => '2026-06-01T00:00:01Z') ) ->> 'permission'), 'event.update', 'ends_at one second after now is allowed (already started)');
+select is(pg_temp.can('x-senior', 'event.update'), true, 'a grant that started in the past is active at once');
 select is((select tests.set_now('2026-06-01T00:00:02Z') is not null), true, 'the clock moves past ends_at');
-select is(pg_temp.can('x-senior', 'post.update'), false, 'the grant has expired one second later');
+select is(pg_temp.can('x-senior', 'event.update'), false, 'the grant has expired one second later');
 select is((select tests.set_now('2026-06-01T00:00:00Z') is not null), true, 'the clock is reset');
 
 -- ---- replay ---------------------------------------------------------------------------------------------------------------------

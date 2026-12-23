@@ -92,6 +92,8 @@ export const AUDIT_ACTIONS = [
   'minor.review_approved',
   'minor.review_rejected',
   'member.promoted_senior',
+  'member.admin_bootstrapped',
+  'chapter.code_mapped',
   'enrichment.viewed',
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

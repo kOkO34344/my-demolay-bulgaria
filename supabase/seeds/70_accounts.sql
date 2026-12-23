@@ -84,7 +84,9 @@ insert into tests.lint_allow (kind, name, domain, reason) values
   ('service_function', 'public.service_person_import', 'people', 'Called by the sysadmin import script (service role); the actor must hold system.manage.'),
   ('service_function', 'public.service_event_import', 'events', 'Called by the sysadmin past-events import script (service role); the actor must hold system.manage.'),
   ('service_function', 'public.service_wave_claim_batch', 'people', 'Called by the claim-send function (service role) to open a wave and send claim links; returns each token once.'),
-  ('service_function', 'public.service_senior_transition_run', 'people', 'Called by the scheduled senior job (service role): moves active members of 21 or more to senior.');
+  ('service_function', 'public.service_senior_transition_run', 'people', 'Called by the scheduled senior job (service role): moves active members of 21 or more to senior.'),
+  ('service_function', 'public.service_bootstrap_first_admin', 'bootstrap', 'Called once by the production bootstrap script (service role): creates the first system administrator while none exists.'),
+  ('service_function', 'public.service_chapter_create', 'bootstrap', 'Called by the production bootstrap script (service role): creates a chapter and maps its registry code; the actor must hold system.manage.');
 
 -- Audited-RPC registry (read by 72_meta_audit). One row per RPC name: verification_decide is registered with its approve branch.
 insert into tests.audited_rpcs (rpc, action, persona, args) values

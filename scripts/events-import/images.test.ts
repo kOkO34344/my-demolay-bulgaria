@@ -14,7 +14,13 @@ afterEach(() => {
 /** A generated picture of random noise: the worst case for JPEG size. */
 async function noisePng(width: number, height: number): Promise<Buffer> {
   return sharp({
-    create: { width, height, channels: 3, noise: { type: 'gaussian', mean: 128, sigma: 70 } },
+    create: {
+      width,
+      height,
+      channels: 3,
+      background: '#808080',
+      noise: { type: 'gaussian', mean: 128, sigma: 70 },
+    },
   })
     .png()
     .toBuffer();

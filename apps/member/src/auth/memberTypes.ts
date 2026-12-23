@@ -47,9 +47,9 @@ const ADD_EVENT_GRANT: PermissionGrant = { permission: 'event.add', scope: 'chap
  * (a parent's chapter is the linked child's). Never publish or approve: the post goes through
  * submit-for-approval like any other non-publisher's (DECISIONS D1).
  */
-const FEED_POST_GRANTS: PermissionGrant[] = (['post.create', 'post.update', 'post.submit'] as const).map(
-  (permission): PermissionGrant => ({ permission, scope: 'chapter' }),
-);
+const FEED_POST_GRANTS: PermissionGrant[] = (
+  ['post.create', 'post.update', 'post.submit'] as const
+).map((permission): PermissionGrant => ({ permission, scope: 'chapter' }));
 
 export const MEMBER_TYPE_GRANTS: Record<MemberType, PermissionGrant[]> = {
   active: [...MEMBER_BASE, ADD_EVENT_GRANT, ...FEED_POST_GRANTS],

@@ -729,12 +729,8 @@ describe('navigation visibility per persona', () => {
   const BASE = ['home', 'news', 'events', 'chapter', 'resources', 'notifications'];
 
   it.each<[DemoPersonaId, string[]]>([
-    // M2i.6: everyone who may write a post finds the own drafts under Content.
-    ['active_member', [...BASE, 'content', 'helpdesk', 'profile']],
-    [
-      'parent',
-      ['home', 'news', 'events', 'resources', 'notifications', 'content', 'helpdesk', 'profile'],
-    ],
+    ['active_member', [...BASE, 'helpdesk', 'profile']],
+    ['parent', ['home', 'news', 'events', 'resources', 'notifications', 'helpdesk', 'profile']],
     [
       'chapter_secretary',
       [...BASE, 'officerWorkspace', 'content', 'members', 'invitations', 'helpdesk', 'profile'],
@@ -752,7 +748,7 @@ describe('navigation visibility per persona', () => {
         'profile',
       ],
     ],
-    ['chapter_treasurer', [...BASE, 'content', 'helpdesk', 'profile']],
+    ['chapter_treasurer', [...BASE, 'helpdesk', 'profile']],
     [
       'national_coordinator',
       [
@@ -830,7 +826,9 @@ describe('navigation visibility per persona', () => {
     expect(canAccessRoute(S.chapter_secretary, 'contentCreate', NOW)).toBe(true);
     // Submit-only officers find their own drafts on the Content page.
     expect(canAccessRoute(S.chapter_secretary, 'content', NOW)).toBe(true);
+    // M2i.6: any author opens the page by address (the News page links to it), the sidebar stays for officers.
     expect(canAccessRoute(S.chapter_treasurer, 'content', NOW)).toBe(true);
+    expect(canAccessRoute(S.parent, 'content', NOW)).toBe(true);
     expect(canAccessRoute(S.parent, 'chapter', NOW)).toBe(false);
     expect(canAccessRoute(S.national_coordinator, 'members', NOW)).toBe(false);
     expect(canAccessRoute(S.national_coordinator, 'verification', NOW)).toBe(true);

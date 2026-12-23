@@ -22,8 +22,8 @@ export interface SendError {
   code: string;
   retryAfterSeconds?: number;
   /**
-   * The sending side refused (credentials, sender address, quota, rate limit). It says nothing about
-   * the message or its recipient, so the message must be kept for later.
+   * The sending side failed (no connection, credentials, sender address, quota, rate limit). It says
+   * nothing about the message or its recipient, so the message must be kept for later.
    */
   senderFault?: boolean;
 }

@@ -217,6 +217,8 @@ export function gmailEmailProvider(config: GmailConfig, deps: GmailDeps): EmailP
         run.catch(() => undefined);
         const known =
           error instanceof SmtpFailure ? error : new SmtpFailure('transient', 'network');
+        // Without a connection Gmail has not seen the message, so nothing can be wrong with it.
+        const senderFault = known.senderFault || session === undefined;
         log('warn', 'email_send_failed', {
           provider: 'gmail',
           class: known.kind,
@@ -230,7 +232,7 @@ export function gmailEmailProvider(config: GmailConfig, deps: GmailDeps): EmailP
             ...(known.retryAfterSeconds !== undefined && {
               retryAfterSeconds: known.retryAfterSeconds,
             }),
-            ...(known.senderFault && { senderFault: true }),
+            ...(senderFault && { senderFault: true }),
           },
         };
       } finally {

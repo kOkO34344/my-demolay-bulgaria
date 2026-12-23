@@ -188,7 +188,8 @@ Run `scripts/staging.sh secrets` and `scripts/staging.sh gate`. Staging is publi
 addresses get real mail; everything else stays in the sink. Gmail allows about 500 recipients a day, which
 the two limits above stay under. Sign-in codes go through the same account (the `send-email` function), so
 the SMTP page of the Supabase dashboard stays empty. An outbox row with `smtp_auth_failed` means that the
-app password is wrong or revoked: create a new one and run `secrets` again.
+app password is wrong or revoked: create a new one and run `secrets` again. The waiting emails are kept and
+go out within an hour.
 
 **Resend** still works as a provider (`EMAIL_PROVIDER=resend`, `RESEND_API_KEY`, `EMAIL_FROM`), but it needs
 a domain with DNS records.

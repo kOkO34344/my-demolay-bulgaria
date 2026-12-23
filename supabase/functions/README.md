@@ -76,10 +76,12 @@ speaks SMTPS on port 465 (`smtp.gmail.com`, implicit TLS); there is no other opt
   it in groups of four; the spaces are removed for you.
 - In staging, `STAGING_MAIL_ALLOWLIST` works exactly as with any real provider.
 - The provider never logs an address, subject, body or link. Failures are recorded as codes in the
-  outbox row: `smtp_auth_failed` (permanent; the app password is wrong or revoked, fix it, the log
-  also shows `email_provider_auth_failed`), `smtp_4xx`, `timeout` and `network` (retried),
-  `smtp_quota` (Gmail's daily limit, retried an hour later), `smtp_rcpt_rejected` and
-  `smtp_message_rejected` (permanent for that message).
+  outbox row: `smtp_auth_failed` (the app password is wrong or revoked, fix it, the log also shows
+  `email_provider_auth_failed`), `smtp_4xx`, `timeout` and `network` (retried), `smtp_quota` (Gmail's
+  daily limit), `smtp_rcpt_rejected` and `smtp_message_rejected` (permanent for that message).
+- When the sending side fails (no connection, password, daily limit), the outbox stops and keeps every
+  waiting row without spending one of its five attempts. It tries again after 5 minutes, or after an
+  hour for a rejected password or the daily limit. The log shows `email_provider_unavailable`.
 
 Set the secrets from your own shell, never from a file that is kept (the values stay in your
 terminal's variables; type them at the prompts):

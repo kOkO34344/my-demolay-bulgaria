@@ -239,7 +239,17 @@ describe('Gmail provider', () => {
     );
     expect(await refused.send(message)).toEqual({
       ok: false,
-      error: { class: 'transient', code: 'network' },
+      error: { class: 'transient', code: 'network', senderFault: true },
+    });
+
+    // A connection that never opens is ours to wait for; one that breaks later may be the message's.
+    const silent = gmailEmailProvider(
+      { user: USER, appPassword: PASSWORD },
+      { connect: () => new Promise(() => undefined), timeoutMs: 20 },
+    );
+    expect(await silent.send(message)).toEqual({
+      ok: false,
+      error: { class: 'transient', code: 'timeout', senderFault: true },
     });
   });
 

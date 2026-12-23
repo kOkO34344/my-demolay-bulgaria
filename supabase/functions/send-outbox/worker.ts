@@ -30,8 +30,11 @@ export const DIGEST_CHUNK = 10;
 export const DIGEST_MAX_CLAIMS = 30;
 /** Resend allows a few requests a second, and every refusal costs a row one of its five attempts. */
 export const RESEND_INTERVAL_MS = 600;
-/** How long mail waits after the sending side refused without saying for how long. */
-export const SENDER_RETRY_SECONDS = 3600;
+/**
+ * How long mail waits when the sending side fails without saying for how long: a hiccup passes by
+ * itself, a rejected password needs a person. Every probe takes one mail of the daily budget.
+ */
+export const SENDER_RETRY_SECONDS = { transient: 300, permanent: 3600 } as const;
 export const MIN_HOLD_SECONDS = 60;
 
 export interface CompleteOptions {
@@ -90,7 +93,10 @@ function later(deps: WorkerDeps, seconds: number): string {
 /** Null when the failure concerns this message alone. */
 function senderHold(deps: WorkerDeps, error: SendError): Hold | null {
   if (!error.senderFault && error.retryAfterSeconds === undefined) return null;
-  const seconds = Math.max(error.retryAfterSeconds ?? SENDER_RETRY_SECONDS, MIN_HOLD_SECONDS);
+  const seconds = Math.max(
+    error.retryAfterSeconds ?? SENDER_RETRY_SECONDS[error.class],
+    MIN_HOLD_SECONDS,
+  );
   return { error: error.code, retryAt: later(deps, seconds) };
 }
 

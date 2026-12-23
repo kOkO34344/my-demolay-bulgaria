@@ -320,9 +320,10 @@ Deno.test('two runs at once take different rows and send each once', async () =>
   assertEquals(keys, rows.map((r) => `outbox:${r.id}`).sort());
 });
 
-for (const [name, reply] of [
-  ['the Gmail quota', { class: 'transient', code: 'smtp_quota', retryAfterSeconds: 3600 }],
-  ['a revoked password', { class: 'permanent', code: 'smtp_auth_failed' }],
+for (const [name, reply, seconds] of [
+  ['the Gmail quota', { class: 'transient', code: 'smtp_quota', retryAfterSeconds: 3600 }, 3600],
+  ['a revoked password', { class: 'permanent', code: 'smtp_auth_failed' }, 3600],
+  ['an unreachable provider', { class: 'transient', code: 'network' }, 300],
 ] as const) {
   Deno.test(`${name} stops the run and costs no row an attempt`, async () => {
     const claimed = [row({ category: 'account', attempts: 5 }), row()];
@@ -342,7 +343,7 @@ for (const [name, reply] of [
         [[waiting[0]!.id], 'release'],
       ],
     );
-    const retryAt = new Date(3_600_000).toISOString();
+    const retryAt = new Date(seconds * 1000).toISOString();
     assert(f.completed.every((c) => c.options.retryAt === retryAt));
   });
 }

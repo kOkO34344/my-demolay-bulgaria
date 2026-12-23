@@ -8,6 +8,7 @@ import {
   eventTarget,
 } from '@/auth/policy';
 import { assignmentsFor, db, type MemberRecord } from '@/data/store';
+import { needsParentConsent } from '@/domain/rules/people';
 import { isOnPublicSite, publicMirrorState } from '@/domain/rules/announcements';
 import { computeParticipantTotals } from '@/domain/rules/events';
 import { isListedInDirectory, toDirectoryEntry } from '@/domain/rules/directory';
@@ -153,7 +154,14 @@ export function toCurrentMember(record: MemberRecord): CurrentMember {
     pendingPhone: pendingPhoneView(record),
     linkedMembers: linkedChildIds(record).map((id) => {
       const { displayName } = personRef(id);
-      return { id, displayName };
+      const child = db.get('members', id);
+      const parentConsent: 'needed' | 'given' | 'not_needed' =
+        !child || !needsParentConsent(child.private.birthDate, clock.now())
+          ? 'not_needed'
+          : child.private.consents.some((c) => !!c.givenByUserId)
+            ? 'given'
+            : 'needed';
+      return { id, displayName, parentConsent };
     }),
   };
 }

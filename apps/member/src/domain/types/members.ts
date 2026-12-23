@@ -112,7 +112,16 @@ export interface CurrentMember extends MemberProfile {
   /** A requested phone change that is not confirmed yet (the stored number stays unchanged). */
   pendingPhone: PendingPhoneChange | null;
   /** Parents: the linked members by name only (no contact data, no photo). Empty for others. */
-  linkedMembers: Array<Pick<PersonRef, 'id' | 'displayName'>>;
+  linkedMembers: Array<
+    Pick<PersonRef, 'id' | 'displayName'> & {
+      /**
+       * A child under 14 needs a parent's consent (`needed` until a parent gives it, then `given`);
+       * for a child of 14 or more the child consents and the parent sees the status only.
+       * Absent reads as `not_needed`. A flag, never a birth date (M2d.8).
+       */
+      parentConsent?: 'needed' | 'given' | 'not_needed';
+    }
+  >;
 }
 
 /**

@@ -113,6 +113,7 @@ export function MinorReviewList() {
         <LinkParentDialog
           childId={current.childId}
           candidates={parentCandidates(items, current.childId)}
+          excludeId={current.parentId}
           onClose={close}
           onLinked={done}
           openerRef={opener}

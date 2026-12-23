@@ -59,7 +59,7 @@ export function DecisionDialog({ item, onClose, onDecided, openerRef }: Decision
   // The sheet of a phone swallows Escape before the confirmation hears it: close the confirmation
   // here, first, and only it.
   useEffect(() => {
-    if (confirming === null) return;
+    if (confirming === null || decide.isPending) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
       event.stopPropagation();
@@ -68,7 +68,7 @@ export function DecisionDialog({ item, onClose, onDecided, openerRef }: Decision
     };
     document.addEventListener('keydown', onKey, true);
     return () => document.removeEventListener('keydown', onKey, true);
-  }, [confirming]);
+  }, [confirming, decide.isPending]);
   const onConfirmOpenChange = (kind: 'approve' | 'reject') => (open: boolean) => {
     if (!open) confirmClosedAt.current = Date.now();
     setConfirming(open ? kind : null);

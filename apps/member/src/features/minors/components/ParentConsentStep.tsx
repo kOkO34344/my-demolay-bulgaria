@@ -9,7 +9,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Form } from '@/components/ui/form';
 import { Spinner } from '@/components/ui/spinner';
-import { ConflictError, errorMessageKey } from '@/data/errors';
+import { errorMessageKey } from '@/data/errors';
 import { useCurrentMember, useGiveParentConsent } from '@/data/hooks';
 import { CONSENT_DOCUMENT_VERSIONS, type ID, type LocalizedText } from '@/domain';
 import { ConsentBox } from '@/features/claim/components/ConsentBox';
@@ -27,11 +27,13 @@ interface ChildState {
 function ChildConsent({
   childId,
   name,
+  consent,
   state,
   onState,
 }: {
   childId: ID;
   name: LocalizedText;
+  consent: 'needed' | 'given' | 'not_needed' | undefined;
   state: ChildState | undefined;
   onState: (state: ChildState) => void;
 }) {
@@ -54,8 +56,11 @@ function ChildConsent({
       onState({ given: true, own: false });
     } catch (caught) {
       // A child of 14 or more gives their own consent: the parent only sees the status.
-      if (caught instanceof ConflictError) onState({ given: false, own: true });
-      else setError(caught);
+      if (errorMessageKey(caught).key === 'peopleDb.errors.childGivesOwnConsent') {
+        onState({ given: false, own: true });
+      } else {
+        setError(caught);
+      }
     }
   });
   const failure = error ? errorMessageKey(error) : null;
@@ -68,9 +73,9 @@ function ChildConsent({
       <h2 id={`parent-consent-${childId}`} className="font-sans text-base font-bold">
         {t('minors.parent.childHeading', { name: first })}
       </h2>
-      {state?.own ? (
+      {state?.own || (!state?.given && (consent ?? 'not_needed') === 'not_needed') ? (
         <InfoNotice tone="info">{t('minors.parent.ownConsent', { name: first })}</InfoNotice>
-      ) : state?.given ? (
+      ) : state?.given || consent === 'given' ? (
         <p role="status" className="flex items-center gap-2 text-sm font-medium">
           <CircleCheckIcon aria-hidden="true" className="size-4 text-success-soft-foreground" />
           {t('minors.parent.given')}
@@ -126,6 +131,7 @@ export function ParentConsentStep({ onDone }: { onDone?: () => void }) {
             key={child.id}
             childId={child.id}
             name={child.displayName}
+            consent={child.parentConsent}
             state={states[child.id]}
             onState={(state) => setStates((current) => ({ ...current, [child.id]: state }))}
           />

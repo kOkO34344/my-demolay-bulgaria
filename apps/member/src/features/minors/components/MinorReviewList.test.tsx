@@ -101,7 +101,7 @@ describe('MinorReviewList', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Link an existing parent' });
     const submit = within(dialog).getByRole('button', { name: 'Link parent' });
     expect(submit).toBeDisabled();
-    await user.click(within(dialog).getByRole('radio'));
+    await user.click(await within(dialog).findByRole('radio', { name: /Parent Example/ }));
     await user.click(submit);
     await screen.findAllByTestId('minor-card');
     expect(db.require('members', parentId, 'member').linkedMemberIds).toContain(second.childId);

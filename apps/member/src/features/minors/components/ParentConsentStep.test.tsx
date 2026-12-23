@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { DEMO_USER_IDS } from '@/data/mock/seed/demoAccounts';
 import { db } from '@/data/store';
+import { CONSENT_DOCUMENT_VERSIONS, CONSENT_KINDS } from '@/domain';
 import { axeViolations, renderWithProviders, screen, summarizeViolations, within } from '@/test';
 
 import { childClaims, parentSignsUp } from '../minorTesting';
@@ -45,18 +46,38 @@ describe('ParentConsentStep', () => {
     expect(consents.every((c) => c.givenByUserId === DEMO_USER_IDS.parent)).toBe(true);
   });
 
-  it('refuses a parent consent for a child of 14 or more and only shows the status', async () => {
+  it('shows only the status for a child of 14 or more, with no box and no under-14 line', async () => {
     const { childId, first } = await linkedChild('minor15');
-    const { user } = renderStep();
+    renderStep();
     const section = await screen.findByRole('region', { name: `On behalf of ${first}` });
-    await user.click(within(section).getByRole('checkbox'));
-    await user.click(within(section).getByRole('button', { name: 'Give consent' }));
-    expect(
-      await within(section).findByText(/is 14 or older and gives their own consent/),
-    ).toBeVisible();
+    expect(within(section).getByText(/is 14 or older and gives their own consent/)).toBeVisible();
+    expect(within(section).queryByRole('checkbox')).not.toBeInTheDocument();
+    expect(within(section).queryByRole('button', { name: 'Give consent' })).not.toBeInTheDocument();
+    expect(section).not.toHaveTextContent('under 14');
     expect(
       db.require('members', childId, 'member').private.consents.some((c) => c.givenByUserId),
     ).toBe(false);
+  });
+
+  it('shows the consent as given once a parent has recorded it', async () => {
+    const { childId, first } = await linkedChild('minor13');
+    db.update('members', childId, (m) => ({
+      ...m,
+      private: {
+        ...m.private,
+        consents: CONSENT_KINDS.map((kind) => ({
+          kind,
+          version: CONSENT_DOCUMENT_VERSIONS[kind],
+          acceptedAt: '2026-12-01T10:00:00.000Z',
+          batchId: 'cb-test',
+          givenByUserId: DEMO_USER_IDS.parent,
+        })),
+      },
+    }));
+    renderStep();
+    const section = await screen.findByRole('region', { name: `On behalf of ${first}` });
+    expect(within(section).getByText('The consent is recorded.')).toBeVisible();
+    expect(within(section).queryByRole('checkbox')).not.toBeInTheDocument();
   });
 
   it('shows only first names and no contact data', async () => {

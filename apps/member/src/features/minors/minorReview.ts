@@ -90,3 +90,24 @@ export function parentCandidates(
 export function firstNameOf(name: string): string {
   return name.trim().split(/\s+/)[0] ?? '';
 }
+
+/** The known parents plus the active parent accounts of the roster, once each, never the child's own. */
+export function mergeCandidates(
+  known: readonly ParentCandidate[],
+  roster: ReadonlyArray<{ userId: ID; displayName: LocalizedText; chapterId: ID }>,
+  excludeId: ID | null,
+): ParentCandidate[] {
+  const merged = new Map<ID, ParentCandidate>();
+  for (const parent of known) merged.set(parent.id, parent);
+  for (const member of roster) {
+    if (!merged.has(member.userId)) {
+      merged.set(member.userId, {
+        id: member.userId,
+        name: member.displayName,
+        chapterId: member.chapterId,
+      });
+    }
+  }
+  if (excludeId) merged.delete(excludeId);
+  return [...merged.values()];
+}

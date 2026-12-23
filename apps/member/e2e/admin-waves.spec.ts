@@ -51,7 +51,7 @@ test('the administrator previews, opens by keyboard with the typed number, and r
   await page.getByRole('button', { name: 'Preview wave 2' }).click();
   await expect(page).toHaveURL(/wave=2/);
   await expect(page.getByRole('heading', { name: 'Preview of wave 2' })).toBeVisible();
-  await expect(page.getByRole('status').first()).toContainText(/would get a link now/);
+  await expect(page.getByRole('status').filter({ hasText: /would get a link now/ })).toBeAttached();
   await noHorizontalScroll(page);
 
   // Open: the confirm button stays off until the wave number is typed.

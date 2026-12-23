@@ -1,0 +1,4 @@
+import_key,file,title_bg,title_en,description_bg,description_en,category,language,visibility,version
+lib-0001,forms/sample-attendance-sheet.pdf,Примерен списък за присъствие,Sample attendance sheet,Измислен списък за проба.,A fictional sheet for trying the importer.,forms,,all_members,1.0
+lib-0002,guides/sample-welcome-guide.docx,Примерно ръководство за добре дошли,Sample welcome guide,,A fictional guide.,new_members,both,all_members,2.1
+lib-0003,meetings/sample-agenda.pdf,Примерен дневен ред,,Измислен дневен ред.,,meetings,bg,leadership,

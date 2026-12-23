@@ -203,7 +203,7 @@ export async function newActiveMember(
       demId: person.demId,
       childDemId: null,
       password: SIGNUP_PASSWORD,
-      consents: { privacy: true, terms: true, photo: false },
+      consents: { privacy: true, terms: true, photo: true },
       consentVersions: options.consentVersions,
       invitationToken: null,
       language,

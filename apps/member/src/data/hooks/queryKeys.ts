@@ -149,6 +149,7 @@ export const queryKeys = {
     all: [...root, 'claims'] as const,
     mine: () => [...root, 'claims', 'mine'] as const,
     enrichment: () => [...root, 'claims', 'enrichment'] as const,
+    chapterOptions: () => [...root, 'claims', 'chapterOptions'] as const,
   },
   minors: {
     all: [...root, 'minors'] as const,

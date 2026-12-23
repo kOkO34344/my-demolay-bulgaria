@@ -76,6 +76,7 @@ function view(overrides: Record<string, unknown> = {}) {
     ageBand: '21_29',
     source: 'di_csv',
     ledgerMatched: false,
+    confirmFields: [],
     createdAt: NOW,
     updatedAt: NOW,
     ...overrides,
@@ -329,11 +330,12 @@ describe('person update and wave', () => {
 });
 
 describe('enrichment and chapter lists', () => {
-  it('maps the enrichment rows by account and gives no person id (SQL has none)', async () => {
+  it('maps the enrichment rows by account and carries the person id SQL gives', async () => {
     const dto = contractFixture(enrichmentListSchema, {
       items: [
         {
           userId: uuid(5),
+          personId: uuid(77),
           displayName: text('Asen Dimov', 'Асен Димов'),
           chapterId: CHAPTER_ID,
           chapterName: text('One', 'Първа'),
@@ -355,8 +357,39 @@ describe('enrichment and chapter lists', () => {
     expect(fake.rpcCalls('enrichment_list')[0]?.args).toEqual({
       p_query: { page: 1, pageSize: 25 },
     });
-    expect(result.items[0]).toMatchObject({ userId: uuid(5), chapterId: CHAPTER_ID });
+    expect(result.items[0]).toMatchObject({
+      userId: uuid(5),
+      personId: uuid(77),
+      chapterId: CHAPTER_ID,
+    });
     expect(result.items[0]).not.toHaveProperty('chapterName');
+  });
+
+  it('leaves the person id out for an account with no person record', async () => {
+    const dto = contractFixture(enrichmentListSchema, {
+      items: [
+        {
+          userId: uuid(6),
+          personId: null,
+          displayName: text('Bo Ivanov', 'Бо Иванов'),
+          chapterId: CHAPTER_ID,
+          chapterName: text('One', 'Първа'),
+          interestsText: null,
+          studyWorkField: null,
+          skillsToDevelop: null,
+          preferredEventType: null,
+          socialMedia: [],
+          completedAt: null,
+          skippedAt: NOW,
+        },
+      ],
+      total: 1,
+      page: 1,
+      pageSize: 25,
+    });
+    const fake = createFakeSupabase({ rpc: { enrichment_list: dto } });
+    const result = await createSupabasePersonRepository(fake.deps).listEnrichment({ page: 1 });
+    expect(result.items[0]).not.toHaveProperty('personId');
   });
 
   it('lists a chapter with the phone only as SQL gives it', async () => {

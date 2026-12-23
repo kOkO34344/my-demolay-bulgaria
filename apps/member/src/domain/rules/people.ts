@@ -1,5 +1,6 @@
 import { toSofiaDateKey } from '@/i18n/format';
 import { DB_LIMITS } from '@/domain/limits';
+import type { ChapterKind } from '@/domain/types/chapters';
 import type { ISODate } from '@/domain/types/common';
 import type { ClaimField, ClaimState, PersonMemberType, WaveNumber } from '@/domain/types/people';
 
@@ -77,6 +78,20 @@ export function presumedMinor(
   now: Date,
 ): boolean {
   return birthDate === null ? memberType === 'active' : isMinor(birthDate, now);
+}
+
+/**
+ * A chapter of kind `at_large` holds advisors only; no active member (and no senior) is at large.
+ * The database enforces it with a trigger (`internal.at_large_guard`); the import and the admin
+ * edit refuse it with `peopleDb.errors.atLargeAdvisorsOnly`.
+ */
+export function mayBeAtLarge(chapterKind: ChapterKind, memberType: string): boolean {
+  return chapterKind !== 'at_large' || memberType === 'advisor';
+}
+
+/** The registry's status says the person is no longer active (case-insensitive, trimmed). */
+export function isInactiveStatus(diStatus: string | null | undefined): boolean {
+  return (diStatus ?? '').trim().toLowerCase() === 'inactive';
 }
 
 /** Below the age at which a parent gives the consents (14; the Bulgarian digital age of consent). */

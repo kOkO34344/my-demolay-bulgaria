@@ -34,6 +34,7 @@ function mine(overrides: Record<string, unknown> = {}, step = 'confirm') {
       ...overrides,
     },
     missingFields: ['phone', 'address'],
+    confirmFields: [],
     step,
   });
 }
@@ -68,9 +69,66 @@ describe('claim mine', () => {
 
   it('is null for a member without a person record', async () => {
     const fake = createFakeSupabase({
-      rpc: { claim_mine: { person: null, missingFields: [], step: 'done' } },
+      rpc: { claim_mine: { person: null, missingFields: [], confirmFields: [], step: 'done' } },
     });
     expect(await createSupabaseClaimRepository(fake.deps).mine()).toBeNull();
+  });
+});
+
+describe('first sign-in questions', () => {
+  it('maps the open questions of the own record', async () => {
+    const dto = { ...mine(), confirmFields: ['chapter', 'birthDate'] };
+    const fake = createFakeSupabase({ rpc: { claim_mine: dto } });
+    expect((await createSupabaseClaimRepository(fake.deps).mine())?.confirmFields).toEqual([
+      'chapter',
+      'birthDate',
+    ]);
+  });
+
+  it('lists the chapters to pick from', async () => {
+    const fake = createFakeSupabase({
+      rpc: { claim_chapter_options: [{ id: CHAPTER_ID, name: text('One', 'Първа') }] },
+    });
+    expect(await createSupabaseClaimRepository(fake.deps).chapterOptions()).toEqual([
+      { id: CHAPTER_ID, name: text('One', 'Първа') },
+    ]);
+    expect(fake.rpcCalls('claim_chapter_options')[0]?.args).toEqual({});
+  });
+
+  it('picks a chapter with the request id last', async () => {
+    const fake = createFakeSupabase({ rpc: { claim_chapter_pick: mine({}, 'enrichment') } });
+    const record = await idempotent(() =>
+      createSupabaseClaimRepository(fake.deps).pickChapter(CHAPTER_ID),
+    );
+    const call = fake.rpcCalls('claim_chapter_pick')[0];
+    expect(call?.args.p_chapter).toBe(CHAPTER_ID);
+    expect(Object.keys(call?.args ?? {}).at(-1)).toBe('p_request_id');
+    expect(record.personId).toBe(uuid(40));
+  });
+
+  it('confirms the birth date with the request id last', async () => {
+    const fake = createFakeSupabase({ rpc: { claim_birth_date_confirm: mine({}, 'photo') } });
+    await idempotent(() => createSupabaseClaimRepository(fake.deps).confirmBirthDate('2005-05-06'));
+    const call = fake.rpcCalls('claim_birth_date_confirm')[0];
+    expect(call?.args.p_birth_date).toBe('2005-05-06');
+    expect(Object.keys(call?.args ?? {}).at(-1)).toBe('p_request_id');
+  });
+
+  it('maps the refusal of a date that makes an adult a minor to a conflict', async () => {
+    const fake = createFakeSupabase({
+      rpc: {
+        claim_birth_date_confirm: () =>
+          fail({
+            code: 'PT409',
+            message: 'peopleDb.errors.birthDateNeedsAdmin',
+            details: null,
+            hint: null,
+          }),
+      },
+    });
+    await expect(
+      idempotent(() => createSupabaseClaimRepository(fake.deps).confirmBirthDate('2012-01-01')),
+    ).rejects.toBeInstanceOf(ConflictError);
   });
 });
 

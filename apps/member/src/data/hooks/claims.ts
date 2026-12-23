@@ -2,7 +2,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { repositories } from '@/data/registry';
 import { idempotent } from '@/data/requestId';
+import type { ID, ISODate } from '@/domain';
 import type {
+  ChapterOption,
   ClaimConfirmInput,
   ClaimStep,
   EnrichmentAnswers,
@@ -40,6 +42,40 @@ export function useSetClaimStep() {
   return useMutation({
     mutationFn: (step: ClaimStep) => repositories.claims.setStep(step),
     onSuccess: () => client.invalidateQueries({ queryKey: queryKeys.claims.mine() }),
+  });
+}
+
+/** The chapters a person with no chapter may pick (empty when no question is open). Key: claims.chapterOptions() */
+export function useChapterOptions(options?: QueryOptions<ChapterOption[]>) {
+  return useQuery({
+    queryKey: queryKeys.claims.chapterOptions(),
+    queryFn: () => repositories.claims.chapterOptions(),
+    staleTime: 60_000,
+    ...options,
+  });
+}
+
+/** Picks the chapter of a person who has none. */
+export function usePickChapter() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (chapterId: ID) => idempotent(() => repositories.claims.pickChapter(chapterId)),
+    // The cached record is refreshed when the wizard stores the next step, so the step does not flash.
+    onSuccess: async () => {
+      await invalidateDomains(client, ['members', 'chapters', 'audit']);
+    },
+  });
+}
+
+/** Confirms or corrects the birth date of a flagged person. */
+export function useConfirmBirthDate() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (birthDate: ISODate) =>
+      idempotent(() => repositories.claims.confirmBirthDate(birthDate)),
+    onSuccess: async () => {
+      await invalidateDomains(client, ['members', 'audit']);
+    },
   });
 }
 

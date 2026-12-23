@@ -83,7 +83,11 @@
       "history": "История на този запис",
       "noHistory": "Още няма записи.",
       "edit": "Редактирай",
-      "assignWave": "Задай вълна"
+      "assignWave": "Задай вълна",
+      "confirmFields": {
+        "chapter": "Ще поиска чаптър при първо влизане",
+        "birthDate": "Ще поиска потвърждение на датата на раждане при първо влизане"
+      }
     },
     "sources": {
       "di_csv": "Износ от DeMolay International",

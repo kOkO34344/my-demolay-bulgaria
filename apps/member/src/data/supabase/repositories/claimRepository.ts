@@ -1,4 +1,8 @@
-import { claimMineSchema, enrichmentMineSchema } from '@db/contracts/people';
+import {
+  claimChapterOptionsSchema,
+  claimMineSchema,
+  enrichmentMineSchema,
+} from '@db/contracts/people';
 
 import { NotFoundError } from '@/data/errors';
 import type { ClaimRepository } from '@/data/repositories';
@@ -79,6 +83,34 @@ export function createSupabaseClaimRepository(deps: SupabaseDeps): ClaimReposito
       const answers = toEnrichmentAnswers(dto);
       if (!answers) throw new NotFoundError('enrichment', '');
       return answers;
+    },
+
+    async chapterOptions() {
+      return callRpc(deps, 'claim_chapter_options', {}, { contract: claimChapterOptionsSchema });
+    },
+
+    async pickChapter(chapterId) {
+      const dto = await callRpc(
+        deps,
+        'claim_chapter_pick',
+        { p_chapter: chapterId },
+        { audited: true, contract: claimMineSchema },
+      );
+      const record = toMyPersonRecord(dto);
+      if (!record) throw new NotFoundError('person', '');
+      return record;
+    },
+
+    async confirmBirthDate(birthDate) {
+      const dto = await callRpc(
+        deps,
+        'claim_birth_date_confirm',
+        { p_birth_date: birthDate },
+        { audited: true, contract: claimMineSchema },
+      );
+      const record = toMyPersonRecord(dto);
+      if (!record) throw new NotFoundError('person', '');
+      return record;
     },
 
     async skipEnrichment() {

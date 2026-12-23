@@ -1036,6 +1036,8 @@
       "updated": "Edited a person record",
       "chapter_listed": "Listed the people of a chapter",
       "birth_date_supplied": "Supplied a date of birth",
+      "birth_date_confirmed": "Confirmed a date of birth at first sign-in",
+      "chapter_picked": "Picked a chapter at first sign-in",
       "claim_sent": "Sent a claim link",
       "claimed": "Claimed a person record"
     },

@@ -153,25 +153,31 @@ describe('assembleSession', () => {
     expect((await assembleSession(fake.deps, authSessionFixture())).member.avatarUrl).toBeNull();
   });
 
-  it('reads the linked children of a parent through my_linked_children', async () => {
-    const child = { id: uuid(5), displayName: { en: 'Martin', bg: 'Мартин' }, avatarUrl: null };
+  it('reads the children of a parent with the consent flag through my_parent_children', async () => {
+    const child = {
+      id: uuid(5),
+      displayName: { en: 'Martin', bg: 'Мартин' },
+      parentConsent: 'needed',
+    };
     const fake = createFakeSupabase({
       rpc: {
         my_subject: subjectFixture({ memberType: 'parent', linkedMemberIds: [uuid(5)] }),
         get_me: meFixture({ memberType: 'parent', linkedMemberIds: [uuid(5)] }),
-        my_linked_children: [child],
+        my_parent_children: [child],
       },
       tables: { role_assignments_v: [], special_assignments_v: [] },
     });
     const session = await assembleSession(fake.deps, authSessionFixture());
-    expect(session.member.linkedMembers).toEqual([{ id: uuid(5), displayName: child.displayName }]);
+    expect(session.member.linkedMembers).toEqual([
+      { id: uuid(5), displayName: child.displayName, parentConsent: 'needed' },
+    ]);
     expect(session.subject.linkedMemberIds).toEqual([uuid(5)]);
   });
 
-  it('does not call my_linked_children for a member', async () => {
+  it('does not call my_parent_children for a member', async () => {
     const fake = fakeFor();
     await assembleSession(fake.deps, authSessionFixture());
-    expect(fake.rpcCalls('my_linked_children')).toHaveLength(0);
+    expect(fake.rpcCalls('my_parent_children')).toHaveLength(0);
   });
 
   it('turns an account_inactive refusal into a typed error', async () => {

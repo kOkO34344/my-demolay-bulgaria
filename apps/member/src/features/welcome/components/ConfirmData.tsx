@@ -81,8 +81,9 @@ export function ConfirmData({ record, onDone }: { record: MyPersonRecord; onDone
           {
             id: 'chapter',
             label: t('welcome.confirm.chapter'),
-            value:
-              record.chapterKind === 'at_large'
+            value: record.confirmFields.includes('chapter')
+              ? null
+              : record.chapterKind === 'at_large'
                 ? t('welcome.confirm.national')
                 : (chapterName(record.chapterId) ?? null),
           },

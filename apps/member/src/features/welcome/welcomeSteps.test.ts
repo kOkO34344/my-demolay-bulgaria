@@ -26,6 +26,39 @@ describe('welcomeStepsFor', () => {
     ]);
   });
 
+  it('adds a birth date check after the data, only for a date that differs and is on file', () => {
+    expect(welcomeStepsFor({ ...adult, confirmFields: ['birthDate'] })).toEqual([
+      'confirm',
+      'birthcheck',
+      'photo',
+      'enrichment',
+      'questionnaire',
+    ]);
+    expect(
+      welcomeStepsFor({ ...adult, missingFields: ['birthDate'], confirmFields: ['birthDate'] }),
+    ).toEqual(['confirm', 'missing', 'photo', 'enrichment', 'questionnaire']);
+    expect(storedStepOf('birthcheck')).toBe('confirm');
+  });
+
+  it('adds the chapter step after the enrichment questions for a person with no chapter', () => {
+    expect(welcomeStepsFor({ ...adult, confirmFields: ['chapter', 'birthDate'] })).toEqual([
+      'confirm',
+      'birthcheck',
+      'photo',
+      'enrichment',
+      'chapter',
+      'questionnaire',
+    ]);
+    expect(
+      welcomeStepsFor({
+        hasPerson: false,
+        isParent: true,
+        missingFields: [],
+        confirmFields: ['chapter'],
+      }),
+    ).toEqual(['photo', 'questionnaire']);
+  });
+
   it('skips the first two steps for a member with no person record', () => {
     expect(welcomeStepsFor({ ...adult, hasPerson: false })).toEqual([
       'photo',

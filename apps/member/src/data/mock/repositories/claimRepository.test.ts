@@ -164,3 +164,82 @@ describe('mock claim repository: own record and enrichment', () => {
     expect(auditEntries('enrichment.viewed')).toHaveLength(0);
   });
 });
+
+describe('mock claim repository: first sign-in questions', () => {
+  /** Claims the adult demo record with the given flags set first; returns the signed-in person. */
+  async function claimFlagged(patch: Partial<ReturnType<typeof personOf>>) {
+    const before = personOf(DEMO_CLAIM_TOKENS.adult);
+    db.upsert('personRecords', { ...before, ...patch });
+    await claimWith(DEMO_CLAIM_TOKENS.adult);
+    const person = personOf(DEMO_CLAIM_TOKENS.adult);
+    signInAsUser(person.claimedUserId!);
+    return person;
+  }
+
+  it('lists the open questions, and the chapters to pick from only while that question is open', async () => {
+    const person = await claimFlagged({ needsChapter: true, needsBirthDateConfirm: true });
+    expect((await claims.mine())?.confirmFields).toEqual(['chapter', 'birthDate']);
+    const options = await claims.chapterOptions();
+    expect(options.length).toBeGreaterThanOrEqual(5);
+    expect(options.every((o) => db.get('chapters', o.id)?.kind === 'chapter')).toBe(true);
+    db.upsert('personRecords', { ...person, needsChapter: false });
+    expect(await claims.chapterOptions()).toEqual([]);
+  });
+
+  it('picks a chapter on the record and the account, clears the question and audits it', async () => {
+    const person = await claimFlagged({ needsChapter: true, chapterId: 'ch-national-staff' });
+    const refused = await claims.pickChapter('ch-national-at-large').catch((e: unknown) => e);
+    expect(refused).toBeInstanceOf(ValidationError);
+    const record = await claims.pickChapter('ch-2');
+    expect(record.chapterId).toBe('ch-2');
+    expect(record.confirmFields).toEqual([]);
+    expect(db.require('members', person.claimedUserId!, 'm').chapterId).toBe('ch-2');
+    expect(auditEntries('person.chapter_picked')).toHaveLength(1);
+    expect(await claims.pickChapter('ch-3').catch((e: unknown) => e)).toBeInstanceOf(ConflictError);
+  });
+
+  it('confirms or corrects the birth date, clears the question and keeps the date out of the audit', async () => {
+    await claimFlagged({ needsBirthDateConfirm: true });
+    const onFile = (await claims.mine())!.birthDate!;
+    const corrected = onFile === yearsAgo(19) ? yearsAgo(20) : yearsAgo(19);
+    const record = await claims.confirmBirthDate(corrected);
+    expect(record.birthDate).toBe(corrected);
+    expect(record.birthDateSelfDeclared).toBe(true);
+    expect(record.confirmFields).toEqual([]);
+    const [entry] = auditEntries('person.birth_date_confirmed');
+    expect(entry?.metadata).toEqual({ changed: true });
+    expect(await claims.confirmBirthDate(corrected).catch((e: unknown) => e)).toBeInstanceOf(
+      ConflictError,
+    );
+  });
+
+  it('refuses an invalid date, a date under the minimum age and a date that makes an adult a minor', async () => {
+    await claimFlagged({ needsBirthDateConfirm: true });
+    expect(await claims.confirmBirthDate('not-a-date').catch((e: unknown) => e)).toBeInstanceOf(
+      ValidationError,
+    );
+    expect(await claims.confirmBirthDate(yearsAgo(5)).catch((e: unknown) => e)).toBeInstanceOf(
+      ValidationError,
+    );
+    expect(await claims.confirmBirthDate(yearsAgo(15)).catch((e: unknown) => e)).toBeInstanceOf(
+      ConflictError,
+    );
+    expect((await claims.mine())?.confirmFields).toEqual(['birthDate']);
+  });
+
+  it('suspends the account of a person the registry lists as inactive, at approval', async () => {
+    const before = personOf(DEMO_CLAIM_TOKENS.adult);
+    db.upsert('personRecords', { ...before, diStatus: ' INACTIVE ' });
+    await claimWith(DEMO_CLAIM_TOKENS.adult);
+    const person = personOf(DEMO_CLAIM_TOKENS.adult);
+    expect(db.get('users', person.claimedUserId!)?.status).toBe('suspended');
+    const [entry] = auditEntries('member.status_changed', person.claimedUserId!);
+    expect(entry?.metadata).toMatchObject({ to: 'suspended', via: 'inactive_in_registry' });
+  });
+
+  it('leaves an active person active', async () => {
+    await claimWith(DEMO_CLAIM_TOKENS.adult);
+    const person = personOf(DEMO_CLAIM_TOKENS.adult);
+    expect(db.get('users', person.claimedUserId!)?.status).toBe('active');
+  });
+});

@@ -6,7 +6,9 @@ import {
   effectiveMemberType,
   isClaimable,
   isMasterCouncilorPosition,
+  isInactiveStatus,
   isMinor,
+  mayBeAtLarge,
   missingClaimFields,
   needsParentConsent,
   presumedMinor,
@@ -138,5 +140,25 @@ describe('missingClaimFields', () => {
     expect(
       missingClaimFields({ birthDate: '2000-01-01', phone: ' ', addressLine: null, city: 'Y' }),
     ).toEqual(['phone']);
+  });
+});
+
+describe('mayBeAtLarge', () => {
+  it('lets only advisors be at large, in any other chapter kind anyone', () => {
+    expect(mayBeAtLarge('at_large', 'advisor')).toBe(true);
+    expect(mayBeAtLarge('at_large', 'active')).toBe(false);
+    expect(mayBeAtLarge('at_large', 'senior')).toBe(false);
+    expect(mayBeAtLarge('national_staff', 'active')).toBe(true);
+    expect(mayBeAtLarge('chapter', 'senior')).toBe(true);
+  });
+});
+
+describe('isInactiveStatus', () => {
+  it('reads "inactive" case-insensitively and ignores spaces', () => {
+    expect(isInactiveStatus('Inactive')).toBe(true);
+    expect(isInactiveStatus('  INACTIVE ')).toBe(true);
+    expect(isInactiveStatus('Active')).toBe(false);
+    expect(isInactiveStatus('Senior DeMolay')).toBe(false);
+    expect(isInactiveStatus(null)).toBe(false);
   });
 });

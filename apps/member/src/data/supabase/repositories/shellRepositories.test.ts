@@ -62,7 +62,7 @@ describe('all 20 repositories', () => {
       (n, repo) => n + Object.keys(repo).length,
       0,
     );
-    expect(count).toBe(147);
+    expect(count).toBe(150);
   });
 
   const implemented = new Set([
@@ -217,6 +217,9 @@ describe('all 20 repositories', () => {
     'claims.enrichment',
     'claims.submitEnrichment',
     'claims.skipEnrichment',
+    'claims.chapterOptions',
+    'claims.pickChapter',
+    'claims.confirmBirthDate',
     'minors.list',
     'minors.decide',
     'minors.linkParent',

@@ -116,6 +116,31 @@ describe('PeoplePage drawer', () => {
     expect(auditEntries('person.restricted_viewed')).toHaveLength(0);
   });
 
+  it('shows a badge for each first sign-in question still open, and none otherwise', async () => {
+    const target = people().find((p) => !p.claimedUserId)!;
+    db.upsert('personRecords', { ...target, needsChapter: true, needsBirthDateConfirm: true });
+    const first = renderWithProviders(<PeoplePage />, {
+      route: `/admin/people?person=${target.id}`,
+      path: '/admin/people',
+      grants: NATIONAL_ROLE('nat_sec'),
+    });
+    const dialog = await screen.findByRole('dialog');
+    expect(await within(dialog).findByText('Asks for a chapter at first sign-in')).toBeVisible();
+    expect(
+      within(dialog).getByText('Asks to confirm the birth date at first sign-in'),
+    ).toBeVisible();
+    first.unmount();
+    db.upsert('personRecords', { ...target, needsChapter: false, needsBirthDateConfirm: false });
+    renderWithProviders(<PeoplePage />, {
+      route: `/admin/people?person=${target.id}`,
+      path: '/admin/people',
+      grants: NATIONAL_ROLE('nat_sec'),
+    });
+    const again = await screen.findByRole('dialog');
+    await within(again).findByText('Contacts');
+    expect(within(again).queryByText(/at first sign-in/)).not.toBeInTheDocument();
+  });
+
   it('loads restricted data only on a press and writes exactly one audit entry', async () => {
     const target = claimedPerson();
     const { user } = renderWithProviders(<PeoplePage />, {

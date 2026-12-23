@@ -8,13 +8,16 @@ import { useCurrentMember, useMyOnboarding, useMyPerson, useSetClaimStep } from 
 import { ParentConsentStep } from '@/features/minors/components/ParentConsentStep';
 import { paths } from '@/lib/routes';
 
+import { ConfirmBirthDate } from '../components/ConfirmBirthDate';
 import { ConfirmData } from '../components/ConfirmData';
 import { EnrichmentStep } from '../components/EnrichmentStep';
 import { MissingFields } from '../components/MissingFields';
 import { PhotoStep } from '../components/PhotoStep';
+import { PickChapter } from '../components/PickChapter';
 import { StepProgress } from '../components/StepProgress';
 import { EXTRA_WELCOME_STEPS } from '../extraSteps';
 import {
+  CONFIRM_SUBSTEPS,
   nextStep,
   resumeStep,
   storedStepOf,
@@ -58,6 +61,7 @@ export default function WelcomePage() {
         hasPerson: record !== null,
         isParent: currentMember?.memberType === 'parent',
         missingFields: record?.missingFields ?? [],
+        confirmFields: record?.confirmFields ?? [],
         extras: extras.map(({ id, after }) => ({ id, after })),
       }),
     [record, currentMember?.memberType, extras],
@@ -66,8 +70,10 @@ export default function WelcomePage() {
   const asked = params.get('step');
   const parentConsent = asked === 'parent-consent';
   const current: WelcomeStepId = record
-    ? asked === 'missing' && record.step === 'confirm' && steps.includes('missing')
-      ? 'missing'
+    ? record.step === 'confirm' &&
+      CONFIRM_SUBSTEPS.includes(asked as WelcomeStepId) &&
+      steps.includes(asked as WelcomeStepId)
+      ? (asked as WelcomeStepId)
       : resumeStep(record.step, steps)
     : (steps.find((step) => step === asked) ?? steps[0] ?? 'questionnaire');
   const shown: WelcomeStepId | 'parent-consent' | 'waiting' = waiting
@@ -113,8 +119,8 @@ export default function WelcomePage() {
   const go = async (from: WelcomeStepId) => {
     const next = nextStep(steps, from);
     if (record) {
-      if (next === 'missing') {
-        setParams({ step: 'missing' }, { replace: true });
+      if (CONFIRM_SUBSTEPS.includes(next)) {
+        setParams({ step: next }, { replace: true });
         return;
       }
       await setStep.mutateAsync(storedStepOf(next));
@@ -145,6 +151,10 @@ export default function WelcomePage() {
         }}
       />
     );
+  } else if (shown === 'birthcheck' && record) {
+    body = <ConfirmBirthDate record={record} onDone={() => void go('birthcheck')} />;
+  } else if (shown === 'chapter' && record?.confirmFields.includes('chapter')) {
+    body = <PickChapter onDone={() => void go('chapter')} />;
   } else if (shown === 'photo') {
     body = <PhotoStep onDone={() => void go('photo')} onLater={() => void go('photo')} />;
   } else if (shown === 'enrichment') {

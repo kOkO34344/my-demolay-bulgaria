@@ -109,6 +109,7 @@ export function toPersonDetail(dto: PersonView): PersonDetail {
     source: dto.source,
     ledgerMatched: dto.ledgerMatched,
     corrections: dto.corrections,
+    confirmFields: dto.confirmFields,
     createdAt: dto.createdAt,
     updatedAt: dto.updatedAt,
   };
@@ -137,6 +138,8 @@ export function toChapterPerson(dto: ChapterItem): ChapterPerson {
 export function toEnrichmentView(dto: EnrichmentItem): EnrichmentView {
   return {
     userId: dto.userId,
+    // The person record is read from the database by the claimed account, never matched by name.
+    ...(dto.personId ? { personId: dto.personId } : {}),
     displayName: dto.displayName,
     chapterId: dto.chapterId,
     interestsText: dto.interestsText,
@@ -221,6 +224,7 @@ export function toMyPersonRecord(dto: ClaimDto): MyPersonRecord | null {
     isMinor: isMinor(person.birthDate, new Date()),
     claimState: 'claimed',
     missingFields: dto.missingFields,
+    confirmFields: dto.confirmFields,
     step: dto.step,
     corrections: person.corrections,
   };

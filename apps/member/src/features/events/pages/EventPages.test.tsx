@@ -149,3 +149,53 @@ describe('EventsPage obligatory days panel', () => {
     );
   });
 });
+
+describe('past events with photos (demo data)', () => {
+  it('groups the Past tab by year, newest first, with the cover count on cards', async () => {
+    const { user } = renderWithProviders(<EventsPage />, { route: '/events', path: '/events' });
+    await screen.findByRole('link', { name: 'Exam study session' });
+    await user.click(screen.getByRole('radio', { name: 'Past' }));
+    const founders = await screen.findByRole('link', { name: 'Founders’ Day gathering' });
+    const years = screen
+      .getAllByRole('heading', { level: 2 })
+      .map((h) => h.textContent ?? '')
+      .filter((text) => /^\d{4}$/.test(text));
+    expect(years).toEqual([...years].sort().reverse());
+    expect(years).toContain('2026');
+    expect(years).toContain('2021');
+    expect(
+      within(founders.closest('article') as HTMLElement).getByText('3 photos'),
+    ).toBeInTheDocument();
+  });
+
+  it('shows month and year with the approximate-date note for an assumed day', async () => {
+    const { user } = renderWithProviders(<EventsPage />, { route: '/events', path: '/events' });
+    await screen.findByRole('link', { name: 'Exam study session' });
+    await user.click(screen.getByRole('radio', { name: 'Past' }));
+    const card = (await screen.findByRole('link', { name: 'December chapter evening' })).closest(
+      'article',
+    ) as HTMLElement;
+    expect(card).toHaveTextContent('December 2023 · Approximate date');
+    expect(within(card).queryByText(/\d{2}:\d{2}/)).not.toBeInTheDocument();
+  });
+
+  it('shows the gallery and the approximate-date note on the detail page', async () => {
+    const { container } = renderDetail('ev-past-2021-leadership');
+    expect(
+      await screen.findByRole('heading', { name: 'Spring leadership weekend' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Approximate date: only the month is known.')).toBeInTheDocument();
+    expect(screen.getByText('March 2021')).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /^Open photo \d of 4$/ })).toHaveLength(4);
+    expect(screen.queryByRole('button', { name: 'Add to calendar' })).not.toBeInTheDocument();
+    expect(summarizeViolations(await axeViolations(container))).toEqual([]);
+  });
+
+  it('shows no gallery for an event without photos', async () => {
+    const event = db.find('events', (e) => e.id === 'ev-past-2021-installation')[0];
+    db.upsert('events', { ...event!, photos: [], photoCount: 0 });
+    renderDetail('ev-past-2021-installation');
+    await screen.findByRole('heading', { name: 'Installation of officers' });
+    expect(screen.queryByRole('heading', { name: 'Photos' })).not.toBeInTheDocument();
+  });
+});

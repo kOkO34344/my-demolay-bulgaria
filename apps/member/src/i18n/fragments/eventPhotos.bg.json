@@ -1,0 +1,20 @@
+{
+  "eventPhotos": {
+    "approximateDate": "Приблизителна дата",
+    "approximateDateNote": "Приблизителна дата: известен е само месецът.",
+    "gallery": {
+      "title": "Снимки",
+      "count_one": "{{count}} снимка",
+      "count_other": "{{count}} снимки",
+      "open": "Отвори снимка {{index}} от {{total}}"
+    },
+    "viewer": {
+      "title": "Снимка {{index}} от {{total}}",
+      "description": "С клавишите наляво и надясно сменяте снимката. Escape затваря прегледа.",
+      "alt": "Снимка {{index}} от {{total}}: {{event}}",
+      "previous": "Предишна снимка",
+      "next": "Следваща снимка",
+      "counter": "{{index}} / {{total}}"
+    }
+  }
+}

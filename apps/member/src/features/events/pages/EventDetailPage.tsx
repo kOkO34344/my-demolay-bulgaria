@@ -41,6 +41,8 @@ import { cn } from '@/lib/utils';
 
 import { AddNoteForm } from '../components/AddNoteForm';
 import { EventActionsBar } from '../components/EventActionsBar';
+import { EventPhotoGallery } from '../components/EventPhotoGallery';
+import { eventCover } from '../eventPhotos';
 import { eventUrgency } from '../eventUrgency';
 
 const RSVP_ICONS: Record<RsvpStatus, LucideIcon> = {
@@ -213,7 +215,7 @@ export default function EventDetailPage() {
   const { t } = useTranslation();
   const { eventId = '' } = useParams();
   const { pick, text } = useLocalized();
-  const { dateRange, dateTime, number } = useFormatters();
+  const { dateRange, dateTime, monthYear, number } = useFormatters();
   const policy = usePolicy();
   const query = useEvent(eventId);
   const exportCalendar = useExportEventCalendar();
@@ -246,6 +248,7 @@ export default function EventDetailPage() {
   const urgency = eventUrgency(event);
   const ended = hasEventEnded(event, clock.now());
   const showRsvp = policy.canRsvp(event) && !ended;
+  const cover = eventCover(event);
 
   const addToCalendar = () =>
     exportCalendar.mutate(event.id, {
@@ -261,7 +264,15 @@ export default function EventDetailPage() {
     {
       id: 'when',
       label: t('events.detail.when'),
-      value: dateRange(event.startsAt, event.endsAt),
+      value:
+        event.datePrecision === 'month' ? (
+          <span className="flex flex-col">
+            <span>{monthYear(event.startsAt)}</span>
+            <span className="text-muted-foreground">{t('eventPhotos.approximateDateNote')}</span>
+          </span>
+        ) : (
+          dateRange(event.startsAt, event.endsAt)
+        ),
     },
     {
       id: 'where',
@@ -319,6 +330,7 @@ export default function EventDetailPage() {
     },
     {
       id: 'replies',
+      hidden: ended && totals.going + totals.maybe + totals.notGoing === 0,
       label: t('events.detail.replies'),
       value: (
         <span className="flex flex-col">
@@ -398,9 +410,9 @@ export default function EventDetailPage() {
           </Alert>
         ) : null}
 
-        {event.imageUrl ? (
+        {cover ? (
           <img
-            src={event.imageUrl}
+            src={cover}
             alt=""
             className="aspect-[16/9] max-h-80 w-full rounded-lg bg-muted object-cover"
           />
@@ -423,6 +435,8 @@ export default function EventDetailPage() {
             <KeyValueList items={facts} layout="stacked" />
           </SectionCard>
         </div>
+
+        <EventPhotoGallery photos={event.photos} eventTitle={content.value?.title ?? ''} />
 
         {policy.canViewParticipants(event) ? <ParticipantList event={event} /> : null}
         {policy.canViewEventNotes(event) ? <OrganizerNotes event={event} /> : null}

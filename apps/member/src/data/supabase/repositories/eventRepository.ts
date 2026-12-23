@@ -75,10 +75,13 @@ export function createSupabaseEventRepository(deps: SupabaseDeps): EventReposito
     );
   }
 
-  /** Signs the images and the organizers' avatars of a batch of events (one call per bucket). */
+  /** Signs the images, the gallery photos and the organizers' avatars of a batch of events (one call per bucket). */
   async function toViews(dtos: EventDto[]): Promise<EventView[]> {
     if (dtos.length === 0) return [];
-    const imagePaths = dtos.flatMap((dto) => (dto.imageUrl ? [dto.imageUrl] : []));
+    const imagePaths = dtos.flatMap((dto) => [
+      ...(dto.imageUrl ? [dto.imageUrl] : []),
+      ...dto.photos.map((photo) => photo.path),
+    ]);
     const [images, organizers] = await Promise.all([
       deps.signer.signMany('event-images', imagePaths),
       deps.signer.signPersonRefs(dtos.map((dto) => dto.organizer)),
@@ -86,6 +89,11 @@ export function createSupabaseEventRepository(deps: SupabaseDeps): EventReposito
     return dtos.map((dto, index) => ({
       ...dto,
       imageUrl: dto.imageUrl ? (images.get(dto.imageUrl) ?? null) : null,
+      // A photo whose file cannot be signed is left out rather than shown broken.
+      photos: dto.photos.flatMap((photo) => {
+        const url = images.get(photo.path);
+        return url ? [{ id: photo.id, url, position: photo.position, caption: photo.caption }] : [];
+      }),
       organizer: organizers[index] ?? dto.organizer,
     }));
   }

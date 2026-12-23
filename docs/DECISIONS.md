@@ -625,3 +625,10 @@ Answer from the product owner; open to correction by the product owner.
 5. **A failing sender costs no email.** When Gmail cannot be reached, rejects the password or has reached its daily limit, the outbox stops, keeps every waiting email without using up one of its five attempts, and tries again: after 5 minutes for a hiccup, after an hour for a rejected password or the daily limit. Before, waiting emails were given up after about 81 minutes. The five attempts still apply to a failure of one message.
 6. **One invitation email per link and day.** Gmail ignores the key with which Resend recognised a repeated request, so `invitation-email` remembers the link itself. "Send again" makes a new link and is always sent.
 7. **Known limit: a worker that stops between sending and recording the result sends that one email twice.** Gmail offers no way to recognise it. Accepted, because the alternative is to lose the email.
+
+## 2026-12-23: Dues before chapter governance
+
+1. **Owner decision.** Dues are tracked from January 2027, so M2f is built before M2e. The build order is M2d, M2i, M2f, M2e, M2g, M2h, M2j. Migration bands do not change (M2f 95, M2e 94, M2i 98).
+2. **Fallback roles.** M2f does not depend on M2e. The chapter Treasurer (`ch_treas`), the Chairman (`ch_chairman`) and the National Treasurer (`nat_treas`) are held through ordinary role assignments made by the sysadmin (M2c.8). When M2e lands, office terms project the same roles with `source = 'office'`, so M2f needs no change. M2e re-verifies the dues pages and must not break them.
+3. **SCHEMA_VERSION.** M2d 11, M2i 12, M2f 13, M2e 15, M2g 17, M2h 19, M2j 20. The total is unchanged; only the order of M2f and M2e swaps. Each milestone's `BASELINE_SCHEMA_VERSION` is the value before it.
+4. **Production apply order.** Production receives the migrations in build order, so band 95 reaches it before band 94. Each later install is forced with `supabase db push --include-all` after a rehearsal on a restored production dump. A fresh reset still applies in band order (94 before 95), so M2e's migrations name M2f's objects only inside plpgsql bodies and M2f's migrations name none of M2e's.

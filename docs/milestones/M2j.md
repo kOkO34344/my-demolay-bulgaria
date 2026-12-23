@@ -1,6 +1,6 @@
 # M2j: Engagement (important posts, read confirmation, polls, guest counts on replies, phone notifications)
 
-**Branch:** `milestone/M2j-engagement`, branched from `main` **after M2h has merged** (build order: M2d, M2i, M2e, M2f, M2g, M2h, **M2j**). Worktree: `.claude/worktrees/milestone-M2j`. M2j touches `apps/member`, `supabase/` (one migration band, **band 99**, on **DB slot 8**, pgTAP, one new edge function), `scripts/` (the band registration) and `docs/`. It never touches `apps/web`. M2j.0 re-verifies every fact it names against `main` before any item starts.
+**Branch:** `milestone/M2j-engagement`, branched from `main` **after M2h has merged** (build order: M2d, M2i, M2f, M2e, M2g, M2h, **M2j**). Worktree: `.claude/worktrees/milestone-M2j`. M2j touches `apps/member`, `supabase/` (one migration band, **band 99**, on **DB slot 8**, pgTAP, one new edge function), `scripts/` (the band registration) and `docs/`. It never touches `apps/web`. M2j.0 re-verifies every fact it names against `main` before any item starts.
 
 **Source.** The owner's brief of 2026-12-23: the old application had a read confirmation, an important flag, polls on posts, a guest count on registrations and phone notifications; "structure as you see fit". The old-app review (private intake, `old-app-review/old-app-review.md`) lists how each worked there. Nobody uses the old application now, so nothing is migrated from it here.
 

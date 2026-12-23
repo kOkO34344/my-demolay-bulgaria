@@ -180,4 +180,46 @@ describe.skipIf(!running)('files on a full stack', () => {
       body: JSON.stringify({ prefixes: [answer.body.path] }),
     });
   });
+
+  it("cleans an event photo with the caller's own rights: the organizer may, a member may not", async () => {
+    const listed = await rpc<{ items?: { id: string; status: string }[] }>(
+      'list_events',
+      { p_query: {} },
+      admin,
+    );
+    const event = (listed.items ?? []).find((e) => e.status !== 'cancelled');
+    expect(event).toBeDefined();
+    if (!event) return;
+    const original = `events/${event.id}/${randomUUID()}.jpg`;
+    const bytes = readFileSync(path.join(fixtures, 'avatar-resize/fixtures/photo-gps.jpg'));
+    expect(
+      (await storage('POST', `event-images/${original}`, admin, bytes, 'image/jpeg')).status,
+    ).toBe(200);
+    // A member can read the event's image but not write beside it: refused, the original stays.
+    const refused = await fn('avatar-resize', {
+      token: member,
+      body: { path: original, bucket: 'event-images' },
+    });
+    expect(refused.status).not.toBe(200);
+    expect((await storage('GET', `event-images/${original}`, serviceKey)).status).toBe(200);
+    const answer = await fn<{ path: string }>('avatar-resize', {
+      token: admin,
+      body: { path: original, bucket: 'event-images' },
+    });
+    expect(answer.status).toBe(200);
+    expect(answer.body.path.startsWith(`events/${event.id}/`)).toBe(true);
+    const copy = await storage('GET', `event-images/${answer.body.path}`, serviceKey);
+    expect(copy.status).toBe(200);
+    expect(Buffer.from(await copy.arrayBuffer()).includes('Exif')).toBe(false);
+    expect((await storage('GET', `event-images/${original}`, serviceKey)).status).not.toBe(200);
+    await fetch(`${url}/storage/v1/object/event-images`, {
+      method: 'DELETE',
+      headers: {
+        apikey: serviceKey,
+        authorization: `Bearer ${serviceKey}`,
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify({ prefixes: [answer.body.path] }),
+    });
+  });
 });

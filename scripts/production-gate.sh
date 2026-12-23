@@ -39,10 +39,12 @@ rows="$(psql -X -q -A -t -v before_apply="$before_apply" -d "$db_url" -f "$ROOT/
   die "the database checks could not run"
 
 failed=0
+phone_switch=off
 while IFS='|' read -r name result detail; do
   [ -n "$name" ] || continue
   # `set` prints a line of its own in some psql versions.
   [ "$result" = PASS ] || [ "$result" = FAIL ] || continue
+  [ "$name" = "phone verification switch" ] && phone_switch="$detail"
   echo "$result  $name ($detail)"
   [ "$result" = PASS ] || failed=1
 done <<<"$rows"
@@ -50,13 +52,16 @@ done <<<"$rows"
 if ! "$before_apply"; then
   health="$(printf 'x-dm-cron-key: %s\n' "$CRON_SECRET" |
     curl -sS --max-time 20 -H @- "${PRODUCTION_PROJECT_URL%/}/functions/v1/health")" || health=''
-  if printf '%s' "$health" | node -e '
+  # SMS provider `none` (email code only) is real only while the database switch says off.
+  if printf '%s' "$health" | PHONE_SWITCH="$phone_switch" node -e '
     let text = "";
     process.stdin.on("data", (chunk) => (text += chunk));
     process.stdin.on("end", () => {
       try {
         const h = JSON.parse(text);
-        const real = ["gmail", "resend"].includes(h.providers?.email) && h.providers?.sms === "twilio";
+        const sms = h.providers?.sms;
+        const smsReal = sms === "twilio" || (sms === "none" && process.env.PHONE_SWITCH === "off");
+        const real = ["gmail", "resend"].includes(h.providers?.email) && smsReal;
         process.exit(h.ok === true && h.env === "production" && real ? 0 : 1);
       } catch {
         process.exit(1);

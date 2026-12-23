@@ -84,6 +84,19 @@ describe('function contracts', () => {
         phoneCode: '654321',
       }).success,
     ).toBe(true);
+    // Email code only: the phone code is optional, a malformed one is still refused.
+    expect(
+      signupRequestSchema.safeParse({ action: 'verify', signupId: SIGNUP_ID, emailCode: '123456' })
+        .success,
+    ).toBe(true);
+    expect(
+      signupRequestSchema.safeParse({
+        action: 'verify',
+        signupId: SIGNUP_ID,
+        emailCode: '123456',
+        phoneCode: '65',
+      }).success,
+    ).toBe(false);
   });
 
   it('require the consent versions the client was shown', () => {

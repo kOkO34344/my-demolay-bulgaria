@@ -57,10 +57,11 @@ export interface SignupService extends RpcClient {
       createUser(attributes: {
         id: string;
         email: string;
-        phone: string;
+        /** Left out while no phone code is asked for: the number lives in the member's private row only. */
+        phone?: string;
         password_hash: string;
         email_confirm: boolean;
-        phone_confirm: boolean;
+        phone_confirm?: boolean;
         app_metadata: Record<string, unknown>;
       }): PromiseLike<{
         data: { user: { id: string } | null };
@@ -124,7 +125,18 @@ async function readDraft(run: Run, signupId: string): Promise<Draft | null> {
   return data as Draft | null;
 }
 
-/** All counters first, then both messages: a refusal sends nothing. */
+/**
+ * Whether this signup confirms the phone with a texted code. SQL owns the switch
+ * (`internal.settings` row `phone_verification`, DECISIONS 2026-12-23); the function only asks.
+ */
+async function phoneCodeWanted(run: Run): Promise<boolean> {
+  return (await callRpc(run.service, 'service_phone_verification', {})) === true;
+}
+
+/**
+ * All counters first, then the messages: a refusal sends nothing. With `sms` false only the email
+ * code goes out and no SMS counter or kill switch is touched.
+ */
 async function sendCodes(
   run: Run,
   to: { email: string; phone: string },
@@ -132,28 +144,31 @@ async function sendCodes(
   language: Language,
   signupId: string,
   expiresAt: string,
+  sms: boolean,
 ): Promise<void> {
   const { config, service, pepper, ip, now } = run;
-  if (!config.SMS_ENABLED) throw new EdgeError('edgeErrors.errors.smsBudget', 429);
+  if (sms && !config.SMS_ENABLED) throw new EdgeError('edgeErrors.errors.smsBudget', 429);
   const take = (request: Parameters<typeof takeCounter>[2]) =>
     takeCounter(service, pepper, request, now);
-  // The narrow limits first, so one number or address cannot use up the shared budgets.
-  await take({
-    kind: 'sms_number',
-    subject: counterPhone(to.phone),
-    max: config.SMS_PER_NUMBER_PER_HOUR,
-    unit: 'hour',
-  });
-  if (ip) {
-    await take({ kind: 'sms_ip_day', subject: ip, max: config.SMS_IP_DAILY_MAX, unit: 'day' });
+  if (sms) {
+    // The narrow limits first, so one number or address cannot use up the shared budgets.
+    await take({
+      kind: 'sms_number',
+      subject: counterPhone(to.phone),
+      max: config.SMS_PER_NUMBER_PER_HOUR,
+      unit: 'hour',
+    });
+    if (ip) {
+      await take({ kind: 'sms_ip_day', subject: ip, max: config.SMS_IP_DAILY_MAX, unit: 'day' });
+    }
+    await take({
+      kind: 'sms_day_signup',
+      subject: 'all',
+      max: config.SMS_DAILY_MAX_SIGNUP,
+      unit: 'day',
+      key: 'edgeErrors.errors.smsBudget',
+    });
   }
-  await take({
-    kind: 'sms_day_signup',
-    subject: 'all',
-    max: config.SMS_DAILY_MAX_SIGNUP,
-    unit: 'day',
-    key: 'edgeErrors.errors.smsBudget',
-  });
   await take({ kind: 'email_day_total', subject: 'all', max: config.EMAIL_DAILY_MAX, unit: 'day' });
 
   const minutes = config.SMS_CODE_MINUTES;
@@ -177,6 +192,7 @@ async function sendCodes(
     run.log.warn('email_failed', { reason: sentMail.error.code });
     throw new EdgeError('edgeErrors.errors.deliveryFailed', 503);
   }
+  if (!sms) return;
   const sentSms = await run.providers.sms.send({
     to: to.phone,
     text: renderSystem('signup.sms', language, { code: codes.phone, minutes }).text,
@@ -217,8 +233,9 @@ export async function start(
     p_ip: run.ip,
     ...(await hashes(run.pepper, to, codes)),
   })) as SignupStartResponse;
-  await sendCodes(run, to, codes, language, started.signupId, started.expiresAt);
-  return { signupId: started.signupId, expiresAt: started.expiresAt };
+  const sms = await phoneCodeWanted(run);
+  await sendCodes(run, to, codes, language, started.signupId, started.expiresAt, sms);
+  return { signupId: started.signupId, expiresAt: started.expiresAt, phoneCode: sms };
 }
 
 export async function resend(run: Run, signupId: string): Promise<SignupResendResponse> {
@@ -230,8 +247,17 @@ export async function resend(run: Run, signupId: string): Promise<SignupResendRe
     p_signup_id: signupId,
     ...(await hashes(run.pepper, to, codes)),
   })) as SignupResendResponse;
-  await sendCodes(run, to, codes, normalizeLanguage(draft?.language), signupId, answer.expiresAt);
-  return { expiresAt: answer.expiresAt };
+  const sms = await phoneCodeWanted(run);
+  await sendCodes(
+    run,
+    to,
+    codes,
+    normalizeLanguage(draft?.language),
+    signupId,
+    answer.expiresAt,
+    sms,
+  );
+  return { expiresAt: answer.expiresAt, phoneCode: sms };
 }
 
 /** Removes a user this request made. A failure is left to the daily `auth-orphans` job. */
@@ -273,7 +299,9 @@ export async function verify(
   run: Run,
   request: Extract<SignupRequest, { action: 'verify' }>,
 ): Promise<SignupVerifyResponse> {
-  const { signupId, emailCode, phoneCode } = request;
+  const { signupId, emailCode } = request;
+  // Without a phone code SQL ignores the phone hash, so any value does for the call.
+  const phoneCode = request.phoneCode ?? '';
   const draft = await readDraft(run, signupId);
   const answer = (await callRpc(run.service, 'signup_verify', {
     p_signup_id: signupId,
@@ -289,13 +317,15 @@ export async function verify(
   // The signup's id is the user's id, so a repeated `verify` finds the user it already made.
   // Of two calls inside GoTrue at the same moment, it may answer the loser with a 500 instead: that
   // one fails here and the other finishes the signup.
+  // With SMS on, the number is confirmed (it was texted a code). With it off the number is not given
+  // to GoTrue at all: it would sit there unconfirmed, and the project may have no phone provider.
+  const sms = await phoneCodeWanted(run);
   const { data, error } = await run.service.auth.admin.createUser({
     id: signupId,
     email: draft.email,
-    phone: draft.phone,
+    ...(sms && { phone: draft.phone, phone_confirm: true }),
     password_hash: draft.password_hash,
     email_confirm: true,
-    phone_confirm: true,
     app_metadata: { created_by: 'signup' },
   });
   let userId = data.user?.id;

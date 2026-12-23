@@ -6,6 +6,7 @@ import { resendEmailProvider } from './emailResend.ts';
 import { sinkEmailProvider } from './emailSink.ts';
 import type { HttpDeps } from './http.ts';
 import type { SmtpConnect } from './smtp.ts';
+import { noSmsProvider } from './smsNone.ts';
 import { sinkSmsProvider } from './smsSink.ts';
 import { twilioSmsProvider } from './smsTwilio.ts';
 import type { Logger } from '../log.ts';
@@ -80,6 +81,7 @@ export function createProviders(config: Config, deps: ProviderDeps): Providers {
 
   let sms: SmsProvider;
   if (config.SMS_PROVIDER === 'sink') sms = sinkSmsProvider(store());
+  else if (config.SMS_PROVIDER === 'none') sms = noSmsProvider();
   else {
     const real = twilioSmsProvider(
       {

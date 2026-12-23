@@ -149,6 +149,20 @@ describe('createProviders', () => {
     expect(() => build({ DM_ENV: 'production' })).not.toThrow();
   });
 
+  it('builds a provider that never sends when SMS_PROVIDER is none, in production too', async () => {
+    const fetch = answer(200);
+    const { providers, store } = build(
+      { DM_ENV: 'production', SMS_PROVIDER: 'none', TWILIO_ACCOUNT_SID: '' },
+      fetch,
+    );
+    await expect(providers.sms.send(sms)).resolves.toEqual({
+      ok: false,
+      error: { class: 'permanent', code: 'sms_not_configured' },
+    });
+    expect(fetch).not.toHaveBeenCalled();
+    expect(store.items).toHaveLength(0);
+  });
+
   it('in staging reaches the real provider only for listed recipients', async () => {
     const fetch = answer(200, { id: 'x', sid: 'x' });
     const { store, providers } = build(

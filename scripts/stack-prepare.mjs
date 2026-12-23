@@ -34,6 +34,13 @@ async function main() {
   const pool = Object.keys(credentials.testOtp).map(phoneDigits);
 
   psql(slot, NORMALISE_TOKENS_SQL);
+  // The full-stack suites walk the SMS code steps, so the local stack runs with SMS verification on
+  // (the production default is off; DECISIONS 2026-12-23). The Playwright config sets the matching UI flag.
+  psql(
+    slot,
+    `insert into internal.settings (key, value) values ('phone_verification', 'on')
+     on conflict (key) do update set value = excluded.value;`,
+  );
   psql(
     slot,
     `update auth.users set

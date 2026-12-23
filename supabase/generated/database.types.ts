@@ -3050,7 +3050,7 @@ export type Database = {
           email_verified_at: string;
           invitation_id: string | null;
           invited_by: string | null;
-          phone_verified_at: string;
+          phone_verified_at: string | null;
           submitted_at: string;
           user_id: string;
         };
@@ -3063,7 +3063,7 @@ export type Database = {
           email_verified_at: string;
           invitation_id?: string | null;
           invited_by?: string | null;
-          phone_verified_at: string;
+          phone_verified_at?: string | null;
           submitted_at?: string;
           user_id: string;
         };
@@ -3075,7 +3075,7 @@ export type Database = {
           email_verified_at?: string;
           invitation_id?: string | null;
           invited_by?: string | null;
-          phone_verified_at?: string;
+          phone_verified_at?: string | null;
           submitted_at?: string;
           user_id?: string;
         };
@@ -3731,6 +3731,7 @@ export type Database = {
         };
         Returns: Json;
       };
+      member_phone_set: { Args: { p_phone: string }; Returns: Json };
       minor_review_decide: {
         Args: { p_child_id: string; p_decision: string; p_reason: string; p_request_id?: string };
         Returns: Json;
@@ -3927,6 +3928,7 @@ export type Database = {
         Args: { p: Json; p_actor: string; p_request_id?: string };
         Returns: Json;
       };
+      service_phone_verification: { Args: Record<PropertyKey, never>; Returns: boolean };
       service_purge_registry_rows: { Args: Record<PropertyKey, never>; Returns: number };
       service_senior_transition_run: { Args: { p_at?: string }; Returns: Json };
       service_wave_claim_batch: {

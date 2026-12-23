@@ -2,6 +2,8 @@
 begin;
 select plan(76);
 select tests.set_now('2026-06-01T00:00:00Z');
+-- This file covers the SMS-on behaviour (the switch is off without the row; see 93_people_phone_switch).
+insert into internal.settings (key, value) values ('phone_verification', 'on');
 
 -- a valid payload; `over` replaces keys
 create function pg_temp.pl(over jsonb default '{}') returns jsonb language sql as $$

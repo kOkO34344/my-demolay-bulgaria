@@ -1,0 +1,76 @@
+{
+  "legal": {
+    "title": "Legal documents",
+    "index": {
+      "intro": "The documents that apply to your membership and to this site.",
+      "bindingNotice": "The Bulgarian text is the binding one. The English text is a translation for convenience.",
+      "listLabel": "The five legal documents",
+      "read": "Read"
+    },
+    "documents": {
+      "privacy": {
+        "title": "Privacy notice",
+        "short": "Privacy",
+        "description": "What personal data we keep, why, and what rights you have over it."
+      },
+      "terms": {
+        "title": "Terms of use",
+        "short": "Terms",
+        "description": "The rules for using My DeMolay Bulgaria."
+      },
+      "youth": {
+        "title": "Youth protection and messaging policy",
+        "short": "Youth protection",
+        "description": "How young members are protected and how messages are handled."
+      },
+      "photo": {
+        "title": "Photo and video consent",
+        "short": "Photo consent",
+        "description": "When and how photos and video from events are used."
+      },
+      "parent": {
+        "title": "Parent consent",
+        "short": "Parent consent",
+        "description": "What a parent or guardian agrees to for a member under 18."
+      }
+    },
+    "version": {
+      "line": "Version {{version}}, in force from {{date}}",
+      "short": "Version {{version}}"
+    },
+    "language": {
+      "label": "Language of the text",
+      "bg": "Български",
+      "en": "English"
+    },
+    "toc": {
+      "label": "Contents of this document"
+    },
+    "page": {
+      "back": "Back",
+      "backToIndex": "All legal documents",
+      "translationNote": "You are reading the English translation. The Bulgarian text is the binding one.",
+      "notFoundTitle": "This document does not exist",
+      "notFoundBody": "Choose one of the legal documents from the list.",
+      "loadErrorTitle": "The document could not be loaded",
+      "loadErrorBody": "Please try again. If it keeps failing, tell your chapter's administrator.",
+      "retry": "Try again",
+      "tableLabel": "Table, scroll sideways to read it all",
+      "contactFallback": "the contact in the privacy notice"
+    },
+    "links": {
+      "label": "Legal documents"
+    },
+    "footer": {
+      "label": "Legal information",
+      "contact": "Privacy questions:",
+      "contactFallback": "How to reach us is in the privacy notice."
+    },
+    "consents": {
+      "accepted": "Accepted version {{version}}",
+      "current": "Current version {{version}}",
+      "newer": "A newer version is available",
+      "upToDate": "Up to date"
+    }
+  }
+}

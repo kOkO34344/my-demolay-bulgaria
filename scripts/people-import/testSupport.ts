@@ -14,8 +14,8 @@ export const NOW = new Date('2026-12-22T00:00:00Z');
 export const baseColumns = JSON.parse(
   readFileSync(path.join(here, 'columns.json'), 'utf8'),
 ) as ColumnsConfig;
-/** The fixture ledger carries a name column; the shipped default leaves it unset. */
-export const columns: ColumnsConfig = { ...baseColumns, ledgerNameColumn: 'Име' };
+/** The shipped config: the ledger column `Активен член` holds the full name. */
+export const columns: ColumnsConfig = baseColumns;
 export const chapterCodes = JSON.parse(
   readFileSync(path.join(here, 'chapter-codes.json'), 'utf8'),
 ) as ChapterCodes;

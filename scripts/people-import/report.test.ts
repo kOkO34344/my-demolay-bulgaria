@@ -106,6 +106,19 @@ describe('the dry run on the fixtures', () => {
     expect(summary.legacyDues.ledgerRows).toBe(6);
   });
 
+  it('reports the unclear phones by key and header, and their counts', () => {
+    const { csv, merged } = runMerge();
+    merged.unclearPhones.length = 0;
+    merged.unclearPhones.push({ key: '990001', column: 'Preferred Phone' });
+    const ledger = null;
+    const files = buildReport({ csv, ledger, merged, now: NOW, legacyEntries: [] });
+    expect(files['unclear-phones.csv']).toBe('source,key,column\r\ncsv,990001,Preferred Phone');
+    expect(JSON.parse(files['summary.json'] as string).unclearPhones).toEqual({
+      csv: 1,
+      ledger: 0,
+    });
+  });
+
   it('writes suggestions only as a list of candidates', () => {
     const { ledger, merged } = runMerge();
     const csv = suggestionsCsv(suggestCandidates(ledger?.rows ?? [], merged.people));

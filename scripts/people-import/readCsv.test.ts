@@ -50,4 +50,17 @@ describe('readCsv', () => {
     expect(result.rows).toHaveLength(1);
     expect(result.rows[0]?.cells['Last Name']).toBe('Testov');
   });
+
+  it('strips a leading apostrophe (an Excel text marker) from every cell, once', () => {
+    const text = "DeMolay ID,Last Name,Preferred Phone\n'990001,'Testov,'+359 88 000 0001\n";
+    const row = readCsv(text, baseColumns).rows[0];
+    expect(row?.cells).toEqual({
+      'DeMolay ID': '990001',
+      'Last Name': 'Testov',
+      'Preferred Phone': '+359 88 000 0001',
+    });
+    expect(
+      readCsv("DeMolay ID,Last Name\n990001,''x\n", baseColumns).rows[0]?.cells['Last Name'],
+    ).toBe("'x");
+  });
 });

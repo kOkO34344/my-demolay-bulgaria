@@ -57,3 +57,5 @@ scripts/people-import/*.local.json
 # Real data stays local
 *.local.csv
 scripts/events-import/local/
+scripts/library-import/local/
+scripts/library-import/*.local.json

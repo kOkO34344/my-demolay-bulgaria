@@ -961,7 +961,8 @@
       "updated": "Edited resource",
       "archived": "Archived resource",
       "restored": "Restored resource",
-      "downloaded": "Downloaded resource"
+      "downloaded": "Downloaded resource",
+      "imported": "Imported resources"
     },
     "member": {
       "status_changed": "Changed account status",

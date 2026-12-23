@@ -39,6 +39,10 @@
     "title": "Нужни са промени: {{title}}",
     "body": "{{reviewer}}: {{note}}"
   },
+  "messages.notifications.eventAdded": {
+    "title": "Добавено е ново събитие",
+    "body": "В календара на вашето звено е добавено ново събитие. Отворете го, за да го прегледате."
+  },
   "messages.notifications.eventPublished": {
     "title": "Ново събитие: {{title}}",
     "body": "{{date}}. {{summary}}"

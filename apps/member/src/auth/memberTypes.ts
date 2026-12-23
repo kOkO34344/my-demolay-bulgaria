@@ -36,10 +36,16 @@ const PARENT_BASE: PermissionGrant[] = [
   ...PERSONAL,
 ];
 
+/**
+ * Open calendar (M2i): active members and advisors add events to the own chapter's calendar
+ * (`event.add`, home chapter). Seniors only through an office; parents never.
+ */
+const ADD_EVENT_GRANT: PermissionGrant = { permission: 'event.add', scope: 'chapter' };
+
 export const MEMBER_TYPE_GRANTS: Record<MemberType, PermissionGrant[]> = {
-  active: MEMBER_BASE,
+  active: [...MEMBER_BASE, ADD_EVENT_GRANT],
   senior: MEMBER_BASE,
-  advisor: MEMBER_BASE,
+  advisor: [...MEMBER_BASE, ADD_EVENT_GRANT],
   parent: PARENT_BASE,
 };
 

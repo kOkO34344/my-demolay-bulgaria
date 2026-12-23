@@ -16,6 +16,8 @@ insert into helper_expect values
   ('x-adult-member', 'post.archive', array[]::uuid[], false, false, false),
   ('x-adult-member', 'event.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('x-adult-member', 'event.create', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
+  ('x-adult-member', 'event.add', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
+  ('x-adult-member', 'event.details.fill', array[]::uuid[], false, false, false),
   ('x-adult-member', 'event.update', array[]::uuid[], false, false, false),
   ('x-adult-member', 'event.approve', array[]::uuid[], false, false, false),
   ('x-adult-member', 'event.cancel', array[]::uuid[], false, false, false),
@@ -70,6 +72,8 @@ insert into helper_expect values
   ('u-s01', 'post.archive', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-s01', 'event.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-s01', 'event.create', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
+  ('u-s01', 'event.add', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
+  ('u-s01', 'event.details.fill', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-s01', 'event.update', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-s01', 'event.approve', array[]::uuid[], false, false, false),
   ('u-s01', 'event.cancel', array[]::uuid[], false, false, false),
@@ -124,6 +128,8 @@ insert into helper_expect values
   ('u-s02', 'post.archive', array[]::uuid[], false, false, false),
   ('u-s02', 'event.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-s02', 'event.create', array[]::uuid[], false, false, false),
+  ('u-s02', 'event.add', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
+  ('u-s02', 'event.details.fill', array[]::uuid[], false, false, false),
   ('u-s02', 'event.update', array[]::uuid[], false, false, false),
   ('u-s02', 'event.approve', array[]::uuid[], false, false, false),
   ('u-s02', 'event.cancel', array[]::uuid[], false, false, false),
@@ -178,6 +184,8 @@ insert into helper_expect values
   ('u-s03', 'post.archive', array[]::uuid[], false, false, false),
   ('u-s03', 'event.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-s03', 'event.create', array[]::uuid[], false, false, false),
+  ('u-s03', 'event.add', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
+  ('u-s03', 'event.details.fill', array[]::uuid[], false, false, false),
   ('u-s03', 'event.update', array[]::uuid[], false, false, false),
   ('u-s03', 'event.approve', array[]::uuid[], false, false, false),
   ('u-s03', 'event.cancel', array[]::uuid[], false, false, false),
@@ -232,6 +240,8 @@ insert into helper_expect values
   ('u-s05', 'post.archive', array[]::uuid[], false, false, false),
   ('u-s05', 'event.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-s05', 'event.create', array[]::uuid[], false, false, false),
+  ('u-s05', 'event.add', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
+  ('u-s05', 'event.details.fill', array[]::uuid[], false, false, false),
   ('u-s05', 'event.update', array[]::uuid[], false, false, false),
   ('u-s05', 'event.approve', array[]::uuid[], false, false, false),
   ('u-s05', 'event.cancel', array[]::uuid[], false, false, false),
@@ -286,6 +296,8 @@ insert into helper_expect values
   ('u-s06', 'post.archive', array[]::uuid[], false, false, false),
   ('u-s06', 'event.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-s06', 'event.create', array[]::uuid[], false, false, false),
+  ('u-s06', 'event.add', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
+  ('u-s06', 'event.details.fill', array[]::uuid[], false, false, false),
   ('u-s06', 'event.update', array[]::uuid[], false, false, false),
   ('u-s06', 'event.approve', array[]::uuid[], false, false, false),
   ('u-s06', 'event.cancel', array[]::uuid[], false, false, false),
@@ -340,6 +352,8 @@ insert into helper_expect values
   ('u-s07', 'post.archive', array[]::uuid[], false, false, false),
   ('u-s07', 'event.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-s07', 'event.create', array[]::uuid[], false, false, false),
+  ('u-s07', 'event.add', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
+  ('u-s07', 'event.details.fill', array[]::uuid[], false, false, false),
   ('u-s07', 'event.update', array[]::uuid[], false, false, false),
   ('u-s07', 'event.approve', array[]::uuid[], false, false, false),
   ('u-s07', 'event.cancel', array[]::uuid[], false, false, false),
@@ -392,8 +406,11 @@ insert into helper_expect values
   ('u-s08', 'post.approve', array[]::uuid[], false, false, false),
   ('u-s08', 'post.publish', array[]::uuid[], false, false, false),
   ('u-s08', 'post.archive', array[]::uuid[], false, false, false),
-  ('u-s08', 'event.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
+  ('u-s08', 'event.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true);
+insert into helper_expect values
   ('u-s08', 'event.create', array[]::uuid[], false, false, false),
+  ('u-s08', 'event.add', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
+  ('u-s08', 'event.details.fill', array[]::uuid[], false, false, false),
   ('u-s08', 'event.update', array[]::uuid[], false, false, false),
   ('u-s08', 'event.approve', array[]::uuid[], false, false, false),
   ('u-s08', 'event.cancel', array[]::uuid[], false, false, false),
@@ -406,8 +423,7 @@ insert into helper_expect values
   ('u-s08', 'resource.update', array[]::uuid[], false, false, false),
   ('u-s08', 'resource.archive', array[]::uuid[], false, false, false),
   ('u-s08', 'ritual.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
-  ('u-s08', 'chapter.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true);
-insert into helper_expect values
+  ('u-s08', 'chapter.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-s08', 'chapter.update', array[]::uuid[], false, false, false),
   ('u-s08', 'chapter.directory.read', array[]::uuid[], false, false, false),
   ('u-s08', 'member.profile.read', array[]::uuid[], false, false, true),
@@ -449,6 +465,8 @@ insert into helper_expect values
   ('u-s09', 'post.archive', array[]::uuid[], false, false, false),
   ('u-s09', 'event.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-s09', 'event.create', array[]::uuid[], false, false, false),
+  ('u-s09', 'event.add', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
+  ('u-s09', 'event.details.fill', array[]::uuid[], false, false, false),
   ('u-s09', 'event.update', array[]::uuid[], false, false, false),
   ('u-s09', 'event.approve', array[]::uuid[], false, false, false),
   ('u-s09', 'event.cancel', array[]::uuid[], false, false, false),
@@ -503,6 +521,8 @@ insert into helper_expect values
   ('u-s10', 'post.archive', array[]::uuid[], false, false, false),
   ('u-s10', 'event.read', array[]::uuid[], false, false, false),
   ('u-s10', 'event.create', array[]::uuid[], false, false, false),
+  ('u-s10', 'event.add', array[]::uuid[], false, false, false),
+  ('u-s10', 'event.details.fill', array[]::uuid[], false, false, false),
   ('u-s10', 'event.update', array[]::uuid[], false, false, false),
   ('u-s10', 'event.approve', array[]::uuid[], false, false, false),
   ('u-s10', 'event.cancel', array[]::uuid[], false, false, false),
@@ -557,6 +577,8 @@ insert into helper_expect values
   ('u-s11', 'post.archive', array[]::uuid[], false, false, false),
   ('u-s11', 'event.read', array[]::uuid[], false, false, false),
   ('u-s11', 'event.create', array[]::uuid[], false, false, false),
+  ('u-s11', 'event.add', array[]::uuid[], false, false, false),
+  ('u-s11', 'event.details.fill', array[]::uuid[], false, false, false),
   ('u-s11', 'event.update', array[]::uuid[], false, false, false),
   ('u-s11', 'event.approve', array[]::uuid[], false, false, false),
   ('u-s11', 'event.cancel', array[]::uuid[], false, false, false),
@@ -611,6 +633,8 @@ insert into helper_expect values
   ('u-s12', 'post.archive', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-s12', 'event.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-s12', 'event.create', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
+  ('u-s12', 'event.add', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
+  ('u-s12', 'event.details.fill', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-s12', 'event.update', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-s12', 'event.approve', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-s12', 'event.cancel', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
@@ -665,6 +689,8 @@ insert into helper_expect values
   ('u-advisor', 'post.archive', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-advisor', 'event.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-advisor', 'event.create', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
+  ('u-advisor', 'event.add', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
+  ('u-advisor', 'event.details.fill', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-advisor', 'event.update', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-advisor', 'event.approve', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-advisor', 'event.cancel', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
@@ -719,6 +745,8 @@ insert into helper_expect values
   ('u-officer', 'post.archive', array[]::uuid[], false, false, false),
   ('u-officer', 'event.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-officer', 'event.create', array[]::uuid[], false, false, false),
+  ('u-officer', 'event.add', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
+  ('u-officer', 'event.details.fill', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-officer', 'event.update', array[]::uuid[], false, false, false),
   ('u-officer', 'event.approve', array[]::uuid[], false, false, false),
   ('u-officer', 'event.cancel', array[]::uuid[], false, false, false),
@@ -773,11 +801,14 @@ insert into helper_expect values
   ('u-treasurer', 'post.archive', array[]::uuid[], false, false, false),
   ('u-treasurer', 'event.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-treasurer', 'event.create', array[]::uuid[], false, false, false),
+  ('u-treasurer', 'event.add', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
+  ('u-treasurer', 'event.details.fill', array[]::uuid[], false, false, false),
   ('u-treasurer', 'event.update', array[]::uuid[], false, false, false),
   ('u-treasurer', 'event.approve', array[]::uuid[], false, false, false),
   ('u-treasurer', 'event.cancel', array[]::uuid[], false, false, false),
   ('u-treasurer', 'event.rsvp', array[]::uuid[], false, false, true),
-  ('u-treasurer', 'event.participants.read', array[]::uuid[], false, false, false),
+  ('u-treasurer', 'event.participants.read', array[]::uuid[], false, false, false);
+insert into helper_expect values
   ('u-treasurer', 'attendance.read', array[]::uuid[], false, false, false),
   ('u-treasurer', 'attendance.manage', array[]::uuid[], false, false, false),
   ('u-treasurer', 'resource.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
@@ -807,8 +838,7 @@ insert into helper_expect values
   ('u-treasurer', 'role.mapping.manage', array[]::uuid[], false, false, false),
   ('u-treasurer', 'translation.create', array[]::uuid[], false, false, false),
   ('u-treasurer', 'translation.review', array[]::uuid[], false, false, false),
-  ('u-treasurer', 'translation.publish', array[]::uuid[], false, false, false);
-insert into helper_expect values
+  ('u-treasurer', 'translation.publish', array[]::uuid[], false, false, false),
   ('u-treasurer', 'audit.read.chapter', array[]::uuid[], false, false, false),
   ('u-treasurer', 'audit.read.national', array[]::uuid[], false, false, false),
   ('u-treasurer', 'integration.read', array[]::uuid[], false, false, false),
@@ -828,6 +858,8 @@ insert into helper_expect values
   ('u-member', 'post.archive', array[]::uuid[], false, false, false),
   ('u-member', 'event.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-member', 'event.create', array[]::uuid[], false, false, false),
+  ('u-member', 'event.add', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
+  ('u-member', 'event.details.fill', array[]::uuid[], false, false, false),
   ('u-member', 'event.update', array[]::uuid[], false, false, false),
   ('u-member', 'event.approve', array[]::uuid[], false, false, false),
   ('u-member', 'event.cancel', array[]::uuid[], false, false, false),
@@ -882,6 +914,8 @@ insert into helper_expect values
   ('u-parent', 'post.archive', array[]::uuid[], false, false, false),
   ('u-parent', 'event.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-parent', 'event.create', array[]::uuid[], false, false, false),
+  ('u-parent', 'event.add', array[]::uuid[], false, false, false),
+  ('u-parent', 'event.details.fill', array[]::uuid[], false, false, false),
   ('u-parent', 'event.update', array[]::uuid[], false, false, false),
   ('u-parent', 'event.approve', array[]::uuid[], false, false, false),
   ('u-parent', 'event.cancel', array[]::uuid[], false, false, false),
@@ -936,6 +970,8 @@ insert into helper_expect values
   ('u-par1', 'post.archive', array[]::uuid[], false, false, false),
   ('u-par1', 'event.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('u-par1', 'event.create', array[]::uuid[], false, false, false),
+  ('u-par1', 'event.add', array[]::uuid[], false, false, false),
+  ('u-par1', 'event.details.fill', array[]::uuid[], false, false, false),
   ('u-par1', 'event.update', array[]::uuid[], false, false, false),
   ('u-par1', 'event.approve', array[]::uuid[], false, false, false),
   ('u-par1', 'event.cancel', array[]::uuid[], false, false, false),
@@ -990,6 +1026,8 @@ insert into helper_expect values
   ('u-p01', 'post.archive', array['c0a00000-0000-4000-8000-000000000002']::uuid[], false, false, true),
   ('u-p01', 'event.read', array['c0a00000-0000-4000-8000-000000000002']::uuid[], false, false, true),
   ('u-p01', 'event.create', array['c0a00000-0000-4000-8000-000000000002']::uuid[], false, false, true),
+  ('u-p01', 'event.add', array['c0a00000-0000-4000-8000-000000000002']::uuid[], false, false, true),
+  ('u-p01', 'event.details.fill', array['c0a00000-0000-4000-8000-000000000002']::uuid[], false, false, true),
   ('u-p01', 'event.update', array['c0a00000-0000-4000-8000-000000000002']::uuid[], false, false, true),
   ('u-p01', 'event.approve', array[]::uuid[], false, false, false),
   ('u-p01', 'event.cancel', array[]::uuid[], false, false, false),
@@ -1044,6 +1082,8 @@ insert into helper_expect values
   ('u-p02', 'post.archive', array[]::uuid[], false, false, false),
   ('u-p02', 'event.read', array['c0a00000-0000-4000-8000-000000000002']::uuid[], false, false, true),
   ('u-p02', 'event.create', array[]::uuid[], false, false, false),
+  ('u-p02', 'event.add', array['c0a00000-0000-4000-8000-000000000002']::uuid[], false, false, true),
+  ('u-p02', 'event.details.fill', array[]::uuid[], false, false, false),
   ('u-p02', 'event.update', array[]::uuid[], false, false, false),
   ('u-p02', 'event.approve', array[]::uuid[], false, false, false),
   ('u-p02', 'event.cancel', array[]::uuid[], false, false, false),
@@ -1098,6 +1138,8 @@ insert into helper_expect values
   ('u-p03', 'post.archive', array[]::uuid[], false, false, false),
   ('u-p03', 'event.read', array['c0a00000-0000-4000-8000-000000000002']::uuid[], false, false, true),
   ('u-p03', 'event.create', array[]::uuid[], false, false, false),
+  ('u-p03', 'event.add', array['c0a00000-0000-4000-8000-000000000002']::uuid[], false, false, true),
+  ('u-p03', 'event.details.fill', array['c0a00000-0000-4000-8000-000000000002']::uuid[], false, false, true),
   ('u-p03', 'event.update', array[]::uuid[], false, false, false),
   ('u-p03', 'event.approve', array[]::uuid[], false, false, false),
   ('u-p03', 'event.cancel', array[]::uuid[], false, false, false),
@@ -1152,6 +1194,8 @@ insert into helper_expect values
   ('u-national-officer', 'post.archive', array['c0a00000-0000-4000-8000-000000000001', 'c0a00000-0000-4000-8000-000000000002', 'c0a00000-0000-4000-8000-000000000003', 'c0a00000-0000-4000-8000-000000000004', 'c0a00000-0000-4000-8000-000000000005']::uuid[], true, true, true),
   ('u-national-officer', 'event.read', array['c0a00000-0000-4000-8000-000000000001', 'c0a00000-0000-4000-8000-000000000002', 'c0a00000-0000-4000-8000-000000000003', 'c0a00000-0000-4000-8000-000000000004', 'c0a00000-0000-4000-8000-000000000005']::uuid[], true, true, true),
   ('u-national-officer', 'event.create', array['c0a00000-0000-4000-8000-000000000001', 'c0a00000-0000-4000-8000-000000000002', 'c0a00000-0000-4000-8000-000000000003', 'c0a00000-0000-4000-8000-000000000004', 'c0a00000-0000-4000-8000-000000000005']::uuid[], true, true, true),
+  ('u-national-officer', 'event.add', array['c0a00000-0000-4000-8000-000000000002']::uuid[], false, false, true),
+  ('u-national-officer', 'event.details.fill', array[]::uuid[], false, false, false),
   ('u-national-officer', 'event.update', array['c0a00000-0000-4000-8000-000000000001', 'c0a00000-0000-4000-8000-000000000002', 'c0a00000-0000-4000-8000-000000000003', 'c0a00000-0000-4000-8000-000000000004', 'c0a00000-0000-4000-8000-000000000005']::uuid[], true, true, true),
   ('u-national-officer', 'event.approve', array['c0a00000-0000-4000-8000-000000000001', 'c0a00000-0000-4000-8000-000000000002', 'c0a00000-0000-4000-8000-000000000003', 'c0a00000-0000-4000-8000-000000000004', 'c0a00000-0000-4000-8000-000000000005']::uuid[], true, true, true),
   ('u-national-officer', 'event.cancel', array['c0a00000-0000-4000-8000-000000000001', 'c0a00000-0000-4000-8000-000000000002', 'c0a00000-0000-4000-8000-000000000003', 'c0a00000-0000-4000-8000-000000000004', 'c0a00000-0000-4000-8000-000000000005']::uuid[], true, true, true),
@@ -1164,7 +1208,8 @@ insert into helper_expect values
   ('u-national-officer', 'resource.update', array[]::uuid[], false, true, true),
   ('u-national-officer', 'resource.archive', array[]::uuid[], false, true, true),
   ('u-national-officer', 'ritual.read', array['c0a00000-0000-4000-8000-000000000001', 'c0a00000-0000-4000-8000-000000000002', 'c0a00000-0000-4000-8000-000000000003', 'c0a00000-0000-4000-8000-000000000004', 'c0a00000-0000-4000-8000-000000000005']::uuid[], true, true, true),
-  ('u-national-officer', 'chapter.read', array['c0a00000-0000-4000-8000-000000000001', 'c0a00000-0000-4000-8000-000000000002', 'c0a00000-0000-4000-8000-000000000003', 'c0a00000-0000-4000-8000-000000000004', 'c0a00000-0000-4000-8000-000000000005']::uuid[], true, true, true),
+  ('u-national-officer', 'chapter.read', array['c0a00000-0000-4000-8000-000000000001', 'c0a00000-0000-4000-8000-000000000002', 'c0a00000-0000-4000-8000-000000000003', 'c0a00000-0000-4000-8000-000000000004', 'c0a00000-0000-4000-8000-000000000005']::uuid[], true, true, true);
+insert into helper_expect values
   ('u-national-officer', 'chapter.update', array[]::uuid[], false, false, false),
   ('u-national-officer', 'chapter.directory.read', array['c0a00000-0000-4000-8000-000000000001', 'c0a00000-0000-4000-8000-000000000002', 'c0a00000-0000-4000-8000-000000000003', 'c0a00000-0000-4000-8000-000000000004', 'c0a00000-0000-4000-8000-000000000005']::uuid[], true, true, true),
   ('u-national-officer', 'member.profile.read', array[]::uuid[], false, false, true),
@@ -1206,10 +1251,11 @@ insert into helper_expect values
   ('u-admin', 'post.archive', array['c0a00000-0000-4000-8000-000000000001', 'c0a00000-0000-4000-8000-000000000002', 'c0a00000-0000-4000-8000-000000000003', 'c0a00000-0000-4000-8000-000000000004', 'c0a00000-0000-4000-8000-000000000005']::uuid[], true, true, true),
   ('u-admin', 'event.read', array['c0a00000-0000-4000-8000-000000000001', 'c0a00000-0000-4000-8000-000000000002', 'c0a00000-0000-4000-8000-000000000003', 'c0a00000-0000-4000-8000-000000000004', 'c0a00000-0000-4000-8000-000000000005']::uuid[], true, true, true),
   ('u-admin', 'event.create', array['c0a00000-0000-4000-8000-000000000001', 'c0a00000-0000-4000-8000-000000000002', 'c0a00000-0000-4000-8000-000000000003', 'c0a00000-0000-4000-8000-000000000004', 'c0a00000-0000-4000-8000-000000000005']::uuid[], true, true, true),
+  ('u-admin', 'event.add', array['c0a00000-0000-4000-8000-000000000001', 'c0a00000-0000-4000-8000-000000000002', 'c0a00000-0000-4000-8000-000000000003', 'c0a00000-0000-4000-8000-000000000004', 'c0a00000-0000-4000-8000-000000000005']::uuid[], true, true, true),
+  ('u-admin', 'event.details.fill', array['c0a00000-0000-4000-8000-000000000001', 'c0a00000-0000-4000-8000-000000000002', 'c0a00000-0000-4000-8000-000000000003', 'c0a00000-0000-4000-8000-000000000004', 'c0a00000-0000-4000-8000-000000000005']::uuid[], true, true, true),
   ('u-admin', 'event.update', array['c0a00000-0000-4000-8000-000000000001', 'c0a00000-0000-4000-8000-000000000002', 'c0a00000-0000-4000-8000-000000000003', 'c0a00000-0000-4000-8000-000000000004', 'c0a00000-0000-4000-8000-000000000005']::uuid[], true, true, true),
   ('u-admin', 'event.approve', array['c0a00000-0000-4000-8000-000000000001', 'c0a00000-0000-4000-8000-000000000002', 'c0a00000-0000-4000-8000-000000000003', 'c0a00000-0000-4000-8000-000000000004', 'c0a00000-0000-4000-8000-000000000005']::uuid[], true, true, true),
-  ('u-admin', 'event.cancel', array['c0a00000-0000-4000-8000-000000000001', 'c0a00000-0000-4000-8000-000000000002', 'c0a00000-0000-4000-8000-000000000003', 'c0a00000-0000-4000-8000-000000000004', 'c0a00000-0000-4000-8000-000000000005']::uuid[], true, true, true);
-insert into helper_expect values
+  ('u-admin', 'event.cancel', array['c0a00000-0000-4000-8000-000000000001', 'c0a00000-0000-4000-8000-000000000002', 'c0a00000-0000-4000-8000-000000000003', 'c0a00000-0000-4000-8000-000000000004', 'c0a00000-0000-4000-8000-000000000005']::uuid[], true, true, true),
   ('u-admin', 'event.rsvp', array[]::uuid[], false, false, true),
   ('u-admin', 'event.participants.read', array['c0a00000-0000-4000-8000-000000000001', 'c0a00000-0000-4000-8000-000000000002', 'c0a00000-0000-4000-8000-000000000003', 'c0a00000-0000-4000-8000-000000000004', 'c0a00000-0000-4000-8000-000000000005']::uuid[], true, true, true),
   ('u-admin', 'attendance.read', array['c0a00000-0000-4000-8000-000000000001', 'c0a00000-0000-4000-8000-000000000002', 'c0a00000-0000-4000-8000-000000000003', 'c0a00000-0000-4000-8000-000000000004', 'c0a00000-0000-4000-8000-000000000005']::uuid[], true, true, true),
@@ -1261,6 +1307,8 @@ insert into helper_expect values
   ('x-expelled', 'post.archive', array[]::uuid[], false, false, false),
   ('x-expelled', 'event.read', array[]::uuid[], false, false, false),
   ('x-expelled', 'event.create', array[]::uuid[], false, false, false),
+  ('x-expelled', 'event.add', array[]::uuid[], false, false, false),
+  ('x-expelled', 'event.details.fill', array[]::uuid[], false, false, false),
   ('x-expelled', 'event.update', array[]::uuid[], false, false, false),
   ('x-expelled', 'event.approve', array[]::uuid[], false, false, false),
   ('x-expelled', 'event.cancel', array[]::uuid[], false, false, false),
@@ -1315,6 +1363,8 @@ insert into helper_expect values
   ('x-senior', 'post.archive', array[]::uuid[], false, false, false),
   ('x-senior', 'event.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('x-senior', 'event.create', array[]::uuid[], false, false, false),
+  ('x-senior', 'event.add', array[]::uuid[], false, false, false),
+  ('x-senior', 'event.details.fill', array[]::uuid[], false, false, false),
   ('x-senior', 'event.update', array[]::uuid[], false, false, false),
   ('x-senior', 'event.approve', array[]::uuid[], false, false, false),
   ('x-senior', 'event.cancel', array[]::uuid[], false, false, false),
@@ -1369,6 +1419,8 @@ insert into helper_expect values
   ('x-parent-unlinked', 'post.archive', array[]::uuid[], false, false, false),
   ('x-parent-unlinked', 'event.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('x-parent-unlinked', 'event.create', array[]::uuid[], false, false, false),
+  ('x-parent-unlinked', 'event.add', array[]::uuid[], false, false, false),
+  ('x-parent-unlinked', 'event.details.fill', array[]::uuid[], false, false, false),
   ('x-parent-unlinked', 'event.update', array[]::uuid[], false, false, false),
   ('x-parent-unlinked', 'event.approve', array[]::uuid[], false, false, false),
   ('x-parent-unlinked', 'event.cancel', array[]::uuid[], false, false, false),
@@ -1423,6 +1475,8 @@ insert into helper_expect values
   ('x-minor-unlinked', 'post.archive', array[]::uuid[], false, false, false),
   ('x-minor-unlinked', 'event.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('x-minor-unlinked', 'event.create', array[]::uuid[], false, false, false),
+  ('x-minor-unlinked', 'event.add', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
+  ('x-minor-unlinked', 'event.details.fill', array[]::uuid[], false, false, false),
   ('x-minor-unlinked', 'event.update', array[]::uuid[], false, false, false),
   ('x-minor-unlinked', 'event.approve', array[]::uuid[], false, false, false),
   ('x-minor-unlinked', 'event.cancel', array[]::uuid[], false, false, false),
@@ -1477,6 +1531,8 @@ insert into helper_expect values
   ('x-ch2-chairman', 'post.archive', array['c0a00000-0000-4000-8000-000000000002']::uuid[], false, false, true),
   ('x-ch2-chairman', 'event.read', array['c0a00000-0000-4000-8000-000000000002']::uuid[], false, false, true),
   ('x-ch2-chairman', 'event.create', array['c0a00000-0000-4000-8000-000000000002']::uuid[], false, false, true),
+  ('x-ch2-chairman', 'event.add', array['c0a00000-0000-4000-8000-000000000002']::uuid[], false, false, true),
+  ('x-ch2-chairman', 'event.details.fill', array['c0a00000-0000-4000-8000-000000000002']::uuid[], false, false, true),
   ('x-ch2-chairman', 'event.update', array['c0a00000-0000-4000-8000-000000000002']::uuid[], false, false, true),
   ('x-ch2-chairman', 'event.approve', array['c0a00000-0000-4000-8000-000000000002']::uuid[], false, false, true),
   ('x-ch2-chairman', 'event.cancel', array['c0a00000-0000-4000-8000-000000000002']::uuid[], false, false, true),
@@ -1531,6 +1587,8 @@ insert into helper_expect values
   ('x-multi', 'post.archive', array[]::uuid[], false, false, false),
   ('x-multi', 'event.read', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('x-multi', 'event.create', array[]::uuid[], false, false, false),
+  ('x-multi', 'event.add', array['c0a00000-0000-4000-8000-000000000001', 'c0a00000-0000-4000-8000-000000000002']::uuid[], false, false, true),
+  ('x-multi', 'event.details.fill', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('x-multi', 'event.update', array[]::uuid[], false, false, false),
   ('x-multi', 'event.approve', array[]::uuid[], false, false, false),
   ('x-multi', 'event.cancel', array[]::uuid[], false, false, false),
@@ -1551,7 +1609,8 @@ insert into helper_expect values
   ('x-multi', 'member.access.manage', array['c0a00000-0000-4000-8000-000000000001']::uuid[], false, false, true),
   ('x-multi', 'account.verify', array[]::uuid[], false, false, false),
   ('x-multi', 'notification.read', array[]::uuid[], false, false, true),
-  ('x-multi', 'notification.send.chapter', array[]::uuid[], false, false, false),
+  ('x-multi', 'notification.send.chapter', array[]::uuid[], false, false, false);
+insert into helper_expect values
   ('x-multi', 'notification.send.national', array[]::uuid[], false, false, false),
   ('x-multi', 'email.send.mass', array[]::uuid[], false, false, false),
   ('x-multi', 'payment.read.all', array[]::uuid[], false, false, false),
@@ -1585,6 +1644,8 @@ insert into helper_expect values
   ('x-nat-officer', 'post.archive', array['c0a00000-0000-4000-8000-000000000001', 'c0a00000-0000-4000-8000-000000000002', 'c0a00000-0000-4000-8000-000000000003', 'c0a00000-0000-4000-8000-000000000004', 'c0a00000-0000-4000-8000-000000000005']::uuid[], true, true, true),
   ('x-nat-officer', 'event.read', array['c0a00000-0000-4000-8000-000000000001', 'c0a00000-0000-4000-8000-000000000002', 'c0a00000-0000-4000-8000-000000000003', 'c0a00000-0000-4000-8000-000000000004', 'c0a00000-0000-4000-8000-000000000005']::uuid[], true, true, true),
   ('x-nat-officer', 'event.create', array['c0a00000-0000-4000-8000-000000000001', 'c0a00000-0000-4000-8000-000000000002', 'c0a00000-0000-4000-8000-000000000003', 'c0a00000-0000-4000-8000-000000000004', 'c0a00000-0000-4000-8000-000000000005']::uuid[], true, true, true),
+  ('x-nat-officer', 'event.add', array['c0a00000-0000-4000-8000-000000000002']::uuid[], false, false, true),
+  ('x-nat-officer', 'event.details.fill', array['c0a00000-0000-4000-8000-000000000001', 'c0a00000-0000-4000-8000-000000000002', 'c0a00000-0000-4000-8000-000000000003', 'c0a00000-0000-4000-8000-000000000004', 'c0a00000-0000-4000-8000-000000000005']::uuid[], true, true, true),
   ('x-nat-officer', 'event.update', array['c0a00000-0000-4000-8000-000000000001', 'c0a00000-0000-4000-8000-000000000002', 'c0a00000-0000-4000-8000-000000000003', 'c0a00000-0000-4000-8000-000000000004', 'c0a00000-0000-4000-8000-000000000005']::uuid[], true, true, true),
   ('x-nat-officer', 'event.approve', array['c0a00000-0000-4000-8000-000000000001', 'c0a00000-0000-4000-8000-000000000002', 'c0a00000-0000-4000-8000-000000000003', 'c0a00000-0000-4000-8000-000000000004', 'c0a00000-0000-4000-8000-000000000005']::uuid[], true, true, true),
   ('x-nat-officer', 'event.cancel', array['c0a00000-0000-4000-8000-000000000001', 'c0a00000-0000-4000-8000-000000000002', 'c0a00000-0000-4000-8000-000000000003', 'c0a00000-0000-4000-8000-000000000004', 'c0a00000-0000-4000-8000-000000000005']::uuid[], true, true, true),
@@ -1609,8 +1670,7 @@ insert into helper_expect values
   ('x-nat-officer', 'notification.send.national', array['c0a00000-0000-4000-8000-000000000001', 'c0a00000-0000-4000-8000-000000000002', 'c0a00000-0000-4000-8000-000000000003', 'c0a00000-0000-4000-8000-000000000004', 'c0a00000-0000-4000-8000-000000000005']::uuid[], true, true, true),
   ('x-nat-officer', 'email.send.mass', array['c0a00000-0000-4000-8000-000000000001', 'c0a00000-0000-4000-8000-000000000002', 'c0a00000-0000-4000-8000-000000000003', 'c0a00000-0000-4000-8000-000000000004', 'c0a00000-0000-4000-8000-000000000005']::uuid[], true, true, true),
   ('x-nat-officer', 'payment.read.all', array[]::uuid[], false, false, false),
-  ('x-nat-officer', 'payment.read.chapter', array[]::uuid[], false, false, false);
-insert into helper_expect values
+  ('x-nat-officer', 'payment.read.chapter', array[]::uuid[], false, false, false),
   ('x-nat-officer', 'payment.record', array[]::uuid[], false, false, false),
   ('x-nat-officer', 'payment.pay', array[]::uuid[], false, false, true),
   ('x-nat-officer', 'helpdesk.create', array[]::uuid[], false, false, true),
@@ -1640,6 +1700,8 @@ insert into helper_expect values
   ('x-locked-pending', 'post.archive', array[]::uuid[], false, false, false),
   ('x-locked-pending', 'event.read', array[]::uuid[], false, false, false),
   ('x-locked-pending', 'event.create', array[]::uuid[], false, false, false),
+  ('x-locked-pending', 'event.add', array[]::uuid[], false, false, false),
+  ('x-locked-pending', 'event.details.fill', array[]::uuid[], false, false, false),
   ('x-locked-pending', 'event.update', array[]::uuid[], false, false, false),
   ('x-locked-pending', 'event.approve', array[]::uuid[], false, false, false),
   ('x-locked-pending', 'event.cancel', array[]::uuid[], false, false, false),
@@ -1694,6 +1756,8 @@ insert into helper_expect values
   ('x-locked-suspended', 'post.archive', array[]::uuid[], false, false, false),
   ('x-locked-suspended', 'event.read', array[]::uuid[], false, false, false),
   ('x-locked-suspended', 'event.create', array[]::uuid[], false, false, false),
+  ('x-locked-suspended', 'event.add', array[]::uuid[], false, false, false),
+  ('x-locked-suspended', 'event.details.fill', array[]::uuid[], false, false, false),
   ('x-locked-suspended', 'event.update', array[]::uuid[], false, false, false),
   ('x-locked-suspended', 'event.approve', array[]::uuid[], false, false, false),
   ('x-locked-suspended', 'event.cancel', array[]::uuid[], false, false, false),
@@ -1748,6 +1812,8 @@ insert into helper_expect values
   ('x-locked-expelled', 'post.archive', array[]::uuid[], false, false, false),
   ('x-locked-expelled', 'event.read', array[]::uuid[], false, false, false),
   ('x-locked-expelled', 'event.create', array[]::uuid[], false, false, false),
+  ('x-locked-expelled', 'event.add', array[]::uuid[], false, false, false),
+  ('x-locked-expelled', 'event.details.fill', array[]::uuid[], false, false, false),
   ('x-locked-expelled', 'event.update', array[]::uuid[], false, false, false),
   ('x-locked-expelled', 'event.approve', array[]::uuid[], false, false, false),
   ('x-locked-expelled', 'event.cancel', array[]::uuid[], false, false, false),
@@ -2227,19 +2293,19 @@ select is_empty($$ select a.subject, a.permission from helper_expect e join help
   where e.holds_all is distinct from a.holds_all or e.holds_national is distinct from a.holds_national $$, 'holds_all_chapters() and holds_national() equal TS');
 select is_empty($$ select a.subject, a.permission from helper_expect e join helper_actual a using (subject, permission)
   where e.anywhere is distinct from a.anywhere $$, 'can_anywhere() equals TS');
-select is((select count(*)::int from helper_actual), 1782, 'every persona and permission was compared');
+select is((select count(*)::int from helper_actual), 1848, 'every persona and permission was compared');
 select is_empty($$ select e.subject, e.permission, e.scope from addressed_expect e join addressed_actual a using (subject, permission, scope, ids)
   where e.read_addressed is distinct from a.read_addressed $$, 'can_read_addressed() equals TS');
 select is_empty($$ select e.subject, e.scope from addressed_expect e join addressed_actual a using (subject, permission, scope, ids)
   where e.leadership is distinct from a.leadership $$, 'is_leadership_for() equals TS');
 -- Reference data parity (supabase/generated/authz.json).
-select is((select value from app.authz_meta where key = 'grants_sha256'), '4b1b16730af7fd0cd4599bed2c16f11baaa886f439ad7ef669b8f66da6c3f42f', 'authz_meta.grants_sha256 equals the committed hash');
-select is((select count(*)::int from app.permissions), 54, 'app.permissions holds 54 rows');
+select is((select value from app.authz_meta where key = 'grants_sha256'), '3932145aea3b54d8c89aebf5e079dbd1b9ed04a9c2b015fa3950a50b17128b1c', 'authz_meta.grants_sha256 equals the committed hash');
+select is((select count(*)::int from app.permissions), 56, 'app.permissions holds 56 rows');
 select is((select count(*)::int from app.roles), 14, 'app.roles holds 14 rows');
-select is((select count(*)::int from app.role_grants), 288, 'app.role_grants holds 288 rows');
-select is((select count(*)::int from app.member_type_grants), 42, 'app.member_type_grants holds 42 rows');
+select is((select count(*)::int from app.role_grants), 301, 'app.role_grants holds 301 rows');
+select is((select count(*)::int from app.member_type_grants), 44, 'app.member_type_grants holds 44 rows');
 select is((select array_agg(permission order by permission) from app.special_assignable_permissions), array['attendance.manage', 'attendance.read', 'event.create', 'event.participants.read', 'event.update', 'post.create', 'post.submit', 'post.update', 'resource.upload', 'translation.create']::text[], 'app.special_assignable_permissions equals SPECIAL_ASSIGNABLE_PERMISSIONS');
-select is((select jsonb_object_agg(key, value) from app.limits), '{"MIN_REASON_LENGTH":5,"MIN_AGE":12,"PARENT_CONSENT_AGE":14,"ADULT_AGE":18,"SENIOR_AGE":21,"SPECIAL_MAX_DAYS":180,"INSIGHTS_MIN_GROUP":5,"BROADCAST_PER_HOUR":5,"LIMIT_TITLE":160,"LIMIT_NOTE":1000,"EVENT_NOTE_MAX":2000}'::jsonb, 'app.limits equals DB_LIMITS');
+select is((select jsonb_object_agg(key, value) from app.limits), '{"MIN_REASON_LENGTH":5,"MIN_AGE":12,"PARENT_CONSENT_AGE":14,"ADULT_AGE":18,"SENIOR_AGE":21,"SPECIAL_MAX_DAYS":180,"INSIGHTS_MIN_GROUP":5,"BROADCAST_PER_HOUR":5,"LIMIT_TITLE":160,"LIMIT_NOTE":1000,"EVENT_NOTE_MAX":2000,"EVENT_ADD_PER_HOUR":5,"EVENT_ADD_PER_DAY":15,"EVENT_OPEN_UPCOMING_PER_CHAPTER":100,"EVENT_ADD_MAX_DAYS_AHEAD":548,"EVENT_ADD_MAX_DAYS_BACK":1}'::jsonb, 'app.limits equals DB_LIMITS');
 -- Shape parity: exact key sets of the foundation RPC outputs (supabase/generated/shapes.json).
 select set_config('request.jwt.claim.sub', tests.uid('u-officer')::text, true);
 select is(tests.keys(internal.person_ref(tests.uid('u-s03'))), array['avatarUrl', 'displayName', 'id']::text[], 'person_ref keys equal PERSON_REF_FIELDS');

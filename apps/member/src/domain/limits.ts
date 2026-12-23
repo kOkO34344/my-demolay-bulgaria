@@ -23,6 +23,16 @@ export const DB_LIMITS = {
   LIMIT_TITLE: 160,
   LIMIT_NOTE: 1000,
   EVENT_NOTE_MAX: 2000,
+  /** Events one member may add to the open calendar per hour (M2i). */
+  EVENT_ADD_PER_HOUR: 5,
+  /** Events one member may add per 24 hours (M2i). */
+  EVENT_ADD_PER_DAY: 15,
+  /** Upcoming member-added events one chapter may hold at a time (M2i). */
+  EVENT_OPEN_UPCOMING_PER_CHAPTER: 100,
+  /** A member-added event may start at most this many days ahead (M2i). */
+  EVENT_ADD_MAX_DAYS_AHEAD: 548,
+  /** A member-added event may start at most this many days in the past (M2i). */
+  EVENT_ADD_MAX_DAYS_BACK: 1,
 } as const;
 
 export type DbLimitKey = keyof typeof DB_LIMITS;

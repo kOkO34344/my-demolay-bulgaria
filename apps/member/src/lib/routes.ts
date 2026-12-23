@@ -30,10 +30,19 @@ export const ROUTE_PATTERNS = {
   newsDetail: '/news/:postId',
   events: '/events',
   eventCreate: '/events/new',
+  /** Any chapter member adds an event, no approval step (M2i). */
+  eventAdd: '/events/add',
+  /** Officers fill in the chapter's placeholder events (M2i). */
+  eventsFill: '/events/fill',
   eventDetail: '/events/:eventId',
   eventEdit: '/events/:eventId/edit',
   eventAttendance: '/events/:eventId/attendance',
   chapter: '/chapter',
+  /** The legal documents; public, also open for a signed-in person (M2i). */
+  legalIndex: '/legal',
+  legalDocument: '/legal/:slug',
+  /** Accept the current legal documents again (M2i). */
+  acceptTerms: '/accept-terms',
   resources: '/resources',
   notifications: '/notifications',
   profile: '/profile',
@@ -89,10 +98,15 @@ export const paths = {
   events: (query?: { tab?: 'upcoming' | 'past' | 'drafts'; scope?: string; q?: string }) =>
     withQuery(ROUTE_PATTERNS.events, query),
   eventCreate: (query?: { day?: string }) => withQuery(ROUTE_PATTERNS.eventCreate, query),
+  eventAdd: (query?: { day?: string }) => withQuery(ROUTE_PATTERNS.eventAdd, query),
+  eventsFill: (query?: { e?: string }) => withQuery(ROUTE_PATTERNS.eventsFill, query),
   eventDetail: (eventId: string) => `/events/${enc(eventId)}`,
   eventEdit: (eventId: string) => `/events/${enc(eventId)}/edit`,
   eventAttendance: (eventId: string) => `/events/${enc(eventId)}/attendance`,
   chapter: () => ROUTE_PATTERNS.chapter,
+  legalIndex: () => ROUTE_PATTERNS.legalIndex,
+  legalDocument: (slug: string) => `/legal/${enc(slug)}`,
+  acceptTerms: (redirectTo?: string) => withQuery(ROUTE_PATTERNS.acceptTerms, { next: redirectTo }),
   resources: (query?: { category?: string; q?: string }) =>
     withQuery(ROUTE_PATTERNS.resources, query),
   notifications: () => ROUTE_PATTERNS.notifications,

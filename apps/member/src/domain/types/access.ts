@@ -25,6 +25,8 @@ export const PERMISSIONS = [
   'post.archive',
   'event.read',
   'event.create',
+  'event.add',
+  'event.details.fill',
   'event.update',
   'event.approve',
   'event.cancel',

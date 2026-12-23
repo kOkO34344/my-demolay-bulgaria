@@ -134,12 +134,17 @@ describe('member types', () => {
     }
   });
 
-  it('seniors have the same access as advisors', () => {
+  it('seniors have the same access as advisors, except adding events (M2i: only through an office)', () => {
     const perms = (s: Subject) =>
       effectivePermissions(s, NOW)
         .map((g) => g.permission)
+        .filter((permission) => permission !== 'event.add')
         .sort();
     expect(perms(buildSubject('senior', []))).toEqual(perms(buildSubject('advisor', [])));
+    expect(can(buildSubject('advisor', []), 'event.add', IN_CH1, NOW)).toBe(true);
+    expect(can(buildSubject('active', []), 'event.add', IN_CH1, NOW)).toBe(true);
+    expect(can(buildSubject('senior', []), 'event.add', IN_CH1, NOW)).toBe(false);
+    expect(can(buildSubject('parent', []), 'event.add', IN_CH1, NOW)).toBe(false);
   });
 
   it('parents never see the directory, never post, and pay only for their linked children', () => {

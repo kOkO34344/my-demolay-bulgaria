@@ -82,6 +82,15 @@ export const MATRIX: MatrixRow[] = [
   // Deviation from the imported matrix (docs/DECISIONS.md, decision 22): exec_director and nat_coord answer too.
   { capability: 'Answer helpdesk tickets', permissions: ['helpdesk.answer'], target: 'chapter',
     cells: ['Y', 'Y', '', '', 'Y', '', '', '', '', '', '', '', '', ''] },
+  // M2i rows, outside the imported matrix (docs/DECISIONS.md, the M2i entries of 2026-12-22). Every
+  // column's subject carries a member type, and active members and advisors add events in the own
+  // chapter (memberTypes.ts), so every column except the parent holds event.add at 'C'.
+  { capability: 'Add an event to the own chapter calendar (no approval)', permissions: ['event.add'], target: 'chapter',
+    cells: ['Y', 'C', 'C', 'C', 'C', 'C', 'C', 'C', 'C', 'C', 'C', 'C', 'C', ''] },
+  { capability: 'Fill in a chapter placeholder event', permissions: ['event.details.fill'], target: 'chapter',
+    cells: ['Y', 'Y', '', 'Y', '', '', '', 'C', 'C', '', 'C', '', '', ''] },
+  { capability: 'Fill in a placeholder event with no chapter', permissions: ['event.details.fill'], target: 'national',
+    cells: ['Y', 'Y', '', 'Y', '', '', '', '', '', '', '', '', '', ''] },
 ];
 
 export const columnSubject = (column: Column): Subject =>

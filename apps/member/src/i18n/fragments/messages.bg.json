@@ -55,6 +55,10 @@
         "title": "Нужни са промени: {{title}}",
         "body": "{{reviewer}}: {{note}}"
       },
+      "eventAdded": {
+        "title": "Добавено е ново събитие",
+        "body": "В календара на вашето звено е добавено ново събитие. Отворете го, за да го прегледате."
+      },
       "eventPublished": {
         "title": "Ново събитие: {{title}}",
         "body": "{{date}}. {{summary}}"
@@ -219,6 +223,10 @@
       "postRestored": "Възстанови като чернова съобщението „{{title}}“",
       "postPublicApproved": "Одобри „{{title}}“ за публичния сайт",
       "eventCreated": "Създаде събитието „{{title}}“",
+      "eventAdded": "Добави събитие в календара на звеното",
+      "eventDetailsFilled": "Попълни събитие със заместващ текст",
+      "eventPlaceholderDismissed": "Отхвърли събитие със заместващ текст",
+      "consentsReaccepted": "Прие актуалните правни документи",
       "eventUpdated": "Редактира събитието „{{title}}“",
       "eventPublished": "Публикува събитието „{{title}}“",
       "eventCancelled": "Отмени събитието „{{title}}“: {{reason}}",

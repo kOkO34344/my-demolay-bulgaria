@@ -1,0 +1,7 @@
+{
+  "eventsOpenDb": {
+    "errors": {
+      "unavailable": "The event could not be saved. Try again."
+    }
+  }
+}

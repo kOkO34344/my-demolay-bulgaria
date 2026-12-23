@@ -3,6 +3,9 @@
     "routes": {
       "newsDetail": "Съобщение",
       "eventCreate": "Ново събитие",
+      "eventAdd": "Добавяне на събитие",
+      "eventsFill": "Попълване на събития",
+      "acceptTerms": "Приемане на актуалните условия",
       "eventDetail": "Подробности за събитието",
       "eventEdit": "Редактиране на събитие",
       "eventAttendance": "Присъствие",

@@ -39,6 +39,10 @@
     "title": "Changes requested: {{title}}",
     "body": "{{reviewer}}: {{note}}"
   },
+  "messages.notifications.eventAdded": {
+    "title": "A new event was added",
+    "body": "A new event was added to your chapter's calendar. Open it to take a look."
+  },
   "messages.notifications.eventPublished": {
     "title": "New event: {{title}}",
     "body": "{{date}}. {{summary}}"

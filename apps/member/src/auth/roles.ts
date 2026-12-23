@@ -90,6 +90,15 @@ const CREATE_EVENTS: Permission[] = [
   'attendance.manage',
 ];
 
+/**
+ * "Add a chapter event" (M2i): every chapter role may add to the own chapter's calendar, with no
+ * approval step. It implies neither event.update nor the participant list.
+ */
+const ADD_EVENT: Permission[] = ['event.add'];
+
+/** "Fill in placeholder events" (M2i): the first of the chapter's officers to save wins. */
+const FILL_EVENT_DETAILS: Permission[] = ['event.details.fill'];
+
 /** "Approve chapter event" (publishing and cancelling). */
 const APPROVE_EVENTS: Permission[] = ['event.approve', 'event.cancel'];
 
@@ -136,6 +145,7 @@ const NATIONAL_LEAD = compose(
  */
 const EXEC_DIRECTOR = compose(
   NATIONAL_LEAD,
+  grants(FILL_EVENT_DETAILS, 'national'),
   [grant('helpdesk.answer', 'national')],
   grants(['integration.read', 'integration.manage'], 'national'),
   grants(['person.read', 'person.restricted.read', 'person.manage'], 'national'),
@@ -162,6 +172,7 @@ const NAT_SEC = compose(
   grants(ROSTER, 'national'),
   grants(['integration.read', 'integration.manage'], 'national'),
   [grant('person.read', 'national')],
+  grants(FILL_EVENT_DETAILS, 'national'),
 );
 
 /** National Coordinator: national documents only — chapter minutes stay with the chapter. */
@@ -209,6 +220,8 @@ const CH_CHAIRMAN = compose(
   grants(APPROVE_POSTS, 'chapter'),
   grants(CREATE_EVENTS, 'chapter'),
   grants(APPROVE_EVENTS, 'chapter'),
+  grants(ADD_EVENT, 'chapter'),
+  grants(FILL_EVENT_DETAILS, 'chapter'),
   grants(DOCUMENTS, 'chapter'),
   grants(ROSTER, 'chapter'),
   [grant('payment.read.chapter', 'chapter'), grant('person.chapter.read', 'chapter')],
@@ -219,12 +232,15 @@ const CH_MC = compose(
   [grant('chapter.directory.read', 'chapter'), grant('person.chapter.read', 'chapter')],
   grants(PUBLISH, 'chapter'),
   grants(CREATE_EVENTS, 'chapter'),
+  grants(ADD_EVENT, 'chapter'),
+  grants(FILL_EVENT_DETAILS, 'chapter'),
 );
 
 /** Senior / Junior Councillor: submit posts for approval. */
 const CH_COUNCILLOR = compose(
   [grant('chapter.directory.read', 'chapter')],
   grants(SUBMIT, 'chapter'),
+  grants(ADD_EVENT, 'chapter'),
 );
 
 /** Chapter Secretary: submits posts, uploads minutes, manages the roster and keeps attendance. */
@@ -234,11 +250,14 @@ const CH_SEC = compose(
   grants(DOCUMENTS, 'chapter'),
   grants(['member.access.manage', 'member.profile.read'], 'chapter'),
   grants(['event.participants.read', 'attendance.read', 'attendance.manage'], 'chapter'),
+  grants(ADD_EVENT, 'chapter'),
+  grants(FILL_EVENT_DETAILS, 'chapter'),
 );
 
 const CH_TREAS = compose(
   [grant('chapter.directory.read', 'chapter')],
   grants(['payment.read.chapter', 'payment.record'], 'chapter'),
+  grants(ADD_EVENT, 'chapter'),
 );
 
 function definition(

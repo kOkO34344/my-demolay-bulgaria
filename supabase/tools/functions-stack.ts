@@ -221,7 +221,7 @@ export async function signupInput(person: Applicant, overrides: Record<string, u
     demId: person.demId,
     childDemId: null,
     password: PASSWORD,
-    consents: { privacy: true, terms: true, photo: false },
+    consents: { privacy: true, terms: true, photo: true },
     consentVersions: options.consentVersions,
     invitationToken: null,
     language: 'en',

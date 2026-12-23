@@ -1,0 +1,173 @@
+{
+  "adminPeople": {
+    "description": "Everyone DeMolay Bulgaria holds a record for, before and after they sign up. Restricted details need an extra permission and every read is recorded.",
+    "count_one": "{{count}} person found",
+    "count_other": "{{count}} people found",
+    "caption": "People in the registry",
+    "national": "National",
+    "noDemId": "No DeM ID yet",
+    "noWave": "No wave",
+    "waveNumber": "Wave {{wave}}",
+    "noEmailHelp": "People with no email on file. Add an email so a sign-up link can be sent.",
+    "addEmail": "Add email",
+    "addEmailFor": "Add email for {{name}}",
+    "sendLink": "Send link now",
+    "sendLinkFor": "Send the sign-up link now to {{name}}",
+    "columns": {
+      "name": "Name",
+      "demId": "DeM ID",
+      "chapter": "Chapter",
+      "type": "Member type",
+      "claim": "Sign-up",
+      "wave": "Wave",
+      "flags": "Flags",
+      "actions": "Actions"
+    },
+    "flags": {
+      "noEmail": "No email",
+      "noBirthDate": "No birth date",
+      "minor": "Minor",
+      "none": "No flags"
+    },
+    "filters": {
+      "label": "Filter people",
+      "search": "Search people",
+      "searchPlaceholder": "Name or DeM ID…",
+      "chapter": "Chapter",
+      "type": "Member type",
+      "claim": "Sign-up state",
+      "wave": "Wave",
+      "view": "View",
+      "viewAll": "Everyone",
+      "viewNoEmail": "No email"
+    },
+    "states": {
+      "filteredTitle": "No one matches",
+      "filteredDescription": "Try other filters or clear them.",
+      "emptyTitle": "No people yet",
+      "emptyDescription": "People appear here once they are imported."
+    },
+    "toasts": {
+      "linkSent": "The sign-up link was sent.",
+      "saved": "The record was saved."
+    },
+    "assignWave": {
+      "open": "Assign wave ({{count}})",
+      "title": "Assign a wave",
+      "description_one": "The wave of {{count}} person will be set.",
+      "description_other": "The wave of {{count}} people will be set.",
+      "choose": "Wave",
+      "clear": "No wave (clear it)",
+      "submit": "Assign",
+      "done_one": "The wave of {{count}} person was changed.",
+      "done_other": "The wave of {{count}} people was changed.",
+      "tooMany": "Select at most {{max}} people at a time."
+    },
+    "drawer": {
+      "title": "Person",
+      "description": "The record held in the registry.",
+      "nameEn": "Name (English)",
+      "nameBg": "Name (Bulgarian)",
+      "diStatus": "DeMolay International status",
+      "advisorStatus": "Advisor status",
+      "source": "Source",
+      "contacts": "Contacts",
+      "selfDeclared": "given by the person",
+      "positions": "Positions",
+      "noPositions": "No positions on record.",
+      "claim": "Sign-up",
+      "sentCount": "Links sent",
+      "lastSent": "Last link sent",
+      "claimedAt": "Signed up on",
+      "correctionTitle": "A correction the person noted",
+      "history": "History of this record",
+      "noHistory": "Nothing recorded yet.",
+      "edit": "Edit",
+      "assignWave": "Assign wave",
+      "confirmFields": {
+        "chapter": "Asks for a chapter at first sign-in",
+        "birthDate": "Asks to confirm the birth date at first sign-in"
+      }
+    },
+    "sources": {
+      "di_csv": "DeMolay International export",
+      "ledger": "Dues ledger",
+      "manual": "Entered by hand"
+    },
+    "restricted": {
+      "title": "Restricted data",
+      "notice": "This view is recorded. Open it only when you need it.",
+      "show": "Show restricted data",
+      "recorded": "This view is recorded.",
+      "empty": "Nothing restricted is on record for this person.",
+      "belief": "Belief answer",
+      "mason": "Mason",
+      "sponsors": "Sponsors",
+      "lodge": "Sponsor lodge",
+      "parent1": "Parent 1",
+      "parent2": "Parent 2",
+      "employer": "Employer",
+      "jobTitle": "Job title",
+      "employerCity": "Employer city",
+      "spouse": "Spouse",
+      "spouseJob": "Spouse's work",
+      "children": "Children",
+      "degreeDates": "Degree dates",
+      "awards": "Awards",
+      "advisoryCouncil": "Advisory Council history",
+      "diHistory": "DeMolay International history",
+      "lccCourses": "LCC courses",
+      "diSessions": "DeMolay International sessions",
+      "socialNetworks": "Social networks",
+      "ledger": "Ledger"
+    },
+    "enrichment": {
+      "title": "Onboarding answers",
+      "show": "Show onboarding answers",
+      "none": "This person has not answered the questions.",
+      "notAnswered": "Not answered",
+      "skipped": "The person skipped these questions.",
+      "interests": "Interests and hobbies",
+      "field": "Field to study or work in",
+      "skills": "Skills to develop",
+      "event": "Favourite type of event",
+      "social": "Social media"
+    },
+    "edit": {
+      "title": "Edit person",
+      "addEmailTitle": "Add an email",
+      "claimedNote": "This person has signed in. They change their own contact details on their profile, so a change to the email, phone, address or birth date is refused.",
+      "namesEn": "Name in English",
+      "namesBg": "Name in Bulgarian",
+      "middleName": "Middle name",
+      "diStatus": "DeMolay International status",
+      "advisorStatus": "Advisor status",
+      "contacts": "Contacts",
+      "city": "City",
+      "postalCode": "Postal code",
+      "country": "Country"
+    },
+    "chapterTabs": {
+      "label": "Chapter sections",
+      "overview": "Overview",
+      "signup": "Not signed up yet"
+    },
+    "chapterSignup": {
+      "title": "Not signed up yet",
+      "description": "People of your chapter who have not created an account yet.",
+      "callToAction": "Ring them, tell them the link is in their email, and offer to help them sign up.",
+      "count_one": "{{count}} person has not signed up",
+      "count_other": "{{count}} people have not signed up",
+      "caption": "People of the chapter who have not signed up",
+      "columns": {
+        "name": "Name",
+        "type": "Member type",
+        "claim": "Sign-up",
+        "phone": "Phone"
+      },
+      "noPhone": "No phone on file",
+      "emptyTitle": "Everyone has signed up",
+      "emptyDescription": "No one in this chapter is waiting to sign up."
+    }
+  }
+}

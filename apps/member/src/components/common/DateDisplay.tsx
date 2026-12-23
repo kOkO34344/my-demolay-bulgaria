@@ -8,6 +8,11 @@ export interface DateBlockProps {
   size?: 'sm' | 'md';
   /** Muted styling for past/cancelled items (pair with a text status — not colour-only). */
   muted?: boolean;
+  /**
+   * Month precision: the day is assumed, so the block shows the month band and the year (no day, no weekday) and
+   * screen readers hear "December 2021".
+   */
+  monthOnly?: boolean;
   className?: string;
 }
 
@@ -15,8 +20,14 @@ export interface DateBlockProps {
  * Calendar-style date block (month band + day number + weekday). Screen readers hear the full date
  * ("Thursday, 15 October 2026"); the visual parts are hidden from them.
  */
-export function DateBlock({ date, size = 'md', muted = false, className }: DateBlockProps) {
-  const { dateParts, dateWithWeekday } = useFormatters();
+export function DateBlock({
+  date,
+  size = 'md',
+  muted = false,
+  monthOnly = false,
+  className,
+}: DateBlockProps) {
+  const { dateParts, dateWithWeekday, monthYear } = useFormatters();
   const parts = dateParts(date);
   return (
     <time
@@ -29,7 +40,7 @@ export function DateBlock({ date, size = 'md', muted = false, className }: DateB
         className,
       )}
     >
-      <span className="sr-only">{dateWithWeekday(date)}</span>
+      <span className="sr-only">{monthOnly ? monthYear(date) : dateWithWeekday(date)}</span>
       <span
         aria-hidden="true"
         className={cn(
@@ -44,21 +55,29 @@ export function DateBlock({ date, size = 'md', muted = false, className }: DateB
         aria-hidden="true"
         className={cn(
           'block font-display leading-none',
-          size === 'md' ? 'pt-1.5 text-2xl' : 'pt-1 text-lg',
+          monthOnly
+            ? size === 'md'
+              ? 'py-3 text-xl'
+              : 'py-2.5 text-base'
+            : size === 'md'
+              ? 'pt-1.5 text-2xl'
+              : 'pt-1 text-lg',
           muted ? 'text-muted-foreground' : 'text-foreground',
         )}
       >
-        {parts.day}
+        {monthOnly ? parts.year : parts.day}
       </span>
-      <span
-        aria-hidden="true"
-        className={cn(
-          'block pb-1 text-muted-foreground',
-          size === 'md' ? 'text-xs' : 'text-[0.6875rem]',
-        )}
-      >
-        {parts.weekdayShort}
-      </span>
+      {monthOnly ? null : (
+        <span
+          aria-hidden="true"
+          className={cn(
+            'block pb-1 text-muted-foreground',
+            size === 'md' ? 'text-xs' : 'text-[0.6875rem]',
+          )}
+        >
+          {parts.weekdayShort}
+        </span>
+      )}
     </time>
   );
 }

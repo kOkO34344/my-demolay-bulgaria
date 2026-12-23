@@ -77,6 +77,25 @@ describe('signup start', () => {
     expect(ticket).not.toHaveProperty('simulatedPhoneCode');
   });
 
+  it("passes a minor's parent email to the function and leaves it out otherwise", async () => {
+    const handler = vi.fn((_body: unknown) => ({ signupId: uuid(900), expiresAt }));
+    const fake = createFakeSupabase({
+      rpc: { signup_options: OPTIONS },
+      functions: { signup: handler },
+    });
+    const repo = createSupabaseSignupRepository(fake.deps);
+    await repo.start({ ...input, parentEmail: ' Parent@Example.org ' });
+    await repo.start({ ...input, parentEmail: '  ' });
+    await repo.start(input);
+    const sent = handler.mock.calls.map(
+      ([body]) => (body as { input: Record<string, unknown> }).input,
+    );
+    expect(sent[0]).toMatchObject({ parentEmail: 'Parent@Example.org' });
+    expect(sent[1]).not.toHaveProperty('parentEmail');
+    expect(sent[2]).not.toHaveProperty('parentEmail');
+    expect(signupRequestSchema.safeParse({ action: 'start', input: sent[0] }).success).toBe(true);
+  });
+
   it('sends the consent versions the form was shown, not the ones that are current now', async () => {
     const handler = vi.fn((_body: unknown) => ({ signupId: uuid(900), expiresAt }));
     const shown = { privacy: '2026-09', terms: '2026-09', photo: '2026-09' };

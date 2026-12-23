@@ -22,3 +22,7 @@ export * from './verifications';
 export * from './invitations';
 export * from './onboarding';
 export * from './helpdesk';
+export * from './people';
+export * from './waves';
+export * from './claims';
+export * from './minors';

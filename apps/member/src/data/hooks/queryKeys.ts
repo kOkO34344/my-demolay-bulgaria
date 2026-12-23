@@ -8,6 +8,7 @@ import type {
   ManagedAnnouncementQuery,
   MemberListQuery,
   NotificationListQuery,
+  PageQuery,
   ResourceListQuery,
   RoleAssignmentQuery,
   SpecialAssignmentQuery,
@@ -15,6 +16,7 @@ import type {
   TicketListQuery,
   TranslationTaskQuery,
 } from '@/domain';
+import type { PersonQuery, WaveFilter, WaveNumber } from '@/domain/types/people';
 
 /**
  * Stable, hierarchical query keys. Every key starts with ['mdb', <domain>] so a whole domain can be
@@ -126,6 +128,32 @@ export const queryKeys = {
     list: (query: TicketListQuery) => [...root, 'helpdesk', 'list', query] as const,
     detail: (ticketId: ID) => [...root, 'helpdesk', 'detail', ticketId] as const,
     queueCounts: () => [...root, 'helpdesk', 'queueCounts'] as const,
+  },
+  people: {
+    all: [...root, 'people'] as const,
+    lists: () => [...root, 'people', 'list'] as const,
+    list: (query: PersonQuery) => [...root, 'people', 'list', query] as const,
+    detail: (id: ID) => [...root, 'people', 'detail', id] as const,
+    restricted: (id: ID) => [...root, 'people', 'restricted', id] as const,
+    enrichment: (query: PageQuery) => [...root, 'people', 'enrichment', query] as const,
+    chapter: (chapterId: ID, query: PageQuery) =>
+      [...root, 'people', 'chapter', chapterId, query] as const,
+  },
+  waves: {
+    all: [...root, 'waves'] as const,
+    list: () => [...root, 'waves', 'list'] as const,
+    preview: (wave: WaveNumber, filter?: WaveFilter) =>
+      [...root, 'waves', 'preview', wave, filter ?? {}] as const,
+  },
+  claims: {
+    all: [...root, 'claims'] as const,
+    mine: () => [...root, 'claims', 'mine'] as const,
+    enrichment: () => [...root, 'claims', 'enrichment'] as const,
+    chapterOptions: () => [...root, 'claims', 'chapterOptions'] as const,
+  },
+  minors: {
+    all: [...root, 'minors'] as const,
+    list: () => [...root, 'minors', 'list'] as const,
   },
 } as const;
 

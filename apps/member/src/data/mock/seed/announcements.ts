@@ -237,10 +237,10 @@ Afterwards, share a few lines about the visit with your chapter so others can le
     en: {
       title: 'Study support grants for members: applications open',
       summary:
-        'Members aged 14–21 can apply for a small grant towards courses, books or competition fees. Applications close at the end of the month.',
+        'Members aged 12–21 can apply for a small grant towards courses, books or competition fees. Applications close at the end of the month.',
       body: `To encourage learning beyond the classroom, the national team is offering a limited number of study support grants this school year. A grant can cover course fees, books, language exams or the entry fee for an academic or sports competition.
 
-Any active member aged 14 to 21 can apply. Tell us in a short letter what you would like to learn, why it matters to you and how you will share what you learn with your chapter. Your chapter advisor adds a short recommendation.
+Any active member aged 12 to 21 can apply. Tell us in a short letter what you would like to learn, why it matters to you and how you will share what you learn with your chapter. Your chapter advisor adds a short recommendation.
 
 Applications are reviewed by a small committee of advisors who do not assess candidates from their own chapter. The results will be announced in the portal, and every applicant will receive feedback.
 
@@ -249,10 +249,10 @@ Use the application form attached below and send it through your Chapter Chairma
     bg: {
       title: 'Стипендии за обучение на членовете: кандидатстването започна',
       summary:
-        'Членовете между 14 и 21 години могат да кандидатстват за малка стипендия за курсове, книги или такси за състезания. Срокът изтича в края на месеца.',
+        'Членовете между 12 и 21 години могат да кандидатстват за малка стипендия за курсове, книги или такси за състезания. Срокът изтича в края на месеца.',
       body: `За да насърчи ученето извън класната стая, националният екип предлага тази учебна година ограничен брой стипендии за обучение. Стипендията може да покрие такса за курс, книги, езиков изпит или участие в научно или спортно състезание.
 
-Може да кандидатства всеки активен член на възраст от 14 до 21 години. Опишете в кратко писмо какво искате да научите, защо е важно за вас и как ще споделите наученото с обителта си. Съветникът на обителта добавя кратка препоръка.
+Може да кандидатства всеки активен член на възраст от 12 до 21 години. Опишете в кратко писмо какво искате да научите, защо е важно за вас и как ще споделите наученото с обителта си. Съветникът на обителта добавя кратка препоръка.
 
 Кандидатурите се разглеждат от малка комисия от съветници, които не оценяват кандидати от собствената си обител. Резултатите ще бъдат обявени в портала и всеки кандидат ще получи обратна връзка.
 

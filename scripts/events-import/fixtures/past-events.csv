@@ -1,0 +1,6 @@
+import_key,title_bg,summary_en,starts_on,start_time,ends_on,date_assumed,scope,chapter_code,category,location_bg,city_bg,photos,restricted,source_kind
+fx-001,Измислена национална среща,A fictional national gathering.,2022-06-18,10:00,,,national,,social,Измислена зала,Измислен град,a/one.jpg;a/two.jpeg,,post
+fx-002,Измислен лагер,A fictional camp over three days.,2023-08-04,,2023-08-06,,national,,education,Измислена хижа,Измислено село,b/camp.png;b/list.pdf,,post
+fx-003,Измислена обителна вечер,,2021-12-15,,,month,chapter,066033,meeting,Измислена обител,Измислен град,,,event
+fx-004,Измислено вътрешно събитие,This summary must be dropped.,2024-02-10,19:30,,,chapter,066036,ceremony,Измислена зала,Измислен град,,yes,event
+"fx-005","Измислено събитие, със запетая","Quoted, with a comma.",2025-03-01,,,,national,,service,,,,,post

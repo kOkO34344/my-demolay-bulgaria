@@ -7,6 +7,9 @@ import type { InvitationRepository } from './invitationRepository';
 import type { MemberRepository } from './memberRepository';
 import type { NotificationRepository } from './notificationRepository';
 import type { OnboardingRepository } from './onboardingRepository';
+import type { ClaimRepository } from './claimRepository';
+import type { MinorRepository } from './minorRepository';
+import type { PersonRepository } from './personRepository';
 import type { PostRepository } from './postRepository';
 import type { ResourceRepository } from './resourceRepository';
 import type { RoleRepository } from './roleRepository';
@@ -14,17 +17,21 @@ import type { SignupRepository } from './signupRepository';
 import type { SyncRepository } from './syncRepository';
 import type { TranslationRepository } from './translationRepository';
 import type { VerificationRepository } from './verificationRepository';
+import type { WaveRepository } from './waveRepository';
 
 export type {
   AuditRepository,
   AuthRepository,
   ChapterRepository,
+  ClaimRepository,
   EventRepository,
   HelpdeskRepository,
   InvitationRepository,
   MemberRepository,
+  MinorRepository,
   NotificationRepository,
   OnboardingRepository,
+  PersonRepository,
   PostRepository,
   ResourceRepository,
   RoleRepository,
@@ -32,6 +39,7 @@ export type {
   SyncRepository,
   TranslationRepository,
   VerificationRepository,
+  WaveRepository,
 };
 
 /** The complete data API. Mock and API implementations both satisfy this contract. */
@@ -52,4 +60,9 @@ export interface Repositories {
   invitations: InvitationRepository;
   onboarding: OnboardingRepository;
   helpdesk: HelpdeskRepository;
+  /** The registry of people (M2d). */
+  people: PersonRepository;
+  waves: WaveRepository;
+  claims: ClaimRepository;
+  minors: MinorRepository;
 }

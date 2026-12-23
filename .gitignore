@@ -46,3 +46,14 @@ npm-debug.log*
 .db-slots/
 supabase/.branches/
 supabase/.temp/
+
+# Real member data never enters the repository (M2d: the sysadmin import script reads local files)
+/private-data/
+/.people-import-out/
+scripts/people-import/out/
+scripts/people-import/*.local.json
+*.local.csv
+
+# Real data stays local
+*.local.csv
+scripts/events-import/local/

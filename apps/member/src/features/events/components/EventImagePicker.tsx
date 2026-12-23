@@ -25,8 +25,19 @@ export function EventImagePicker({
   const { t } = useTranslation();
   const inputRef = useRef<HTMLInputElement>(null);
   const addRef = useRef<HTMLButtonElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
   const hintId = useId();
   const [working, setWorking] = useState(false);
+
+  /** Give the focus back to the add button, but only if it was dropped; never take it from a field outside the picker. */
+  const restoreFocus = () => {
+    requestAnimationFrame(() => {
+      const active = document.activeElement;
+      if (!active || active === document.body || rootRef.current?.contains(active)) {
+        addRef.current?.focus();
+      }
+    });
+  };
 
   const pick = async (file: File | undefined) => {
     if (!file) return;
@@ -40,12 +51,12 @@ export function EventImagePicker({
     } finally {
       setWorking(false);
       // The button was disabled while the picture was prepared, which drops the focus.
-      requestAnimationFrame(() => addRef.current?.focus());
+      restoreFocus();
     }
   };
 
   return (
-    <div className="flex flex-col gap-4">
+    <div ref={rootRef} className="flex flex-col gap-4">
       <p id={hintId} className="text-sm text-muted-foreground">
         {t('eventEditor.image.hint')}
       </p>
@@ -90,7 +101,7 @@ export function EventImagePicker({
               variant="ghost"
               onClick={() => {
                 onChange(null);
-                requestAnimationFrame(() => addRef.current?.focus());
+                restoreFocus();
               }}
             >
               <Trash2Icon aria-hidden="true" />

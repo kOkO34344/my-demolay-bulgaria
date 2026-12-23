@@ -64,6 +64,17 @@ export interface EventNote {
   createdAt: ISODateTime;
 }
 
+/** One photo of an event's gallery. `url` is a signed (or demo) address the browser can load. */
+export interface EventPhoto {
+  id: ID;
+  url: string;
+  position: number;
+  caption: LocalizedText;
+}
+
+/** exact: the date and time are real. month: the day is assumed, so screens show month and year only. */
+export type EventDatePrecision = 'exact' | 'month';
+
 /**
  * An organizational event. Named `Event` per the spec; when a file also needs the DOM `Event`
  * type, import as `import type { Event as OrgEvent } from '@/domain'`.
@@ -93,6 +104,12 @@ export interface Event {
   cancelledAt: ISODateTime | null;
   publishedAt: ISODateTime | null;
   imageUrl: string | null;
+  /** 'month' for events of the old app whose day is assumed (screens show month and year and an approximate-date note). */
+  datePrecision: EventDatePrecision;
+  /** Photos in the gallery. A list item carries the cover only; the detail read carries all of them. */
+  photos: EventPhoto[];
+  /** How many photos the event has in all (`photos` may hold fewer in a list). */
+  photoCount: number;
   createdBy: ID;
   createdAt: ISODateTime;
   updatedAt: ISODateTime;

@@ -180,7 +180,7 @@ describe('AdminChaptersPage create, edit and status', () => {
       screen.getByText('This address is already used by another chapter.'),
     ).toBeInTheDocument();
     expect(slug).toHaveFocus();
-    expect(db.list('chapters')).toHaveLength(5);
+    expect(db.list('chapters').filter((c) => c.kind === 'chapter')).toHaveLength(5);
   });
 
   it('shows a field error for an empty Bulgarian name', async () => {
@@ -193,7 +193,7 @@ describe('AdminChaptersPage create, edit and status', () => {
     await user.click(screen.getByRole('button', { name: 'Create chapter' }));
     const field = within(screen.getByRole('group', { name: 'Bulgarian' })).getByLabelText(/^Name/);
     await waitFor(() => expect(field).toHaveAttribute('aria-invalid', 'true'));
-    expect(db.list('chapters')).toHaveLength(5);
+    expect(db.list('chapters').filter((c) => c.kind === 'chapter')).toHaveLength(5);
   });
 
   it('deactivates and activates a chapter', async () => {

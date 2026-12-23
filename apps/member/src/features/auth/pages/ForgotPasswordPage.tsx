@@ -49,7 +49,7 @@ function BackToSignIn() {
   return (
     <Link
       to={paths.login()}
-      className="inline-flex items-center gap-1.5 rounded-sm text-sm font-medium text-primary underline decoration-primary/40 underline-offset-4 focus-ring hover:decoration-primary"
+      className="touch-hitbox inline-flex items-center gap-1.5 rounded-sm text-sm font-medium text-primary underline decoration-primary/40 underline-offset-4 focus-ring hover:decoration-primary"
     >
       <ArrowLeftIcon aria-hidden="true" className="size-4" />
       {t('auth.forgot.backToSignIn')}

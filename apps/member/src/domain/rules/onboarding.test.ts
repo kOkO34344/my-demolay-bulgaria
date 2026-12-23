@@ -9,8 +9,9 @@ const none = { interests: [], availability: [], helpOffers: [] };
 
 describe('ageBandOf', () => {
   it('bands ages for event planning', () => {
-    expect(ageBandOf('2012-10-13', NOW)).toBe('14_17');
-    expect(ageBandOf('2008-10-14', NOW)).toBe('14_17');
+    expect(ageBandOf('2014-10-13', NOW)).toBe('12_17');
+    expect(ageBandOf('2012-10-13', NOW)).toBe('12_17');
+    expect(ageBandOf('2008-10-14', NOW)).toBe('12_17');
     expect(ageBandOf('2008-10-13', NOW)).toBe('18_20');
     expect(ageBandOf('2005-10-13', NOW)).toBe('21_29');
     expect(ageBandOf('1990-01-01', NOW)).toBe('30_plus');
@@ -72,7 +73,7 @@ function raw(
     availability: { saturdays: 9 } as RawAudienceInsights['availability'],
     helpOffers: { driving: 9 } as RawAudienceInsights['helpOffers'],
     ageBands: {
-      '14_17': ageBands[0],
+      '12_17': ageBands[0],
       '18_20': ageBands[1],
       '21_29': ageBands[2],
       '30_plus': ageBands[3],
@@ -93,13 +94,13 @@ describe('suppressInsights (logic bug 7)', () => {
 
   it('hides a second age band when exactly one is hidden (bands are never merged)', () => {
     const out = suppressInsights(raw(30, 20, [10, 4, 6, 10]), 5);
-    expect(out.ageBands).toEqual({ '14_17': 10, '18_20': null, '21_29': null, '30_plus': 10 });
+    expect(out.ageBands).toEqual({ '12_17': 10, '18_20': null, '21_29': null, '30_plus': 10 });
     expect(out.suppressed).toBe(false);
   });
 
   it('needs no further suppression when two bands are hidden', () => {
     const out = suppressInsights(raw(30, 20, [10, 4, 3, 13]), 5);
-    expect(out.ageBands).toEqual({ '14_17': 10, '18_20': null, '21_29': null, '30_plus': 13 });
+    expect(out.ageBands).toEqual({ '12_17': 10, '18_20': null, '21_29': null, '30_plus': 13 });
   });
 
   it('nulls every answer count when the respondents are below k, but keeps the age bands', () => {
@@ -109,7 +110,7 @@ describe('suppressInsights (logic bug 7)', () => {
     expect(out.interests).toEqual({ leadership: null, sports: null });
     expect(out.availability).toEqual({ saturdays: null });
     expect(out.helpOffers).toEqual({ driving: null });
-    expect(out.ageBands).toEqual({ '14_17': 10, '18_20': 11, '21_29': 12, '30_plus': 13 });
+    expect(out.ageBands).toEqual({ '12_17': 10, '18_20': 11, '21_29': 12, '30_plus': 13 });
   });
 
   it('hides single cells below k', () => {
@@ -127,7 +128,7 @@ describe('addInsights', () => {
     expect(total.members).toBe(30);
     expect(total.interests.sports).toBeNull();
     expect(total.interests.leadership).toBe(9);
-    expect(total.ageBands['14_17']).toBe(10);
+    expect(total.ageBands['12_17']).toBe(10);
     expect(total.suppressed).toBe(false);
   });
 });

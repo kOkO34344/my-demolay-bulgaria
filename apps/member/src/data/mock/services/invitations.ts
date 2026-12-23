@@ -19,3 +19,14 @@ export function liveInvitation(token: string | null | undefined): Invitation | u
   const invitation = db.find('invitations', (i) => i.token === token)[0];
   return invitation && invitationStatus(invitation) === 'pending' ? invitation : undefined;
 }
+
+/** Unguessable link secret (32 hex characters). */
+export function newLinkToken(): string {
+  const bytes = new Uint8Array(16);
+  if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+    crypto.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < bytes.length; i += 1) bytes[i] = Math.floor(Math.random() * 256);
+  }
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+}

@@ -106,6 +106,18 @@ describe('i18n resources', () => {
     expect(problems).toEqual([]);
   });
 
+  it('never says "Executive Director" in an English string (the role is the Executive Officer (EO))', () => {
+    const stale = getResourceSources()
+      .filter(
+        (source) =>
+          source.locale === 'en' && JSON.stringify(source.tree).includes('Executive Director'),
+      )
+      .map((source) => source.file);
+    expect(stale).toEqual([]);
+    expect(i18n.getFixedT('en')('roles.exec_director.name')).toBe('Executive Officer (EO)');
+    expect(i18n.getFixedT('bg')('roles.exec_director.name')).toBe('Изпълнителен директор (EO)');
+  });
+
   it('has no empty translation values', () => {
     const empty: string[] = [];
     const walk = (tree: TranslationTree, prefix: string, file: string) => {

@@ -573,11 +573,11 @@ function preferencesFor(profile: PreferenceProfile = 'default'): NotificationPre
 /** Positions held by adults (advisor member type). */
 const ADVISOR_POSITIONS: readonly string[] = ['CH_ADVISOR', 'CH_CHAIRMAN'];
 
-/** Member type from the seed: explicit, else advisor for adult offices, senior from 22, else active. */
+/** Member type from the seed: explicit, else advisor for adult offices, senior from 21 (the rule of R3), else active. */
 function memberTypeOf(p: PersonSeed): MemberType {
   if (p.memberType) return p.memberType;
   if (p.position && ADVISOR_POSITIONS.includes(p.position.code)) return 'advisor';
-  return p.age >= 22 ? 'senior' : 'active';
+  return p.age >= 21 ? 'senior' : 'active';
 }
 
 /** Fictional DeMolay International id (DeM ID) — derived from the registry id when there is one. */

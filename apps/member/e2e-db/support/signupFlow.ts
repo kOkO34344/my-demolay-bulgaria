@@ -42,7 +42,7 @@ export function newApplicant(label = 'Signup'): Applicant {
     email: `${slug}@example.org`,
     phone: nextSmsPhone(),
     demId: `DEM-E2E-${slug.slice(-14).replace(/^-+/, '').toUpperCase()}`,
-    birthDate: `${new Date().getUTCFullYear() - 16}-03-20`,
+    birthDate: `${new Date().getUTCFullYear() - 19}-03-20`,
   };
 }
 
@@ -203,7 +203,7 @@ export async function newActiveMember(
       demId: person.demId,
       childDemId: null,
       password: SIGNUP_PASSWORD,
-      consents: { privacy: true, terms: true, photo: false },
+      consents: { privacy: true, terms: true, photo: true },
       consentVersions: options.consentVersions,
       invitationToken: null,
       language,

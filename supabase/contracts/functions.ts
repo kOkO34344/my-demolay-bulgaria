@@ -22,6 +22,7 @@ export const FUNCTION_NAMES = [
   'signup',
   'resource-download',
   'invitation-email',
+  'claim-send',
   'avatar-resize',
   'send-email',
   'send-sms',
@@ -86,6 +87,8 @@ export const signupFunctionInputSchema = z.strictObject({
   consentVersions: z.strictObject({ privacy: z.string(), terms: z.string(), photo: z.string() }),
   invitationToken: z.string().nullable().optional(),
   language: z.enum(MESSAGE_LANGUAGES).optional(),
+  /** A minor's claim only (M2d): the parent's email, required below 18; SQL validates it. */
+  parentEmail: z.string().optional(),
 });
 export type SignupFunctionInput = z.infer<typeof signupFunctionInputSchema>;
 
@@ -150,6 +153,39 @@ export const invitationEmailRequestSchema = z.strictObject({
 export const invitationEmailResponseSchema = z.strictObject({ queued: z.literal(true) });
 export type InvitationEmailRequest = z.infer<typeof invitationEmailRequestSchema>;
 export type InvitationEmailResponse = z.infer<typeof invitationEmailResponseSchema>;
+
+// ---- claim-send (signed-in system administrator, M2d.9) ---------------------------------------
+
+/**
+ * Opens a rollout wave or sends reminders: the function checks the caller's JWT for `system.manage`,
+ * asks `service_wave_claim_batch` for the links and mails each one itself, so a link never reaches
+ * the browser. `personIds` (one to five) is the "Send link now" action; then `wave` may be left out
+ * and the function reads the person's own wave. `requestId` is the audit request id of the action
+ * (a repeat answers with nothing new). The answer holds counts only: `sent` links mailed, `failed`
+ * links created whose mail failed (a reminder renews them), `skipped` people asked for and not
+ * linked.
+ *
+ * Not in `FUNCTION_NAMES` and `FUNCTION_CONTRACTS` yet: those lists are pinned to `config.jsonc`,
+ * which is M4b's. Add the name there with `"verify_jwt": false` and these two schemas as its entry.
+ */
+export const claimSendRequestSchema = z
+  .strictObject({
+    wave: z.number().int().min(1).max(3).optional(),
+    requestId: uuid,
+    reminder: z.boolean().optional(),
+    chapterId: uuid.optional(),
+    personIds: z.array(uuid).min(1).max(5).optional(),
+  })
+  .refine((value) => value.wave !== undefined || value.personIds !== undefined);
+export const claimSendResponseSchema = z.strictObject({
+  wave: z.number().int().min(1).max(3),
+  sent: z.number().int().nonnegative(),
+  failed: z.number().int().nonnegative(),
+  skipped: z.number().int().nonnegative(),
+  delivery: z.literal('email'),
+});
+export type ClaimSendRequest = z.infer<typeof claimSendRequestSchema>;
+export type ClaimSendResponse = z.infer<typeof claimSendResponseSchema>;
 
 // ---- avatar-resize (signed-in member) ---------------------------------------------------------
 
@@ -239,6 +275,7 @@ export const SCHEDULED_JOBS = [
   'sweep-storage',
   'audit-checkpoint',
   'auth-orphans',
+  'senior-transition',
 ] as const;
 export type ScheduledJob = (typeof SCHEDULED_JOBS)[number];
 export const scheduledRequestSchema = z.strictObject({ job: z.enum(SCHEDULED_JOBS) });
@@ -302,6 +339,7 @@ export const FUNCTION_CONTRACTS = {
     request: invitationEmailRequestSchema,
     response: invitationEmailResponseSchema,
   },
+  'claim-send': { request: claimSendRequestSchema, response: claimSendResponseSchema },
   'avatar-resize': { request: avatarResizeRequestSchema, response: avatarResizeResponseSchema },
   'send-email': { request: sendEmailHookSchema, response: hookResponseSchema },
   'send-sms': { request: sendSmsHookSchema, response: hookResponseSchema },

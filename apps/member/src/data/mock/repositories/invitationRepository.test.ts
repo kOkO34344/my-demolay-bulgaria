@@ -43,7 +43,7 @@ async function acceptWith(token: string, overrides: Partial<SignupInput> = {}) {
     lastName: 'Iliev',
     email: '',
     phone: '+359 888 222 333',
-    birthDate: bornYearsAgo(16),
+    birthDate: bornYearsAgo(19),
     chapterId: '',
     demId: 'dem-bg-30001',
     childDemId: null,
@@ -106,10 +106,18 @@ describe('mock invitation repository', () => {
       'chapterName',
       'emailHint',
       'expiresAt',
+      'firstName',
       'inviterName',
+      'isMinor',
+      'kind',
       'memberType',
+      'needsBirthDate',
+      'requiresParentEmail',
+      'underParentConsentAge',
       'valid',
     ]);
+    // A staff link names nobody: the claim-only fields are empty.
+    expect(preview).toMatchObject({ kind: 'staff', firstName: null, isMinor: false });
     expect(preview).toMatchObject({
       valid: true,
       memberType: 'active',

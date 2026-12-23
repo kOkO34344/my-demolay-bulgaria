@@ -367,7 +367,9 @@
       "mappings": "Position mapping",
       "translations": "Translations",
       "audit": "Audit log",
-      "sync": "Registry import"
+      "sync": "Registry import",
+      "people": "People",
+      "waves": "Waves"
     },
     "verification": "Account verification",
     "invitations": "Invitations"
@@ -385,7 +387,7 @@
       "description": "Assigns roles, manages accounts, mappings, registry imports and the system, and answers helpdesk tickets."
     },
     "exec_director": {
-      "name": "Executive Director",
+      "name": "Executive Officer (EO)",
       "description": "Publishes and approves national and chapter content, verifies accounts, sees all payments and sends mass email."
     },
     "nat_rep": {
@@ -478,7 +480,8 @@
       "integration": "Integration",
       "system": "System",
       "payments": "Payments",
-      "helpdesk": "Helpdesk"
+      "helpdesk": "Helpdesk",
+      "people": "People"
     },
     "items": {
       "feed": {
@@ -730,6 +733,34 @@
           "label": "Answer helpdesk tickets",
           "description": "Reply to and close helpdesk tickets."
         }
+      },
+      "person": {
+        "chapter": {
+          "read": {
+            "label": "See your chapter's unsigned people",
+            "description": "See the names, DeM ID, member type and claim state of your own chapter's people and, for those who have not signed up yet, the phone number."
+          }
+        },
+        "read": {
+          "label": "View the people registry",
+          "description": "See names, DeM ID, chapter, status, claim state, contacts and date of birth of the people on file."
+        },
+        "restricted": {
+          "read": {
+            "label": "View restricted person data",
+            "description": "See special-category and family data, social media and enrichment answers. Every read is audited."
+          }
+        },
+        "manage": {
+          "label": "Edit the people registry",
+          "description": "Edit a person record and assign people to a rollout wave."
+        }
+      },
+      "wave": {
+        "manage": {
+          "label": "Manage rollout waves",
+          "description": "Preview, open, remind and close a wave and send one claim link."
+        }
       }
     },
     "plannedPhase": "Phase {{phase}} — not built yet"
@@ -888,7 +919,9 @@
     "invitation": "Invitation",
     "ticket": "Helpdesk ticket",
     "audit": "Audit log",
-    "verification": "Verification"
+    "verification": "Verification",
+    "person": "Person record",
+    "wave": "Rollout wave"
   },
   "auditActions": {
     "auth": {
@@ -917,7 +950,8 @@
       "cancelled": "Cancelled event",
       "capacity_changed": "Changed event capacity",
       "visibility_changed": "Changed participant visibility",
-      "note_added": "Added organizer note"
+      "note_added": "Added organizer note",
+      "imported": "Imported past events"
     },
     "attendance": {
       "recorded": "Recorded attendance"
@@ -935,7 +969,9 @@
       "private_viewed": "Viewed private details",
       "phone_changed": "Changed phone number",
       "email_changed": "Changed email address",
-      "consent_changed": "Changed consent"
+      "consent_changed": "Changed consent",
+      "admin_bootstrapped": "Set up the first system administrator",
+      "promoted_senior": "Moved to senior at 21"
     },
     "role": {
       "assigned": "Assigned role",
@@ -951,6 +987,7 @@
       "deleted": "Deleted position mapping"
     },
     "chapter": {
+      "code_mapped": "Linked a registry code to a chapter",
       "created": "Created chapter",
       "updated": "Edited chapter"
     },
@@ -994,6 +1031,36 @@
       "revoked": "Revoked an invitation",
       "accepted": "Accepted an invitation",
       "resent": "Resent invitation"
+    },
+    "person": {
+      "imported": "Imported people",
+      "viewed": "Viewed a person record",
+      "restricted_viewed": "Viewed restricted person data",
+      "updated": "Edited a person record",
+      "chapter_listed": "Listed the people of a chapter",
+      "birth_date_supplied": "Supplied a date of birth",
+      "birth_date_confirmed": "Confirmed a date of birth at first sign-in",
+      "chapter_picked": "Picked a chapter at first sign-in",
+      "claim_sent": "Sent a claim link",
+      "claimed": "Claimed a person record"
+    },
+    "wave": {
+      "opened": "Opened a rollout wave",
+      "reminded": "Sent a wave reminder",
+      "closed": "Closed a rollout wave",
+      "assigned": "Assigned people to a wave"
+    },
+    "parent": {
+      "invited": "Invited a parent",
+      "linked": "Linked a parent",
+      "consent_given": "Gave consent for a child"
+    },
+    "minor": {
+      "review_approved": "Approved a minor and parent",
+      "review_rejected": "Rejected a minor and parent"
+    },
+    "enrichment": {
+      "viewed": "Viewed enrichment answers"
     }
   },
   "languages": {
@@ -1053,7 +1120,7 @@
   "memberTypes": {
     "active": {
       "name": "Active member",
-      "description": "Aged 14 to 21, with a DeM ID. Sees everything in the member area."
+      "description": "Aged 12 to 21, with a DeM ID. Sees everything in the member area."
     },
     "senior": {
       "name": "Senior",
@@ -1067,5 +1134,41 @@
       "name": "Parent",
       "description": "Linked to their children. Sees the feed, calendar, documents, rituals and their children’s payments — never the directory."
     }
+  },
+  "claimState": {
+    "unclaimed": "Not signed up yet",
+    "invited": "Link sent",
+    "claimed": "Signed up",
+    "minor_waiting": "Waiting for a parent",
+    "lost": "Link expired"
+  },
+  "waveStatus": {
+    "planned": "Planned",
+    "open": "Open",
+    "closed": "Closed"
+  },
+  "parentStatus": {
+    "mason": "Freemason",
+    "senior_demolay": "Senior DeMolay",
+    "both": "Freemason and Senior DeMolay",
+    "neither": "Neither",
+    "unknown": "Not known"
+  },
+  "minorReviewStatus": {
+    "waiting_parent": "Waiting for the parent",
+    "waiting_consent": "Waiting for the parent's consent",
+    "ready": "Ready to review",
+    "approved": "Approved",
+    "rejected": "Rejected"
+  },
+  "chapterKind": {
+    "chapter": "Chapter",
+    "at_large": "National members (no chapter)",
+    "national_staff": "National staff"
+  },
+  "invitationKind": {
+    "staff": "Invitation from staff",
+    "claim": "Claim of a person record",
+    "minor_claim": "Claim of a minor's record"
   }
 }

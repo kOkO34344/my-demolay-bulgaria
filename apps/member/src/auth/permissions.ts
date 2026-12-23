@@ -18,6 +18,7 @@ export const PERMISSION_GROUPS = [
   'translations',
   'audit',
   'integration',
+  'people',
   'system',
 ] as const;
 export type PermissionGroup = (typeof PERMISSION_GROUPS)[number];
@@ -110,6 +111,11 @@ export const PERMISSION_CATALOGUE: Record<Permission, PermissionMeta> = {
   'audit.read.national': meta('audit.read.national', 'audit', NATIONAL_UP),
   'integration.read': meta('integration.read', 'integration', NATIONAL_UP),
   'integration.manage': meta('integration.manage', 'integration', NATIONAL_UP),
+  'person.chapter.read': meta('person.chapter.read', 'people', CONTENT_SCOPES),
+  'person.read': meta('person.read', 'people', NATIONAL_UP),
+  'person.restricted.read': meta('person.restricted.read', 'people', NATIONAL_UP),
+  'person.manage': meta('person.manage', 'people', NATIONAL_UP),
+  'wave.manage': meta('wave.manage', 'people', SYSTEM_ONLY),
   'system.manage': meta('system.manage', 'system', SYSTEM_ONLY),
 };
 

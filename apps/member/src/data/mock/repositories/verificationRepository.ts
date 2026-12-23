@@ -1,5 +1,5 @@
 import { can, canVerifyAccount } from '@/auth/policy';
-import { ForbiddenError, NotFoundError } from '@/data/errors';
+import { ConflictError, ForbiddenError, NotFoundError } from '@/data/errors';
 import type { VerificationRepository } from '@/data/repositories';
 import { appendAudit, db, mockCall, requireSubject, type MemberRecord } from '@/data/store';
 import type {
@@ -12,6 +12,7 @@ import type {
   VerificationRequestView,
 } from '@/domain';
 import { ageOn, signupAgeProblem } from '@/domain/rules/members';
+import { isMinor } from '@/domain/rules/people';
 import { verificationDecisionSchema } from '@/domain/schemas';
 import { clock } from '@/lib/clock';
 
@@ -24,7 +25,9 @@ import { activateAccount, childOf, memberWithDemId } from '../services/accounts'
  * check each pending account against the member list. Automatic checks support the decision:
  * age against member type, a DeM ID already held by someone else, and for parents whether the
  * child's DeM ID belongs to a member. Approving records the DeM ID or the parent link; rejecting
- * deletes the account and its personal data, keeping only the audited decision.
+ * deletes the account and its personal data, keeping only the audited decision. A pending member
+ * under 18 who is not a parent is refused on approval (`peopleDb.errors.minorNeedsReview`): the
+ * review of minors approves the child and the parent together. Rejecting stays here.
  */
 
 /**
@@ -167,6 +170,11 @@ export function createMockVerificationRepository(): VerificationRepository {
             });
           });
           return result;
+        }
+
+        // A member under 18 who is not a parent is approved with a parent, in the review of minors (SQL: PT409).
+        if (member.memberType !== 'parent' && isMinor(member.private.birthDate, clock.now())) {
+          throw new ConflictError('peopleDb.errors.minorNeedsReview');
         }
 
         // A parent is approved over the child's chapter as well (row S5).

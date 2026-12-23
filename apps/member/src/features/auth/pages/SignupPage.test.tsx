@@ -63,11 +63,11 @@ describe('SignupPage', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'About you' })).toBeInTheDocument();
   });
 
-  it('refuses members under 14', async () => {
+  it('refuses members under 12', async () => {
     const { user } = renderSignup();
-    await fillDetails(user, { birthDate: bornYearsAgo(12) });
+    await fillDetails(user, { birthDate: bornYearsAgo(11) });
     await user.click(screen.getByRole('button', { name: 'Continue' }));
-    expect(await screen.findByText('Members must be at least 14 years old.')).toBeInTheDocument();
+    expect(await screen.findByText('Members must be at least 12 years old.')).toBeInTheDocument();
   });
 
   it('asks parents for their child’s DeM ID', async () => {
@@ -78,18 +78,45 @@ describe('SignupPage', () => {
     expect(screen.getByRole('combobox', { name: "Your child's chapter" })).toBeInTheDocument();
   });
 
-  it('requires the privacy notice and terms but not photo consent', async () => {
+  it('requires the single consent box and moves focus to it', async () => {
     const { user } = renderSignup();
     await fillDetails(user);
     await user.click(screen.getByRole('button', { name: 'Continue' }));
     await fillAccount(user);
     await user.click(screen.getByRole('button', { name: 'Continue' }));
     expect(await screen.findByRole('heading', { level: 2, name: 'Consent' })).toBeInTheDocument();
-    expect(screen.getAllByText(/Version 2026-09\./)).toHaveLength(3);
+    const box = screen.getByRole('checkbox', { name: /terms of use/ });
+    expect(box).not.toBeChecked();
+    // One box, no separate photo choice.
+    expect(screen.getAllByRole('checkbox')).toHaveLength(1);
     await user.click(screen.getByRole('button', { name: 'Create account' }));
     expect(
-      await screen.findAllByText('You need to accept this to create an account.'),
-    ).toHaveLength(2);
+      await screen.findByText('You need to accept this to create an account.'),
+    ).toBeInTheDocument();
+    expect(box).toHaveFocus();
+  });
+
+  it('opens each document in a dialog with its version', async () => {
+    const { user } = renderSignup();
+    await fillDetails(user);
+    await user.click(screen.getByRole('button', { name: 'Continue' }));
+    await fillAccount(user);
+    await user.click(screen.getByRole('button', { name: 'Continue' }));
+    for (const name of [
+      'terms of use',
+      'privacy notice',
+      'data-protection information',
+      'use of my photographs in the member area',
+    ]) {
+      const link = await screen.findByRole('button', { name });
+      await user.click(link);
+      const dialog = await screen.findByRole('dialog');
+      expect(within(dialog).getByText('Version 2026-09.')).toBeInTheDocument();
+      await user.click(within(dialog).getAllByRole('button', { name: 'Close' })[0] as HTMLElement);
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+      expect(link).toHaveFocus();
+    }
+    expect(screen.getByRole('checkbox', { name: /terms of use/ })).not.toBeChecked();
   });
 
   it('creates a pending account after both codes are confirmed', async () => {
@@ -98,8 +125,7 @@ describe('SignupPage', () => {
     await user.click(screen.getByRole('button', { name: 'Continue' }));
     await fillAccount(user);
     await user.click(screen.getByRole('button', { name: 'Continue' }));
-    await user.click(await screen.findByRole('checkbox', { name: /privacy notice/ }));
-    await user.click(screen.getByRole('checkbox', { name: /terms of use/ }));
+    await user.click(await screen.findByRole('checkbox', { name: /terms of use/ }));
     await user.click(screen.getByRole('button', { name: 'Create account' }));
 
     const notice = await screen.findByText('Simulated codes');
@@ -129,8 +155,7 @@ describe('SignupPage', () => {
     await user.click(screen.getByRole('button', { name: 'Continue' }));
     await fillAccount(user);
     await user.click(screen.getByRole('button', { name: 'Continue' }));
-    await user.click(await screen.findByRole('checkbox', { name: /privacy notice/ }));
-    await user.click(screen.getByRole('checkbox', { name: /terms of use/ }));
+    await user.click(await screen.findByRole('checkbox', { name: /terms of use/ }));
     await user.click(screen.getByRole('button', { name: 'Create account' }));
     expect(
       await screen.findByText('Signup is not connected yet. Please try again later.'),
@@ -149,8 +174,7 @@ describe('SignupPage', () => {
     await user.click(screen.getByRole('button', { name: 'Continue' }));
     await fillAccount(user);
     await user.click(screen.getByRole('button', { name: 'Continue' }));
-    await user.click(await screen.findByRole('checkbox', { name: /privacy notice/ }));
-    await user.click(screen.getByRole('checkbox', { name: /terms of use/ }));
+    await user.click(await screen.findByRole('checkbox', { name: /terms of use/ }));
     // The form is filled in English; the answer is read in the language chosen when it arrives.
     await act(() => i18n.changeLanguage(lang));
     await user.click(screen.getByRole('button', { name: i18n.t('signup.createAccount') }));
@@ -164,8 +188,7 @@ describe('SignupPage', () => {
     await user.click(screen.getByRole('button', { name: 'Continue' }));
     await fillAccount(user);
     await user.click(screen.getByRole('button', { name: 'Continue' }));
-    await user.click(await screen.findByRole('checkbox', { name: /privacy notice/ }));
-    await user.click(screen.getByRole('checkbox', { name: /terms of use/ }));
+    await user.click(await screen.findByRole('checkbox', { name: /terms of use/ }));
     await user.click(screen.getByRole('button', { name: 'Create account' }));
     await waitFor(() => expect(start).toHaveBeenCalled());
     expect(start.mock.calls[0]?.[0]).toMatchObject({ language: 'en', invitationToken: null });
@@ -184,8 +207,7 @@ describe('SignupPage', () => {
     await user.click(screen.getByRole('button', { name: 'Continue' }));
     await fillAccount(user);
     await user.click(screen.getByRole('button', { name: 'Continue' }));
-    await user.click(await screen.findByRole('checkbox', { name: /privacy notice/ }));
-    await user.click(screen.getByRole('checkbox', { name: /terms of use/ }));
+    await user.click(await screen.findByRole('checkbox', { name: /terms of use/ }));
     await user.click(screen.getByRole('button', { name: 'Create account' }));
     expect(await screen.findByText('Codes sent')).toBeInTheDocument();
     expect(screen.queryByText('Simulated codes')).not.toBeInTheDocument();

@@ -3,7 +3,7 @@
 #   scripts/db-slot.sh <up|down|reset|test|psql|url|status|env|api-url|sync|logs|down-all> [N] [args...]
 # N resolves from the argument, then $DM_SLOT; with neither the script exits with an error.
 # Slot 0 uses the committed supabase/ directory; slots >= 1 use .db-slots/<N> (render-slot-config.mjs).
-# Slots: 0 foundation, 1 content ... 7 integration, 8 M2b/M2c/M4 database items, 9 to 11 full stacks.
+# Slots: 0 foundation, 1 content ... 7 integration, 8 M2b/M2c/M4a/M2d database items (M2e to M2g one after another), 9 to 11 full stacks.
 # DM_STACK=full (slots 1 to 11) starts the services the member app needs (auth, REST, storage, mail, edge functions)
 # with the e2e overrides of render-slot-config.mjs; the default is a database-only stack.
 # `sync` puts edited functions and contracts into a running full stack; `logs N [lines]` prints their log.
@@ -43,7 +43,7 @@ else
   N="${DM_SLOT:-}"
 fi
 if [ "$cmd" != "down-all" ] && [ -z "$N" ]; then
-  echo "db-slot: no slot given. Pass N or export DM_SLOT (0 foundation, 1 content ... 7 integration, 8 M2b/M2c/M4 database items, 9 to 11 full stacks)." >&2
+  echo "db-slot: no slot given. Pass N or export DM_SLOT (0 foundation, 1 content ... 7 integration, 8 M2b/M2c/M4a/M2d database items (M2e to M2g one after another), 9 to 11 full stacks)." >&2
   exit 2
 fi
 

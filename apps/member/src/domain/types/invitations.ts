@@ -9,17 +9,25 @@ import type { ID, ISODateTime, LocalizedText, PersonRef } from './common';
  * once, otherwise it joins the verification queue like any signup.
  */
 
+/** `staff` is an invitation by an officer; `claim` binds a link to one pre-loaded person; `minor_claim` invites a minor's parent. */
+export const INVITATION_KINDS = ['staff', 'claim', 'minor_claim'] as const;
+export type InvitationKind = (typeof INVITATION_KINDS)[number];
+
 export const INVITATION_STATUSES = ['pending', 'accepted', 'revoked', 'expired'] as const;
 export type InvitationStatus = (typeof INVITATION_STATUSES)[number];
 
 /** Days an invitation link stays valid. */
 export const INVITATION_TTL_DAYS = 14;
 
+/** Days a claim link (a wave's invitation, or a parent's) stays valid. */
+export const CLAIM_TTL_DAYS = 30;
+
 export interface Invitation {
   id: ID;
   /** Secret part of the link (/invite/<token>). */
   token: string;
   email: string;
+  /** Empty for a parent invited by a minor's claim: the sign-up form asks for the names. */
   firstName: string;
   lastName: string;
   memberType: MemberType;
@@ -27,6 +35,12 @@ export interface Invitation {
   demId: string | null;
   childDemId: string | null;
   invitedBy: ID;
+  /** Absent reads as `staff`. */
+  kind?: InvitationKind;
+  /** The person record a `claim` link is bound to. */
+  personId?: ID | null;
+  /** The child of a `minor_claim` invitation (the inviter is the child). */
+  childUserId?: ID | null;
   /** The inviter could approve accounts, so acceptance opens the account directly. */
   preApproved: boolean;
   createdAt: ISODateTime;
@@ -72,4 +86,15 @@ export interface InvitationPreview {
   expiresAt: ISODateTime;
   /** The invited address with its local part hidden, e.g. `a***@example.org`. */
   emailHint: string;
+  kind: InvitationKind;
+  /** The person has no birth date on file: the claim form asks for it. */
+  needsBirthDate: boolean;
+  /** Under 18 on the Sofia date (or unknown for an active member who must say). Never a birth date. */
+  isMinor: boolean;
+  /** Under 14: a parent gives the consents. */
+  underParentConsentAge: boolean;
+  /** The claim must carry a parent email (below 18). */
+  requiresParentEmail: boolean;
+  /** First name of the person a claim is for; null for a staff invitation. */
+  firstName: string | null;
 }

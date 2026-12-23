@@ -9,6 +9,7 @@ import {
   isAppError,
 } from '@/data/errors';
 import type { AuthRepository } from '@/data/repositories';
+import { isRestrictedSession } from '@/auth/policy';
 import type { Session } from '@/domain';
 
 import { toSupabaseError } from '../errors';
@@ -127,7 +128,9 @@ export function createSupabaseAuthRepository(deps: SupabaseDeps): AuthRepository
       try {
         const session = await assembleSession(deps, data.session);
         // The session reads work for a locked account too, until its token is refused a refresh.
-        if (session.subject.accountStatus !== 'active') {
+        // A pending parent holds a restricted session: the access-token hook lets only a parent
+        // with a child waiting for their consent through, and the screens show nothing else.
+        if (session.subject.accountStatus !== 'active' && !isRestrictedSession(session.subject)) {
           throw new ForbiddenError('account_inactive');
         }
         return session;

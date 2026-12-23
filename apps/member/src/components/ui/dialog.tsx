@@ -4,6 +4,7 @@ import { Dialog as DialogPrimitive } from 'radix-ui';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/ui/button';
+import { useEscapeLayer } from '@/components/ui/layerStack';
 import { cn } from '@/lib/utils';
 
 /**
@@ -47,15 +48,18 @@ function DialogContent({
   className,
   children,
   showCloseButton = true,
+  onEscapeKeyDown,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean;
 }) {
+  const escapeLayer = useEscapeLayer(onEscapeKeyDown);
   const { t } = useTranslation();
   return (
     <DialogPortal data-slot="dialog-portal">
       <DialogOverlay />
       <DialogPrimitive.Content
+        onEscapeKeyDown={escapeLayer}
         data-slot="dialog-content"
         className={cn(
           // Mobile: bottom sheet

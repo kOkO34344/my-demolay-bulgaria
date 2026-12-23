@@ -102,6 +102,10 @@
       "updateDescription": "Reload to update the app.",
       "reload": "Reload",
       "offlineReady": "The app is ready to work offline."
+    },
+    "restricted": {
+      "title": "Your child's consent",
+      "description": "Your account is waiting for an administrator's approval. Until then this is the only page you can open: you can give the consent that your child's account needs, or sign out."
     }
   }
 }

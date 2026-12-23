@@ -1,7 +1,7 @@
 -- Accounts (M3.5): verification_list and verification_decide (approve, reject, parents, scope,
 -- age boundary, duplicate DeM IDs, self decision, idempotency, audit).
 begin;
-select plan(64);
+select plan(72);
 select tests.set_now('2026-06-01T00:00:00Z');
 
 create function pg_temp.call(p text, q text) returns jsonb language sql as $$
@@ -86,11 +86,21 @@ select ok(tests.throws_code('u-national-officer', format('select public.verifica
 select ok(tests.throws_code('u-national-officer', format('select public.verification_decide(%L, ''approve'', '''')', gen_random_uuid()), 'PT404'), 'an unknown id is PT404');
 select ok(tests.throws_code('u-national-officer', format('select public.verification_decide(%L, ''maybe'', '''')', tests.uid('u-s11')), 'PT422'), 'an unknown decision is PT422');
 
--- approve: the 14/13 boundary on the review day
-update public.member_private set birth_date = '2012-06-02' where user_id = tests.uid('u-s11');
-select ok(tests.throws_code('u-national-officer', format('select public.verification_decide(%L, ''approve'', '''')', tests.uid('u-s11')), 'PT422', 'signup.errors.tooYoung'), 'age 13 on the review day: approval refused');
+-- approve: a pending member under 18 who is not a parent goes through minor_review_decide (13, 14, 16 and 17 are refused, 18 is not)
+select pg_temp.mk_pending('70000000-0000-4000-8000-0000000000c6', 'p.teen13@example.org', 'active', '2013-05-05', 'DEM-NEW-0013', null);
+select pg_temp.mk_pending('70000000-0000-4000-8000-0000000000c7', 'p.teen16@example.org', 'active', '2010-05-05', 'DEM-NEW-0016', null);
+select ok(tests.throws_code('u-national-officer', format('select public.verification_decide(%L, ''approve'', '''')', '70000000-0000-4000-8000-0000000000c6'), 'PT409', 'peopleDb.errors.minorNeedsReview'), 'a 13-year-old self-signup member cannot be approved in the ordinary queue');
+select ok(tests.throws_code('u-national-officer', format('select public.verification_decide(%L, ''approve'', '''')', '70000000-0000-4000-8000-0000000000c7'), 'PT409', 'peopleDb.errors.minorNeedsReview'), 'nor a 16-year-old');
+select ok(tests.throws_code('u-admin', format('select public.verification_decide(%L, ''approve'', '''')', tests.uid('u-s11')), 'PT409', 'peopleDb.errors.minorNeedsReview'), 'nor the 14-year-old of the seed, whoever decides');
+select is((select count(*)::int from public.members where user_id in ('70000000-0000-4000-8000-0000000000c6', '70000000-0000-4000-8000-0000000000c7', tests.uid('u-s11')) and status = 'pending'), 3, 'the refused accounts stay pending');
+select is((select count(*)::int from public.signup_requests where user_id in ('70000000-0000-4000-8000-0000000000c6', '70000000-0000-4000-8000-0000000000c7', tests.uid('u-s11'))), 3, 'their requests are untouched');
+select is((select count(*)::int from public.audit_log where action = 'account.approved' and subject_user_id in ('70000000-0000-4000-8000-0000000000c6', '70000000-0000-4000-8000-0000000000c7', tests.uid('u-s11'))), 0, 'the refusals wrote no approval row');
+select is(pg_temp.decide('u-national-officer', '70000000-0000-4000-8000-0000000000c7', 'reject', 'Please use the review of minors') ->> 'decision', 'reject', 'a minor can still be rejected in the ordinary queue');
+select is((select count(*)::int from public.members where user_id = '70000000-0000-4000-8000-0000000000c7'), 0, 'the rejected 16-year-old is erased');
+update public.member_private set birth_date = '2008-06-02' where user_id = tests.uid('u-s11');
+select ok(tests.throws_code('u-national-officer', format('select public.verification_decide(%L, ''approve'', '''')', tests.uid('u-s11')), 'PT409', 'peopleDb.errors.minorNeedsReview'), 'age 17 on the review day: approval refused');
 select is((select status from public.members where user_id = tests.uid('u-s11')), 'pending', 'the account stays pending');
-update public.member_private set birth_date = '2012-06-01' where user_id = tests.uid('u-s11');
+update public.member_private set birth_date = '2008-06-01' where user_id = tests.uid('u-s11');
 create temp table ap as select pg_temp.decide('u-national-officer', tests.uid('u-s11'), 'approve', '', '70000000-0000-4000-8000-0000000000aa') as r;
 select is(tests.keys((select r from ap)), array['decision', 'displayName', 'userId'], 'the decision result has the exact keys');
 select is((select status || '/' || dem_id || '/' || joined_at::text from public.members where user_id = tests.uid('u-s11')), 'active/DEM-SEED-1101/2026-06-01', 'the member is active with the claimed DeM ID and a join date');

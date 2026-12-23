@@ -73,7 +73,10 @@ export function createMockChapterRepository(): ChapterRepository {
     list: () =>
       mockCall((): Chapter[] => {
         requireSubject();
-        return db.list('chapters').sort(compareChapters);
+        // The hidden national placeholders are never listed (decision 4).
+        return db
+          .find('chapters', (c) => (c.kind ?? 'chapter') === 'chapter')
+          .sort(compareChapters);
       }),
 
     get: (chapterId) =>
@@ -105,7 +108,7 @@ export function createMockChapterRepository(): ChapterRepository {
         const events = db.list('events');
         const announcements = db.list('announcements');
         return db
-          .list('chapters')
+          .find('chapters', (c) => (c.kind ?? 'chapter') === 'chapter')
           .filter((c) => canViewRoster(subject, c.id))
           .sort(compareChapters)
           .map((chapter) => summarizeChapter({ chapter, members, events, announcements, now }));

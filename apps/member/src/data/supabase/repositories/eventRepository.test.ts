@@ -59,6 +59,9 @@ function eventFixture(overrides: Record<string, unknown> = {}) {
     cancelledAt: null,
     publishedAt: NOW_ISO,
     imageUrl: null,
+    datePrecision: 'exact',
+    photoCount: 0,
+    photos: [],
     createdBy: USER_ID,
     createdAt: NOW_ISO,
     updatedAt: NOW_ISO,
@@ -186,6 +189,40 @@ describe('events.list', () => {
     );
     expect(last?.organizer.avatarUrl).toMatch(/\/avatars\//);
     expect(events[0]?.imageUrl).toBeNull();
+  });
+
+  it('signs the gallery photos, keeps their order and drops one that cannot be signed', async () => {
+    const photo = (n: number) => ({
+      id: uuid(3000 + n),
+      path: `events/${EVENT_ID}/${n}.jpg`,
+      position: n,
+      caption: text(`Caption ${n}`, `Надпис ${n}`),
+    });
+    const dto = eventFixture({
+      datePrecision: 'month',
+      photoCount: 3,
+      photos: [photo(1), photo(2), photo(3)],
+    });
+    const fake = createFakeSupabase({
+      rpc: { get_event: dto },
+      storage: {
+        signedUrl: (_bucket: string, path: string) =>
+          path.endsWith('/2.jpg')
+            ? null
+            : `https://fake.test/storage/v1/object/sign/event-images/${path}`,
+      },
+    });
+    const event = await createSupabaseEventRepository(fake.deps).get(EVENT_ID);
+    expect(event.datePrecision).toBe('month');
+    expect(event.photoCount).toBe(3);
+    expect(event.photos.map((p) => p.position)).toEqual([1, 3]);
+    expect(event.photos[0]).toEqual({
+      id: uuid(3001),
+      url: `https://fake.test/storage/v1/object/sign/event-images/events/${EVENT_ID}/1.jpg`,
+      position: 1,
+      caption: text('Caption 1', 'Надпис 1'),
+    });
+    expect(JSON.stringify(event)).not.toContain('"path"');
   });
 
   it('shows no image when the path cannot be signed', async () => {
@@ -350,6 +387,25 @@ describe('events.setImage', () => {
     );
     expect(order).toEqual(['get_event', 'upload', 'set_event_image', 'remove']);
     expect(String(rpc?.args.p_request_id)).toMatch(/^[0-9a-f-]{36}$/);
+  });
+
+  it('keeps the file of an imported cover: it is also the first gallery photo', async () => {
+    const cover = `events/${EVENT_ID}/1.jpg`;
+    const fake = createFakeSupabase({
+      rpc: {
+        get_event: eventFixture({
+          imageUrl: cover,
+          photoCount: 1,
+          photos: [{ id: uuid(3001), path: cover, position: 1, caption: text('', '') }],
+        }),
+        set_event_image: eventFixture(),
+      },
+    });
+    await idempotent(() => createSupabaseEventRepository(fake.deps).setImage(EVENT_ID, null));
+    const methods = fake.calls.flatMap((c) =>
+      c.kind === 'storage' && c.method !== 'createSignedUrls' ? [c.method] : [],
+    );
+    expect(methods).toEqual([]);
   });
 
   it('derives its id from the action id, so the same action replays and others differ', async () => {

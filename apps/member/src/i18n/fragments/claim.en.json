@@ -1,0 +1,77 @@
+{
+  "claim": {
+    "title": "Open your DeMolay account",
+    "stages": {
+      "details": {
+        "title": "Your link",
+        "description": "Your chapter has already added you. Check the details and add only what is missing."
+      },
+      "account": {
+        "title": "Phone and password",
+        "description": "Your email address is already on file. Give your phone number and choose a password."
+      },
+      "consent": {
+        "title": "Consent",
+        "description": "Read the documents and accept them with one tick. It is recorded with the date and the document versions."
+      },
+      "verify": {
+        "title": "Confirm your email and phone",
+        "description": "Enter the code we sent to your email and the code sent by text message."
+      },
+      "done": {
+        "title": "Done",
+        "description": "Here is what happens next."
+      }
+    },
+    "intro": {
+      "greeting": "Hello, {{name}}. You have been invited to open your member account.",
+      "greetingNoName": "You have been invited to open your member account.",
+      "alreadyOnFile": "The rest of your details are already on file, so you will not type them again. They are not shown on this page.",
+      "missingTitle": "We still need from you:",
+      "missingBirthDate": "your date of birth",
+      "missingParentEmail": "your parent's email address",
+      "minorExplanation": "You are under 18, so a parent will get an email from us and an administrator will check both accounts. Your account opens after that."
+    },
+    "birthDate": {
+      "hint": "Members must be at least 12. We note that you gave this date yourself."
+    },
+    "parentEmail": {
+      "label": "Parent's email address",
+      "hint": "We send your parent an email with a link. It must differ from your own address."
+    },
+    "consent": {
+      "label": "I accept the <terms>terms of use</terms>, the <privacy>privacy notice</privacy>, the <dataProtection>data-protection information</dataProtection> and the <photos>use of my photographs in the member area</photos>",
+      "parentConfirms": "You are under 14, so a parent will confirm this for you. Nothing is saved from this box until they do.",
+      "documents": {
+        "terms": {
+          "title": "Terms of use",
+          "body": "The rules for using the member area of Foundation DeMolay Bulgaria."
+        },
+        "privacy": {
+          "title": "Privacy notice",
+          "body": "How Foundation DeMolay Bulgaria uses your personal data."
+        },
+        "dataProtection": {
+          "title": "Data-protection information",
+          "body": "Your rights over your data, who sees it, and how long it is kept."
+        },
+        "photos": {
+          "title": "Use of photographs in the member area",
+          "body": "Photographs of you may be shown to other members in the member area."
+        }
+      }
+    },
+    "done": {
+      "waitingTitle": "Waiting for your parent",
+      "waitingBody": "We sent an email to your parent at an address on {{domain}}. An administrator will check both accounts, and your account opens after that.",
+      "openApp": "Open the app"
+    },
+    "errors": {
+      "parentEmailSame": "Your parent's email address must differ from your own."
+    },
+    "invalid": {
+      "title": "This link doesn't work",
+      "body": "It may have been used already, withdrawn or expired. Ask your chapter or the national office for a new link, or sign up yourself."
+    }
+  }
+}

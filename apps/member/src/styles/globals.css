@@ -414,3 +414,11 @@
     scroll-behavior: auto !important;
   }
 }
+
+/*
+ * Toasts slide in from the right edge. On a phone that moved the toast outside the screen for a
+ * moment, which widened the page until it finished; clip the sideways overflow of the host.
+ */
+[data-sonner-toaster] {
+  overflow-x: clip;
+}

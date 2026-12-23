@@ -17,6 +17,7 @@ the address and the key). All times are UTC.
 | `dm-purge` | 03:17 | `scheduled`, `purge` |
 | `dm-sweep-storage` | 03:40 | `scheduled`, `sweep-storage` |
 | `dm-auth-orphans` | 03:55 | `scheduled`, `auth-orphans` |
+| `dm-senior-transition` | 01:10 UTC (03:10 in Sofia in winter) | `scheduled`, `senior-transition` |
 
 ### Apply
 

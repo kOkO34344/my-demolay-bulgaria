@@ -1,7 +1,7 @@
 import type { Permission, PolicyTarget, Subject } from '@/domain';
 import { ROUTE_PATTERNS, type AdminSection, type RouteId } from '@/lib/routes';
 
-import { can } from './policy';
+import { can, isRestrictedSession } from './policy';
 
 /**
  * Permission-based route & navigation access table. Route guards and every navigation surface
@@ -51,6 +51,7 @@ export const ROUTE_ACCESS: Record<RouteId, RouteAccessRule> = {
   notifications: { allOf: ['notification.read'] },
   profile: AUTHENTICATED,
   onboarding: AUTHENTICATED,
+  welcome: AUTHENTICATED,
   more: AUTHENTICATED,
   helpdesk: { allOf: ['helpdesk.create'] },
   helpdeskQueue: { allOf: ['helpdesk.answer'] },
@@ -78,6 +79,8 @@ export const ROUTE_ACCESS: Record<RouteId, RouteAccessRule> = {
       'adminTranslations',
       'adminAudit',
       'adminSync',
+      'adminPeople',
+      'adminWaves',
     ],
   },
   adminMembers: { allOf: ['system.manage', 'member.access.manage'] },
@@ -90,7 +93,12 @@ export const ROUTE_ACCESS: Record<RouteId, RouteAccessRule> = {
   adminTranslations: { anyOf: ['translation.create', 'translation.review'], atNational: true },
   adminAudit: { allOf: ['system.manage', 'audit.read.national'] },
   adminSync: { allOf: ['integration.read'] },
+  adminPeople: { allOf: ['person.read'] },
+  adminWaves: { allOf: ['wave.manage'] },
 };
+
+/** The only signed-in route a restricted session (a pending parent) may open. */
+export const RESTRICTED_ROUTES: readonly RouteId[] = ['welcome'];
 
 /** Route-level check (object-level checks still happen inside pages via policy helpers). */
 export function canAccessRoute(
@@ -101,6 +109,7 @@ export function canAccessRoute(
   const rule = ROUTE_ACCESS[routeId];
   if (rule.public) return true;
   if (!subject) return false;
+  if (isRestrictedSession(subject)) return RESTRICTED_ROUTES.includes(routeId);
   const target = rule.atNational ? NATIONAL_TARGET : undefined;
   if (rule.allOf && !rule.allOf.every((p) => can(subject, p, target, now))) return false;
   if (rule.anyOf && !rule.anyOf.some((p) => can(subject, p, target, now))) return false;
@@ -268,6 +277,8 @@ export const ADMIN_TABS: AdminTab[] = [
   { section: 'translations', routeId: 'adminTranslations', labelKey: 'nav.admin.translations' },
   { section: 'audit', routeId: 'adminAudit', labelKey: 'nav.admin.audit' },
   { section: 'sync', routeId: 'adminSync', labelKey: 'nav.admin.sync' },
+  { section: 'people', routeId: 'adminPeople', labelKey: 'nav.admin.people' },
+  { section: 'waves', routeId: 'adminWaves', labelKey: 'nav.admin.waves' },
 ];
 
 export function visibleAdminTabs(subject: Subject | null | undefined, now?: Date): AdminTab[] {

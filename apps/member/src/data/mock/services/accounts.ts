@@ -5,8 +5,11 @@ import { toSofiaDateKey } from '@/i18n/format';
 import { clock } from '@/lib/clock';
 import { paths } from '@/lib/routes';
 
+import { isInactiveStatus } from '@/domain/rules/people';
+
 import { msg } from '../helpers';
 import { notifyUsers } from './notify';
+import { personOfUser } from './people';
 
 /**
  * Account lifecycle shared by the verification queue and pre-approved invitations
@@ -34,6 +37,8 @@ export interface ActivationInput {
   member: MemberRecord;
   claimedDemId: string | null;
   childDemId: string | null;
+  /** A parent of a minor's claim: the child's account, linked directly (the child may have no DeM ID yet). */
+  childUserId?: ID;
   /** Who approved: the verifier, or the inviter of a pre-approved invitation. */
   approver: Subject | null;
   approverId: ID;
@@ -49,9 +54,9 @@ export function activateAccount(input: ActivationInput): void {
   const { member, approver, approverId } = input;
   let linkedMemberIds = member.linkedMemberIds;
   if (member.memberType === 'parent') {
-    const child = childOf(input.childDemId, member.userId);
-    if (!child) throw new ConflictError('signup.errors.childNotFound');
-    linkedMemberIds = [...new Set([...member.linkedMemberIds, child.userId])];
+    const childId = input.childUserId ?? childOf(input.childDemId, member.userId)?.userId;
+    if (!childId) throw new ConflictError('signup.errors.childNotFound');
+    linkedMemberIds = [...new Set([...member.linkedMemberIds, childId])];
   }
   const now = clock.nowIso();
   db.transaction(() => {
@@ -84,5 +89,27 @@ export function activateAccount(input: ActivationInput): void {
       link: { to: paths.home(), entityType: 'member', entityId: member.userId },
       actorId: approverId,
     });
+    suspendIfInactiveInRegistry(member);
+  });
+}
+
+/**
+ * `internal.inactive_claim_suspend`: a person the registry lists as inactive is approved like any
+ * other, then suspended at once (the existing status that blocks adding events and posting; the
+ * member can no longer sign in), with an audit row that says why.
+ */
+function suspendIfInactiveInRegistry(member: MemberRecord): void {
+  const person = personOfUser(member.userId);
+  if (!person || !isInactiveStatus(person.diStatus)) return;
+  db.update('users', member.userId, { status: 'suspended' }, 'user');
+  appendAudit(null, {
+    action: 'member.status_changed',
+    actorId: null,
+    scope: 'self',
+    entityType: 'member',
+    entityId: member.userId,
+    chapterId: member.chapterId,
+    summary: msg('messages.audit.memberStatusChanged'),
+    metadata: { from: 'active', to: 'suspended', via: 'inactive_in_registry' },
   });
 }

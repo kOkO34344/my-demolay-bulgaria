@@ -15,6 +15,8 @@ export const ADMIN_SECTIONS = [
   'translations',
   'audit',
   'sync',
+  'people',
+  'waves',
 ] as const;
 export type AdminSection = (typeof ADMIN_SECTIONS)[number];
 
@@ -36,6 +38,7 @@ export const ROUTE_PATTERNS = {
   notifications: '/notifications',
   profile: '/profile',
   onboarding: '/onboarding',
+  welcome: '/welcome',
   more: '/more',
   helpdesk: '/helpdesk',
   helpdeskQueue: '/helpdesk/queue',
@@ -58,6 +61,8 @@ export const ROUTE_PATTERNS = {
   adminTranslations: '/admin/translations',
   adminAudit: '/admin/audit',
   adminSync: '/admin/sync',
+  adminPeople: '/admin/people',
+  adminWaves: '/admin/waves',
 } as const;
 
 export type RouteId = keyof typeof ROUTE_PATTERNS;
@@ -100,6 +105,8 @@ export const paths = {
   search: (query?: { q?: string }) => withQuery(ROUTE_PATTERNS.search, query),
   onboarding: (redirectTo?: string) =>
     withQuery(ROUTE_PATTERNS.onboarding, { redirect: redirectTo }),
+  /** The first sign-in wizard of a claimed person (M2d); `redirectTo` is where to go afterwards. */
+  welcome: (redirectTo?: string) => withQuery(ROUTE_PATTERNS.welcome, { redirect: redirectTo }),
   officerWorkspace: () => ROUTE_PATTERNS.officerWorkspace,
   content: (query?: { tab?: 'review' | 'mine' | 'all'; status?: string }) =>
     withQuery(ROUTE_PATTERNS.content, query),
@@ -109,6 +116,10 @@ export const paths = {
   /** Member Management with the profile drawer open. */
   memberDetail: (userId: string) => withQuery(ROUTE_PATTERNS.members, { member: userId }),
   verification: () => ROUTE_PATTERNS.verification,
+  /** The verification queue, minors tab: a minor and the linked parent reviewed together (M2d.8). */
+  verificationMinors: () => withQuery(ROUTE_PATTERNS.verification, { view: 'minors' }),
+  /** People registry with the person drawer open (M2d.6). */
+  people: (query?: { person?: string; q?: string }) => withQuery(ROUTE_PATTERNS.adminPeople, query),
   invitations: () => ROUTE_PATTERNS.invitations,
   admin: () => ROUTE_PATTERNS.admin,
   adminSection: (section: AdminSection) => `/admin/${section}`,

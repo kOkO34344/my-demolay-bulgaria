@@ -19,6 +19,7 @@ import { createPhonePool, digits } from '@/test/stack/phonePool';
 import { createSupabaseClient, createSwitchableStorage } from '../client';
 import { createSupabaseRepositories } from '../index';
 import { callRpc, type SupabaseDeps } from '../rpc';
+import { loadCurrentMember } from '../session';
 import { createUrlSigner } from '../storage';
 
 const CH1 = 'c0a00000-0000-4000-8000-000000000001';
@@ -297,6 +298,14 @@ describe('members: roster, detail and directory', () => {
     expect(parent.linkedMembers[0]?.displayName.bg).toBeTruthy();
     expect(await viewsOf('u-parent')).toBe(before.parent + 1);
     expect(await viewsOf('u-member')).toBe(before.child);
+  });
+
+  it('u-parent sees the child and the consent flag, never a birth date', async () => {
+    const { deps } = await signIn('u-parent');
+    const me = await loadCurrentMember(deps);
+    expect(me.linkedMembers.map((child) => child.id)).toEqual([id('u-member')]);
+    expect(['needed', 'given', 'not_needed']).toContain(me.linkedMembers[0]?.parentConsent);
+    expect(JSON.stringify(me.linkedMembers)).not.toMatch(/birth/i);
   });
 
   it('u-parent has no chapter.read: the directory is masked as not found, never listed', async () => {

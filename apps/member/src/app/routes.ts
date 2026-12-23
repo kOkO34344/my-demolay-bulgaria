@@ -234,6 +234,17 @@ export const APP_ROUTES: readonly AppRouteDefinition[] = [
     access: { routeId: 'onboarding' },
   },
   {
+    id: 'welcome',
+    path: P.welcome,
+    titleKey: 'nav.profile',
+    section: 'profile',
+    owner: 'profile',
+    file: 'src/features/welcome/pages/WelcomePage.tsx',
+    load: () => import('@/features/welcome/pages/WelcomePage'),
+    skeleton: 'form',
+    access: { routeId: 'welcome' },
+  },
+  {
     id: 'more',
     path: P.more,
     titleKey: 'nav.more',
@@ -446,6 +457,22 @@ export const APP_ROUTES: readonly AppRouteDefinition[] = [
         'sync',
         'src/features/sync/pages/SyncPage.tsx',
         () => import('@/features/sync/pages/SyncPage'),
+      ],
+      [
+        'adminPeople',
+        P.adminPeople,
+        'nav.admin.people',
+        'admin',
+        'src/features/admin/people/pages/PeoplePage.tsx',
+        () => import('@/features/admin/people/pages/PeoplePage'),
+      ],
+      [
+        'adminWaves',
+        P.adminWaves,
+        'nav.admin.waves',
+        'admin',
+        'src/features/admin/waves/pages/WavesPage.tsx',
+        () => import('@/features/admin/waves/pages/WavesPage'),
       ],
     ] as const
   ).map(([id, path, titleKey, owner, file, load]): AppRouteDefinition => ({

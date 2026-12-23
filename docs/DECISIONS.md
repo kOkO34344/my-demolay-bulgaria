@@ -513,6 +513,32 @@ Decisions made by `gio-atp`, co-owner of the GitHub organisation `DeMolayBG`, in
 5. **A new post is stored once.** When the text of a new post is saved but its photos fail to upload, saving again completes the same draft. Before, it made a second one.
 6. **The database browser tests build into their own folder** (`dist-db-<slot>`), with their own results and report folders, so they can run beside the demo browser tests in one checkout.
 
+## 2026-12-22: M2d: registry design (Claude, open to correction by the product owner)
+
+1. **A registry of people separate from accounts** (`person_records`, `person_restricted`, owner brief 2026-12-22). `members.user_id` references `auth.users`, so pre-loaded people need their own table. The claim links one record to one account; claim state is derived; there is no foreign key to `members` so that a rejected claim never blocks or deletes the record.
+2. **Contacts, address and birth date live in the core record; special-category and family data live in a restricted table** that has no grant and is read only through an audited RPC by `person.restricted.read` holders (`sysadmin`, `exec_director`, `nat_rep`: the owner's answer). Everything the CSV carries is imported; columns without a mapped field are kept in `extra_columns`. Degree dates, awards, Advisory Council history, DI history, LCC courses, DI sessions and the sponsors are restricted, following the owner's list.
+3. **The in-app `/admin/sync` import keeps refusing contact columns** (reverses R12 only for the script). Only the sysadmin script carries contact and special-category data.
+4. **National people without a chapter are stored against hidden placeholder chapters** (`chapters.kind` `at_large`, `national_staff`), because `members.chapter_id` is `not null` and a nullable column would ripple through every chapter-scope policy. Every chapter listing and count filters `kind = 'chapter'`. The owner accepted this design; the alternative was a nullable column.
+5. **The claim link is the existing invitation link** (`/invite/:token`), with an invitation of kind `claim` bound to one person record. It is not matched by email address (a minor's record may carry a parent's address and siblings may share one). The email code stays required.
+6. **One chapter per person.** Dual membership is dropped (owner): the second chapter of the export is kept as text only and the account uses the one chapter.
+7. **Waves are an admin control** with a sysadmin-only permission (`wave.manage`), a counts-only preview, a typed confirmation and reminders limited to three per person, at least seven days apart. Wave 1 is advisors and admins, 2 the holders of the Главен Съветник position, 3 actives and seniors; a wave is suggested by rule and can be overridden per person.
+8. **Senior at 21 is automatic** and changes `member_type` only; roles, status, chapter and consents are untouched, so an officer keeps his office until the end of his term. An active claimant aged 21 or more becomes a senior at claim time. The record of terms is another spec's.
+9. **Consent:** one box at account creation writes three rows (privacy, terms, photo) with one batch id, version and time. For a child under 14 the parent gives the consents (`parent_consent_give`); from 14 the child gives their own and the parent is invited and informed. 14 is the Bulgarian digital age of consent; counsel to confirm.
+10. **Minors:** a parent email is required below 18 and must differ from the child's; the parent is invited by an invitation of kind `minor_claim`; one pending parent invitation per address, further siblings are linked by an admin; an admin approves or rejects the child and parent **together**, needing `account.verify` over both chapters.
+11. **The first age band is `12_17`** (four bands, never merged).
+12. **The import script** reads CSV files only (the eScribe export and the sheet `DM26` exported to CSV), matches the ledger by DeM ID (the 18 rows without one only through the owner's confirmed `match` overrides, no fuzzy merge), keeps the stale ledger office out of every rule, lists everything ambiguous or unmatched for the owner, keeps the CSV value on conflict and lists the conflict, writes its report outside the repository and logs counts only. Per-person corrections live in a local overrides file. Ledger-only people are not created.
+13. **The ledger row is stored whole** (`LedgerImportV1`) in `person_restricted.ledger_import`; M2f.6 derives the old debts from it through two call sites in the script; M2d writes no debt records.
+14. **The senior job and the wave sender are server functions** (SQL for the rule; M4b's `scheduled` and a `claim-send` function for the schedule and the email). The mock simulates both.
+15. **Four repositories are added** (`people`, `waves`, `claims`, `minors`): the registry grows from 16 to 20 interfaces.
+16. **Chapter leaders see their unsigned people** (`chapter_people_list`, `person.chapter.read`): name, DeM ID, claim state and phone only.
+17. **A congratulation email at 21**, queued by the senior job for members with an account.
+18. **One chapter per person.** The export's dual-chapter value is kept as text; the primary chapter wins.
+19. **People with no email** are a list in People; the admin adds an email and the sysadmin sends the link (`waves.sendOne`).
+20. **Claim links last 30 days**; waves are opened by the sysadmin only.
+21. **New permissions sit outside the imported matrix.** `person.chapter.read`, `person.read`, `person.restricted.read`, `person.manage` and `wave.manage` are not rows of `docs/ROLES-AND-PERMISSIONS.md` §4 (imported, not edited); `src/auth/matrix.ts` is unchanged and `src/auth/policy.test.ts` pins the holders instead: `person.read` the Executive Officer (EO), the National Representative, the National Secretary and the system administrators; `person.restricted.read` the Executive Officer (EO), the National Representative and the system administrators; `person.manage` the Executive Officer (EO) and the system administrators; `wave.manage` the system administrators only; `person.chapter.read` the Chairman, the Master Councilor and the Scribe, at their own chapter. The National Coordinator, the National Master Councillor and the National Treasurer hold none.
+22. **The role `exec_director` is titled "Executive Officer (EO)"** in English and "Изпълнителен директор (EO)" in Bulgarian (owner). Role codes and position codes do not change.
+23. **Order of work at M2d.0.** The branch was cut from the M4a review fixes (PR #61) because M4a is in the base and M4b is not: M2d.9 builds the Supabase adapters and hands the two functions over. Band 93 is registered without band 92 (M4b's). The four new repositories start as empty placeholders that M2d.2 and M2d.9 replace.
+
 ## 2026-12-22: M2h scope (communication and help) (Claude, open to correction by the product owner)
 
 The owner (`gio-atp`) added a fifth milestone after M2g. The spec is `docs/milestones/M2h.md` (band 97, `portBase` 5810, `SCHEMA_VERSION` 18). Every entry below is **open to correction by the product owner**; the numbers are those of the spec's "Decisions" list.
@@ -625,3 +651,20 @@ Answer from the product owner; open to correction by the product owner.
 5. **A failing sender costs no email.** When Gmail cannot be reached, rejects the password or has reached its daily limit, the outbox stops, keeps every waiting email without using up one of its five attempts, and tries again: after 5 minutes for a hiccup, after an hour for a rejected password or the daily limit. Before, waiting emails were given up after about 81 minutes. The five attempts still apply to a failure of one message.
 6. **One invitation email per link and day.** Gmail ignores the key with which Resend recognised a repeated request, so `invitation-email` remembers the link itself. "Send again" makes a new link and is always sent.
 7. **Known limit: a worker that stops between sending and recording the result sends that one email twice.** Gmail offers no way to recognise it. Accepted, because the alternative is to lose the email.
+
+## 2026-12-23: Production goes live after M2d, before the other milestones
+
+Answer from the product owner; open to correction by the product owner.
+
+1. **Production is installed right after M2d merges**, so the real-data demo can start, instead of waiting for M6. This moves the first production apply ahead of M2i, M2e, M2f, M2g, M2h and M2j.
+2. **No `supabase/.remote-applied` marker yet.** The later milestones keep their band-numbered migrations (94 to 99) and `check-migrations.sh` keeps accepting them. The marker is written when the band milestones are finished.
+3. **Later applies use `supabase db push --include-all`, rehearsed first.** Production then applies migrations in build order (93, then 98 for M2i, then 94 to 97, then 99), not in the numeric order a fresh reset proves. Before each production apply the operator restores the latest production dump into a local stack, applies the new migrations there with `--include-all`, runs pgTAP and the production gate, and only then applies to production.
+4. **Inactive members cannot sign in** (the claim moves them to `suspended`).
+5. **The first system administrator and the five real chapters are created by `scripts/production-bootstrap`** (service-role functions that refuse to run twice), as `docs/PRODUCTION-RUNBOOK.md` lists. Auth email stays on the Send Email hook into `send-email` (Gmail); the dashboard SMTP page stays empty.
+
+## 2026-12-23: Dues before chapter governance
+
+1. **Owner decision.** Dues are tracked from January 2027, so M2f is built before M2e. The build order is M2d, M2i, M2f, M2e, M2g, M2h, M2j. Migration bands do not change (M2f 95, M2e 94, M2i 98).
+2. **Fallback roles.** M2f does not depend on M2e. The chapter Treasurer (`ch_treas`), the Chairman (`ch_chairman`) and the National Treasurer (`nat_treas`) are held through ordinary role assignments made by the sysadmin (M2c.8). When M2e lands, office terms project the same roles with `source = 'office'`, so M2f needs no change. M2e re-verifies the dues pages and must not break them.
+3. **SCHEMA_VERSION.** M2d 11, M2i 12, M2f 13, M2e 15, M2g 17, M2h 19, M2j 20. The total is unchanged; only the order of M2f and M2e swaps. Each milestone's `BASELINE_SCHEMA_VERSION` is the value before it.
+4. **Production apply order.** Production receives the migrations in build order, so band 95 reaches it before band 94. Each later install is forced with `supabase db push --include-all` after a rehearsal on a restored production dump. A fresh reset still applies in band order (94 before 95), so M2e's migrations name M2f's objects only inside plpgsql bodies and M2f's migrations name none of M2e's.

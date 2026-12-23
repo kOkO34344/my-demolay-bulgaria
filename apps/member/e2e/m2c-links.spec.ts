@@ -22,6 +22,8 @@ const SECTIONS = [
   'translations',
   'audit',
   'sync',
+  'people',
+  'waves',
 ] as const;
 
 const PERSONAS = [

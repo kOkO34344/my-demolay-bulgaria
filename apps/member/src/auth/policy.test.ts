@@ -12,6 +12,7 @@ import type {
   Subject,
 } from '@/domain';
 import { PERMISSIONS, ROLES } from '@/domain';
+import type { RouteId } from '@/lib/routes';
 import { PERMISSION_CATALOGUE } from './permissions';
 import { SPECIAL_ASSIGNABLE_PERMISSIONS } from './specialAssignments';
 import { bindPolicy } from './boundPolicy';
@@ -42,12 +43,14 @@ import {
   canViewResource,
   checkAssignRole,
   effectivePermissions,
+  isRestrictedSession,
   specialAssignmentState,
 } from './policy';
 import { COLUMNS, MATRIX, type Column, columnSubject, isNationalColumn } from './matrix';
 import { ROLE_DEFINITIONS } from './roles';
 import {
   ADMIN_TABS,
+  RESTRICTED_ROUTES,
   ROUTE_ACCESS,
   canAccessRoute,
   visibleAdminTabs,
@@ -557,6 +560,9 @@ function event(overrides: Partial<Event> = {}): Event {
     registrationDeadline: null,
     participantVisibility: 'organizers',
     obligatoryDay: null,
+    datePrecision: 'exact',
+    photos: [],
+    photoCount: 0,
     notes: [],
     cancelledReason: null,
     cancelledAt: null,
@@ -769,6 +775,24 @@ describe('navigation visibility per persona', () => {
     ]);
   });
 
+  it('a pending parent holds a restricted session: only the welcome route opens, no permission, no navigation', () => {
+    const pendingParent = { ...S.parent, accountStatus: 'pending' as const };
+    const pendingMember = { ...S.active_member, accountStatus: 'pending' as const };
+    expect(isRestrictedSession(pendingParent)).toBe(true);
+    expect(isRestrictedSession(S.parent)).toBe(false);
+    expect(isRestrictedSession({ ...S.parent, accountStatus: 'suspended' })).toBe(false);
+    expect(isRestrictedSession(pendingMember)).toBe(false);
+    expect(isRestrictedSession(null)).toBe(false);
+    for (const id of Object.keys(ROUTE_ACCESS) as RouteId[]) {
+      expect(canAccessRoute(pendingParent, id, NOW), id).toBe(
+        ROUTE_ACCESS[id].public ? true : RESTRICTED_ROUTES.includes(id),
+      );
+    }
+    expect(RESTRICTED_ROUTES).toEqual(['welcome']);
+    expect(effectivePermissions(pendingParent, NOW)).toEqual([]);
+    expect(visibleNavItems(pendingParent, 'sidebar', NOW).map((i) => i.id)).toEqual([]);
+  });
+
   it('route guards follow the same table', () => {
     expect(canAccessRoute(S.active_member, 'admin', NOW)).toBe(false);
     expect(canAccessRoute(S.active_member, 'contentCreate', NOW)).toBe(false);
@@ -795,11 +819,15 @@ describe('navigation visibility per persona', () => {
     expect(tabSections(S.sysadmin)).toEqual(ADMIN_TABS.map((t) => t.section));
     expect(tabSections(S.national_coordinator)).toEqual(['roles', 'translations']);
     expect(tabSections(nationalRole('nat_coord'))).toEqual(['roles', 'translations']);
-    expect(tabSections(nationalRole('nat_rep'))).toEqual(['roles', 'translations']);
+    // The people registry (M2d): the Executive Officer (EO), the National Representative and the
+    // National Secretary read it; only the sysadmin also gets Waves.
+    expect(tabSections(nationalRole('nat_rep'))).toEqual(['roles', 'translations', 'people']);
     for (const role of ['exec_director', 'nat_sec'] as const) {
-      expect(tabSections(nationalRole(role))).toEqual(['roles', 'translations', 'sync']);
+      expect(tabSections(nationalRole(role))).toEqual(['roles', 'translations', 'sync', 'people']);
       expect(canAccessRoute(nationalRole(role), 'adminSync', NOW)).toBe(true);
     }
+    for (const role of ROLES)
+      expect(canAccessRoute(nationalRole(role), 'adminWaves', NOW), role).toBe(role === 'sysadmin');
     // nat_mc holds translation.create (nationalOnly) but not role.read.
     expect(tabSections(nationalRole('nat_mc'))).toEqual(['translations']);
     expect(tabSections(S.chapter_chairman)).toEqual(['roles']);
@@ -881,6 +909,76 @@ describe('integration.* holders', () => {
       );
       expect([...holders].sort()).toEqual(['exec_director', 'nat_sec', 'sysadmin']);
     }
+  });
+});
+
+describe('people registry holders (owner answers of 2026-12-22)', () => {
+  const holdersAt = (permission: (typeof PERMISSIONS)[number], levels: string[]) =>
+    ROLES.filter((role) =>
+      effectivePermissions(
+        buildSubject('advisor', [{ role, scope: defaultScope(role) }]),
+        NOW,
+      ).some((g) => g.permission === permission && levels.includes(g.scope.level)),
+    ).sort();
+
+  it('person.read, person.restricted.read, person.manage and wave.manage have exactly these holders', () => {
+    const national = ['national', 'system'];
+    expect(holdersAt('person.read', national)).toEqual([
+      'exec_director',
+      'nat_rep',
+      'nat_sec',
+      'sysadmin',
+    ]);
+    expect(holdersAt('person.restricted.read', national)).toEqual([
+      'exec_director',
+      'nat_rep',
+      'sysadmin',
+    ]);
+    expect(holdersAt('person.manage', national)).toEqual(['exec_director', 'sysadmin']);
+    expect(holdersAt('wave.manage', ['system', 'national', 'chapter'])).toEqual(['sysadmin']);
+  });
+
+  it('no chapter role holds any of them; only the Chairman, MC and Secretary hold person.chapter.read, at their chapter', () => {
+    for (const permission of [
+      'person.read',
+      'person.restricted.read',
+      'person.manage',
+      'wave.manage',
+    ] as const)
+      expect(
+        holdersAt(permission, ['chapter', 'multi_chapter', 'self']).filter((r) => r !== 'sysadmin'),
+      ).toEqual([]);
+    expect(holdersAt('person.chapter.read', ['chapter'])).toEqual([
+      'ch_chairman',
+      'ch_mc',
+      'ch_sec',
+    ]);
+    for (const role of ['ch_chairman', 'ch_mc', 'ch_sec'] as const) {
+      const subject = roleSubject(role);
+      expect(can(subject, 'person.chapter.read', IN_CH1, NOW), role).toBe(true);
+      expect(can(subject, 'person.chapter.read', OUT_CH4, NOW), role).toBe(false);
+      expect(can(subject, 'person.chapter.read', NATIONAL, NOW), role).toBe(false);
+    }
+    for (const role of ROLES.filter(
+      (r) => !['ch_chairman', 'ch_mc', 'ch_sec', 'sysadmin'].includes(r),
+    ))
+      expect(can(roleSubject(role), 'person.chapter.read', IN_CH1, NOW), role).toBe(false);
+  });
+
+  it('a member, a parent, an advisor and the Chapter Chairman fail every person and wave check at every scope', () => {
+    const advisor = buildSubject('advisor', []);
+    for (const subject of [S.active_member, S.parent, advisor, S.chapter_chairman])
+      for (const permission of [
+        'person.read',
+        'person.restricted.read',
+        'person.manage',
+        'wave.manage',
+      ] as const)
+        for (const target of [undefined, IN_CH1, OUT_CH4, NATIONAL])
+          expect(can(subject, permission, target, NOW), permission).toBe(false);
+    expect(can(S.active_member, 'person.chapter.read', IN_CH1, NOW)).toBe(false);
+    expect(can(advisor, 'person.chapter.read', IN_CH1, NOW)).toBe(false);
+    expect(can(S.parent, 'person.chapter.read', IN_CH1, NOW)).toBe(false);
   });
 });
 

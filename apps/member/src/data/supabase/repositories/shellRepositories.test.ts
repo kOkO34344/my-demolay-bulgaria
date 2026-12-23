@@ -43,7 +43,7 @@ const accountInactive = () =>
     hint: 'account_inactive',
   });
 
-describe('all 16 repositories', () => {
+describe('all 20 repositories', () => {
   const fake = createFakeSupabase();
   const supabase = createSupabaseRepositories(fake.deps);
   const mock = createMockRepositories();
@@ -62,7 +62,7 @@ describe('all 16 repositories', () => {
       (n, repo) => n + Object.keys(repo).length,
       0,
     );
-    expect(count).toBe(124);
+    expect(count).toBe(150);
   });
 
   const implemented = new Set([
@@ -197,6 +197,33 @@ describe('all 16 repositories', () => {
     'translations.listTasks',
     'translations.updateTranslation',
     'translations.markReviewed',
+    // M2d.9: the registry of people, waves, the first sign-in and minors
+    'people.list',
+    'people.get',
+    'people.getRestricted',
+    'people.update',
+    'people.setWave',
+    'people.listEnrichment',
+    'people.listChapter',
+    'waves.list',
+    'waves.preview',
+    'waves.open',
+    'waves.remind',
+    'waves.close',
+    'waves.sendOne',
+    'claims.mine',
+    'claims.confirm',
+    'claims.setStep',
+    'claims.enrichment',
+    'claims.submitEnrichment',
+    'claims.skipEnrichment',
+    'claims.chapterOptions',
+    'claims.pickChapter',
+    'claims.confirmBirthDate',
+    'minors.list',
+    'minors.decide',
+    'minors.linkParent',
+    'minors.giveParentConsent',
   ]);
 
   it('rejects every other method with NotImplementedError, which withTypedErrors turns into an AppError', async () => {
@@ -522,7 +549,7 @@ describe('notifications', () => {
 describe('onboarding.mine', () => {
   const status = {
     state: 'not_started',
-    ageBand: '14_17',
+    ageBand: '12_17',
     memberType: 'active',
     answers: null,
     questions: { interests: [], availability: [], helpOffers: [] },

@@ -1,0 +1,94 @@
+{
+  "adminWaves": {
+    "description": "Open the sign-up links in waves, at your own pace. Nothing is sent until you confirm.",
+    "cardsHeading": "The three waves",
+    "waveName": "Wave {{wave}}",
+    "plannedFor": "Planned for {{date}}",
+    "noDate": "No date set",
+    "openedOn": "Opened on {{date}}",
+    "counts": {
+      "people": "In the wave",
+      "claimed": "Signed up",
+      "invited": "Link sent",
+      "waiting": "Waiting"
+    },
+    "actions": {
+      "preview": "Preview",
+      "previewFor": "Preview wave {{wave}}",
+      "open": "Open wave",
+      "openFor": "Open wave {{wave}}",
+      "remind": "Send reminders",
+      "remindFor": "Send reminders for wave {{wave}}",
+      "close": "Close wave",
+      "closeFor": "Close wave {{wave}}"
+    },
+    "closedNote": "This wave is closed: no more links are sent.",
+    "loadError": "The waves could not be loaded.",
+    "previewHeading": "Preview of wave {{wave}}",
+    "previewHelp": "Counts only: who would get a link now. No names are shown here.",
+    "preview": {
+      "eligible": "Would get a link now",
+      "withoutEmail": "Without an email",
+      "alreadyInvited": "Already sent a link",
+      "alreadyClaimed": "Already signed up",
+      "minors": "Minors among those who would get a link",
+      "remindable": "Can be reminded now",
+      "byChapter": "By chapter",
+      "chapterCaption": "People who would get a link, by chapter",
+      "chapter": "Chapter",
+      "count": "People",
+      "noEligible": "Nobody would get a link now.",
+      "fixEmails": "Add an email to each of these records in People, then preview again.",
+      "fixEmailsLink": "Open People without an email",
+      "summary_one": "{{count}} person would get a link now.",
+      "summary_other": "{{count}} people would get a link now."
+    },
+    "previousNotClaimed": "Nobody has signed up in wave {{previous}} yet. You can still go on.",
+    "open": {
+      "title": "Open wave {{wave}}",
+      "description_one": "{{count}} sign-up link will be sent. This cannot be undone.",
+      "description_other": "{{count}} sign-up links will be sent. This cannot be undone.",
+      "none": "Nobody has a link to receive in this wave right now.",
+      "skipNote": "Not sent: {{withoutEmail}} without an email, {{invited}} already sent a link, {{claimed}} already signed up.",
+      "minorsNote_one": "{{count}} of them is a minor; their parent is asked on sign-up.",
+      "minorsNote_other": "{{count}} of them are minors; their parents are asked on sign-up.",
+      "confirm_one": "Send {{count}} link",
+      "confirm_other": "Send {{count}} links",
+      "pending": "Sending…",
+      "tooMany": "At most {{max}} links go out in one go. Open the wave again for the rest."
+    },
+    "remind": {
+      "title": "Remind wave {{wave}}",
+      "description_one": "{{count}} person who has not signed up will get a new link.",
+      "description_other": "{{count}} people who have not signed up will get a new link.",
+      "limits": "Each person can be reminded at most {{max}} times, at least {{days}} days apart.",
+      "none": "Nobody can be reminded right now.",
+      "confirm_one": "Send {{count}} reminder",
+      "confirm_other": "Send {{count}} reminders",
+      "pending": "Sending…"
+    },
+    "close": {
+      "title": "Close wave {{wave}}",
+      "description": "No more links are sent for this wave. People who already have a link can still sign up.",
+      "confirm": "Close the wave",
+      "pending": "Closing…"
+    },
+    "result": {
+      "heading": "Result for wave {{wave}}",
+      "sent_one": "{{count}} link sent.",
+      "sent_other": "{{count}} links sent.",
+      "skipped_one": "{{count}} person skipped.",
+      "skipped_other": "{{count}} people skipped.",
+      "why": "Skipped people had no email, were already sent a link, or had already signed up.",
+      "demoHeading": "Demo links",
+      "demoHelp": "Demo mode only: no email is sent. Open a link to try the sign-up as that person. Real links never reach this screen.",
+      "demoLink": "Demo link {{number}}",
+      "dismiss": "Dismiss result"
+    },
+    "toasts": {
+      "opened": "The wave is open.",
+      "reminded": "The reminders were sent.",
+      "closed": "The wave is closed."
+    }
+  }
+}

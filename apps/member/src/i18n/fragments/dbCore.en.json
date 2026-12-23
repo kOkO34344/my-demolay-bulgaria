@@ -1,6 +1,7 @@
 {
   "dbCore": {
     "errors": {
+      "bootstrapClosed": "The first administrator has already been set up.",
       "forbidden": "You do not have permission to do this.",
       "invalidDuration": "The time window is not valid.",
       "invalidInput": "Some of the information is not valid.",

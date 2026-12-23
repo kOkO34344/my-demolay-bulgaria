@@ -68,6 +68,17 @@ export function isAccountLocked(subject: Pick<Subject, 'accountStatus'>): boolea
 }
 
 /**
+ * A parent whose account still waits for approval signs in to a restricted session (the consent of a
+ * child under 14 is theirs to give before the review ends). Only the parent screen opens for it.
+ * The server decides who gets such a session; this only names the shape the screens must honour.
+ */
+export function isRestrictedSession(
+  subject: Pick<Subject, 'accountStatus' | 'memberType'> | null | undefined,
+): boolean {
+  return subject?.accountStatus === 'pending' && subject.memberType === 'parent';
+}
+
+/**
  * Member-type grants (at the home chapter) ∪ the grants of every role (each resolved against that
  * role's scope) ∪ active special assignments. Empty for locked accounts.
  */

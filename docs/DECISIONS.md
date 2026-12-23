@@ -613,3 +613,12 @@ Recorded before the M4b build. The reasoning, the item sections and the owner qu
 44. **Notification emails say what the app says.** Roles, scopes and permissions stored as codes are shown by name in the reader's language, in the emails and in the app.
 45. **The staging gate's probe is created by a seed, not by a migration.** `service_gate_probe` reads ban and session counts and must not exist in production, which the production gate checks. A migration runs everywhere, so `20260101920060` drops it and `supabase/seeds/97_services.sql` creates it, next to the message sink: local stacks, CI and staging have it, production does not.
 46. **Escape inside a confirmation never closes what is behind it.** Radix registers a new layer a few milliseconds after it appears, and until then the drawer behind took the key and closed with the confirmation. `SideDrawer` and `ResponsiveDialog` leave such a key to `ConfirmDialog` (`confirmationEscape.ts`).
+
+## 2026-12-23: Email goes out through Gmail
+
+Answer from the product owner; open to correction by the product owner.
+
+1. **The Foundation's Gmail account sends every email, not Resend.** This replaces answer 8 of "2026-12-21: M4 scoping and answers about members" and the choice of Resend in decision 3 of the M4b entry. No domain or DNS records are needed. The Resend adapter stays, so a later move to an own domain is configuration only.
+2. **Limits with Gmail:** `EMAIL_DAILY_MAX=400` and `EMAIL_SYSTEM_RESERVE=100`, under Google's limit of about 500 recipients a day. The defaults (90 and 40) stay in the code.
+3. **Sign-in codes use the same way.** Supabase Auth hands its emails to the `send-email` function, so no SMTP settings are made in the Supabase dashboard.
+4. **Staging still writes only to listed addresses** (`STAGING_MAIL_ALLOWLIST`); everything else stays in the development inbox.

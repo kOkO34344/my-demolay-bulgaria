@@ -50,6 +50,7 @@ describe('the bundle scanner', () => {
   });
 
   it.each([
+    'GMAIL_APP_PASSWORD',
     'RESEND_API_KEY',
     'TWILIO_AUTH_TOKEN',
     'CRON_SECRET',

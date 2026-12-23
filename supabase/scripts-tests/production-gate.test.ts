@@ -45,6 +45,7 @@ describe('production-gate', () => {
     const result = run();
     expect(result.status).toBe(0);
     expect(result.stdout).toContain('PASS  health ok');
+    expect(run([], { FAKE_HEALTH: healthy.replace('resend', 'gmail') }).status).toBe(0);
     const all = result.stdout + result.stderr + readFileSync(path.join(dir, 'args'), 'utf8');
     expect(all).not.toMatch(/pw-not-shown|cron-not-shown/);
     expect(readFileSync(path.join(dir, 'headers'), 'utf8')).toContain('cron-not-shown');

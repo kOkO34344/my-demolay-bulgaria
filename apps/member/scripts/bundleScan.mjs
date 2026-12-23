@@ -30,6 +30,7 @@ export const DEMO_NEEDLES = [
 export const SECRET_NEEDLES = [
   'service_role',
   'SERVICE_ROLE',
+  'GMAIL_APP_PASSWORD',
   'RESEND_API_KEY',
   'TWILIO_AUTH_TOKEN',
   'CRON_SECRET',

@@ -14,7 +14,8 @@ import {
 /**
  * M2d.8 against the local stack and the real access-token hook: the parent of a child under 14, whose
  * own account still waits for approval, signs in to a restricted session, sees only the parent screen,
- * gives the consent, and the administrator then approves both accounts. A pending parent whose child is
+ * gives the consent, and the administrator then approves both accounts. The parent is trusted only once an
+ * administrator links them: a DeM ID typed at signup alone gives no session. A pending parent whose child is
  * 14 or older is still refused at sign-in. Ids are UUIDs; names, emails, DeM IDs and phones are unique per run.
  */
 
@@ -64,8 +65,23 @@ test.describe('a pending parent of a child waiting for consent', () => {
     const problems = collectConsoleProblems(page);
     const child = { ...newApplicant('Child'), birthDate: yearsAgo(13) };
     const parent = { ...newApplicant('Guardian'), birthDate: '1980-05-05' };
+    // The signup id is the account's user id.
     const childId = await signUp(child, 'active', {});
-    await signUp(parent, 'parent', { childDemId: child.demId });
+    const parentId = await signUp(parent, 'parent', { childDemId: child.demId });
+
+    // A DeM ID typed by the parent alone is not trusted: no session until an administrator links them.
+    await signInByEmail(page, parent.email, SIGNUP_PASSWORD);
+    await expect(page.getByRole('alert').filter({ hasText: "Couldn't sign in" })).toContainText(
+      /waiting for verification/,
+    );
+    const linked = await (
+      await apiAs('u-admin')
+    ).rpc('parent_link_add', {
+      p_parent_id: parentId,
+      p_child_id: childId,
+      p_request_id: crypto.randomUUID(),
+    });
+    expect(linked.error).toBeNull();
 
     // The restricted session: the parent screen, nothing else.
     await signInByEmail(page, parent.email, SIGNUP_PASSWORD);

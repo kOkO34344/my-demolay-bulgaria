@@ -3,7 +3,7 @@
 -- get_me, my_subject, my_parent_children and parent_consent_give for its own child. A pending parent without a waiting under-14 child,
 -- and every other pending account, is still refused by the hook.
 begin;
-select plan(56);
+select plan(74);
 select tests.set_now('2026-12-22 09:00:00+00');
 
 create function pg_temp.err(q text, p text default 'service') returns text language plpgsql as $$
@@ -168,6 +168,29 @@ select is(pg_temp.call('u-admin', format('public.minor_review_decide(%L, ''appro
 select is((select count(*)::int from public.members where user_id in (tests.uid('c-kid'), tests.uid('p-b')) and status = 'active'), 2, 'child and parent are active');
 select is(pg_temp.hook('p-b') -> 'claims', '{"app_status":"active","app_member_type":"parent"}'::jsonb, 'the hook now issues the ordinary token');
 select is(pg_temp.hook('c-kid') -> 'claims' ->> 'app_status', 'active', 'for the child too');
+
+-- a child who signed up without an invitation (no person record) and a parent who typed the child's DeM ID: untrusted until an administrator links them
+select pg_temp.finish(pg_temp.draft(pg_temp.pl(null, 'ss-kid', '{"memberType":"active","demId":"SS-KID13","birthDate":"2013-06-06","invitationToken":null,"chapterId":"c0a00000-0000-4000-8000-000000000001"}'), '10.7.2.1'), tests.uid('c-ss'), 'own-ss-kid@example.org');
+select pg_temp.finish(pg_temp.draft(pg_temp.pl(null, 'ss-par', '{"memberType":"parent","childDemId":"SS-KID13","demId":null,"birthDate":"1980-03-03","invitationToken":null,"chapterId":"c0a00000-0000-4000-8000-000000000001"}'), '10.7.2.2'), tests.uid('p-ss'), 'own-ss-par@example.org');
+select is((select count(*)::int from public.person_records where claimed_user_id = tests.uid('c-ss')), 0, 'the self-signup child has no person record');
+select is((select count(*)::int from public.members where user_id in (tests.uid('c-ss'), tests.uid('p-ss')) and status = 'pending'), 2, 'the self-signup child and their parent wait');
+select is(internal.minor_parent_of(tests.uid('c-ss')), tests.uid('p-ss'), 'the review sees the DeM ID match as a candidate');
+select is(internal.minor_parent_trusted_of(tests.uid('c-ss')), null, 'but nobody is trusted for the child yet');
+select is(pg_temp.hook('p-ss') -> 'error' ->> 'message', 'account_pending', 'the parent that typed the DeM ID only gets no token');
+select is(pg_temp.call('p-ss', 'public.my_parent_children()'), '[]'::jsonb, 'and sees no child');
+select is(pg_temp.err(format('select public.parent_consent_give(%L)', tests.uid('c-ss')), 'p-ss'), 'PT404|dbCore.errors.notFound', 'and cannot give the consent');
+select is(pg_temp.call('u-admin', format('public.parent_link_add(%L, %L)', tests.uid('p-ss'), tests.uid('c-ss'))) ->> 'linked', 'true', 'the administrator links the parent to the pending self-signup child');
+select is((select count(*)::int from public.parent_child_links where parent_id = tests.uid('p-ss') and child_id = tests.uid('c-ss') and ended_at is null and source = 'admin'), 1, 'one open admin link exists');
+select is(internal.minor_parent_trusted_of(tests.uid('c-ss')), tests.uid('p-ss'), 'the parent is now trusted for the child');
+select is(internal.pending_parent_awaiting_consent(tests.uid('p-ss')), true, 'the pending parent awaits the consent');
+select is(pg_temp.hook('p-ss') -> 'claims', '{"app_status":"pending","app_member_type":"parent"}'::jsonb, 'and gets the restricted token');
+select is(pg_temp.call('p-ss', 'public.my_parent_children()') -> 0 ->> 'id', tests.uid('c-ss')::text, 'my_parent_children names the child');
+select is(pg_temp.call('p-ss', format('public.parent_consent_give(%L)', tests.uid('c-ss'))) ->> 'given', 'true', 'the pending parent gives the consent');
+select is(pg_temp.call('u-admin', format('public.parent_link_add(%L, %L)', tests.uid('p-ss'), tests.uid('c-ss'))) ->> 'linked', 'true', 'a second link call is accepted');
+select is((select count(*)::int from public.parent_child_links where parent_id = tests.uid('p-ss') and child_id = tests.uid('c-ss')), 1, 'and creates no second link');
+select is(pg_temp.call('u-admin', format('public.minor_review_decide(%L, ''approve'', null)', tests.uid('c-ss'))) is not null, true, 'the administrator approves the self-signup child and the parent');
+select is((select count(*)::int from public.members where user_id in (tests.uid('c-ss'), tests.uid('p-ss')) and status = 'active')
+        + (select count(*)::int from public.parent_child_links where parent_id = tests.uid('p-ss') and child_id = tests.uid('c-ss') and ended_at is null and source = 'admin'), 3, 'both are active and the one link keeps its admin source');
 
 -- the other pending parent, and the helper's privileges
 select is(pg_temp.hook('p-a') -> 'error' ->> 'message', 'account_pending', 'the other pending parent is still refused');

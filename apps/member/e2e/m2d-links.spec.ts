@@ -333,11 +333,13 @@ test('the new parent of a person under 14 signs in to a restricted screen, gives
   );
   await signOut(page);
 
-  // The parent now signs in to the whole app.
-  await signIn(page, parent.email, PASSWORD);
-  await expect(page.getByRole('navigation').first()).toBeVisible();
-  await page.goto('/events');
-  await expect(page).toHaveURL(/\/events$/);
+  // The parent now signs in to the whole app: an active account's first sign-in opens the onboarding questions.
+  await page.goto('/login');
+  await page.getByLabel('Username').fill(parent.email);
+  await page.getByRole('textbox', { name: 'Password' }).fill(PASSWORD);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page).not.toHaveURL(/step=parent-consent/);
+  await expect(page).toHaveURL(/\/(onboarding)?$/);
   expect(problems).toEqual([]);
 });
 

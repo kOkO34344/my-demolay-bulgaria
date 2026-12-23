@@ -17,7 +17,7 @@ import {
   type SignupRequest,
   type Subject,
 } from '@/domain';
-import { needsParentConsent } from '@/domain/rules/people';
+import { isMinor, needsParentConsent } from '@/domain/rules/people';
 import { minorDecisionSchema } from '@/domain/schemas/people';
 import type { MinorReviewItem } from '@/domain/types/people';
 import { clock } from '@/lib/clock';
@@ -39,13 +39,22 @@ interface PendingChild {
   request: SignupRequest;
 }
 
+/**
+ * A pending minor: one who named a parent address, or a self-signup minor (SQL: any pending member under 18). The
+ * mock's review list keeps to the first kind, so that the demo seed's pending adults-to-be stay in the verification queue.
+ */
+function isPendingMinorRequest(request: SignupRequest, member: MemberRecord): boolean {
+  return !!request.parentEmail || isMinor(member.private.birthDate, clock.now());
+}
+
 function pendingChild(subject: Subject, childId: ID): PendingChild {
   const member = db.get('members', childId);
   const request = db.get('signupRequests', childId);
   if (
     !member ||
     !request ||
-    !request.parentEmail ||
+    member.memberType === 'parent' ||
+    !isPendingMinorRequest(request, member) ||
     db.get('users', childId)?.status !== 'pending' ||
     !canVerifyAccount(subject, member)
   ) {
@@ -193,6 +202,8 @@ export function createMockMinorRepository(): MinorRepository {
         const status = db.get('users', parentId)?.status;
         if (status !== 'pending' && status !== 'active')
           throw new NotFoundError('member', parentId);
+        // The link is the administrator's trust step: a pending parent is trusted for this child from here on
+        // (`parentOfChild` reads `linkedMemberIds`; SQL: an open `parent_child_links` row, source 'admin').
         db.transaction(() => {
           db.update('members', parentId, (m) => ({
             ...m,

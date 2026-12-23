@@ -188,4 +188,58 @@ describe('a pending parent of a child under 14 (restricted session)', () => {
       expect.objectContaining({ givenByUserId: forger.userId }),
     );
   });
+  it('trusts a pending parent of a pending self-signup child once an administrator links them', async () => {
+    // A 13-year-old signs up with no invitation: no person record, no parent address.
+    db.setMeta('session', null);
+    const childDemId = 'SS-MOCK13';
+    const born = new Date().getUTCFullYear() - 13;
+    await signUpWith('', {
+      firstName: 'Selfsignup',
+      lastName: 'Child',
+      email: 'self.child@example.test',
+      chapterId: 'ch-1',
+      birthDate: `${born}-01-02`,
+      demId: childDemId,
+    });
+    await signUpWith('', {
+      memberType: 'parent',
+      firstName: 'Linked',
+      lastName: 'Guardian',
+      email: 'linked.guardian@example.test',
+      chapterId: 'ch-1',
+      birthDate: '1980-01-01',
+      demId: '',
+      childDemId,
+    });
+    const child = db.find('members', (m) => m.private.email === 'self.child@example.test')[0]!;
+    const parent = db.find(
+      'members',
+      (m) => m.private.email === 'linked.guardian@example.test',
+    )[0]!;
+    expect(db.get('users', child.userId)?.status).toBe('pending');
+
+    // The DeM ID the parent typed is not trusted.
+    expect(pendingParentAwaitsConsent(parent.userId)).toBe(false);
+    await expect(login(parent.userId)).rejects.toMatchObject({ reason: 'account_pending' });
+
+    // The administrator links them.
+    signInAs('sysadmin');
+    await minors.linkParent(parent.userId, child.userId);
+    await minors.linkParent(parent.userId, child.userId);
+    expect(db.get('members', parent.userId)?.linkedMemberIds).toEqual([child.userId]);
+    expect(pendingParentAwaitsConsent(parent.userId)).toBe(true);
+
+    const session = await login(parent.userId);
+    expect(session.subject).toMatchObject({ accountStatus: 'pending', memberType: 'parent' });
+    expect((await members.getMe()).linkedMembers).toEqual([
+      expect.objectContaining({ id: child.userId, parentConsent: 'needed' }),
+    ]);
+    await minors.giveParentConsent(child.userId);
+
+    signInAs('sysadmin');
+    await minors.decide({ childId: child.userId, decision: 'approve' });
+    expect(db.get('users', child.userId)?.status).toBe('active');
+    expect(db.get('users', parent.userId)?.status).toBe('active');
+    expect(db.get('members', parent.userId)?.linkedMemberIds).toEqual([child.userId]);
+  });
 });

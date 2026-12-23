@@ -2,7 +2,7 @@
 -- status, chapter or consents, is idempotent, writes one audit row per promoted member with a null actor, queues one congratulation
 -- e-mail per promoted member (none for an unclaimed person) and leaves the audit chain clean.
 begin;
-select plan(24);
+select plan(27);
 
 create function pg_temp.mk(k text, birth date, p_type text default 'active') returns uuid language plpgsql as $$
 begin
@@ -56,8 +56,12 @@ select is((select count(*) from public.role_assignments where user_id = tests.ui
 select is((select role from public.role_assignments where user_id = tests.uid('s-mc') and ended_at is null), 'ch_mc', 'with the same role');
 select is((select status || '/' || chapter_id::text from public.members where user_id = tests.uid('s-due')), 'active/c0a00000-0000-4000-8000-000000000001', 'status and chapter are unchanged');
 select is((select count(*) from public.member_consents where user_id = tests.uid('s-due')), (select consents from before), 'consents are unchanged');
-select is((select count(*)::int from public.audit_log l where l.seq > (select seq from audit_mark) and l.action = 'member.promoted_senior' and l.actor_id is null), 3, 'one audit row per promoted member with a null actor');
+select is((select count(*)::int from public.audit_log l where l.seq > (select seq from audit_mark) and l.action = 'member.promoted_senior' and l.actor_id is null), 5, 'one audit row per promoted member and per promoted person record, with a null actor');
 select is((select count(*)::int from public.audit_log l where l.seq > (select seq from audit_mark) and l.action = 'member.promoted_senior' and l.entity_type = 'member'), 3, 'entity type member');
+select is((select count(*)::int from public.audit_log l where l.seq > (select seq from audit_mark) and l.action = 'member.promoted_senior' and l.entity_type = 'person'), 2, 'and one row per person record promoted without an account (entity type person)');
+select is((select array_agg(l.entity_id order by l.entity_id) from public.audit_log l where l.seq > (select seq from audit_mark) and l.action = 'member.promoted_senior' and l.entity_type = 'person'),
+          (select array_agg(x::text order by x::text) from unnest(array[tests.uid('p-due'), tests.uid('p-major')]) x), 'those rows carry the person record ids');
+select is((select bool_and(l.metadata = '{"count":1}'::jsonb and l.summary -> 'params' = '{}'::jsonb) from public.audit_log l where l.seq > (select seq from audit_mark) and l.action = 'member.promoted_senior' and l.entity_type = 'person'), true, 'with counts-only metadata and no name');
 select is((select count(*) - (select mails from before) from public.email_outbox where key = 'peopleDb.notifications.seniorCongrats'), 3::bigint, 'one congratulation e-mail per promoted member, none for a person without an account');
 select is((select params ->> 'link' from public.email_outbox where key = 'peopleDb.notifications.seniorCongrats' and user_id = tests.uid('s-due')), '/helpdesk?new=1&subject=advisor', 'it carries the helpdesk link');
 select is((select params::text ~ '(example.org|Due|Тест)' from public.email_outbox where key = 'peopleDb.notifications.seniorCongrats' and user_id = tests.uid('s-due')), false, 'the e-mail holds the first name only');

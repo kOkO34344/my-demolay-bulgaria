@@ -3,7 +3,7 @@
 -- get_me, my_subject, my_parent_children and parent_consent_give for its own child. A pending parent without a waiting under-14 child,
 -- and every other pending account, is still refused by the hook.
 begin;
-select plan(46);
+select plan(56);
 select tests.set_now('2026-12-22 09:00:00+00');
 
 create function pg_temp.err(q text, p text default 'service') returns text language plpgsql as $$
@@ -55,6 +55,7 @@ alter table public.members disable trigger require_audit;
 alter table public.member_private disable trigger require_audit;
 select pg_temp.person('teen', '2010-06-06');
 select pg_temp.person('kid', '2014-06-06');
+select pg_temp.person('kid2', '2014-09-09');
 select pg_temp.person('sib', '2011-03-03');
 select pg_temp.person('grown', '2005-03-03');
 create temp table audit_mark as select coalesce(max(seq), 0) as seq from public.audit_log;
@@ -112,6 +113,19 @@ select is(pg_temp.hook('c-kid') -> 'error' ->> 'message', 'account_pending', 'th
 select is(pg_temp.hook('c-teen') -> 'error' ->> 'message', 'account_pending', 'the pending 16-year-old is refused');
 select is(pg_temp.hook('p-b') -> 'error', null, 'the hook is stable across calls');
 
+-- a forged pending parent: a self-signup that types the DeM ID of a child whose real parent has not signed up yet
+select pg_temp.finish(pg_temp.draft(pg_temp.pl(pg_temp.tok('kid2'), 'kid2', '{"parentEmail":"parent-c@example.org"}'), '10.7.1.3'), tests.uid('c-kid2'), 'own-kid2@example.org');
+select is((select claimed_dem_id from public.signup_requests where user_id = tests.uid('c-kid2')), 'CL-KID2', 'the child claim carries the DeM ID of its person record');
+select pg_temp.finish(pg_temp.draft(pg_temp.pl(null, 'forger', '{"memberType":"parent","childDemId":"CL-KID2","demId":null,"birthDate":"1980-03-03","email":"forger@example.org","invitationToken":null,"chapterId":"c0a00000-0000-4000-8000-000000000001"}'), '10.7.1.4'), tests.uid('p-forger'), 'forger@example.org');
+select is((select status from public.members where user_id = tests.uid('p-forger')), 'pending', 'the forger is a pending parent');
+select is(internal.minor_parent_of(tests.uid('c-kid2')), tests.uid('p-forger'), 'the review (minor_parent_of) still sees the forged DeM ID match as a candidate');
+select is(internal.minor_parent_trusted_of(tests.uid('c-kid2')), null, 'but the trusted linkage names nobody for that child');
+select is(internal.minor_parent_trusted_of(tests.uid('c-kid')), tests.uid('p-b'), 'and names the parent the child typed for the other child');
+select is(pg_temp.hook('p-forger') -> 'error' ->> 'message', 'account_pending', 'the forger gets no token');
+select is(pg_temp.call('p-forger', 'public.my_parent_children()'), '[]'::jsonb, 'my_parent_children returns nothing for the forger');
+select is(pg_temp.err(format('select public.parent_consent_give(%L)', tests.uid('c-kid2')), 'p-forger'), 'PT404|dbCore.errors.notFound', 'parent_consent_give is refused for the forger');
+select is((select count(*)::int from public.member_consents where user_id = tests.uid('c-kid2') and given_by_user_id is not null), 0, 'and wrote no consent');
+
 -- what the restricted session can do
 select is(pg_temp.call('p-b', 'public.my_subject()') ->> 'accountStatus', 'pending', 'my_subject reports the pending status');
 select is(pg_temp.call('p-b', 'public.my_subject()') -> 'roles', '[]'::jsonb, 'and no role');
@@ -159,6 +173,7 @@ select is(pg_temp.hook('c-kid') -> 'claims' ->> 'app_status', 'active', 'for the
 select is(pg_temp.hook('p-a') -> 'error' ->> 'message', 'account_pending', 'the other pending parent is still refused');
 select is(has_function_privilege('authenticated', 'internal.pending_parent_awaiting_consent(uuid)', 'execute'), false, 'authenticated cannot call the new helper');
 select is(has_function_privilege('anon', 'internal.pending_parent_awaiting_consent(uuid)', 'execute'), false, 'nor anon');
+select is(has_function_privilege('authenticated', 'internal.minor_parent_trusted_of(uuid)', 'execute') or has_function_privilege('authenticated', 'internal.parent_may_act_for(uuid, uuid)', 'execute') or has_function_privilege('authenticated', 'internal.parent_child_trusted(uuid, uuid)', 'execute'), false, 'authenticated cannot call the trust helpers');
 
 select * from finish();
 rollback;

@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
-import { ForbiddenError, UnauthorizedError } from '@/data/errors';
+import { ForbiddenError, NotFoundError, UnauthorizedError } from '@/data/errors';
 import { DEMO_CLAIM_TOKENS } from '@/data/mock/seed';
 import { db } from '@/data/store';
 import type { SignupInput } from '@/domain';
 
-import { signInAs } from '../testing';
+import { signInAs, signInAsUser } from '../testing';
 import { createMockAuthRepository } from './authRepository';
 import { createMockMemberRepository } from './memberRepository';
 import { createMockMinorRepository } from './minorRepository';
+import { pendingParentAwaitsConsent } from '../services/minors';
 import { createMockSignupRepository } from './signupRepository';
 
 const auth = createMockAuthRepository();
@@ -150,5 +151,41 @@ describe('a pending parent of a child under 14 (restricted session)', () => {
     await login(parentId);
     const session = await auth.getSession();
     expect(session?.subject.accountStatus).toBe('active');
+  });
+
+  it('gives a self-signup parent that only types the child DeM ID no session, no child and no consent', async () => {
+    // The child claims and names a parent address, but that parent has not signed up.
+    const invitation = db.list('invitations').find((i) => i.token === DEMO_CLAIM_TOKENS.minor13)!;
+    const person = db.require('personRecords', invitation.personId!, 'person');
+    await signUpWith(DEMO_CLAIM_TOKENS.minor13, {
+      birthDate: person.birthDate!,
+      parentEmail: 'parent.real@example.test',
+    });
+    const child = childOf(DEMO_CLAIM_TOKENS.minor13);
+    // Another account signs up as a parent without any invitation and types the child's DeM ID (SQL: rank 3, untrusted).
+    await signUpWith('', {
+      memberType: 'parent',
+      firstName: 'Forger',
+      lastName: 'Example',
+      email: 'forger@example.test',
+      chapterId: child.person.chapterId ?? '',
+      birthDate: '1980-01-01',
+      demId: '',
+      childDemId: child.person.demId ?? '',
+    });
+    const forger = db.find('members', (m) => m.private.email === 'forger@example.test')[0]!;
+    expect(db.get('users', forger.userId)?.status).toBe('pending');
+    expect(pendingParentAwaitsConsent(forger.userId)).toBe(false);
+    const error = await login(forger.userId).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ForbiddenError);
+    expect((error as ForbiddenError).reason).toBe('account_pending');
+    // Even with a session forced open, the child stays out of reach.
+    signInAsUser(forger.userId);
+    expect(await minors.giveParentConsent(child.userId).catch((e: unknown) => e)).toBeInstanceOf(
+      NotFoundError,
+    );
+    expect(db.require('members', child.userId, 'member').private.consents).not.toContainEqual(
+      expect.objectContaining({ givenByUserId: forger.userId }),
+    );
   });
 });

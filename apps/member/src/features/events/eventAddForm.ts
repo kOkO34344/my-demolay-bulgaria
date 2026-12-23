@@ -1,3 +1,5 @@
+import type { FieldErrors } from 'react-hook-form';
+
 import { errorMessageKey, isConflict } from '@/data/errors';
 import type { EventInput, ID } from '@/domain';
 import { DB_LIMITS } from '@/domain/limits';
@@ -67,4 +69,18 @@ export function addErrorMessageKey(error: unknown): {
     return { key: 'eventsOpen.errors.hourLimit', params: { count: DB_LIMITS.EVENT_ADD_PER_HOUR } };
   }
   return errorMessageKey(error);
+}
+
+/** `{ 'a.b': 'msg' }` as the nested error object a form resolver returns. */
+export function nestErrors(flat: Record<string, string>): FieldErrors<EventFormValues> {
+  const root: Record<string, unknown> = {};
+  for (const [path, message] of Object.entries(flat)) {
+    const parts = path.split('.');
+    let node = root;
+    parts.forEach((part, index) => {
+      if (index === parts.length - 1) node[part] = { type: 'validation', message };
+      else node = (node[part] ??= {}) as Record<string, unknown>;
+    });
+  }
+  return root;
 }

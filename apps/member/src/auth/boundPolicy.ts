@@ -67,6 +67,8 @@ export function bindPolicy(subject: Subject | null) {
     canEditEvent: (event: EventLike) => policy.canEditEvent(subject, event),
     canCancelOwnOrAnyEvent: (event: EventLike) => policy.canCancelOwnOrAnyEvent(subject, event),
     isOwnOpenEvent: (event: EventLike) => policy.isOwnOpenEvent(subject, event),
+    canFillEventDetails: (event: EventLike & { needsDetails?: boolean }) =>
+      policy.canFillEventDetails(subject, event),
     canRsvp: (event: EventLike) => policy.canRsvp(subject, event),
     canViewParticipants: (event: EventLike) => policy.canViewParticipants(subject, event),
     canViewAttendance: (event: EventLike) => policy.canViewAttendance(subject, event),

@@ -478,6 +478,19 @@ export function canCancelOwnOrAnyEvent(
   );
 }
 
+/** Completing a placeholder event (M2i): `event.details.fill` where the event is, and it still needs its details. */
+export function canFillEventDetails(
+  subject: Subject | null | undefined,
+  event: EventLike & { needsDetails?: boolean },
+  now: Date = clock.now(),
+): boolean {
+  return (
+    event.needsDetails === true &&
+    event.status !== 'cancelled' &&
+    can(subject, 'event.details.fill', eventTarget(event), now)
+  );
+}
+
 /** Publishing a draft event is its approval (docs/ROLES-AND-PERMISSIONS.md §4 "Approve chapter event"). */
 export function canPublishEvent(
   subject: Subject | null | undefined,

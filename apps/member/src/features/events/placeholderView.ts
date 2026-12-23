@@ -1,5 +1,7 @@
 import { isConflict } from '@/data/errors';
-import type { Event, EventPrompt, ID, Locale } from '@/domain';
+import type { Event, EventInput, EventPrompt, ID, Locale } from '@/domain';
+
+import { NATIONAL_TARGET, toEventInput, type EventFormValues } from './eventForm';
 
 /**
  * Placeholder events (M2i.5): what the home card and `/events/fill` show, and how a refused save is told apart.
@@ -51,4 +53,18 @@ export function nextPrompt(
   if (currentId === null) return rest[0] ?? null;
   const index = items.findIndex((item) => item.eventId === currentId);
   return items.slice(index + 1).find((item) => item.eventId !== currentId) ?? rest[0] ?? null;
+}
+
+/**
+ * The repository input for completing a placeholder: the form's text, times, place and category. The scope and chapter
+ * are the placeholder's own (the database ignores them anyway); capacity, deadline and the rest are not set.
+ */
+export function toFillInput(values: EventFormValues, event: Pick<Event, 'chapterId'>): EventInput {
+  return {
+    ...toEventInput({ ...values, target: event.chapterId ?? NATIONAL_TARGET }),
+    capacity: null,
+    registrationDeadline: null,
+    participantVisibility: 'organizers',
+    obligatoryDay: null,
+  };
 }

@@ -19,6 +19,7 @@ import {
 } from '@/data/hooks';
 import type { NotificationCategory } from '@/domain';
 
+import { EventPromptsNotice } from '../components/EventPromptsNotice';
 import { NotificationFilters } from '../components/NotificationFilters';
 import { NotificationList } from '../components/NotificationList';
 import { PreferencesPanel } from '../components/PreferencesPanel';
@@ -100,6 +101,7 @@ function NotificationsListTab() {
 
   return (
     <div className="flex flex-col gap-4">
+      <EventPromptsNotice />
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <NotificationFilters
           filter={filter}

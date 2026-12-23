@@ -301,7 +301,13 @@ export function createMockPersonRepository(): PersonRepository {
             const member = db.get('members', row.userId);
             if (!member) return null;
             const { id: _id, updatedAt: _updatedAt, ...answers } = row;
-            return { ...answers, displayName: member.displayName, chapterId: member.chapterId };
+            const linked = db.find('personRecords', (p) => p.claimedUserId === row.userId)[0];
+            return {
+              ...answers,
+              ...(linked ? { personId: linked.id } : {}),
+              displayName: member.displayName,
+              chapterId: member.chapterId,
+            };
           })
           .filter((row): row is EnrichmentView => !!row)
           .sort((a, b) => a.displayName.en.localeCompare(b.displayName.en, 'en'));

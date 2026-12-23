@@ -149,3 +149,20 @@ describe('directory entries', () => {
     expect(DIRECTORY_ENTRY_FIELDS).not.toContain('canContact');
   });
 });
+
+describe('the "Not signed up yet" tab', () => {
+  it('is offered to the chapter chairman and opens from ?tab=signup', async () => {
+    renderChapter('chapter_chairman', '/chapter?tab=signup');
+    expect(
+      await screen.findByRole('tab', { name: 'Not signed up yet', selected: true }),
+    ).toBeVisible();
+    expect(await screen.findByRole('table', { name: /not signed up/i })).toBeVisible();
+  });
+
+  it('is not offered to an ordinary member', async () => {
+    renderChapter('active_member', '/chapter?tab=signup');
+    await screen.findByRole('heading', { level: 1, name: 'Sveta Sofia Chapter' });
+    expect(screen.queryByRole('tab')).not.toBeInTheDocument();
+    expect(screen.queryByText('Not signed up yet')).not.toBeInTheDocument();
+  });
+});

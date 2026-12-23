@@ -335,6 +335,8 @@ export type EnrichmentInput = Pick<
 /** An answer set as an administrator reads it (`person.restricted.read`). */
 export interface EnrichmentView extends EnrichmentAnswers {
   userId: ID;
+  /** The person record the answers belong to, when one is linked (M2d.6: the drawer matches on it). */
+  personId?: ID;
   displayName: LocalizedText;
   chapterId: ID;
 }

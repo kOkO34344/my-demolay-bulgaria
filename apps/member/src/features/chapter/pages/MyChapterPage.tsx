@@ -7,6 +7,7 @@ import { PermissionDenied } from '@/components/common/PermissionDenied';
 import { ErrorState } from '@/components/common/ErrorState';
 import { DetailSkeleton } from '@/components/common/LoadingSkeletons';
 import { PageHeader } from '@/components/common/PageHeader';
+import { ResponsiveTabs } from '@/components/common/ResponsiveTabs';
 import { PageStack } from '@/components/common/Section';
 import {
   useChapter,
@@ -23,6 +24,7 @@ import { ChapterDirectory } from '../components/ChapterDirectory';
 import { ChapterLeaders } from '../components/ChapterLeaders';
 import { ChapterSummaryPanel } from '../components/ChapterSummaryPanel';
 import { ChapterSwitcher } from '../components/ChapterSwitcher';
+import { UnclaimedPeoplePanel } from '../components/UnclaimedPeoplePanel';
 import { useChapterCounts } from '../lib/useChapterCounts';
 
 /**
@@ -76,6 +78,20 @@ export default function MyChapterPage() {
         ? home
         : (readable[0]?.chapterId ?? null);
 
+  // "Not signed up yet" is for the leaders who may read their chapter's people (M2d.6).
+  const canSeeSignup = !!selected && policy.can('person.chapter.read', { chapterId: selected });
+  const tab = params.get('tab') === 'signup' && canSeeSignup ? 'signup' : 'overview';
+  const setTab = (next: 'overview' | 'signup') =>
+    setParams(
+      (previous) => {
+        const value = new URLSearchParams(previous);
+        if (next === 'overview') value.delete('tab');
+        else value.set('tab', next);
+        return value;
+      },
+      { replace: true },
+    );
+
   const chapter = useChapter(selected, { enabled: allowed });
   const directory = useDirectory(selected, { enabled: allowed });
   const derived = useChapterCounts(selected, allowed && !hasSummaries);
@@ -112,6 +128,18 @@ export default function MyChapterPage() {
     return found ? text(found.name) : fromSummary ? text(fromSummary.name) : id;
   };
 
+  const overview =
+    chapter.data && directory.data && summary ? (
+      <div className="flex flex-col gap-6">
+        <div className="grid gap-6 lg:grid-cols-[1fr_20rem] lg:items-start">
+          <ChapterDetails chapter={chapter.data} />
+          <ChapterSummaryPanel summary={summary} />
+        </div>
+        <ChapterLeaders leaders={chapter.data.leaders} />
+        <ChapterDirectory key={selected} entries={directory.data} />
+      </div>
+    ) : null;
+
   return (
     <>
       <PageHeader
@@ -140,15 +168,27 @@ export default function MyChapterPage() {
           />
         ) : loading || !chapter.data || !directory.data || !summary ? (
           <DetailSkeleton />
+        ) : canSeeSignup && selected ? (
+          <ResponsiveTabs
+            label={t('adminPeople.chapterTabs.label')}
+            value={tab}
+            onValueChange={setTab}
+            contentClassName="pt-6"
+            tabs={[
+              {
+                value: 'overview',
+                label: t('adminPeople.chapterTabs.overview'),
+                content: overview,
+              },
+              {
+                value: 'signup',
+                label: t('adminPeople.chapterTabs.signup'),
+                content: <UnclaimedPeoplePanel key={selected} chapterId={selected} />,
+              },
+            ]}
+          />
         ) : (
-          <>
-            <div className="grid gap-6 lg:grid-cols-[1fr_20rem] lg:items-start">
-              <ChapterDetails chapter={chapter.data} />
-              <ChapterSummaryPanel summary={summary} />
-            </div>
-            <ChapterLeaders leaders={chapter.data.leaders} />
-            <ChapterDirectory key={selected} entries={directory.data} />
-          </>
+          overview
         )}
       </PageStack>
     </>

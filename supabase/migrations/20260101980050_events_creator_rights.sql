@@ -5,6 +5,8 @@
 --    obligatory-day tag (both are kept); the both-languages readiness rule of a published event is skipped for open_added events
 --    and placeholders (and for events a fill has completed), because one language is enough for them;
 --  * cancel_event: event.cancel OR the same creator clause (a reason is required, as before; event.approve is not consulted).
+--  * both: the notification to people who replied carries no actor for a member-added event (the actor id would reach the client
+--    in the notification and name the creator).
 -- The transition table, translation states, the material-change notification, audit rows and replay are unchanged.
 
 create or replace function public.update_event(p_event_id uuid, p_input jsonb, p_request_id uuid default null) returns jsonb
@@ -138,7 +140,8 @@ begin
     -- repliers hear about material changes of a published event only (never on every save)
     if r.status = 'published' and v_material then
       perform internal.notify_users(internal.event_repliers(e.id), 'events', 'messages.notifications.eventUpdated',
-        pg_catalog.jsonb_build_object('title', internal.event_title(r)), internal.event_link(e.id), v_uid);
+        pg_catalog.jsonb_build_object('title', internal.event_title(r)), internal.event_link(e.id),
+        case when e.open_added then null else v_uid end);
     end if;
   else
     select * into r from public.events where id = e.id;
@@ -177,7 +180,8 @@ begin
       pg_catalog.jsonb_build_object('title', internal.event_title(e), 'reason', v_reason),
       pg_catalog.jsonb_build_object('eventId', e.id), null, false, p_request_id);
     perform internal.notify_users(internal.event_repliers(e.id), 'events', 'messages.notifications.eventCancelled',
-      pg_catalog.jsonb_build_object('title', internal.event_title(e), 'reason', v_reason), internal.event_link(e.id), v_uid,
+      pg_catalog.jsonb_build_object('title', internal.event_title(e), 'reason', v_reason), internal.event_link(e.id),
+      case when e.open_added then null else v_uid end,
       'event.cancelled:' || e.id::text);
   end if;
   return internal.event_json(e, true);

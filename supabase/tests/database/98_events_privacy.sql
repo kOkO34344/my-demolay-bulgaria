@@ -56,7 +56,7 @@ select ok(tests.throws_code('u-member', format('select public.set_participant_vi
 -- ---- nothing the add wrote holds the title or a name ----------------------------------------------------------------------
 select is((select count(*)::int from public.audit_log where action = 'event.added' and row_to_json(audit_log)::text ~* 'Тайно заглавие|Daniel|Даниел|Aleksandar|Александър|@example'), 0, 'the audit row holds no title, name or e-mail');
 select is((select count(*)::int from public.notifications where title ->> 'key' like 'messages.notifications.eventAdded%' and row_to_json(notifications)::text ~* 'Тайно заглавие|Daniel|Даниел|Aleksandar|Александър|@example'), 0, 'the notifications hold no title, name or e-mail');
-select is((select count(*)::int from public.notifications where title ->> 'key' like 'messages.notifications.eventAdded%' and actor_id is not null and actor_id <> tests.uid('u-member')), 0, 'the only actor ever recorded is the creator');
+select is((select count(*)::int from public.notifications where title ->> 'key' like 'messages.notifications.eventAdded%' and actor_id is not null), 0, 'no notification names the creator as its actor (the read returns actorId to the client)');
 select is(internal.audit_verify(), null, 'the audit chain verifies');
 select finish();
 rollback;

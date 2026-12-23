@@ -72,7 +72,9 @@ begin
   perform internal.audit_append('event.added', 'event', v_id::text, e.chapter_id, null, 'messages.audit.eventAdded', '{}'::jsonb,
     pg_catalog.jsonb_build_object('eventId', v_id, 'chapterId', e.chapter_id), null, false, p_request_id);
   -- 7. notify the chapter's officers (params are ids only; in-app only; the actor is skipped by notify_users)
-  perform internal.notify_users(internal.event_chapter_officers(e.chapter_id), 'events', 'messages.notifications.eventAdded',
-    pg_catalog.jsonb_build_object('eventId', v_id, 'chapterId', e.chapter_id), internal.event_link(v_id), v_uid, 'event.added:' || v_id::text);
+  -- No actor is recorded: the notification read returns actorId to the client, which would name the creator to the officers.
+  -- The creator is dropped from the recipients here instead (notify_users would have skipped the actor).
+  perform internal.notify_users(pg_catalog.array_remove(internal.event_chapter_officers(e.chapter_id), v_uid), 'events', 'messages.notifications.eventAdded',
+    pg_catalog.jsonb_build_object('eventId', v_id, 'chapterId', e.chapter_id), internal.event_link(v_id), null, 'event.added:' || v_id::text);
   return internal.event_json(e, true);
 end $$;

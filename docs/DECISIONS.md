@@ -661,3 +661,10 @@ Answer from the product owner; open to correction by the product owner.
 3. **Later applies use `supabase db push --include-all`, rehearsed first.** Production then applies migrations in build order (93, then 98 for M2i, then 94 to 97, then 99), not in the numeric order a fresh reset proves. Before each production apply the operator restores the latest production dump into a local stack, applies the new migrations there with `--include-all`, runs pgTAP and the production gate, and only then applies to production.
 4. **Inactive members cannot sign in** (the claim moves them to `suspended`).
 5. **The first system administrator and the five real chapters are created by `scripts/production-bootstrap`** (service-role functions that refuse to run twice), as `docs/PRODUCTION-RUNBOOK.md` lists. Auth email stays on the Send Email hook into `send-email` (Gmail); the dashboard SMTP page stays empty.
+
+## 2026-12-23: Dues before chapter governance
+
+1. **Owner decision.** Dues are tracked from January 2027, so M2f is built before M2e. The build order is M2d, M2i, M2f, M2e, M2g, M2h, M2j. Migration bands do not change (M2f 95, M2e 94, M2i 98).
+2. **Fallback roles.** M2f does not depend on M2e. The chapter Treasurer (`ch_treas`), the Chairman (`ch_chairman`) and the National Treasurer (`nat_treas`) are held through ordinary role assignments made by the sysadmin (M2c.8). When M2e lands, office terms project the same roles with `source = 'office'`, so M2f needs no change. M2e re-verifies the dues pages and must not break them.
+3. **SCHEMA_VERSION.** M2d 11, M2i 12, M2f 13, M2e 15, M2g 17, M2h 19, M2j 20. The total is unchanged; only the order of M2f and M2e swaps. Each milestone's `BASELINE_SCHEMA_VERSION` is the value before it.
+4. **Production apply order.** Production receives the migrations in build order, so band 95 reaches it before band 94. Each later install is forced with `supabase db push --include-all` after a rehearsal on a restored production dump. A fresh reset still applies in band order (94 before 95), so M2e's migrations name M2f's objects only inside plpgsql bodies and M2f's migrations name none of M2e's.

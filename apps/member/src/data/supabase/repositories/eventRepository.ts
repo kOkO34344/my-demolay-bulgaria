@@ -10,7 +10,7 @@ import {
   rsvpResultSchema,
 } from '@db/contracts/events';
 
-import { ConflictError, NotFoundError, ValidationError } from '@/data/errors';
+import { ApiUnavailableError, ConflictError, NotFoundError, ValidationError } from '@/data/errors';
 import type { EventRepository } from '@/data/repositories';
 import { deriveRequestId, currentRequestId, newRequestId, withRequestId } from '@/data/requestId';
 import type { AttendanceEntry, EventListQuery, EventView, ID, Participant, RSVP } from '@/domain';
@@ -22,6 +22,7 @@ import { isUuid, toIsoDateTime } from '../dto';
 import { toSupabaseError } from '../errors';
 import { fetchAllPages, unwrapItems } from '../paging';
 import { callRpc, type SupabaseDeps } from '../rpc';
+import { cleanPhoto } from '../functions';
 import { dataUrlToBlob, removeObjects, uploadObject } from '../storage';
 
 /** `list_events` returns at most 100 a page; the screens get every page up to 1000 rows. */
@@ -64,6 +65,21 @@ function listArguments(query: EventListQuery): Record<string, unknown> {
  * and the re-reads that turn `{ status, totals }` and similar results into an `EventView`.
  */
 export function createSupabaseEventRepository(deps: SupabaseDeps): EventRepository {
+  /**
+   * The copy `avatar-resize` makes of an upload (no EXIF or GPS data, at most 1600 pixels). Without the
+   * function (switched off or not deployed) the upload itself is kept: the browser has already re-encoded it.
+   * Any other refusal removes the upload and is shown.
+   */
+  async function cleaned(path: string): Promise<string> {
+    try {
+      return (await cleanPhoto(deps, 'event-images', path)).path;
+    } catch (error) {
+      if (error instanceof ApiUnavailableError) return path;
+      await removeObjects(deps.client, 'event-images', [path]).catch(() => undefined);
+      throw error;
+    }
+  }
+
   /** The event as the database returns it (image and avatar are still storage paths). */
   async function rawEvent(eventId: ID): Promise<EventDto> {
     if (!isUuid(eventId)) throw new NotFoundError('event', eventId);
@@ -214,6 +230,7 @@ export function createSupabaseEventRepository(deps: SupabaseDeps): EventReposito
         if (!extension) throw new ValidationError({ file: 'validation.invalid' });
         path = `events/${eventId}/${newRequestId()}.${extension}`;
         await uploadObject(deps.client, 'event-images', path, blob);
+        path = await cleaned(path);
       }
 
       let dto: EventDto;

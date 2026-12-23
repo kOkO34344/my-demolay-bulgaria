@@ -100,7 +100,9 @@ The commands below are the whole interface; there is no `--help`.
 - **Amounts** (old debts, admission, months, paid, due) are read to integer minor units. A value
   with one separator and four or more decimals (the float noise of an xlsx export, such as
   `999.9999999999999`) is accepted only when it is within 0.000001 of a whole number of cents
-  (measured in cents) and is rounded to cents; any other such value is an unreadable amount. Exactly
+  (measured in cents) and is rounded to cents; any other such value is an unreadable amount. Ten or
+  more decimals is a computed value, such as leva converted to euro by a formula
+  (`30 / 1.95583 = 15.338756435886555`), and is rounded half up to cents (15.34). Exactly
   three decimals stay a thousands group (`1.200` is 1200).
 - **Every CSV cell** loses one leading apostrophe (the Excel text marker) before it is stored.
 - **Phones** (`Preferred Phone`, the ledger `Телефон` and `Телефон2`, and every unmapped header that

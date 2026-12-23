@@ -31,8 +31,10 @@ export function parseLedgerDate(text: string): string | null {
  * `12,50`, `1 200,00`, `1,200.50` and a leading minus. Null for an empty or unreadable cell.
  *
  * A spreadsheet export can carry float noise (`999.9999999999999`). A value with one separator and
- * four or more decimals is accepted only when it is within 0.000001 of a whole number of cents
+ * four to nine decimals is accepted only when it is within 0.000001 of a whole number of cents
  * (the distance is measured in cents), and is then rounded to cents. Any other such value is null.
+ * Ten or more decimals is a computed value (leva converted to euro by a formula) and is rounded
+ * half up to cents.
  * Exactly three decimals stay a thousands group (`1.200` is twelve hundred).
  */
 export function parseAmountMinor(text: string): number | null {
@@ -72,6 +74,7 @@ export function parseAmountMinor(text: string): number | null {
 }
 
 const NOISE_LIMIT = 10n ** 6n; // 0.000001 = 1 / 1_000_000
+const COMPUTED_DECIMALS = 10;
 
 /** Rounds `whole.fraction` (fraction has four or more digits) to cents, or null when it is not noise. */
 function roundNoisyAmount(whole: string, fraction: string, negative: boolean): number | null {
@@ -80,7 +83,9 @@ function roundNoisyAmount(whole: string, fraction: string, negative: boolean): n
   const scale = 10n ** BigInt(fraction.length - 2);
   const up = rest * 2n >= scale;
   const distance = up ? scale - rest : rest;
-  if (distance * NOISE_LIMIT > scale) return null;
+  // Ten or more decimals is a computed value, such as leva converted to euro by a formula
+  // (30 / 1.95583 = 15.338756435886555): it is rounded half up to cents, as the conversion is.
+  if (fraction.length < COMPUTED_DECIMALS && distance * NOISE_LIMIT > scale) return null;
   const minor = Number(whole) * 100 + Number(cents) + (up ? 1 : 0);
   if (!Number.isSafeInteger(minor)) return null;
   return negative ? -minor : minor;

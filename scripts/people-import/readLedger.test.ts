@@ -46,6 +46,15 @@ describe('parseAmountMinor', () => {
     expect(parseAmountMinor('0.0011')).toBeNull();
   });
 
+  it('rounds a computed value with ten or more decimals half up to cents', () => {
+    // leva converted to euro by a formula: 30 / 1.95583, 350 / 1.95583, 180 / 1.95583
+    expect(parseAmountMinor('15.338756435886555')).toBe(1534);
+    expect(parseAmountMinor('178.95215841867648')).toBe(17895);
+    expect(parseAmountMinor('92.03253861531934')).toBe(9203);
+    expect(parseAmountMinor('12.3450000000')).toBe(1235);
+    expect(parseAmountMinor('-46.01626930765966')).toBe(-4602);
+  });
+
   it('keeps three decimals as a thousands group', () => {
     expect(parseAmountMinor('12.345')).toBe(1234500);
   });

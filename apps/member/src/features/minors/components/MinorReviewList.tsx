@@ -44,6 +44,16 @@ export function MinorReviewList() {
     }
   }, [open, query.dataUpdatedAt]);
 
+  const headingEl = (
+    <h2
+      ref={heading}
+      tabIndex={-1}
+      className="font-sans text-base font-bold outline-none focus-visible:underline"
+    >
+      {t('minors.heading')}
+    </h2>
+  );
+
   if (query.isPending) return <ListSkeleton rows={2} />;
   if (query.isError) {
     return (
@@ -56,12 +66,15 @@ export function MinorReviewList() {
   }
   if (items.length === 0) {
     return (
-      <EmptyState
-        variant="card"
-        icon={UsersIcon}
-        title={t('minors.emptyTitle')}
-        description={t('minors.emptyDescription')}
-      />
+      <>
+        {headingEl}
+        <EmptyState
+          variant="card"
+          icon={UsersIcon}
+          title={t('minors.emptyTitle')}
+          description={t('minors.emptyDescription')}
+        />
+      </>
     );
   }
 
@@ -77,13 +90,7 @@ export function MinorReviewList() {
 
   return (
     <>
-      <h2
-        ref={heading}
-        tabIndex={-1}
-        className="font-sans text-base font-bold outline-none focus-visible:underline"
-      >
-        {t('minors.heading')}
-      </h2>
+      {headingEl}
       <p role="status" className="text-sm text-muted-foreground">
         {t('minors.summary', { count: counts.total, ready: counts.ready })}
       </p>

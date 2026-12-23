@@ -1,4 +1,4 @@
-import type { ReactNode, RefObject } from 'react';
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 
@@ -52,6 +52,27 @@ export function DecisionDialog({ item, onClose, onDecided, openerRef }: Decision
   const chapterName = useChapterName();
   const decide = useDecideMinor();
   const ready = canApprove(item.status);
+  // A phone shows this as a sheet that also hears Escape while a confirmation is open on top of
+  // it. The sheet stays while a confirmation is open or has only just closed.
+  const [confirming, setConfirming] = useState<'approve' | 'reject' | null>(null);
+  const confirmClosedAt = useRef(0);
+  // The sheet of a phone swallows Escape before the confirmation hears it: close the confirmation
+  // here, first, and only it.
+  useEffect(() => {
+    if (confirming === null) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.stopPropagation();
+      confirmClosedAt.current = Date.now();
+      setConfirming(null);
+    };
+    document.addEventListener('keydown', onKey, true);
+    return () => document.removeEventListener('keydown', onKey, true);
+  }, [confirming]);
+  const onConfirmOpenChange = (kind: 'approve' | 'reject') => (open: boolean) => {
+    if (!open) confirmClosedAt.current = Date.now();
+    setConfirming(open ? kind : null);
+  };
 
   const approve = () =>
     decide.mutateAsync({ childId: item.childId, decision: 'approve' }).then(() => {
@@ -78,7 +99,10 @@ export function DecisionDialog({ item, onClose, onDecided, openerRef }: Decision
   return (
     <ResponsiveDialog
       open
-      onOpenChange={(open) => (open ? undefined : onClose())}
+      onOpenChange={(open) => {
+        if (open || confirming !== null || Date.now() - confirmClosedAt.current < 400) return;
+        onClose();
+      }}
       openerRef={openerRef}
       size="lg"
       title={t('minors.decision.title')}
@@ -89,6 +113,8 @@ export function DecisionDialog({ item, onClose, onDecided, openerRef }: Decision
             {t('minors.decision.close')}
           </Button>
           <ConfirmDialog
+            open={confirming === 'reject'}
+            onOpenChange={onConfirmOpenChange('reject')}
             trigger={
               <Button type="button" variant="outline">
                 {t('minors.decision.reject.action')}
@@ -105,6 +131,8 @@ export function DecisionDialog({ item, onClose, onDecided, openerRef }: Decision
             onConfirm={reject}
           />
           <ConfirmDialog
+            open={confirming === 'approve'}
+            onOpenChange={onConfirmOpenChange('approve')}
             trigger={
               <Button type="button" disabled={!ready}>
                 {t('minors.decision.approve.action')}

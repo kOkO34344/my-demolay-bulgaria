@@ -23,7 +23,7 @@ export function exceptionDetails(
     case 'duplicate_member':
       return {
         en: `Record ${ref} repeats a DeM ID that appears earlier in the file. The record was skipped. Check whether they are the same person and upload a corrected file.`,
-        bg: `Записът ${ref} повтаря DeM ID, което се среща по-рано във файла. Записът е пропуснат. Проверете дали става дума за един и същ човек и качете коригиран файл.`,
+        bg: `Записът ${ref} повтаря DeM ID, което се среща по-рано във файла. Записът е пропуснат. Провери дали става дума за един и същ човек и качи коригиран файл.`,
       };
     case 'unknown_chapter':
       return {
@@ -33,12 +33,12 @@ export function exceptionDetails(
     case 'conflict':
       return {
         en: `The chapter code ${c} in record ${ref} differs from the chapter the portal has for this member. Choose which value to keep.`,
-        bg: `Кодът на обител ${c} в записа ${ref} се различава от обителта на члена в портала. Изберете коя стойност да остане.`,
+        bg: `Кодът на обител ${c} в записа ${ref} се различава от обителта на члена в портала. Избери коя стойност да остане.`,
       };
     case 'left_registry':
       return {
         en: `Record ${ref} says the member left the registry. No account was suspended; decide what to do.`,
-        bg: `Записът ${ref} сочи, че членът е напуснал регистъра. Никой акаунт не е спрян; решете какво да се направи.`,
+        bg: `Записът ${ref} сочи, че членът е напуснал регистъра. Никой акаунт не е спрян; реши какво да се направи.`,
       };
     case 'missing_consent':
       return {

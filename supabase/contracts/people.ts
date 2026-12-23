@@ -68,11 +68,11 @@ const positionSchema = z.object({
 });
 
 export const peopleListItemSchema = z.strictObject({
-  id: z.uuid(),
+  id: z.guid(),
   demId: z.string().nullable(),
   displayName: localized,
   memberType: memberTypeSchema,
-  chapterId: z.uuid(),
+  chapterId: z.guid(),
   chapterKind: chapterKindSchema,
   diStatus: z.string().nullable(),
   claimState: claimStateSchema,
@@ -86,7 +86,7 @@ export const peopleListItemSchema = z.strictObject({
 export const peopleListSchema = pageOf(peopleListItemSchema);
 
 export const personViewSchema = z.strictObject({
-  id: z.uuid(),
+  id: z.guid(),
   demId: z.string().nullable(),
   firstName: localized,
   lastName: localized,
@@ -97,7 +97,7 @@ export const personViewSchema = z.strictObject({
   status: z.string(),
   diStatus: z.string().nullable(),
   advisorStatus: z.string().nullable(),
-  chapterId: z.uuid(),
+  chapterId: z.guid(),
   chapterKind: chapterKindSchema,
   chapterCode: z.string().nullable(),
   majorityOn: z.string().nullable(),
@@ -124,7 +124,7 @@ export const personViewSchema = z.strictObject({
 
 const jsonList = z.array(z.record(z.string(), z.unknown()));
 export const personRestrictedSchema = z.strictObject({
-  id: z.uuid(),
+  id: z.guid(),
   beliefAnswer: z.string().nullable(),
   isMason: z.boolean().nullable(),
   sponsorNames: z.array(z.string()),
@@ -152,7 +152,7 @@ export const personRestrictedSchema = z.strictObject({
 });
 
 export const chapterPeopleItemSchema = z.strictObject({
-  id: z.uuid(),
+  id: z.guid(),
   demId: z.string().nullable(),
   displayName: localized,
   memberType: memberTypeSchema,
@@ -181,11 +181,11 @@ export const enrichmentMineSchema = z.strictObject({
 });
 
 export const enrichmentListItemSchema = z.strictObject({
-  userId: z.uuid(),
+  userId: z.guid(),
   /** The person record claimed by this account; null when the account has none. */
-  personId: z.uuid().nullable(),
+  personId: z.guid().nullable(),
   displayName: localized,
-  chapterId: z.uuid(),
+  chapterId: z.guid(),
   chapterName: localized,
   interestsText: z.string().nullable(),
   studyWorkField: z.string().nullable(),
@@ -225,7 +225,7 @@ export const wavePreviewSchema = z.strictObject({
   minorsAmongEligible: z.number(),
   perChapter: z.array(
     z.strictObject({
-      chapterId: z.uuid(),
+      chapterId: z.guid(),
       name: localized,
       inWave: z.number(),
       eligible: z.number(),
@@ -240,7 +240,7 @@ export const waveCloseSchema = z.strictObject({
 
 /** service_wave_claim_batch: the raw token is returned once and never stored. */
 export const claimBatchSchema = z.array(
-  z.strictObject({ invitationId: z.uuid(), token: z.string(), personId: z.uuid() }),
+  z.strictObject({ invitationId: z.guid(), token: z.string(), personId: z.guid() }),
 );
 
 /** service_person_import: counts only. */
@@ -271,12 +271,12 @@ export const seniorRunSchema = z.strictObject({
 export const claimMineSchema = z.strictObject({
   person: z
     .strictObject({
-      id: z.uuid(),
+      id: z.guid(),
       demId: z.string().nullable(),
       firstName: localized,
       lastName: localized,
       memberType: memberTypeSchema,
-      chapterId: z.uuid(),
+      chapterId: z.guid(),
       chapterKind: chapterKindSchema,
       chapterName: localized,
       birthDate: z.string().nullable(),
@@ -293,30 +293,30 @@ export const claimMineSchema = z.strictObject({
 });
 
 /** claim_chapter_options: the active chapters a person without a chapter may pick (empty when no question is open). */
-export const claimChapterOptionsSchema = z.array(z.strictObject({ id: z.uuid(), name: localized }));
+export const claimChapterOptionsSchema = z.array(z.strictObject({ id: z.guid(), name: localized }));
 
 /** my_parent_children: the children of a parent, pending parents included. A flag, never a birth date. */
 export const parentChildrenSchema = z.array(
   z.strictObject({
-    id: z.uuid(),
+    id: z.guid(),
     displayName: localized,
     parentConsent: z.enum(['needed', 'given', 'not_needed']),
   }),
 );
 
 export const minorReviewItemSchema = z.strictObject({
-  childId: z.uuid(),
-  parentId: z.uuid().nullable(),
+  childId: z.guid(),
+  parentId: z.guid().nullable(),
   child: z.strictObject({
     displayName: localized,
-    chapterId: z.uuid(),
+    chapterId: z.guid(),
     age: z.number().nullable(),
     memberType: z.string(),
   }),
   parent: z
     .strictObject({
       displayName: localized,
-      chapterId: z.uuid(),
+      chapterId: z.guid(),
       age: z.number().nullable(),
       status: z.string(),
     })
@@ -331,19 +331,19 @@ export const minorReviewItemSchema = z.strictObject({
 export const minorReviewListSchema = z.array(minorReviewItemSchema);
 
 export const minorReviewDecisionSchema = z.strictObject({
-  childId: z.uuid(),
-  parentId: z.uuid().nullable(),
+  childId: z.guid(),
+  parentId: z.guid().nullable(),
   decision: z.enum(['approve', 'reject']),
 });
 
 export const parentLinkSchema = z.strictObject({
-  parentId: z.uuid(),
-  childId: z.uuid(),
+  parentId: z.guid(),
+  childId: z.guid(),
   linked: z.boolean(),
 });
 
 export const parentConsentSchema = z.strictObject({
-  childId: z.uuid(),
+  childId: z.guid(),
   given: z.literal(true),
 });
 

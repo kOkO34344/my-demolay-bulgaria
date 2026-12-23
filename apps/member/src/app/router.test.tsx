@@ -143,7 +143,15 @@ describe('route guards', () => {
       expect(
         await screen.findByRole('heading', { level: 1, name: 'Administration' }, PAGE_LOAD),
       ).toBeInTheDocument();
-      expect(screen.getByRole('link', { name: 'Roles' })).toHaveAttribute('aria-current', 'page');
+      // The tab strip follows the redirect on the next render.
+      await waitFor(
+        () =>
+          expect(screen.getByRole('link', { name: 'Roles' })).toHaveAttribute(
+            'aria-current',
+            'page',
+          ),
+        PAGE_LOAD,
+      );
     },
   );
 

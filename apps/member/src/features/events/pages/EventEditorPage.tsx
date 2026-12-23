@@ -57,6 +57,11 @@ export default function EventEditorPage() {
       </>
     );
   }
+  // A member who may only add events reaches this route for their own events; any other event
+  // (a draft, another member's) does not load for them, which is a permission answer, not an error.
+  if (eventId && !policy.can('event.update') && (query.isError || !query.data)) {
+    return <PermissionDenied />;
+  }
   if ((eventId && (query.isError || !query.data)) || chapters.isError) {
     const failed = query.isError ? query : chapters;
     return (

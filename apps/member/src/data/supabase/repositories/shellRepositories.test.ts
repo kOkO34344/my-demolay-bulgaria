@@ -62,7 +62,7 @@ describe('all 20 repositories', () => {
       (n, repo) => n + Object.keys(repo).length,
       0,
     );
-    expect(count).toBe(154);
+    expect(count).toBe(158);
   });
 
   const implemented = new Set([

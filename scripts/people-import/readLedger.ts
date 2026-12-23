@@ -66,7 +66,7 @@ export function parseAmountMinor(text: string): number | null {
 const IDENTITY_KEYS = [
   'demId',
   'city',
-  'active',
+  'name',
   'birthDate',
   'years',
   'phone',
@@ -84,6 +84,9 @@ const IDENTITY_KEYS = [
 ] as const;
 type IdentityKey = (typeof IDENTITY_KEYS)[number];
 
+/** Payment columns of one year block: twelve months, then `Платено` and `Дължимо`. */
+const PAYMENT_COLUMNS = 14;
+
 export interface ReadLedgerResult {
   rows: LedgerRow[];
   years: string[];
@@ -92,8 +95,14 @@ export interface ReadLedgerResult {
 }
 
 /**
- * Reads the CSV export of the sheet DM26 by position: row 1 labels each year block, row 2 holds the
- * headers of the block (they repeat in every block), data starts at row 3.
+ * Reads the CSV export of the sheet DM26 by position. Row 1 labels the year blocks, row 2 holds the
+ * headers, data starts at row 3. The identity headers (`Дьо Моле №` to `Прием (плащ и знак)`) stand
+ * once, before the first year label. Each label starts a block of 14 payment columns (`01` to `12`,
+ * `Платено`, `Дължимо`). The first block carries the payment headers; in a later block a header cell
+ * may be empty, which means "the same as the first block", but a filled one must match.
+ *
+ * The column headed `Активен член` holds the person's full name, not a flag: it is the ledger name
+ * (`fields.name`), and the name feeds suggestions and `create` rows only.
  */
 export function readLedger(text: string, config: ColumnsConfig): ReadLedgerResult {
   const records = parseCsv(text, detectDelimiter(text));
@@ -106,34 +115,46 @@ export function readLedger(text: string, config: ColumnsConfig): ReadLedgerResul
     const m = labelPattern.exec(cell.trim());
     if (m?.[1]) starts.push({ year: m[1], col });
   });
-  if (starts.length === 0) throw new ImportAbort('The ledger has no year block labels in row 1');
+  const first = starts[0];
+  if (!first) throw new ImportAbort('The ledger has no year block labels in row 1');
 
-  const nameHeader = config.ledgerNameColumn;
   const expected = config.ledger.headers.map(normalizeLedgerHeader);
-  const blocks = starts.map((start, i) => {
-    const end = starts[i + 1]?.col ?? headerRow.fields.length;
-    const names = headerRow.fields.slice(start.col, end).map((h) => h.trim());
-    const cols = names.map((_, k) => start.col + k);
-    let nameCol: number | null = null;
-    let sequence = names.map((n) => normalizeLedgerHeader(n));
-    let sequenceCols = cols;
-    if (nameHeader) {
-      const at = sequence.indexOf(normalizeLedgerHeader(nameHeader));
-      if (at >= 0) {
-        nameCol = cols[at] ?? null;
-        sequence = sequence.filter((_, k) => k !== at);
-        sequenceCols = cols.filter((_, k) => k !== at);
-      }
+  const identityCount = IDENTITY_KEYS.length;
+  const expectedIdentity = expected.slice(0, identityCount);
+  const expectedPayment = expected.slice(identityCount);
+  if (expectedPayment.length !== PAYMENT_COLUMNS) {
+    throw new ImportAbort('columns.json: the ledger headers are not 17 identity and 14 payment');
+  }
+  const nameHeader = config.ledgerNameColumn;
+  if (nameHeader && normalizeLedgerHeader(nameHeader) !== expected[IDENTITY_KEYS.indexOf('name')]) {
+    throw new ImportAbort('columns.json: ledgerNameColumn is not the ledger name header');
+  }
+
+  const header = (col: number) => normalizeLedgerHeader((headerRow.fields[col] ?? '').trim());
+  const shown = (from: number, to: number) =>
+    headerRow.fields
+      .slice(from, to)
+      .map((h) => h.trim())
+      .join(' | ');
+  const details: string[] = [];
+  if (first.col !== identityCount || expectedIdentity.some((h, i) => header(i) !== h)) {
+    details.push(`identity columns: headers ${shown(0, first.col)}`);
+  }
+  starts.forEach((start, i) => {
+    const next = starts[i + 1];
+    const wrong = expectedPayment.some((h, k) => {
+      const got = header(start.col + k);
+      return i === 0 ? got !== h : got !== '' && got !== h;
+    });
+    const overlaps = next !== undefined && next.col - start.col < PAYMENT_COLUMNS;
+    if (wrong || overlaps) {
+      details.push(`block ${start.year}: headers ${shown(start.col, start.col + PAYMENT_COLUMNS)}`);
     }
-    return { year: start.year, names, sequence, sequenceCols, nameCol };
   });
-  const bad = blocks.filter(
-    (b) => b.sequence.length !== expected.length || b.sequence.some((h, i) => h !== expected[i]),
-  );
-  if (bad.length > 0) {
-    const details = bad.map((b) => `block ${b.year}: headers ${b.names.join(' | ')}`);
+  if (details.length > 0) {
     throw new ImportAbort('A ledger block does not carry the expected header sequence', details);
   }
+  const blocks = starts.map((start) => ({ year: start.year, col: start.col }));
 
   const issues: CellIssue[] = [];
   let unreadableAmounts = 0;
@@ -141,41 +162,28 @@ export function readLedger(text: string, config: ColumnsConfig): ReadLedgerResul
   const headerAt = (idx: number) => config.ledger.headers[idx] ?? '';
   const indexOfKey = (key: IdentityKey) => IDENTITY_KEYS.indexOf(key);
 
+  // A row number is the row of the spreadsheet, not the physical line of the file: a cell with a
+  // line break (the header `Прием (плащ и знак)` has one) would shift every later row by one line.
+  const sheetRow = new Map<number, number>();
+  let extraLines = 0;
+  for (const rec of records) {
+    sheetRow.set(rec.line, rec.line - extraLines);
+    for (const f of rec.fields) extraLines += f.split('\n').length - 1;
+  }
+
   const rows: LedgerRow[] = [];
   for (const record of records.slice(2)) {
     if (record.fields.every((f) => f.trim() === '')) continue;
-    const cell = (col: number | undefined) =>
-      col === undefined ? '' : (record.fields[col] ?? '').trim();
-    const perYear = blocks.map((block) => {
-      const get = (key: IdentityKey) => cell(block.sequenceCols[indexOfKey(key)]);
-      const months: Record<string, string> = {};
-      for (let m = 1; m <= 12; m += 1) {
-        months[String(m).padStart(2, '0')] = cell(block.sequenceCols[17 + m - 1]);
-      }
-      return {
-        year: block.year,
-        name: block.nameCol === null ? '' : cell(block.nameCol),
-        get,
-        months,
-        paid: cell(block.sequenceCols[29]),
-        due: cell(block.sequenceCols[30]),
-      };
-    });
-
-    const latest = (key: IdentityKey): string => {
-      for (let i = perYear.length - 1; i >= 0; i -= 1) {
-        const value = perYear[i]?.get(key) ?? '';
-        if (value !== '') return value;
-      }
-      return '';
-    };
+    const row = sheetRow.get(record.line) ?? record.line;
+    const cell = (col: number) => (record.fields[col] ?? '').trim();
+    const get = (key: IdentityKey) => cell(indexOfKey(key));
     const dateOf = (key: IdentityKey): string | undefined => {
-      const raw = latest(key);
+      const raw = get(key);
       if (raw === '') return undefined;
       const iso = parseLedgerDate(raw);
       if (iso === null) {
         issues.push({
-          line: record.line,
+          line: row,
           column: headerAt(indexOfKey(key)),
           problem: 'unreadable date',
         });
@@ -183,118 +191,91 @@ export function readLedger(text: string, config: ColumnsConfig): ReadLedgerResul
       }
       return iso;
     };
-
-    const blockDifferences: LedgerRow['blockDifferences'] = [];
-    for (const key of ['demId', 'city', 'birthDate', 'phone', 'email'] as const) {
-      const values = perYear
-        .map((y) => ({ year: y.year, value: y.get(key) }))
-        .filter((v) => v.value !== '');
-      const last = values[values.length - 1];
-      for (const v of values.slice(0, -1)) {
-        if (last && comparable(key, v.value) !== comparable(key, last.value)) {
-          blockDifferences.push({
-            field: `${key} (ledger ${v.year} vs ${last.year})`,
-            earlier: v.value,
-            later: last.value,
-          });
-          break;
-        }
-      }
-    }
+    const amountIssue = (year: string, header: string) => {
+      unreadableAmounts += 1;
+      issues.push({ line: row, column: columnLabel(year, header), problem: 'unreadable amount' });
+    };
 
     const years: Record<string, LedgerYear> = {};
-    for (const y of perYear) {
+    blocks.forEach((block, i) => {
       const months: Record<string, number | null> = {};
-      for (const [month, raw] of Object.entries(y.months)) {
+      const rawMonths: Record<string, string> = {};
+      for (let m = 1; m <= 12; m += 1) {
+        const month = String(m).padStart(2, '0');
+        const raw = cell(block.col + m - 1);
         const minor = parseAmountMinor(raw);
-        if (raw !== '' && minor === null) {
-          unreadableAmounts += 1;
-          issues.push({
-            line: record.line,
-            column: columnLabel(y.year, month),
-            problem: 'unreadable amount',
-          });
-        }
+        if (raw !== '' && minor === null) amountIssue(block.year, month);
+        rawMonths[month] = raw;
         months[month] = minor;
       }
-      const admissionRaw = y.get('admission');
+      const paidRaw = cell(block.col + 12);
+      const dueRaw = cell(block.col + 13);
+      const paid = parseAmountMinor(paidRaw);
+      const due = parseAmountMinor(dueRaw);
+      if (paidRaw !== '' && paid === null) amountIssue(block.year, headerAt(identityCount + 12));
+      if (dueRaw !== '' && due === null) amountIssue(block.year, headerAt(identityCount + 13));
+      // The admission payment stands once among the identity columns; it belongs to the first year.
+      const admissionRaw = i === 0 ? get('admission') : '';
       const admission = parseAmountMinor(admissionRaw);
-      const paid = parseAmountMinor(y.paid);
-      const due = parseAmountMinor(y.due);
-      for (const [raw, parsed, header] of [
-        [admissionRaw, admission, headerAt(16)],
-        [y.paid, paid, headerAt(29)],
-        [y.due, due, headerAt(30)],
-      ] as const) {
-        if (raw !== '' && parsed === null) {
-          unreadableAmounts += 1;
-          issues.push({
-            line: record.line,
-            column: columnLabel(y.year, header),
-            problem: 'unreadable amount',
-          });
-        }
+      if (admissionRaw !== '' && admission === null) {
+        amountIssue(block.year, headerAt(indexOfKey('admission')));
       }
       const year: LedgerYear = {
         months,
         paidMinor: paid,
         dueMinor: due,
-        raw: { admission: admissionRaw, months: y.months, paid: y.paid, due: y.due },
+        raw: { admission: admissionRaw, months: rawMonths, paid: paidRaw, due: dueRaw },
       };
       if (admission !== null) year.admission = admission;
-      years[y.year] = year;
-    }
+      years[block.year] = year;
+    });
 
-    const oldDebtRaw = latest('oldDebt');
+    const oldDebtRaw = get('oldDebt');
     const oldDebt = parseAmountMinor(oldDebtRaw);
     if (oldDebtRaw !== '' && oldDebt === null) {
       unreadableAmounts += 1;
-      issues.push({ line: record.line, column: headerAt(15), problem: 'unreadable amount' });
+      issues.push({
+        line: row,
+        column: headerAt(indexOfKey('oldDebt')),
+        problem: 'unreadable amount',
+      });
     }
 
-    const fields: LedgerFields = { city: latest('city'), active: latest('active') };
-    const optional = (
-      key: Exclude<keyof LedgerFields, 'city' | 'active'>,
-      value: string | undefined,
-    ) => {
+    const fields: LedgerFields = { city: get('city') };
+    const optional = (key: Exclude<keyof LedgerFields, 'city'>, value: string | undefined) => {
       if (value) fields[key] = value;
     };
+    optional('name', get('name'));
     optional('birthDate', dateOf('birthDate'));
-    optional('phone', latest('phone'));
-    optional('email', latest('email'));
+    optional('phone', get('phone'));
+    optional('email', get('email'));
     optional('requestedOn', dateOf('requestedOn'));
     optional('admittedOn', dateOf('admittedOn'));
-    optional('office', latest('office'));
-    optional('guarantor', latest('guarantor'));
-    optional('lodge', latest('lodge'));
-    optional('orient', latest('orient'));
-    optional('phone2', latest('phone2'));
-    optional('emails', latest('emails'));
+    optional('office', get('office'));
+    optional('guarantor', get('guarantor'));
+    optional('lodge', get('lodge'));
+    optional('orient', get('orient'));
+    optional('phone2', get('phone2'));
+    optional('emails', get('emails'));
 
-    const demId = latest('demId');
+    const demId = get('demId');
     const ledger: LedgerImportV1 = {
       version: 1,
       sheet: config.ledger.sheet,
-      row: record.line,
+      row,
       key: { demId: demId === '' ? null : demId },
       fields,
       oldDebtMinor: oldDebt,
       oldDebtRaw,
       years,
     };
-    let name: string | null = null;
-    if (nameHeader) {
-      for (let i = perYear.length - 1; i >= 0 && name === null; i -= 1) {
-        const value = perYear[i]?.name ?? '';
-        if (value !== '') name = value;
-      }
-    }
-    rows.push({ row: record.line, demId: ledger.key.demId, name, ledger, blockDifferences });
+    const name = nameHeader && fields.name ? fields.name : null;
+    rows.push({ row, demId: ledger.key.demId, name, ledger });
   }
   return { rows, years: blocks.map((b) => b.year), issues, unreadableAmounts };
 }
 
-/** The form in which two block values are compared for a difference. */
+/** The form in which two values are compared for a difference. */
 export function comparable(field: string, value: string): string {
   if (field === 'email' || field === 'emails') return value.trim().toLowerCase();
   if (field === 'phone' || field === 'phone2') return value.replace(/\D/g, '');

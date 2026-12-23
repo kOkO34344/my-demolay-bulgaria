@@ -45,7 +45,8 @@ describe('columns.json', () => {
   it('keeps the ledger layout: 17 identity columns, twelve months, paid and due', () => {
     expect(baseColumns.ledger.headers).toHaveLength(17 + 12 + 2);
     expect(baseColumns.ledger.headers[0]).toBe('Дьо Моле №');
-    expect(baseColumns.ledgerNameColumn).toBeNull();
+    expect(baseColumns.ledger.headers[2]).toBe('Активен член');
+    expect(baseColumns.ledgerNameColumn).toBe('Активен член');
   });
 
   it('ignores case, spaces, underscores and hyphens in headers', () => {

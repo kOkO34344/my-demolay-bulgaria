@@ -64,10 +64,10 @@
     "unreadableAmounts": 0
   },
   "discrepancies": {
-    "total": 3,
+    "total": 2,
     "byField": {
       "chapter": 1,
-      "email": 2
+      "email": 1
     }
   },
   "unreadableCells": [

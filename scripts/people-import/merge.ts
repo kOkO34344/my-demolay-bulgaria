@@ -236,7 +236,10 @@ export function parseOverrides(json: unknown): Overrides {
   const o = json as Record<string, unknown>;
   const problems: string[] = [];
   const known = new Set(['exclude', 'set', 'match', 'create']);
-  for (const key of Object.keys(o)) if (!known.has(key)) problems.push(`unknown key: ${key}`);
+  // A key that starts with `_` is a comment (for example `_note`) and is ignored.
+  for (const key of Object.keys(o)) {
+    if (!key.startsWith('_') && !known.has(key)) problems.push(`unknown key: ${key}`);
+  }
   const strings = (v: unknown, name: string): string[] => {
     if (v === undefined) return [];
     if (!Array.isArray(v) || v.some((x) => typeof x !== 'string')) {
@@ -513,14 +516,11 @@ export function merge(input: MergeInput): MergeResult {
   for (const lrow of ledgerRowsToCreate) {
     const key = `ledger-row-${lrow.row}`;
     const code = chapterCodeByCity(lrow.ledger.fields.city, chapterCodes);
-    if (code === null) {
-      createProblems.push(`${key}: the chapter city does not resolve`);
-      continue;
-    }
     const fields = lrow.ledger.fields;
     const core: Record<string, unknown> = {
       import_key: key,
       dem_id: null,
+      // Null when the town does not resolve: `set.<key>.chapter_code` must then supply it.
       chapter_code: code,
       birth_date: fields.birthDate ?? null,
       email: fields.email?.toLowerCase() ?? null,
@@ -557,9 +557,6 @@ export function merge(input: MergeInput): MergeResult {
       payload: undefined as unknown as PersonPayload,
     });
     createdFromLedger.push(lrow);
-    for (const d of lrow.blockDifferences) {
-      discrepancies.push({ demId: key, field: d.field, csvValue: d.earlier, ledgerValue: d.later });
-    }
   }
 
   // The member type and the suggested wave follow the merged birth date.
@@ -615,6 +612,11 @@ export function merge(input: MergeInput): MergeResult {
     }
   }
   for (const p of people) {
+    if (p.origin === 'ledger' && !p.core.chapter_code) {
+      createProblems.push(
+        `${p.importKey}: the chapter town does not resolve (overrides set.${p.importKey}.chapter_code)`,
+      );
+    }
     if (p.origin === 'ledger' && (!p.core.first_name_en || !p.core.last_name_en)) {
       createProblems.push(
         `${p.importKey}: a person created from the ledger needs a name (overrides set)`,
@@ -692,9 +694,6 @@ function applyLedger(
   }
   if (fields.lodge) person.restricted.sponsor_lodge = fields.lodge;
   if (fields.orient) person.restricted.sponsor_lodge_town = fields.orient;
-  for (const d of lrow.blockDifferences) {
-    discrepancies.push({ demId, field: d.field, csvValue: d.earlier, ledgerValue: d.later });
-  }
 }
 
 /** Candidates for a ledger name among the CSV people by exact transliteration: suggestions only. */

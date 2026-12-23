@@ -144,7 +144,18 @@ export function createSupabaseInvitationRepository(deps: SupabaseDeps): Invitati
         { p_token: token },
         { entity: { type: 'invitation', id: '' }, contract: invitationPreviewSchema },
       );
-      return dto as unknown as InvitationPreview;
+      // The claim fields are optional in the contract (older answers lack them): staff defaults.
+      // The database does not return the claimant's first name, so it is null here.
+      return {
+        ...dto,
+        memberType: dto.memberType as InvitationPreview['memberType'],
+        kind: dto.kind ?? 'staff',
+        needsBirthDate: dto.needsBirthDate ?? false,
+        isMinor: dto.isMinor ?? false,
+        underParentConsentAge: dto.underParentConsentAge ?? false,
+        requiresParentEmail: dto.requiresParentEmail ?? false,
+        firstName: null,
+      };
     },
   };
 }

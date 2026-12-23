@@ -222,7 +222,7 @@ describe('invitation create, resend and revoke', () => {
 });
 
 describe('invitation preview', () => {
-  it('is anonymous, sends only the token and returns the six fields', async () => {
+  it('is anonymous, sends only the token and returns the fields', async () => {
     const preview = {
       valid: true,
       chapterName: { en: 'Chapter One', bg: 'Първи' },
@@ -236,9 +236,41 @@ describe('invitation preview', () => {
       rpc: { invitation_preview: preview },
     });
     const result = await createSupabaseInvitationRepository(fake.deps).preview('tok-123');
-    expect(result).toEqual(preview);
+    // The claim fields the database leaves out (an older answer) take the staff defaults.
+    expect(result).toEqual({
+      ...preview,
+      kind: 'staff',
+      needsBirthDate: false,
+      isMinor: false,
+      underParentConsentAge: false,
+      requiresParentEmail: false,
+      firstName: null,
+    });
     expect(fake.rpcCalls('invitation_preview')[0]?.args).toEqual({ p_token: 'tok-123' });
     expect(fake.calls.some((c) => c.kind === 'auth')).toBe(false);
+  });
+
+  it('maps the claim fields of a claim invitation and has no first name', async () => {
+    const preview = {
+      valid: true,
+      chapterName: { en: 'Chapter One', bg: 'Първи' },
+      memberType: 'active',
+      inviterName: { en: 'Inviter', bg: 'Покана' },
+      expiresAt: '2027-01-04T10:00:00.000Z',
+      emailHint: 'b***@example.org',
+      kind: 'minor_claim',
+      needsBirthDate: true,
+      isMinor: true,
+      underParentConsentAge: true,
+      requiresParentEmail: true,
+    };
+    const fake = createFakeSupabase({
+      auth: { session: null },
+      rpc: { invitation_preview: preview },
+    });
+    const result = await createSupabaseInvitationRepository(fake.deps).preview('tok-123');
+    expect(result).toEqual({ ...preview, firstName: null });
+    for (const key of ['birthDate', 'phone', 'address']) expect(result).not.toHaveProperty(key);
   });
 
   it('answers not found for a link that does not work, without the token in the error', async () => {

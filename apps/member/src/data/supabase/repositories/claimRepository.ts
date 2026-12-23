@@ -1,16 +1,88 @@
+import { claimMineSchema, enrichmentMineSchema } from '@db/contracts/people';
+
+import { NotFoundError } from '@/data/errors';
 import type { ClaimRepository } from '@/data/repositories';
+import type { ClaimConfirmInput, EnrichmentInput } from '@/domain/types/people';
 
-import { notYet } from '../notYet';
-import type { SupabaseDeps } from '../rpc';
+import { toEnrichmentAnswers, toMyPersonRecord } from '../peopleDto';
+import { callRpc, type SupabaseDeps } from '../rpc';
 
-/** Stub (M2d.2): M2d.9 maps the methods to `claim_mine`, `claim_confirm`, `claim_set_step` and the `enrichment_*` RPCs. */
-export function createSupabaseClaimRepository(_deps: SupabaseDeps): ClaimRepository {
+/** The keys `claim_confirm` reads; a key left out is "unchanged". */
+function confirmPayload(input: ClaimConfirmInput): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  if (input.corrections !== undefined) out.corrections = input.corrections;
+  if (input.phone !== undefined) out.phone = input.phone;
+  if (input.birthDate !== undefined) out.birthDate = input.birthDate;
+  if (input.parentEmail !== undefined) out.parentEmail = input.parentEmail;
+  const address = {
+    line: input.addressLine,
+    city: input.city,
+    postalCode: input.postalCode,
+    country: input.country,
+  };
+  if (Object.values(address).some((value) => value !== undefined)) {
+    out.address = Object.fromEntries(
+      Object.entries(address).filter(([, value]) => value !== undefined),
+    );
+  }
+  return out;
+}
+
+/**
+ * Supabase implementation of `ClaimRepository` (M2d.9): the signed-in member's own person record.
+ * `claim_confirm` is the one audited write (it carries the request id); the step and the enrichment
+ * answers are self-service data and leave no audit row.
+ */
+export function createSupabaseClaimRepository(deps: SupabaseDeps): ClaimRepository {
   return {
-    mine: () => notYet('claims.mine'),
-    confirm: () => notYet('claims.confirm'),
-    setStep: () => notYet('claims.setStep'),
-    enrichment: () => notYet('claims.enrichment'),
-    submitEnrichment: () => notYet('claims.submitEnrichment'),
-    skipEnrichment: () => notYet('claims.skipEnrichment'),
+    async mine() {
+      const dto = await callRpc(deps, 'claim_mine', {}, { contract: claimMineSchema });
+      return toMyPersonRecord(dto);
+    },
+
+    async confirm(input) {
+      const dto = await callRpc(
+        deps,
+        'claim_confirm',
+        { p: confirmPayload(input) },
+        { audited: true, contract: claimMineSchema },
+      );
+      const record = toMyPersonRecord(dto);
+      if (!record) throw new NotFoundError('person', '');
+      return record;
+    },
+
+    async setStep(step) {
+      await callRpc(deps, 'claim_set_step', { p_step: step }, { contract: claimMineSchema });
+    },
+
+    async enrichment() {
+      const dto = await callRpc(deps, 'enrichment_mine', {}, { contract: enrichmentMineSchema });
+      return toEnrichmentAnswers(dto);
+    },
+
+    async submitEnrichment(input: EnrichmentInput) {
+      const dto = await callRpc(
+        deps,
+        'enrichment_submit',
+        {
+          p: {
+            interestsText: input.interestsText,
+            studyWorkField: input.studyWorkField,
+            skillsToDevelop: input.skillsToDevelop,
+            preferredEventType: input.preferredEventType,
+            socialMedia: input.socialMedia,
+          },
+        },
+        { contract: enrichmentMineSchema },
+      );
+      const answers = toEnrichmentAnswers(dto);
+      if (!answers) throw new NotFoundError('enrichment', '');
+      return answers;
+    },
+
+    async skipEnrichment() {
+      await callRpc(deps, 'enrichment_skip', {}, { contract: enrichmentMineSchema });
+    },
   };
 }

@@ -2,6 +2,7 @@ import {
   BanIcon,
   CalendarPlusIcon,
   CircleCheckIcon,
+  CircleDashedIcon,
   CircleHelpIcon,
   CircleXIcon,
   type LucideIcon,
@@ -40,6 +41,8 @@ import { paths } from '@/lib/routes';
 import { cn } from '@/lib/utils';
 
 import { AddNoteForm } from '../components/AddNoteForm';
+import { AddedByMemberBadge } from '../components/AddedByMemberBadge';
+import { DetailsToConfirmBadge } from '../components/DetailsToConfirmBadge';
 import { EventActionsBar } from '../components/EventActionsBar';
 import { EventPhotoGallery } from '../components/EventPhotoGallery';
 import { eventCover } from '../eventPhotos';
@@ -301,7 +304,9 @@ export default function EventDetailPage() {
     {
       id: 'organizer',
       label: t('common.labels.organizer'),
-      value: (
+      // The person of a member-added event is hidden from everyone but its creator and the managers.
+      hidden: !event.organizer,
+      value: event.organizer ? (
         <span className="inline-flex items-center gap-2">
           <UserAvatar
             name={event.organizer.displayName}
@@ -311,7 +316,7 @@ export default function EventDetailPage() {
           />
           {text(event.organizer.displayName)}
         </span>
-      ),
+      ) : null,
     },
     {
       id: 'chapter',
@@ -371,6 +376,8 @@ export default function EventDetailPage() {
             {event.myRsvp && event.status !== 'cancelled' ? (
               <StatusBadge kind="rsvp" status={event.myRsvp} />
             ) : null}
+            {event.needsDetails && event.status !== 'cancelled' ? <DetailsToConfirmBadge /> : null}
+            {event.addedByMember ? <AddedByMemberBadge /> : null}
             {event.obligatoryDay ? (
               <Link
                 to={paths.events()}
@@ -407,6 +414,23 @@ export default function EventDetailPage() {
             {event.cancelledReason ? (
               <AlertDescription>{event.cancelledReason}</AlertDescription>
             ) : null}
+          </Alert>
+        ) : null}
+
+        {event.needsDetails && event.status !== 'cancelled' ? (
+          <Alert>
+            <CircleDashedIcon aria-hidden="true" />
+            <AlertTitle>{t('eventsOpen.badges.detailsToConfirm')}</AlertTitle>
+            <AlertDescription>
+              <p>{t('eventsOpen.detail.detailsToConfirmNote')}</p>
+              {policy.canAccessRoute('eventsFill') && policy.canFillEventDetails(event) ? (
+                <Button asChild variant="outline" size="sm" className="mt-2">
+                  <Link to={`${paths.eventsFill()}?e=${event.id}`}>
+                    {t('eventsOpen.detail.fillCta')}
+                  </Link>
+                </Button>
+              ) : null}
+            </AlertDescription>
           </Alert>
         ) : null}
 

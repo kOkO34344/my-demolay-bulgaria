@@ -146,13 +146,28 @@ export default function EventsPage() {
         title={t('nav.events')}
         description={t('events.list.description')}
         actions={
-          policy.canAccessRoute('eventCreate') ? (
-            <Button asChild>
-              <Link to={paths.eventCreate()}>
-                <PlusIcon aria-hidden="true" />
-                {t('eventEditor.actions.newEvent')}
-              </Link>
-            </Button>
+          policy.canAccessRoute('eventCreate') || policy.canAccessRoute('eventAdd') ? (
+            <div className="flex flex-wrap gap-2">
+              {policy.canAccessRoute('eventAdd') ? (
+                <Button
+                  asChild
+                  variant={policy.canAccessRoute('eventCreate') ? 'outline' : 'default'}
+                >
+                  <Link to={paths.eventAdd()}>
+                    <PlusIcon aria-hidden="true" />
+                    {t('eventsOpen.title')}
+                  </Link>
+                </Button>
+              ) : null}
+              {policy.canAccessRoute('eventCreate') ? (
+                <Button asChild>
+                  <Link to={paths.eventCreate()}>
+                    <PlusIcon aria-hidden="true" />
+                    {t('eventEditor.actions.newEvent')}
+                  </Link>
+                </Button>
+              ) : null}
+            </div>
           ) : null
         }
       />

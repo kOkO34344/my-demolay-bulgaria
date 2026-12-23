@@ -14,6 +14,8 @@ import { useChapters, useCurrentMember, useEvent } from '@/data/hooks';
 import { useLocalized } from '@/i18n/public';
 import { paths } from '@/lib/routes';
 
+import { useChapterName } from '@/components/common/useChapterName';
+import { AddEventForm } from '../components/AddEventForm';
 import { EventEditor } from '../components/EventEditor';
 import { EventStatusBar } from '../components/EventStatusBar';
 import { prefillFromDay } from '../obligatoryPrefill';
@@ -28,6 +30,7 @@ export default function EventEditorPage() {
   const { pick } = useLocalized();
   const [params] = useSearchParams();
   const policy = usePolicy();
+  const chapterName = useChapterName();
   const allowed = policy.canAccessRoute(eventId ? 'eventEdit' : 'eventCreate');
   const query = useEvent(eventId, { enabled: allowed });
   // The scope choices need the chapter list, and a new event defaults to the member's chapter.
@@ -69,7 +72,13 @@ export default function EventEditorPage() {
   }
 
   const event = eventId ? (query.data ?? null) : null;
-  if (event && event.status !== 'cancelled' && !policy.canManageEvent(event)) {
+  // The creator of a member-added event (not a manager) edits it in the member form (M2i): same form as adding, no scope.
+  const creatorOnly =
+    !!event &&
+    event.status !== 'cancelled' &&
+    !policy.canManageEvent(event) &&
+    policy.canEditEvent(event);
+  if (event && event.status !== 'cancelled' && !policy.canManageEvent(event) && !creatorOnly) {
     return <PermissionDenied />;
   }
   const title = event ? pick(event.translations).value?.title : null;
@@ -83,7 +92,14 @@ export default function EventEditorPage() {
         meta={<EventStatusBar status={event?.status ?? 'draft'} isNew={!event} />}
       />
       <PageStack>
-        {event?.status === 'cancelled' ? (
+        {creatorOnly && event?.chapterId ? (
+          <AddEventForm
+            key={`${event.id}:${event.revision}`}
+            chapterId={event.chapterId}
+            chapterName={chapterName(event.chapterId) ?? ''}
+            event={event}
+          />
+        ) : event?.status === 'cancelled' ? (
           <Alert variant="destructive">
             <BanIcon aria-hidden="true" />
             <AlertTitle>{t('events.detail.cancelledTitle')}</AlertTitle>

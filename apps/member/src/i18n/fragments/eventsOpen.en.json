@@ -1,5 +1,105 @@
 {
   "eventsOpen": {
-    "title": "Add an event"
+    "title": "Add an event",
+    "chapterLine": "Chapter",
+    "add": {
+      "description": "Add an event to your chapter's calendar. It shows at once and nobody has to approve it.",
+      "editDescription": "Change your event. Everyone in your chapter sees the new details.",
+      "editTitle": "Edit your event",
+      "chapterFixed": "Your chapter: {{chapter}}. You cannot add an event to another chapter.",
+      "who": "Everyone in your chapter can see this event. Your name is shown only to you and to the chapter officers.",
+      "told": "When you save, the Master Councillor, the Chairman and the Secretary of your chapter are told that an event was added. They get no title and no name.",
+      "languageHint": "Write it in one language or in both. A title in one language is enough.",
+      "sections": {
+        "what": "What",
+        "when": "When",
+        "where": "Where"
+      },
+      "save": "Add event",
+      "saveChanges": "Save changes",
+      "toasts": {
+        "added": "The event was added to the calendar. The Master Councillor, the Chairman and the Secretary have been told.",
+        "saved": "Your changes were saved.",
+        "cancelled": "The event was cancelled."
+      },
+      "cancelEvent": "Cancel event"
+    },
+    "form": {
+      "title": "Title",
+      "description": "Description",
+      "descriptionHint": "Plain text. Blank lines make paragraphs.",
+      "placeName": "Place",
+      "placeAddress": "Address",
+      "onlineHint": "For an online event, turn this on and give the https link.",
+      "languages": "Language of the text",
+      "en": "English",
+      "bg": "Bulgarian",
+      "dateWindow": "The date must be from {{min}} to {{max}}."
+    },
+    "badges": {
+      "addedByMember": "Added by a member",
+      "detailsToConfirm": "Details to be confirmed"
+    },
+    "detail": {
+      "detailsToConfirmNote": "The date is set, but the place and the other details are still to be confirmed by your chapter's officers.",
+      "fillCta": "Complete this event"
+    },
+    "card": {
+      "title_one": "Your chapter has {{count}} event to complete",
+      "title_other": "Your chapter has {{count}} events to complete",
+      "titleNational_one": "{{count}} event with no chapter to complete",
+      "titleNational_other": "{{count}} events with no chapter to complete",
+      "description": "These events came from the calendar and still need a time, a place or a description.",
+      "next": "Next events",
+      "untitled": "Untitled event",
+      "fill": "Fill in",
+      "later": "Later",
+      "moreCount": "And {{count}} more."
+    },
+    "fill": {
+      "description": "Events that came from the calendar and still need their details. The first person to save an event completes it for everyone.",
+      "listLabel": "Events to complete",
+      "empty": "Nothing is waiting. Your chapter's events are complete.",
+      "openOne": "Fill in",
+      "selected": "Complete this event",
+      "backToList": "Back to the list",
+      "formHint": "The values below came from the calendar. Check them and add the time, the place and a description.",
+      "save": "Save details",
+      "saving": "Saving…",
+      "saved": "The event was completed. Thank you.",
+      "savedNext": "The event was completed. Here is the next one.",
+      "notThere": "This event does not exist",
+      "dismiss": "This event does not exist",
+      "chapterLabel": "Chapter",
+      "nationalLabel": "No chapter (national)",
+      "dismissDialog": {
+        "title": "This event does not exist",
+        "description": "The event is cancelled and leaves the calendar. Nobody was notified of it, so nobody is told now.",
+        "reason": "Why does it not exist?",
+        "confirm": "Cancel the event",
+        "keep": "Keep it"
+      },
+      "dismissed": "The event was cancelled."
+    },
+    "conflict": {
+      "alreadyFilledTitle": "Already completed",
+      "alreadyFilled": "Someone else from your chapter already completed this event. Here is how it looks now.",
+      "alreadyFilledAt": "Completed {{when}}.",
+      "changedTitle": "The event changed meanwhile",
+      "changed": "This event was changed while you were editing it. It was reloaded. Your version is kept below, so you can copy from it.",
+      "yourVersion": "Your version",
+      "yourVersionHint": "What you typed. Nothing here was saved.",
+      "next": "Go to the next event",
+      "viewEvent": "Open the event"
+    },
+    "errors": {
+      "hourLimit": "You have added {{count}} events in the last hour. Try again in a little while.",
+      "forbidden": "You cannot add events to this chapter."
+    },
+    "notice": {
+      "prompts_one": "Your chapter has {{count}} event to complete.",
+      "prompts_other": "Your chapter has {{count}} events to complete.",
+      "open": "Open the list"
+    }
   }
 }

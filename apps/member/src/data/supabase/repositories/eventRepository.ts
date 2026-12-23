@@ -5,6 +5,7 @@ import {
   eventListSchema,
   eventNoteSchema,
   eventParticipantSchema,
+  eventPromptListSchema,
   eventViewSchema,
   obligatoryDayEventListSchema,
   rsvpResultSchema,
@@ -185,6 +186,32 @@ export function createSupabaseEventRepository(deps: SupabaseDeps): EventReposito
       );
       return toView(dto);
     },
+
+    async addEvent(input) {
+      const dto = await callRpc(
+        deps,
+        'add_event',
+        // The id is generated here, as for `create_event`, so a retried call writes once.
+        { p_input: input, p_event_id: newRequestId() },
+        { audited: true, contract: eventViewSchema },
+      );
+      return toView(dto);
+    },
+
+    fillEventDetails: (eventId, input, expectedRevision) =>
+      command('fill_event_details', eventId, {
+        p_input: input,
+        p_expected_revision: expectedRevision,
+      }),
+
+    dismissPlaceholder: (eventId, reason, expectedRevision) =>
+      command('dismiss_event_placeholder', eventId, {
+        p_reason: reason,
+        p_expected_revision: expectedRevision,
+      }),
+
+    myEventPrompts: () =>
+      callRpc(deps, 'my_event_prompts', {}, { contract: eventPromptListSchema }),
 
     publish: (eventId) => command('publish_event', eventId),
 

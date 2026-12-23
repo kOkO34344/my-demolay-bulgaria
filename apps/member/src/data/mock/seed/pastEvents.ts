@@ -324,6 +324,9 @@ export function seedPastEvents(): Event[] {
       createdBy: s.organizerId,
       createdAt: startsAt,
       updatedAt: startsAt,
+      needsDetails: false,
+      revision: 1,
+      addedByMember: false,
     };
   });
 }

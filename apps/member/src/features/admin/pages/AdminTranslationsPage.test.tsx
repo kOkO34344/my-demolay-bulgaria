@@ -71,7 +71,8 @@ describe('AdminTranslationsPage: queue', () => {
   it('lists the open items for the sysadmin and announces the count', async () => {
     renderQueue('sysadmin');
     const open = seededOpenCount();
-    expect(open).toBe(10);
+    // Ten before M2i.5; the four placeholders and the member-added event add five open items.
+    expect(open).toBe(15);
     expect(await screen.findByText(`${open} items`)).toBeInTheDocument();
     expect(await queueRows()).toHaveLength(open);
     expect(screen.getByRole('searchbox', { name: 'Search translations by title' })).toBeVisible();
@@ -90,7 +91,7 @@ describe('AdminTranslationsPage: queue', () => {
     const { user } = renderQueue('sysadmin', '?q=zzzznothing');
     expect(await screen.findByText('No items match')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Clear filters' }));
-    expect(await screen.findByText('10 items')).toBeInTheDocument();
+    expect(await screen.findByText('15 items')).toBeInTheDocument();
   });
 
   it('shows the empty state when everything is reviewed', async () => {
@@ -258,7 +259,7 @@ describe('AdminTranslationsPage: editor', () => {
 describe('AdminTranslationsPage: national coordinator', () => {
   it('sees national and chapter items, and saves a translation', async () => {
     renderQueue('national_coordinator');
-    expect(await screen.findByText('10 items')).toBeInTheDocument();
+    expect(await screen.findByText('15 items')).toBeInTheDocument();
     const rows = await queueRows();
     expect(rows.some((row) => within(row).queryByText('National'))).toBe(true);
     expect(rows.some((row) => within(row).queryByText('Sveta Sofia Chapter'))).toBe(true);
@@ -317,7 +318,7 @@ describe('AdminTranslationsPage: volunteer with translation.create only', () => 
 describe('AdminTranslationsPage: language and accessibility', () => {
   it('renders in Bulgarian', async () => {
     renderQueue('sysadmin', '', 'bg');
-    expect(await screen.findByText('10 записа')).toBeInTheDocument();
+    expect(await screen.findByText('15 записа')).toBeInTheDocument();
     expect(screen.getByRole('table', { name: 'Опашка за превод' })).toBeVisible();
   });
 

@@ -3571,6 +3571,10 @@ export type Database = {
       };
     };
     Functions: {
+      add_event: {
+        Args: { p_event_id?: string; p_input: Json; p_request_id?: string };
+        Returns: Json;
+      };
       add_event_note: {
         Args: { p_body: string; p_event_id: string; p_request_id?: string };
         Returns: Json;
@@ -3658,6 +3662,15 @@ export type Database = {
       custom_access_token_hook: { Args: { event: Json }; Returns: Json };
       delete_position_mapping: { Args: { p_id: string; p_request_id?: string }; Returns: Json };
       directory: { Args: { p_chapter_id: string }; Returns: Json };
+      dismiss_event_placeholder: {
+        Args: {
+          p_event_id: string;
+          p_expected_revision: number;
+          p_reason: string;
+          p_request_id?: string;
+        };
+        Returns: Json;
+      };
       end_role: {
         Args: { p_assignment_id: string; p_reason: string; p_request_id?: string };
         Returns: Json;
@@ -3668,6 +3681,10 @@ export type Database = {
       enrichment_submit: { Args: { p: Json }; Returns: Json };
       event_attendance_sheet: { Args: { p_event_id: string }; Returns: Json[] };
       event_participants: { Args: { p_event_id: string }; Returns: Json[] };
+      fill_event_details: {
+        Args: { p_event_id: string; p_expected_revision: number; p_input: Json; p_request_id?: string };
+        Returns: Json;
+      };
       get_event: { Args: { p_event_id: string }; Returns: Json };
       get_me: { Args: Record<PropertyKey, never>; Returns: Json };
       get_member: { Args: { p_user_id: string }; Returns: Json };
@@ -3736,6 +3753,7 @@ export type Database = {
         Returns: Json;
       };
       minor_review_list: { Args: Record<PropertyKey, never>; Returns: Json };
+      my_event_prompts: { Args: Record<PropertyKey, never>; Returns: Json };
       my_linked_children: { Args: Record<PropertyKey, never>; Returns: Json };
       my_parent_children: { Args: Record<PropertyKey, never>; Returns: Json };
       my_subject: { Args: Record<PropertyKey, never>; Returns: Json };

@@ -9,6 +9,7 @@ import type {
   EventImageInput,
   EventInput,
   EventListQuery,
+  EventPromptList,
   EventView,
   ID,
   ObligatoryDayEvent,
@@ -100,6 +101,23 @@ export function useObligatoryDayEvents(year: number, options?: QueryOptions<Obli
   });
 }
 
+/** How often the home card asks again while the tab is visible (the placeholders another officer may have filled in). */
+export const EVENT_PROMPTS_REFETCH_MS = 60_000;
+
+/**
+ * The placeholder events the caller may complete (M2i): the home card and `/events/fill`. Read on load and every 60
+ * seconds while the tab is visible; an empty list for everyone without the permission. Key: events.prompts()
+ */
+export function useEventPrompts(options?: QueryOptions<EventPromptList>) {
+  return useQuery({
+    queryKey: queryKeys.events.prompts(),
+    queryFn: () => repositories.events.myEventPrompts(),
+    refetchInterval: EVENT_PROMPTS_REFETCH_MS,
+    refetchIntervalInBackground: false,
+    ...options,
+  });
+}
+
 function onEventChanged(client: QueryClient, event: EventView): Promise<void> {
   client.setQueryData(queryKeys.events.detail(event.id), event);
   return invalidateDomains(client, [
@@ -121,6 +139,18 @@ export const useCreateEvent = () =>
 export const useUpdateEvent = () =>
   useEventCommand(({ eventId, input }: { eventId: ID; input: EventInput }) =>
     idempotent(() => repositories.events.update(eventId, input)),
+  );
+export const useAddEvent = () =>
+  useEventCommand((input: EventInput) => idempotent(() => repositories.events.addEvent(input)));
+export const useFillEventDetails = () =>
+  useEventCommand(
+    ({ eventId, input, revision }: { eventId: ID; input: EventInput; revision: number }) =>
+      idempotent(() => repositories.events.fillEventDetails(eventId, input, revision)),
+  );
+export const useDismissPlaceholder = () =>
+  useEventCommand(
+    ({ eventId, reason, revision }: { eventId: ID; reason: string; revision: number }) =>
+      idempotent(() => repositories.events.dismissPlaceholder(eventId, reason, revision)),
   );
 export const usePublishEvent = () =>
   useEventCommand((eventId: ID) => idempotent(() => repositories.events.publish(eventId)));

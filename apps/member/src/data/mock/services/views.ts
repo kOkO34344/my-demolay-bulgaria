@@ -104,13 +104,20 @@ function mayReadEventUrl(event: Event, subject: Subject, myRsvp: EventView['myRs
 
 export function toEventView(event: Event, subject: Subject, now: Date = clock.now()): EventView {
   const myRsvp = db.get('rsvps', `${event.id}:${subject.userId}`)?.status ?? null;
+  // A member-added event shows its creator (the organizer) only to that creator and to the managers (M2i).
+  const hidden =
+    event.addedByMember &&
+    event.createdBy !== subject.userId &&
+    !can(subject, 'event.update', eventTarget(event), now);
   return {
     ...event,
+    organizerId: hidden ? null : event.organizerId,
+    createdBy: hidden ? null : event.createdBy,
     location: mayReadEventUrl(event, subject, myRsvp)
       ? event.location
       : { ...event.location, url: null },
     notes: canViewEventNotes(subject, event, now) ? event.notes : [],
-    organizer: personRef(event.organizerId),
+    organizer: hidden ? null : personRef(event.organizerId),
     chapterName: chapterName(event.chapterId),
     myRsvp,
     totals: totalsForEvent(event),

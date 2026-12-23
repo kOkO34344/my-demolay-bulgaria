@@ -43,6 +43,9 @@ export const EVENT_VIEW_FIELDS = [
   'chapterName',
   'myRsvp',
   'totals',
+  'needsDetails',
+  'revision',
+  'addedByMember',
 ] as const;
 export const EVENT_TOTALS_FIELDS = [
   'going',
@@ -62,6 +65,16 @@ export const OBLIGATORY_DAY_EVENT_FIELDS = [
   'title',
   'startsAt',
   'endsAt',
+] as const;
+/** `my_event_prompts` (M2i): the placeholders an officer is asked to complete. */
+export const EVENT_PROMPT_FIELDS = [
+  'eventId',
+  'chapterId',
+  'scope',
+  'startsAt',
+  'titleBg',
+  'titleEn',
+  'revision',
 ] as const;
 export const EVENT_PHOTO_FIELDS = ['id', 'path', 'position', 'caption'] as const;
 export const EVENT_NOTE_FIELDS = ['id', 'authorId', 'body', 'createdAt'] as const;
@@ -138,7 +151,8 @@ export const eventViewSchema = z.strictObject({
     online: z.boolean(),
     url: z.string().nullable(),
   }),
-  organizerId: id,
+  // null for an event a member added, unless the caller is its creator or a manager (M2i)
+  organizerId: id.nullable(),
   capacity: z.number().int().nullable(),
   participantVisibility: z.enum(['members', 'organizers']),
   obligatoryDay: obligatoryDay.nullable(),
@@ -150,13 +164,31 @@ export const eventViewSchema = z.strictObject({
   datePrecision: z.enum(['exact', 'month']),
   photoCount: z.number().int().min(0),
   photos: z.array(eventPhotoSchema),
-  createdBy: id,
+  createdBy: id.nullable(),
   createdAt: isoDateTime,
   updatedAt: isoDateTime,
-  organizer: personRefSchema,
+  organizer: personRefSchema.nullable(),
   chapterName: localized.nullable(),
   myRsvp: rsvpStatus.nullable(),
   totals: eventTotalsSchema,
+  needsDetails: z.boolean(),
+  revision: z.number().int().min(1),
+  addedByMember: z.boolean(),
+});
+
+export const eventPromptListSchema = z.strictObject({
+  total: z.number().int().min(0),
+  items: z.array(
+    z.strictObject({
+      eventId: id,
+      chapterId: id.nullable(),
+      scope: z.enum(['national', 'chapter']),
+      startsAt: isoDateTime,
+      titleBg: z.string().nullable(),
+      titleEn: z.string().nullable(),
+      revision: z.number().int().min(1),
+    }),
+  ),
 });
 
 export const eventListSchema = z.strictObject({

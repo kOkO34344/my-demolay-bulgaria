@@ -1,5 +1,6 @@
 import type { MemberType } from './access';
 import type { ID, ISODate, ISODateTime, LocalizedText, PersonRef } from './common';
+import { LAUNCH_LEGAL_VERSION } from './legal';
 import type { ConsentKind, ConsentRecord } from './members';
 
 /**
@@ -10,13 +11,13 @@ import type { ConsentKind, ConsentRecord } from './members';
  */
 
 /**
- * Version of each consent document shown at signup. The documents themselves are owed by the
- * Executive Director (docs/ROADMAP.md §8); bump the version when the signed text changes.
+ * Version of each consent document shown at signup: the launch version (M2i). The texts are the
+ * files in `src/content/legal`; bump the version when a signed text changes.
  */
 export const CONSENT_DOCUMENT_VERSIONS: Record<ConsentKind, string> = {
-  privacy: '2026-09',
-  terms: '2026-09',
-  photo: '2026-09',
+  privacy: LAUNCH_LEGAL_VERSION,
+  terms: LAUNCH_LEGAL_VERSION,
+  photo: LAUNCH_LEGAL_VERSION,
 };
 
 /**

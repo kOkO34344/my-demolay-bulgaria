@@ -23,6 +23,8 @@ export interface ConsentRecord {
   batchId?: string;
   /** The parent who gave the consent for a child under 14; absent when the member gave it. */
   givenByUserId?: ID | null;
+  /** `false` for a declined choice (the photo box left unticked); absent means granted. */
+  granted?: boolean;
 }
 
 /** Login account (credentials are never exposed to the client). */
@@ -120,6 +122,12 @@ export interface CurrentMember extends MemberProfile {
        * Absent reads as `not_needed`. A flag, never a birth date (M2d.8).
        */
       parentConsent?: 'needed' | 'given' | 'not_needed';
+      /**
+       * Demo backend only (M2i.4): a child under 14 whose accepted versions are older than the
+       * current ones. The database has no such field yet; absent means unknown, and the parent's
+       * renewal card then offers the button and treats `nothingToRenew` as done.
+       */
+      consentStale?: boolean;
     }
   >;
 }

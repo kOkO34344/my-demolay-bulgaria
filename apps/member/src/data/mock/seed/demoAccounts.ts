@@ -1,17 +1,18 @@
 import { DEMO_CREDENTIALS } from '@/auth/demoCredentials';
 import { DEMO_PERSONA_DEFINITIONS } from '@/auth/demoPersonas';
 import { manualAssignmentId, positionAssignmentId } from '@/domain/rules/mappings';
-import type {
-  DemoPersonaId,
-  ID,
-  ImportedPosition,
-  LocalizedText,
-  MemberType,
-  NotificationPreferences,
-  Role,
-  RoleAssignment,
-  Scope,
-  User,
+import {
+  CONSENT_DOCUMENT_VERSIONS,
+  type DemoPersonaId,
+  type ID,
+  type ImportedPosition,
+  type LocalizedText,
+  type MemberType,
+  type NotificationPreferences,
+  type Role,
+  type RoleAssignment,
+  type Scope,
+  type User,
 } from '@/domain';
 import type { CredentialRecord, MemberRecord } from '@/data/store/schema';
 
@@ -324,7 +325,7 @@ export function seedDemoAccounts(now: Date): DemoAccountRecords {
         address: p.address,
         consents: (['privacy', 'terms', 'photo'] as const).map((kind) => ({
           kind,
-          version: '2026-09',
+          version: CONSENT_DOCUMENT_VERSIONS[kind],
           acceptedAt: p.createdAt,
         })),
       },

@@ -14,8 +14,8 @@ import {
   type SignupDraftRecord,
 } from '@/data/store';
 import {
-  CONSENT_DOCUMENT_VERSIONS,
   CONSENT_KINDS,
+  type ConsentKind,
   type ConsentRecord,
   type ID,
   type Invitation,
@@ -37,6 +37,7 @@ import { paths } from '@/lib/routes';
 import { msg, oneTimeCode, validateInput } from '../helpers';
 import { defaultNotificationPreferences } from '../seed/demoAccounts';
 import { activateAccount } from '../services/accounts';
+import { currentConsentVersions } from '../services/consents';
 import { applyClaim } from '../services/claims';
 import { liveInvitation } from '../services/invitations';
 import { notifyUsers } from '../services/notify';
@@ -144,14 +145,19 @@ function createAccount(
   // One box, three rows with one batch id, version and time. Below 14 a parent gives them later
   // (`giveParentConsent`): none is written for the child.
   const batchId = createId('cb');
+  const currentVersions = currentConsentVersions();
   const consents: ConsentRecord[] = needsParentConsent(input.birthDate, clock.now())
     ? []
-    : CONSENT_KINDS.filter((kind) => input.consents[kind]).map((kind) => ({
-        kind,
-        version: CONSENT_DOCUMENT_VERSIONS[kind],
-        acceptedAt: now,
-        batchId,
-      }));
+    : CONSENT_KINDS.filter((kind) => input.consents[kind] || kind === 'photo').map(
+        (kind): ConsentRecord => ({
+          kind,
+          version: currentVersions[kind] ?? '',
+          acceptedAt: now,
+          batchId,
+          // A photo box left unticked is recorded as a declined choice, with its version.
+          ...(input.consents[kind] ? {} : { granted: false }),
+        }),
+      );
   // An active claimant or signup aged 21 or more is a senior by rule (R3).
   const memberType =
     input.memberType === 'active' && isSeniorAge(input.birthDate, clock.now())
@@ -395,7 +401,7 @@ export function createMockSignupRepository(): SignupRepository {
           .find('chapters', (c) => c.status === 'active' && (c.kind ?? 'chapter') === 'chapter')
           .map((c) => ({ id: c.id, name: c.name }))
           .sort((a, b) => a.name.en.localeCompare(b.name.en)),
-        consentVersions: { ...CONSENT_DOCUMENT_VERSIONS },
+        consentVersions: currentConsentVersions() as Record<ConsentKind, string>,
       })),
 
     start: (input) =>

@@ -450,7 +450,7 @@ describe('merge: aborts before any write', () => {
 
   it('aborts on a code that does not resolve, listing codes only', () => {
     const details = abortDetails(csvOf(['990001,Testov,Alex,123456,,2000-01-01,a@example.test']));
-    expect(details).toEqual(['chapter codes that do not resolve: 123456']);
+    expect(details).toEqual(['chapter codes that do not resolve: 1 (123…(6))']);
     expect(details.join()).not.toContain('Testov');
   });
 

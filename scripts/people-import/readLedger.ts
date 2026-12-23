@@ -1,5 +1,6 @@
 import { detectDelimiter, parseCsv } from '../../apps/member/src/domain/rules/csvRead.ts';
 import { normalizeRegistryDate } from '../../apps/member/src/domain/rules/registry.ts';
+import { columnLetters } from './mask.ts';
 import { normalizeHeader, ImportAbort } from './readCsv.ts';
 import { comparablePhone, normalizePhone } from './phone.ts';
 import { looksLikeSerial, serialToIso } from './serial.ts';
@@ -161,14 +162,11 @@ export function readLedger(text: string, config: ColumnsConfig): ReadLedgerResul
   }
 
   const header = (col: number) => normalizeLedgerHeader((headerRow.fields[col] ?? '').trim());
-  const shown = (from: number, to: number) =>
-    headerRow.fields
-      .slice(from, to)
-      .map((h) => h.trim())
-      .join(' | ');
+  // Column letters only: a header cell of a real file is never printed.
+  const shown = (from: number, to: number) => `${columnLetters(from)} to ${columnLetters(to - 1)}`;
   const details: string[] = [];
   if (first.col !== identityCount || expectedIdentity.some((h, i) => header(i) !== h)) {
-    details.push(`identity columns: headers ${shown(0, first.col)}`);
+    details.push(`identity columns: columns ${shown(0, first.col)}`);
   }
   starts.forEach((start, i) => {
     const next = starts[i + 1];
@@ -178,7 +176,7 @@ export function readLedger(text: string, config: ColumnsConfig): ReadLedgerResul
     });
     const overlaps = next !== undefined && next.col - start.col < PAYMENT_COLUMNS;
     if (wrong || overlaps) {
-      details.push(`block ${start.year}: headers ${shown(start.col, start.col + PAYMENT_COLUMNS)}`);
+      details.push(`block ${start.year}: columns ${shown(start.col, start.col + PAYMENT_COLUMNS)}`);
     }
   });
   if (details.length > 0) {

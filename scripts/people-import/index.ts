@@ -16,6 +16,7 @@ import { parseArgs } from 'node:util';
 
 import { createServiceClient, projectRef, readServiceEnv, type ServiceClient } from './client.ts';
 import { deriveLegacyEntries, loadLegacyDues } from './legacy-dues.ts';
+import { maskCell } from './mask.ts';
 import { merge, parseOverrides, suggestCandidates, type MergeResult } from './merge.ts';
 import { checkColumnsConfig, ImportAbort, readCsv, readTextFile } from './readCsv.ts';
 import { readLedger, type ReadLedgerResult } from './readLedger.ts';
@@ -130,7 +131,10 @@ export async function run(argv: string[], deps: RunDeps): Promise<RunResult> {
     `CSV: ${csv.rows.length} rows, ${csv.headerCount} headers (${csv.unmapped.length} unmapped).`,
   );
   for (const w of csv.warnings) log(`Warning: ${w}.`);
-  if (csv.unmapped.length > 0) log(`Unmapped headers: ${csv.unmapped.join(' | ')}`);
+  if (csv.unmapped.length > 0)
+    log(
+      `Unmapped headers: ${csv.unmapped.length} (first three characters and length: ${csv.unmapped.map(maskCell).join(' | ')}). The full list is in unmapped-headers.txt of the output folder.`,
+    );
   if (csv.missing.length > 0)
     log(`Mapped headers missing from the file: ${csv.missing.join(' | ')}`);
   if (ledger) log(`Ledger: ${ledger.rows.length} rows, year blocks ${ledger.years.join(', ')}.`);

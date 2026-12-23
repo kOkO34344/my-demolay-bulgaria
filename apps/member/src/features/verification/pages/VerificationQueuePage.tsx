@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router';
 import { toast } from 'sonner';
 
 import { RoleBadge } from '@/components/common/Badges';
@@ -19,6 +20,7 @@ import { KeyValueList } from '@/components/common/KeyValueList';
 import { ListSkeleton } from '@/components/common/LoadingSkeletons';
 import { PageHeader } from '@/components/common/PageHeader';
 import { PageStack, Section } from '@/components/common/Section';
+import { SegmentedFilter } from '@/components/common/SegmentedFilter';
 import { SideDrawer } from '@/components/common/SideDrawer';
 import { UserAvatar } from '@/components/common/UserAvatar';
 import { useChapterName } from '@/components/common/useChapterName';
@@ -27,6 +29,7 @@ import { ValidationError } from '@/data/errors';
 import { useDecideVerification, useVerificationQueue } from '@/data/hooks';
 import { CONSENT_KINDS, type VerificationRequestView } from '@/domain';
 import { MIN_REASON_LENGTH } from '@/domain/schemas';
+import { MinorReviewList } from '@/features/minors/components/MinorReviewList';
 import { useLocalized } from '@/i18n/public';
 import { cn } from '@/lib/utils';
 
@@ -365,16 +368,35 @@ function ReviewDrawer({
  */
 export default function VerificationQueuePage() {
   const { t } = useTranslation();
+  const [params, setParams] = useSearchParams();
+  const view = params.get('view') === 'minors' ? 'minors' : 'requests';
   const query = useVerificationQueue();
   const [openId, setOpenId] = useState<string | null>(null);
   const requests = query.data ?? [];
   const open = requests.find((request) => request.userId === openId) ?? null;
 
+  const setView = (next: 'requests' | 'minors') =>
+    setParams(next === 'minors' ? { view: 'minors' } : {}, { replace: true });
+
   return (
     <>
-      <PageHeader title={t('nav.verification')} description={t('verification.description')} />
+      <PageHeader
+        title={t('nav.verification')}
+        description={view === 'minors' ? t('minors.description') : t('verification.description')}
+      />
       <PageStack>
-        {query.isPending ? (
+        <SegmentedFilter
+          label={t('minors.segments.label')}
+          value={view}
+          onValueChange={setView}
+          options={[
+            { value: 'requests', label: t('minors.segments.requests') },
+            { value: 'minors', label: t('minors.segments.minors') },
+          ]}
+        />
+        {view === 'minors' ? (
+          <MinorReviewList />
+        ) : query.isPending ? (
           <ListSkeleton rows={2} withAvatar />
         ) : query.isError ? (
           <ErrorState

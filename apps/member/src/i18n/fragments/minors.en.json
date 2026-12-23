@@ -1,0 +1,101 @@
+{
+  "minors": {
+    "segments": {
+      "label": "Show",
+      "requests": "Requests",
+      "minors": "Minors and parents"
+    },
+    "description": "Young members under 18 and their parents are checked together. Open a pair, read both sides, then approve or reject.",
+    "heading": "Minors and parents",
+    "summary_one": "{{count}} minor is waiting, {{ready}} ready to review.",
+    "summary_other": "{{count}} minors are waiting, {{ready}} ready to review.",
+    "emptyTitle": "No minors are waiting",
+    "emptyDescription": "When a member under 18 gives a parent's email and signs up, the pair appears here.",
+    "card": {
+      "child": "Child",
+      "parent": "Parent",
+      "age_one": "{{count}} year old",
+      "age_other": "{{count}} years old",
+      "ageUnknown": "Age not known",
+      "parentEmailGiven": "Parent's email entered, an address on {{domain}}",
+      "parentEmailGivenNoDomain": "Parent's email entered",
+      "parentEmailMissing": "No parent email entered",
+      "parentAccount": "{{name}}, {{chapter}}",
+      "parentNone": "The parent has not made an account yet.",
+      "consentNeeded": "Under 14: only a parent can give the consent.",
+      "consentGiven": "The parent has given the consent.",
+      "reviewBoth": "Review both",
+      "reviewBothNamed": "Review both: {{name}}",
+      "linkParent": "Link an existing parent",
+      "linkParentNamed": "Link an existing parent to {{name}}",
+      "scope": {
+        "child": "You cannot approve accounts in this child's chapter.",
+        "parent": "You can approve accounts in the child's chapter but not in the parent's chapter, so you cannot review this pair."
+      }
+    },
+    "status": {
+      "waiting_parent": "The parent has not signed up yet. Nothing can be approved until they do.",
+      "waiting_consent": "The child is under 14. The parent has to give the consent first.",
+      "ready": "Both sides are in place. You can approve or reject.",
+      "approved": "Both accounts are active.",
+      "rejected": "Both signups ended."
+    },
+    "decision": {
+      "title": "Review both accounts",
+      "description": "The child and the parent are decided together. Approving or rejecting applies to both.",
+      "child": "Child",
+      "parent": "Parent",
+      "name": "Name",
+      "chapter": "Chapter",
+      "age": "Age",
+      "emailDomain": "Parent's email domain",
+      "consent": "Consent",
+      "consentByParent": "Given by the parent",
+      "consentOwn": "Given by the child",
+      "consentPending": "Not given yet",
+      "noParent": "No parent account yet.",
+      "close": "Close",
+      "approveBlocked": "Approve is available when both sides are ready.",
+      "approve": {
+        "action": "Approve both",
+        "title": "Approve both accounts?",
+        "description": "Both accounts become active and are linked. The child can sign in, and the parent sees their child.",
+        "done": "Both accounts approved."
+      },
+      "reject": {
+        "action": "Reject both",
+        "title": "Reject both signups?",
+        "description": "Both accounts and what they entered are deleted. The person's record stays and can be claimed again. The reason is kept in the audit log.",
+        "reasonLabel": "Reason for rejecting",
+        "reasonHint": "At least 5 characters. Recorded in the audit log, so do not write personal details.",
+        "reasonTooShort": "Give a reason of at least 5 characters.",
+        "done": "Both signups rejected."
+      }
+    },
+    "link": {
+      "title": "Link an existing parent",
+      "description": "Use this when a sibling shares the same parent. The parent account is linked to this child and nothing is sent.",
+      "choose": "Choose the parent account",
+      "none": "There is no other parent account to link yet.",
+      "parentOption": "{{name}}, {{chapter}}",
+      "action": "Link parent",
+      "cancel": "Cancel",
+      "done": "Parent linked."
+    },
+    "parent": {
+      "title": "Your child's consent",
+      "intro": "This is what your child is waiting for. An administrator checks both accounts before they open.",
+      "noChild": "Your child is not shown here yet. Once the account is linked, this page will show what is needed.",
+      "pending": "Your account and your child's account are waiting for an administrator to check them.",
+      "childHeading": "On behalf of {{name}}",
+      "onBehalf": "You are giving this consent on behalf of {{name}}, who is under 14.",
+      "give": "Give consent",
+      "giving": "Recording consent…",
+      "needsBox": "Tick the box to give the consent.",
+      "given": "The consent is recorded.",
+      "ownConsent": "{{name}} is 14 or older and gives their own consent. You only see the status here.",
+      "version": "Documents as of the versions shown when you open them.",
+      "continue": "Continue"
+    }
+  }
+}

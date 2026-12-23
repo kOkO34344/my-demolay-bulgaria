@@ -5,6 +5,7 @@ import { Navigate, useNavigate, useSearchParams } from 'react-router';
 import { permissionSet, useSubject } from '@/auth';
 import { ErrorState, FormSkeleton, InfoNotice, PageHeader, PageStack } from '@/components/common';
 import { useCurrentMember, useMyOnboarding, useMyPerson, useSetClaimStep } from '@/data/hooks';
+import { ParentConsentStep } from '@/features/minors/components/ParentConsentStep';
 import { paths } from '@/lib/routes';
 
 import { ConfirmData } from '../components/ConfirmData';
@@ -131,7 +132,7 @@ export default function WelcomePage() {
   if (shown === 'waiting') {
     body = <p className="text-muted-foreground">{t('welcome.waiting.body')}</p>;
   } else if (shown === 'parent-consent') {
-    body = <p className="text-muted-foreground">{t('welcome.steps.parent-consent.placeholder')}</p>;
+    body = <ParentConsentStep />;
   } else if (shown === 'confirm' && record) {
     body = <ConfirmData record={record} onDone={() => void go('confirm')} />;
   } else if (shown === 'missing' && record) {

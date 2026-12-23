@@ -88,6 +88,18 @@ describe('VerificationQueuePage', () => {
     expect(db.get('users', 'u-par4')).toBeUndefined();
   });
 
+  it('switches to the minors view and back, keeping requests the default', async () => {
+    const { user } = renderQueue();
+    await screen.findByText('2 accounts are waiting.');
+    const minors = screen.getByRole('radio', { name: 'Minors and parents' });
+    expect(screen.getByRole('radio', { name: 'Requests' })).toBeChecked();
+    await user.click(minors);
+    expect(await screen.findByText('No minors are waiting')).toBeInTheDocument();
+    expect(screen.queryByText('2 accounts are waiting.')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('radio', { name: 'Requests' }));
+    expect(await screen.findByText('2 accounts are waiting.')).toBeInTheDocument();
+  });
+
   it('is closed to people who cannot approve accounts', async () => {
     renderQueue('chapter_chairman');
     expect(await screen.findByText("You don't have access to this page")).toBeInTheDocument();

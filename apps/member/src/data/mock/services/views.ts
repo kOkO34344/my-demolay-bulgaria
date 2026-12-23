@@ -151,11 +151,29 @@ export function toCurrentMember(record: MemberRecord): CurrentMember {
     account: db.require('users', record.userId, 'user'),
     private: privateFieldsOf(record),
     pendingPhone: pendingPhoneView(record),
-    linkedMembers: record.linkedMemberIds.map((id) => {
+    linkedMembers: linkedChildIds(record).map((id) => {
       const { displayName } = personRef(id);
       return { id, displayName };
     }),
   };
+}
+
+/**
+ * The children a parent is linked to. A parent whose account still waits for approval has no
+ * `linkedMemberIds` yet: the child whose parent link they accepted counts, so they can give an
+ * under-14's consent before the review (M2d.8).
+ */
+function linkedChildIds(record: MemberRecord): string[] {
+  if (record.memberType !== 'parent') return record.linkedMemberIds;
+  const accepted = db
+    .find(
+      'invitations',
+      (i) =>
+        i.kind === 'minor_claim' && i.status === 'accepted' && i.acceptedUserId === record.userId,
+    )
+    .map((i) => i.childUserId)
+    .filter((id): id is string => !!id && !!db.get('members', id));
+  return [...new Set([...record.linkedMemberIds, ...accepted])];
 }
 
 /** Restricted fields as the contract returns them (a record without a change counts as verified). */

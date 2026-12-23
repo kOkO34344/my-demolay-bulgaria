@@ -62,6 +62,15 @@ export function reviewItemOf(
 
 /** Ends a pending signup the way a verifier's rejection does: the account and its personal data go. */
 export function eraseSignup(userId: ID): void {
+  // The person record survives a rejected claim and becomes claimable again.
+  for (const person of db.find('personRecords', (p) => p.claimedUserId === userId)) {
+    db.upsert('personRecords', {
+      ...person,
+      claimedUserId: null,
+      claimedAt: null,
+      updatedAt: clock.nowIso(),
+    });
+  }
   db.remove('signupRequests', userId);
   db.remove('credentials', userId);
   db.remove('members', userId);

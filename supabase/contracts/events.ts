@@ -6,7 +6,8 @@ import { personRefSchema } from './foundation';
  * Events contracts: exact key sets (`*_FIELDS`) and strict zod schemas the shape check parses RPC output
  * with. The TS domain types are not edited in M3; the differences from them are overrides (M4 prerequisites):
  *  - `translations` carries a locale key only when that locale has text (partial per locale);
- *  - `imageUrl` and `organizer.avatarUrl` hold storage paths until M4 swaps in signed URLs;
+ *  - `imageUrl`, `photos[].path` and `organizer.avatarUrl` hold storage paths until the adapter signs them;
+ *  - `photos` is the whole gallery from `get_event` and the cover only from `list_events` (`photoCount` is the total);
  *  - `location.url` is null for callers who may not see the meeting link;
  *  - the `.ics` builder and `eventReadyIssues` stay client side (M4).
  */
@@ -32,6 +33,9 @@ export const EVENT_VIEW_FIELDS = [
   'cancelledAt',
   'publishedAt',
   'imageUrl',
+  'datePrecision',
+  'photoCount',
+  'photos',
   'createdBy',
   'createdAt',
   'updatedAt',
@@ -59,6 +63,7 @@ export const OBLIGATORY_DAY_EVENT_FIELDS = [
   'startsAt',
   'endsAt',
 ] as const;
+export const EVENT_PHOTO_FIELDS = ['id', 'path', 'position', 'caption'] as const;
 export const EVENT_NOTE_FIELDS = ['id', 'authorId', 'body', 'createdAt'] as const;
 
 const id = z.string().regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
@@ -95,6 +100,13 @@ export const eventNoteSchema = z.strictObject({
   authorId: id,
   body: z.string().min(1),
   createdAt: isoDateTime,
+});
+
+export const eventPhotoSchema = z.strictObject({
+  id,
+  path: z.string().min(1),
+  position: z.number().int().min(0),
+  caption: localized,
 });
 
 export const eventViewSchema = z.strictObject({
@@ -135,6 +147,9 @@ export const eventViewSchema = z.strictObject({
   cancelledAt: isoDateTime.nullable(),
   publishedAt: isoDateTime.nullable(),
   imageUrl: z.string().nullable(),
+  datePrecision: z.enum(['exact', 'month']),
+  photoCount: z.number().int().min(0),
+  photos: z.array(eventPhotoSchema),
   createdBy: id,
   createdAt: isoDateTime,
   updatedAt: isoDateTime,

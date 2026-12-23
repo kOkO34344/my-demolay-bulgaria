@@ -950,7 +950,8 @@
       "cancelled": "Cancelled event",
       "capacity_changed": "Changed event capacity",
       "visibility_changed": "Changed participant visibility",
-      "note_added": "Added organizer note"
+      "note_added": "Added organizer note",
+      "imported": "Imported past events"
     },
     "attendance": {
       "recorded": "Recorded attendance"

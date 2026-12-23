@@ -1,0 +1,20 @@
+{
+  "eventPhotos": {
+    "approximateDate": "Approximate date",
+    "approximateDateNote": "Approximate date: only the month is known.",
+    "gallery": {
+      "title": "Photos",
+      "count_one": "{{count}} photo",
+      "count_other": "{{count}} photos",
+      "open": "Open photo {{index}} of {{total}}"
+    },
+    "viewer": {
+      "title": "Photo {{index}} of {{total}}",
+      "description": "Use the left and right arrow keys to change photo. Press Escape to close.",
+      "alt": "Photo {{index}} of {{total}}: {{event}}",
+      "previous": "Previous photo",
+      "next": "Next photo",
+      "counter": "{{index}} / {{total}}"
+    }
+  }
+}

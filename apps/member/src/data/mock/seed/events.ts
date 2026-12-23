@@ -17,6 +17,7 @@ import type {
 } from '@/domain';
 
 import { at, lt, type SeedContext } from './context';
+import { seedPastEvents } from './pastEvents';
 
 /**
  * Events (fictional): upcoming and past, national and chapter, every category, varied capacity
@@ -930,6 +931,9 @@ export function seedEvents(ctx: SeedContext): EventsSeed {
       cancelledAt,
       publishedAt,
       imageUrl: null,
+      datePrecision: 'exact',
+      photos: [],
+      photoCount: 0,
       createdBy: s.organizerId,
       createdAt,
       updatedAt: cancelledAt ?? notes.at(-1)?.createdAt ?? publishedAt ?? createdAt,
@@ -968,5 +972,6 @@ export function seedEvents(ctx: SeedContext): EventsSeed {
       }
     }
   }
+  out.events.push(...seedPastEvents());
   return out;
 }

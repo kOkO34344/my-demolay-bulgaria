@@ -35,14 +35,24 @@ function oneOf<T extends string>(values: readonly T[], raw: string | null, fallb
   return (values as readonly string[]).includes(raw ?? '') ? (raw as T) : fallback;
 }
 
-/** Groups events (already sorted by the server) under "October 2026"-style month headings. */
-function groupByMonth(events: EventView[]): Array<{ month: string; events: EventView[] }> {
-  const groups: Array<{ month: string; events: EventView[] }> = [];
+interface EventGroup {
+  /** "2026-10" for a month group, "2026" for a year group. */
+  key: string;
+  events: EventView[];
+}
+
+/**
+ * Groups events (already sorted by the server) under "October 2026"-style month headings, or, for the
+ * past list, under one heading per year ("2026"), newest first.
+ */
+function groupEvents(events: EventView[], by: 'month' | 'year'): EventGroup[] {
+  const groups: EventGroup[] = [];
   for (const event of events) {
     const month = toSofiaMonthKey(event.startsAt);
+    const key = by === 'year' ? month.slice(0, 4) : month;
     const last = groups[groups.length - 1];
-    if (last && last.month === month) last.events.push(event);
-    else groups.push({ month, events: [event] });
+    if (last && last.key === key) last.events.push(event);
+    else groups.push({ key, events: [event] });
   }
   return groups;
 }
@@ -98,7 +108,10 @@ export default function EventsPage() {
       : { when: tab, scope, category, search: search || undefined },
   );
   const events = query.data;
-  const groups = useMemo(() => groupByMonth(events ?? []), [events]);
+  const groups = useMemo(
+    () => groupEvents(events ?? [], tab === 'past' ? 'year' : 'month'),
+    [events, tab],
+  );
   const filtered = scope !== 'all' || category !== 'all' || search !== '';
 
   const clearFilters = () =>
@@ -225,12 +238,12 @@ export default function EventsPage() {
         ) : (
           <div className="flex flex-col gap-8">
             {groups.map((group) => (
-              <section key={group.month} aria-labelledby={`events-month-${group.month}`}>
+              <section key={group.key} aria-labelledby={`events-group-${group.key}`}>
                 <h2
-                  id={`events-month-${group.month}`}
+                  id={`events-group-${group.key}`}
                   className="mb-3 font-sans text-xs font-bold tracking-[0.14em] text-muted-foreground uppercase"
                 >
-                  {monthYear(`${group.month}-15T12:00:00.000Z`)}
+                  {tab === 'past' ? group.key : monthYear(`${group.key}-15T12:00:00.000Z`)}
                 </h2>
                 <ul className="flex flex-col gap-3">
                   {group.events.map((event) => (

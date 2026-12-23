@@ -9,6 +9,8 @@ import type {
   PasswordResetInput,
   PasswordResetRequestInput,
   DemoPersonaId,
+  MfaEnrolment,
+  MfaState,
   Session,
 } from '@/domain';
 
@@ -20,6 +22,8 @@ const isNotAuthQuery = (key: readonly unknown[]): boolean => key[1] !== 'auth';
 /** Drops every cached query except the session (used on sign-in / sign-out). */
 function dropUserData(client: QueryClient): void {
   client.removeQueries({ predicate: (q) => isNotAuthQuery(q.queryKey) });
+  // The two-step state belongs to one sign-in: the next person must not inherit it.
+  client.removeQueries({ queryKey: queryKeys.auth.mfa() });
 }
 
 // ---- a session that ended without the user asking -----------------------------------------------
@@ -143,7 +147,11 @@ export function useChangePassword() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (input: PasswordChangeInput) => repositories.auth.changePassword(input),
-    onSuccess: () => invalidateDomains(client, ['audit']),
+    // Changing the password signs in again, which drops the session back to aal1.
+    onSuccess: async () => {
+      await invalidateDomains(client, ['audit']);
+      await client.invalidateQueries({ queryKey: queryKeys.auth.mfa() });
+    },
   });
 }
 
@@ -172,5 +180,48 @@ export function useSwitchDemoRole() {
       client.setQueryData(queryKeys.auth.session(), session);
       await client.resetQueries({ predicate: (q) => isNotAuthQuery(q.queryKey) });
     },
+  });
+}
+
+// ---- two-step sign-in ----------------------------------------------------------------------------
+
+/** What the app must ask after the password step (key: queryKeys.auth.mfa()). Only run when signed in. */
+export function useMfaState(enabled: boolean) {
+  return useQuery<MfaState>({
+    queryKey: queryKeys.auth.mfa(),
+    queryFn: () => repositories.auth.getMfaState(),
+    enabled,
+    staleTime: Infinity,
+    retry: 1,
+  });
+}
+
+/** The session moved to aal2: every grant changed, so what was cached under the old level is dropped. */
+async function afterSecondStep(client: QueryClient): Promise<void> {
+  await client.invalidateQueries({ queryKey: queryKeys.auth.mfa() });
+  await client.resetQueries({ predicate: (q) => isNotAuthQuery(q.queryKey) });
+}
+
+/** Starts enrolling an authenticator app (QR image and secret). */
+export function useStartMfaEnrolment() {
+  return useMutation<MfaEnrolment>({ mutationFn: () => repositories.auth.startMfaEnrolment() });
+}
+
+/** Finishes the enrolment with the first code. */
+export function useVerifyMfaEnrolment() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { factorId: string; code: string }) =>
+      repositories.auth.verifyMfaEnrolment(input.factorId, input.code),
+    onSuccess: () => afterSecondStep(client),
+  });
+}
+
+/** The code step after the password. */
+export function useChallengeMfa() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (code: string) => repositories.auth.challengeMfa(code),
+    onSuccess: () => afterSecondStep(client),
   });
 }

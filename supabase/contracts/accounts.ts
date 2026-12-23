@@ -133,3 +133,11 @@ export const audienceInsightsSchema = z.strictObject({
   minGroupSize: z.number(),
   suppressed: z.boolean(),
 });
+
+/** public.mfa_status(): the caller's own two-step state (20260101930420_mfa_enforcement.sql). */
+export const mfaStatusSchema = z.strictObject({
+  required: z.boolean(),
+  enforced: z.boolean(),
+  enrolled: z.boolean(),
+  level: z.enum(['aal1', 'aal2']),
+});

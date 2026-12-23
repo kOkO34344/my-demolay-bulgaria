@@ -22,11 +22,20 @@ end $$;
 
 create function tests.as_user(p text) returns void language plpgsql as $$
 begin
+  -- dm.test_aal (tests.set_aal) adds the GoTrue assurance claim `aal` to every persona session; unset = no claim.
   perform set_config('request.jwt.claims',
-    jsonb_build_object('sub', tests.uid(p), 'role', 'authenticated', 'aud', 'authenticated')::text, true);
+    (jsonb_build_object('sub', tests.uid(p), 'role', 'authenticated', 'aud', 'authenticated')
+      || case when coalesce(current_setting('dm.test_aal', true), '') <> ''
+              then jsonb_build_object('aal', current_setting('dm.test_aal', true)) else '{}'::jsonb end)::text, true);
   perform set_config('request.jwt.claim.sub', tests.uid(p)::text, true);
   perform set_config('request.jwt.claim.role', 'authenticated', true);
   set local role authenticated;
+end $$;
+
+-- Transaction-local assurance level of the persona sessions that follow: 'aal1', 'aal2' or '' (no claim).
+create function tests.set_aal(a text) returns void language plpgsql as $$
+begin
+  perform set_config('dm.test_aal', coalesce(a, ''), true);
 end $$;
 
 create function tests.as_anon() returns void language plpgsql as $$

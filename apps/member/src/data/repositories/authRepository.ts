@@ -6,6 +6,8 @@ import type {
   PasswordResetRequestInput,
   PasswordResetTicket,
   DemoPersonaId,
+  MfaEnrolment,
+  MfaState,
   Session,
 } from '@/domain';
 
@@ -61,6 +63,27 @@ export interface AuthRepository {
    * session never ends on its own.
    */
   onSessionEvent?(listener: (event: SessionEvent) => void): () => void;
+
+  /**
+   * Two-step sign-in: what the app needs to pick a screen after the password step. The mock never
+   * requires it.
+   */
+  getMfaState(): Promise<MfaState>;
+
+  /** Starts enrolling an authenticator app: returns the QR image and the secret. Replaces an unfinished attempt. */
+  startMfaEnrolment(): Promise<MfaEnrolment>;
+
+  /**
+   * Finishes the enrolment with the first code of the app. The session moves to aal2.
+   * @throws ValidationError({ code: 'mfa.errors.invalidCode' }), RateLimitedError
+   */
+  verifyMfaEnrolment(factorId: string, code: string): Promise<void>;
+
+  /**
+   * The step after the password: checks a code of the enrolled app. The session moves to aal2.
+   * @throws ValidationError({ code: 'mfa.errors.invalidCode' }), RateLimitedError
+   */
+  challengeMfa(code: string): Promise<void>;
 
   /**
    * PROTOTYPE ONLY — no production endpoint. Acts as a demo persona: overrides the effective member

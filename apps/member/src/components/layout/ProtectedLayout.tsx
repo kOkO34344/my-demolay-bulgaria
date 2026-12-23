@@ -6,6 +6,7 @@ import { useSessionEnded } from '@/data/hooks';
 import { paths } from '@/lib/routes';
 
 import { AppLayout } from './AppLayout';
+import { MfaGate } from './MfaGate';
 import { OnboardingGate } from './OnboardingGate';
 import { RestrictedParentGate } from './RestrictedParentGate';
 import { useIsSigningOut } from './signOutState';
@@ -16,6 +17,7 @@ import { useIsSigningOut } from './signOutState';
  * `/login` instead, so the next person to sign in is not sent to the previous user's page.
  * A pending parent (restricted session) sees only the parent screen (RestrictedParentGate).
  * New accounts are sent to the onboarding questionnaire once (OnboardingGate).
+ * The two-step gate (MfaGate) comes first: until the code is entered nothing else mounts.
  */
 export function ProtectedLayout() {
   const { status } = useAuth();
@@ -28,11 +30,13 @@ export function ProtectedLayout() {
   if (signingOut && status === 'anonymous') return <Navigate to={paths.login()} replace />;
   return (
     <RequireAuth loadingFallback={<FullPageLoader />}>
-      <RestrictedParentGate>
-        <OnboardingGate>
-          <AppLayout />
-        </OnboardingGate>
-      </RestrictedParentGate>
+      <MfaGate>
+        <RestrictedParentGate>
+          <OnboardingGate>
+            <AppLayout />
+          </OnboardingGate>
+        </RestrictedParentGate>
+      </MfaGate>
     </RequireAuth>
   );
 }

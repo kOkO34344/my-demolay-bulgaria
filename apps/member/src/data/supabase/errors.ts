@@ -187,6 +187,9 @@ function fromAuthError(error: ErrorShape, options: ErrorOptions): AppError | nul
       return new ValidationError({ newPassword: 'validation.passwordTooWeak' });
     case 'same_password':
       return new ValidationError({ newPassword: 'validation.passwordSameAsCurrent' });
+    case 'mfa_verification_failed':
+    case 'mfa_challenge_expired':
+      return new ValidationError({ code: 'mfa.errors.invalidCode' });
     case 'otp_expired':
     case 'invalid_otp':
       return new ValidationError({ code: 'common.errors.invalidResetCode' });

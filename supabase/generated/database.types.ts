@@ -3735,6 +3735,8 @@ export type Database = {
         Returns: Json;
       };
       member_phone_set: { Args: { p_phone: string }; Returns: Json };
+      mfa_reset: { Args: { p_reason: string; p_user_id: string }; Returns: Json };
+      mfa_status: { Args: Record<PropertyKey, never>; Returns: Json };
       minor_review_decide: {
         Args: { p_child_id: string; p_decision: string; p_reason: string; p_request_id?: string };
         Returns: Json;

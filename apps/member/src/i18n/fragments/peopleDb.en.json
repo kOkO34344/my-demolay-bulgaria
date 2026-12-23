@@ -15,6 +15,7 @@
       "parentChildMismatch": "These two accounts cannot be linked.",
       "parentConsentMissing": "A parent must give consent first for a member under 14.",
       "parentEmailRequired": "A parent's e-mail address is required for a member under 18. It must differ from your own.",
+      "parentEmailSame": "A parent's e-mail address must differ from your own.",
       "parentMissing": "The parent has not signed up yet.",
       "phoneNeedsVerification": "Confirm the new phone number with the code first.",
       "reminderLimit": "Three reminders have already been sent to this person.",

@@ -46,11 +46,13 @@ export default function MemberManagementPage() {
   // Updates can come from several places before the URL change has rendered: the debounced search
   // fires while the drawer is opening. Build each one on the last state requested, not on the
   // state of the render that created the callback, or the later one drops what the earlier set.
-  const latest = useRef({ params, state });
-  if (latest.current.params !== params) latest.current = { params, state };
+  // The ref is read and written only inside the callback: a request made from the same render as
+  // the previous one builds on it; a request from a newer render starts from that render's state.
+  const latest = useRef<{ params: typeof params; state: MemberUrlState } | null>(null);
   const update = (patch: Partial<MemberUrlState>, options?: { replace?: boolean }) => {
-    const next = { ...latest.current.state, ...patch };
-    latest.current = { params: latest.current.params, state: next };
+    const base = latest.current?.params === params ? latest.current.state : state;
+    const next = { ...base, ...patch };
+    latest.current = { params, state: next };
     setParams(serializeMemberQuery(next), options);
   };
   const changeFilters = (patch: Partial<MemberUrlState>) => update({ ...patch, page: 1 });

@@ -204,7 +204,7 @@ export function applicant(label: string): Applicant {
     email: `fn-${run}-${counter}@example.org`,
     phone: `+3590003${String(Math.floor(Math.random() * 100_000)).padStart(5, '0')}`,
     demId: `DEM-FN-${run.toUpperCase()}-${counter}`,
-    birthDate: `${new Date().getUTCFullYear() - 16}-03-20`,
+    birthDate: `${new Date().getUTCFullYear() - 19}-03-20`,
   };
 }
 

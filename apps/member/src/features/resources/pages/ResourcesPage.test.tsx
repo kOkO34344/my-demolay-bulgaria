@@ -477,7 +477,7 @@ describe('ResourcesPage language and accessibility', () => {
 describe('ResourcesPage in a build with the functions', () => {
   it.each([
     ['en', /Every ritual you download carries your name on each page/],
-    ['bg', /носи името ви на всяка страница/],
+    ['bg', /носи името ти на всяка страница/],
   ] as const)(
     'says every ritual download is marked (%s), with no axe violations',
     async (lang, note) => {

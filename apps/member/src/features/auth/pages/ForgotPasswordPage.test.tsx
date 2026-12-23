@@ -86,7 +86,7 @@ describe('ForgotPasswordPage with email (supabase builds)', () => {
     await user.type(screen.getByLabelText('Имейл адрес'), 'martin@example.org');
     await user.click(screen.getByRole('button', { name: 'Изпрати код' }));
     expect(
-      await screen.findByText('Изпратихме 6-цифрен код на имейл адреса ви.'),
+      await screen.findByText('Изпратихме 6-цифрен код на имейл адреса ти.'),
     ).toBeInTheDocument();
     expect(summarizeViolations(await axeViolations(container))).toEqual([]);
   });

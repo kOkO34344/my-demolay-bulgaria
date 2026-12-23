@@ -236,7 +236,7 @@ test('Bulgarian shows translated categories and statuses without horizontal scro
   await expect(page.locator('html')).toHaveAttribute('lang', 'bg');
   await page.goto('/helpdesk');
   await expect(page.getByRole('heading', { level: 1, name: 'Помощ' })).toBeVisible();
-  await expect(page.getByText('Отговорена, ваш ред')).toBeVisible();
+  await expect(page.getByText('Отговорена, твой ред')).toBeVisible();
   await expect(page.getByText('Моят профил или влизане')).toBeVisible();
   await expectNoHorizontalScroll(page);
   await page.setViewportSize({ width: 320, height: 700 });

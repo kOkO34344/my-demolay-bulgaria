@@ -227,7 +227,7 @@ test.describe('the whole story', () => {
           bg: {
             title: `${title} (bg)`,
             summary: 'Кратко резюме.',
-            body: 'Добре дошли в обителта.',
+            body: 'Добре дошъл в обителта.',
           },
         },
         attachments: [],

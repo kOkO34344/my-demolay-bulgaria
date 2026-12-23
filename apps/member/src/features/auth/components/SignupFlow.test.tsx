@@ -268,9 +268,9 @@ describe('claim at the first link click', () => {
   it('renders in Bulgarian', async () => {
     renderClaim(DEMO_CLAIM_TOKENS.adult, 'bg');
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Отворете профила си в DeMolay' }),
+      await screen.findByRole('heading', { level: 1, name: 'Отвори профила си в DeMolay' }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 2, name: 'Вашата покана' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Твоята покана' })).toBeInTheDocument();
   });
 
   it('has no axe violations on any step, in both languages', async () => {

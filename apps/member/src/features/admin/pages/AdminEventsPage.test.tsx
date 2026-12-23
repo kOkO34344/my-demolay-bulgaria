@@ -68,7 +68,7 @@ describe('AdminEventsPage', () => {
     expect(summarizeViolations(await axeViolations(view.container))).toEqual([]);
     view.unmount();
     const bg = renderPage('/admin/events', 'bg');
-    expect(await screen.findByRole('table', { name: 'Събития от всички глави' })).toBeVisible();
+    expect(await screen.findByRole('table', { name: 'Събития от всички обители' })).toBeVisible();
     expect(summarizeViolations(await axeViolations(bg.container))).toEqual([]);
   });
 });

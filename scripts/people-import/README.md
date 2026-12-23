@@ -63,14 +63,36 @@ The commands below are the whole interface; there is no `--help`.
 - The chapter code is `Listed Org No` when it is a known code, otherwise the `#NNNNNN` code in
   `Primary Chapter` (`chapter-codes.json`). A row with neither, or a code that does not resolve,
   aborts the run. Everyone has exactly one chapter; `Dual Chapter` stays text.
-- The ledger is read by position (row 1 labels each year block, row 2 holds the headers, which
-  repeat per block) and matched **only by DeM ID** (`Дьо Моле №`). The CSV wins; the ledger fills
+- The ledger is read by position, in the layout of the real export of the sheet `DM26` (87 columns):
+  - **Row 1** holds the labels. Only `Плащания през <year>` is used: each label starts a block of
+    14 payment columns (`01` to `12`, `Платено`, `Дължимо`). The other labels (organisation, date,
+    note) are ignored.
+  - **Row 2** holds the headers. The 17 identity headers stand **once**, in columns 0 to 16, before
+    the first year label: `Дьо Моле №`, `Обител`, `Активен член`, `Дата на раждане`, `Години`,
+    `Телефон`, `Имейл`, `Молба от`, `Приет на`, `Длъжност`, `Родител / Гарант`, `Ложа`, `Ориент`,
+    `Телефон2`, `е-mails`, `Стари здължения`, `Прием (плащ и знак)` (the last one may hold a line
+    break and trailing spaces). The payment headers are written under the first year only; under a
+    later year a header cell may be empty and then means "the same as the first block". A filled
+    header that differs, a missing identity header or a block that overlaps the next aborts the run,
+    printing header names only.
+  - **Data** starts at row 3. A year block whose payment cells are all empty is valid and gives no
+    amounts, so the later years can stay empty until someone fills them. The identity values are read
+    once; the admission payment (`Прием`) belongs to the first year.
+  - **Row numbers** (`ledger-row-<n>`, the report) are the rows of the spreadsheet, not the physical
+    lines of the file, so a line break inside a header cell does not shift them.
+  - **`Активен член` is the person's full name**, not an active flag. `columns.json` names it as
+    `ledgerNameColumn`; it is never read as a status, and no status, member type or wave comes from
+    it. It is kept in `ledger_import` as `fields.name`.
+
+  The ledger is matched **only by DeM ID** (`Дьо Моле №`). The CSV wins; the ledger fills
   empty contacts, birth date and sponsor lodge and town; differences are listed as discrepancies.
   The ledger's `Длъжност` (office) is stale and never feeds positions, a role or the suggested wave.
 - A ledger row without a DeM ID is merged only through the overrides `match` map, and a ledger member
   who is not in eScribe becomes a person with no DeM ID only through `create` (`import_key`
-  `ledger-row-<n>`). A name for such a person comes from the ledger name column when
-  `ledgerNameColumn` in `columns.json` is set, or from `set` in the overrides. A DeM ID is never
+  `ledger-row-<n>`). A name for such a person comes from the ledger name column (`Активен член`, set as
+  `ledgerNameColumn` in `columns.json`), or from `set` in the overrides. If the town in `Обител`
+  does not resolve to a chapter, the run aborts naming the row and the key to set:
+  `set.ledger-row-<n>.chapter_code`. A DeM ID is never
   guessed or generated.
 
 ## The overrides file
@@ -91,7 +113,8 @@ otherwise), never committed. The ids below are **fictional**:
 
 `exclude` drops a CSV person from the run; `set` overrides mapped fields after the merge (the key is a
 DeM ID or a `ledger-row-<n>` import key); `match` forces a ledger row onto a DeM ID; `create` makes a
-person without a DeM ID from a ledger row the owner confirmed as a member not in eScribe.
+person without a DeM ID from a ledger row the owner confirmed as a member not in eScribe. A key that
+starts with `_` (for example `"_note"`) is a comment and is ignored; any other unknown key aborts.
 
 ## The report
 
@@ -103,7 +126,7 @@ Written with mode `0600` to `--report-dir`. The files hold personal data and are
 | `discrepancies.csv`                                     | DeM ID, field, CSV value, ledger value                                     |
 | `unmatched-ledger.csv`, `ambiguous-ledger.csv`          | ledger rows whose DeM ID is unknown or appears twice (never merged)        |
 | `ledger-no-id.csv`, `awaiting-dem-id.csv`               | ledger rows without a DeM ID, and the people created without one           |
-| `ledger-suggestions.csv`                                | candidate DeM IDs by exact transliteration (only with `ledgerNameColumn`)  |
+| `ledger-suggestions.csv`                                | candidate DeM IDs by exact transliteration of the ledger name (only with `ledgerNameColumn`)  |
 | `unmapped-headers.txt`, `statuses.txt`                  | headers kept in `extra_columns`; the distinct `DeMolay Status` texts       |
 | `no-birth-date.csv`, `no-email.csv`, `minors.csv`       | the people the waves need to handle                                        |
 | `legacy-dues-preview.csv`                               | per DeM ID and year: sum of months, paid, due, opening debt, to be confirmed |

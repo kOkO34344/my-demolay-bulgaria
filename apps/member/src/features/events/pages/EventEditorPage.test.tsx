@@ -218,7 +218,7 @@ describe('EventEditorPage: create', () => {
     await fill(user, screen.getByRole('textbox', { name: /^Title/ }), EN.title);
     fillSchedule();
     await user.click(within(await openActions()).getByRole('button', { name: 'Save draft' }));
-    expect(await screen.findByText('EDIT PAGE', {}, { timeout: 10000 })).toBeInTheDocument();
+    expect(await screen.findByText('EDIT PAGE')).toBeInTheDocument();
     expect(setImage).toHaveBeenCalledWith(expect.any(String), {
       src: 'data:image/png;base64,iVBORw0KGgo=',
     });

@@ -66,6 +66,32 @@ describe('EventImagePicker', () => {
     );
   });
 
+  it('does not take the focus from a field outside the picker after the image is ready', async () => {
+    // Hold the animation frame so the test decides when the deferred focus runs.
+    const frames: FrameRequestCallback[] = [];
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
+      frames.push(callback);
+      return frames.length;
+    });
+    const { user, container } = renderWithProviders(
+      <>
+        <input aria-label="Other field" />
+        <Picker />
+      </>,
+      {},
+    );
+    await user.upload(
+      screen.getByTestId('event-image-input'),
+      new File(['x'], 'a.png', { type: 'image/png' }),
+    );
+    await vi.waitFor(() => expect(container.querySelector('img')).not.toBeNull());
+    await vi.waitFor(() => expect(frames.length).toBeGreaterThan(0));
+    const other = screen.getByRole('textbox', { name: 'Other field' });
+    await user.click(other);
+    frames.splice(0).forEach((callback) => callback(0));
+    expect(other).toHaveFocus();
+  });
+
   it('says why an unsupported file is refused', async () => {
     renderWithProviders(<Picker />, {});
     fireEvent.change(screen.getByTestId('event-image-input'), {

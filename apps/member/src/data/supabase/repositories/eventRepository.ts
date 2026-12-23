@@ -231,7 +231,9 @@ export function createSupabaseEventRepository(deps: SupabaseDeps): EventReposito
         if (path) await removeObjects(deps.client, 'event-images', [path]).catch(() => undefined);
         throw error;
       }
-      if (previous && previous !== path) {
+      // An imported event's cover is its first gallery photo: that file stays, the gallery still lists it.
+      const inGallery = current.photos.some((photo) => photo.path === previous);
+      if (previous && previous !== path && !inGallery) {
         await removeObjects(deps.client, 'event-images', [previous]).catch(() => undefined);
       }
       return toView(dto);

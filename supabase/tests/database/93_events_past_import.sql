@@ -2,7 +2,7 @@
 -- Create, idempotent re-run, update, Sofia times (winter, summer, multi-day), month precision, restricted rows, photo
 -- replacement, one audit row per changed event, refusals, and who reads the photo rows and files.
 begin;
-select plan(46);
+select plan(52);
 select tests.set_now('2026-12-23 09:00:00+00');
 
 create function pg_temp.err(q text) returns text language plpgsql as $$
@@ -106,6 +106,35 @@ select is((tests.rows_as('u-member', $$ select public.get_event('f1000000-0000-4
           (tests.rows_as('u-member', $$ select public.get_event('f1000000-0000-4000-8000-000000000001') as e $$) -> 0 -> 'e' ->> 'datePrecision'), 'exact|month', 'get_event returns datePrecision');
 select is((tests.rows_as('u-member', $$ select jsonb_array_length(public.get_event('f1000000-0000-4000-8000-000000000002') -> 'photos') as c $$) -> 0 ->> 'c')::int, 1, 'get_event returns the gallery');
 select is((tests.rows_as('u-member', $$ select (i -> 'photoCount') as c from jsonb_array_elements(public.list_events('{"when":"past","limit":100}') -> 'items') i where i ->> 'id' = 'f1000000-0000-4000-8000-000000000003' $$) -> 0 ->> 'c')::int, 1, 'list_events returns photoCount');
+
+-- editing a month-precision event through update_event: a changed date makes it exact, a changed title does not
+create function pg_temp.edit(p_key text, over jsonb) returns jsonb language sql as $$
+  select jsonb_build_object(
+    'translations', jsonb_build_object(
+      'en', jsonb_build_object('title', 'Edited past event', 'summary', 'A summary.', 'description', 'A description.'),
+      'bg', jsonb_build_object('title', e.title_bg, 'summary', 'Резюме.', 'description', 'Описание.')),
+    'scope', 'national', 'chapterId', null, 'category', e.category,
+    'startsAt', e.starts_at, 'endsAt', e.ends_at,
+    'location', jsonb_build_object('name', jsonb_build_object('en', 'Hall', 'bg', e.location_name_bg), 'address', jsonb_build_object('en', '', 'bg', e.address_bg), 'online', false, 'url', null),
+    'capacity', null, 'registrationDeadline', null, 'participantVisibility', e.participant_visibility) || over
+  from public.events e where e.import_key = p_key
+$$;
+create temp table imp5 as select pg_temp.imp(pg_temp.payload(jsonb_build_array(
+  pg_temp.ev(6, '{"datePrecision":"month"}'), pg_temp.ev(1, '{"datePrecision":"month","titleBg":"Променено заглавие"}')))) as r;
+create temp table upd_title as select tests.rows_as('u-admin', format('select public.update_event(%L, %L::jsonb) as e', 'f1000000-0000-4000-8000-000000000006', pg_temp.edit('past-6', '{}'))) as r;
+select is((select date_precision from public.events where import_key = 'past-6'), 'month', 'a title-only edit keeps month precision');
+create temp table upd_date as select tests.rows_as('u-admin', format('select public.update_event(%L, %L::jsonb) as e', 'f1000000-0000-4000-8000-000000000001',
+  pg_temp.edit('past-1', jsonb_build_object('startsAt', timestamptz '2021-12-20 16:00:00+00', 'endsAt', timestamptz '2021-12-20 19:00:00+00')))) as r;
+select is((select date_precision from public.events where import_key = 'past-1'), 'exact', 'a changed start date makes a month event exact');
+select is((select count(*)::int from public.audit_log where entity_type = 'event' and entity_id = 'f1000000-0000-4000-8000-000000000001' and action = 'event.updated'), 1, 'the edit writes its usual audit row');
+
+-- the cover: events.image_path is the first photo, kept on a re-run, cleared when the photos go
+select is((select image_path from public.events where import_key = 'past-2'), 'events/f1000000-0000-4000-8000-000000000002/1.jpg', 'image_path is the first photo');
+select is((select image_path from public.events where import_key = 'past-1'), null, 'an event without photos has no image_path');
+create temp table imp6 as select pg_temp.imp(pg_temp.payload(jsonb_build_array(
+  pg_temp.ev(3, '{"startsOn":"2023-03-04","endsOn":"2023-03-06","restricted":true}', 0)))) as r;
+select is((select r from imp6) || jsonb_build_object('cover', (select image_path from public.events where import_key = 'past-3')),
+  '{"created":0,"updated":1,"unchanged":0,"cover":null}'::jsonb, 'removing every photo clears image_path');
 
 -- refusals
 select is(pg_temp.err(format('select public.service_event_import(%L::jsonb, %L::uuid)', pg_temp.payload(jsonb_build_array(pg_temp.ev(5, '{"scope":"chapter","chapterCode":"099999"}'))), tests.uid('u-admin'))),

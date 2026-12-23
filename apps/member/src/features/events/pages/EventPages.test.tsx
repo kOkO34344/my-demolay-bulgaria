@@ -199,3 +199,39 @@ describe('past events with photos (demo data)', () => {
     expect(screen.queryByRole('heading', { name: 'Photos' })).not.toBeInTheDocument();
   });
 });
+
+describe('EventsPage chapter filter', () => {
+  it('filters the Past tab by chapter and by national events, and reads the chapter from the URL', async () => {
+    const { user } = renderWithProviders(<EventsPage />, {
+      route: '/events?tab=past',
+      path: '/events',
+    });
+    await screen.findByRole('link', { name: 'Park clean-up morning' });
+    expect(screen.getByRole('link', { name: 'Founders’ Day gathering' })).toBeInTheDocument();
+    const select = screen.getByRole('combobox', { name: 'Chapter' });
+    await vi.waitFor(() => expect(select).toBeEnabled());
+    await user.click(select);
+    expect(screen.getByRole('option', { name: 'All chapters' })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'National' })).toBeInTheDocument();
+    await user.click(screen.getByRole('option', { name: 'Sveta Sofia Chapter' }));
+    await vi.waitFor(() =>
+      expect(
+        screen.queryByRole('link', { name: 'Founders’ Day gathering' }),
+      ).not.toBeInTheDocument(),
+    );
+    expect(screen.getByRole('link', { name: 'Park clean-up morning' })).toBeInTheDocument();
+    await user.click(screen.getByRole('combobox', { name: 'Chapter' }));
+    await user.click(screen.getByRole('option', { name: 'National' }));
+    await vi.waitFor(() =>
+      expect(screen.queryByRole('link', { name: 'Park clean-up morning' })).not.toBeInTheDocument(),
+    );
+    expect(screen.getByRole('link', { name: 'Youth leadership conference' })).toBeInTheDocument();
+  });
+
+  it('applies a chapter from the URL to the Upcoming tab', async () => {
+    renderWithProviders(<EventsPage />, { route: '/events?chapter=national', path: '/events' });
+    expect(await screen.findByRole('combobox', { name: 'Chapter' })).toHaveTextContent('National');
+    await screen.findAllByRole('link');
+    expect(screen.queryByRole('link', { name: 'Exam study session' })).not.toBeInTheDocument();
+  });
+});

@@ -32,6 +32,7 @@ import { effectiveMemberType, isMinor, needsParentConsent } from '@/domain/rules
 import { toSofiaDateKey } from '@/i18n/format';
 import { clock } from '@/lib/clock';
 import { createId } from '@/lib/ids';
+import { phoneVerificationOn } from '@/lib/phoneVerification';
 import { paths } from '@/lib/routes';
 
 import { msg, oneTimeCode, validateInput } from '../helpers';
@@ -70,7 +71,8 @@ function ticketFor(signupId: ID, draft: SignupDraftRecord): SignupTicket {
     phone: draft.input.phone,
     delivery: 'simulated',
     simulatedEmailCode: draft.emailCode ?? undefined,
-    simulatedPhoneCode: draft.phoneCode,
+    phoneCode: phoneVerificationOn(),
+    ...(phoneVerificationOn() && { simulatedPhoneCode: draft.phoneCode }),
     expiresAt: draft.expiresAt,
   };
 }
@@ -187,6 +189,8 @@ function createAccount(
     notificationPreferences: defaultNotificationPreferences(),
     privacy: { showInDirectory: input.memberType !== 'parent', allowMessages: true },
     language: input.language ?? 'bg',
+    // Email code only: the number is kept, never confirmed.
+    ...(phoneVerificationOn() ? {} : { phoneVerifiedAt: null }),
     private: {
       email: input.email,
       phone: input.phone,
@@ -200,7 +204,7 @@ function createAccount(
     userId,
     submittedAt: now,
     emailVerifiedAt: now,
-    phoneVerifiedAt: now,
+    phoneVerifiedAt: phoneVerificationOn() ? now : null,
     claimedDemId: input.memberType === 'parent' ? null : input.demId,
     childDemId: input.memberType === 'parent' ? input.childDemId : null,
     invitedBy: invitation?.invitedBy ?? null,
@@ -465,7 +469,9 @@ export function createMockSignupRepository(): SignupRepository {
         if (draft.emailCode !== null && data.emailCode !== draft.emailCode) {
           errors.emailCode = 'signup.errors.wrongCode';
         }
-        if (data.phoneCode !== draft.phoneCode) errors.phoneCode = 'signup.errors.wrongCode';
+        if (phoneVerificationOn() && data.phoneCode !== draft.phoneCode) {
+          errors.phoneCode = 'signup.errors.wrongCode';
+        }
         if (Object.keys(errors).length > 0) {
           const failedAttempts = draft.failedAttempts + 1;
           if (failedAttempts >= MAX_SIGNUP_ATTEMPTS) {

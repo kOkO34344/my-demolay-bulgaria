@@ -54,6 +54,7 @@
       "done": "Signup of {{name}} rejected."
     },
     "memberType": "Member type",
-    "invitedBy": "Invited by"
+    "invitedBy": "Invited by",
+    "phoneUnverified": "Phone not verified"
   }
 }

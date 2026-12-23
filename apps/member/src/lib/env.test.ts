@@ -63,6 +63,15 @@ describe('env parsing', () => {
     expect(parseEnv({ DEV: true, VITE_CONTRACT_CHECK: 'false' }).contractCheck).toBe(false);
   });
 
+  it('keeps SMS verification off unless VITE_PHONE_VERIFICATION is true (email code only)', () => {
+    expect(parseEnv({}).phoneVerification).toBe(false);
+    expect(parseEnv({ DEV: true, MODE: 'test' }).phoneVerification).toBe(false);
+    expect(parseEnv({ VITE_PHONE_VERIFICATION: 'true' }).phoneVerification).toBe(true);
+    expect(parseEnv({ VITE_PHONE_VERIFICATION: ' FALSE ' }).phoneVerification).toBe(false);
+    expect(validateBuildEnv({ VITE_PHONE_VERIFICATION: 'true' })).toEqual([]);
+    expect(validateBuildEnv({ VITE_PHONE_VERIFICATION: 'yes' })).toHaveLength(1);
+  });
+
   it('parses flags strictly, with a fallback', () => {
     expect(parseFlag(' True ', false)).toBe(true);
     expect(parseFlag('false', true)).toBe(false);

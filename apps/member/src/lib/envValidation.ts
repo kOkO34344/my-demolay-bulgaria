@@ -10,12 +10,18 @@ export interface BuildEnvInput {
   VITE_SUPABASE_ANON_KEY?: string;
   VITE_CONTRACT_CHECK?: string;
   VITE_FUNCTIONS_ENABLED?: string;
+  VITE_PHONE_VERIFICATION?: string;
   /** Every other VITE_* variable, checked by name (see `forbiddenNames`). */
   [name: string]: string | undefined;
 }
 
 const DATA_SOURCES = ['mock', 'supabase'];
-const FLAGS = ['VITE_DEMO_MODE', 'VITE_CONTRACT_CHECK', 'VITE_FUNCTIONS_ENABLED'] as const;
+const FLAGS = [
+  'VITE_DEMO_MODE',
+  'VITE_CONTRACT_CHECK',
+  'VITE_FUNCTIONS_ENABLED',
+  'VITE_PHONE_VERIFICATION',
+] as const;
 const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1']);
 
 /** `https`, or plain `http` for a local stack only (localhost and 127.0.0.1). */

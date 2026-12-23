@@ -44,7 +44,7 @@ async function claim(page: Page, token: string, birthDate?: string) {
   const notice = page.getByText('Simulated codes').locator('..').locator('..');
   const codes = await notice.getByText(/^\d{6}$/).allTextContents();
   await page.getByLabel(/^Code sent to [a-z]/).fill(codes[0] ?? '');
-  await page.getByLabel(/^Code sent to \+359/).fill(codes[1] ?? '');
+  if (codes[1]) await page.getByLabel(/^Code sent to \+359/).fill(codes[1]);
   await page.getByRole('button', { name: 'Confirm' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 }

@@ -143,7 +143,7 @@ Demo mode (`VITE_DEMO_MODE=true`, the default) shows sign-in cards on the login 
 
 The role switcher lets any signed-in demo account act as one of these personas.
 
-To try signup, choose "Create an account" on the login page; the email and SMS codes are shown on screen. Sign in as `national.officer.demo` or `admin.demo` and open Account verification to approve or reject it. The seed already has two pending accounts, one of them a parent. For invitations, sign in as `officer.demo` and open Invitations; the seeded open invitation's link is `/invite/5eed1a7e000000000000000000000001` (sign out first).
+To try signup, choose "Create an account" on the login page; the email code is shown on screen (the demo confirms with the email code only; `VITE_PHONE_VERIFICATION=true` brings back the SMS code step). Sign in as `national.officer.demo` or `admin.demo` and open Account verification to approve or reject it. The seed already has two pending accounts, one of them a parent. For invitations, sign in as `officer.demo` and open Invitations; the seeded open invitation's link is `/invite/5eed1a7e000000000000000000000001` (sign out first).
 
 For posts, sign in as `officer.demo`, open Content and write a post: it saves as a draft and is submitted for review. Sign in as `advisor.demo` to publish or return it from "To review". The seeded "Autumn hike on Vitosha" was written by a member under 18 and published by the Master Councillor, so it waits there for the advisor to approve it for the public news page.
 

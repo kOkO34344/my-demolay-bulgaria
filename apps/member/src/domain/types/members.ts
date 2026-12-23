@@ -154,7 +154,8 @@ export interface PhoneChangeTicket {
   /** Null when the provider does not count attempts. */
   attemptsLeft: number | null;
   simulatedCode?: string;
-  delivery: 'sms' | 'simulated';
+  /** `saved`: no code was needed (email code only); the number is stored, unverified. */
+  delivery: 'sms' | 'simulated' | 'saved';
 }
 
 /**

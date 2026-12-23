@@ -174,7 +174,8 @@ Then delete the file or keep it only in the password manager. Names, with no val
 | `GMAIL_APP_PASSWORD` | a Google app password, without spaces | owner, from the Google account |
 | `EMAIL_FROM_NAME` | `My DeMolay Bulgaria` | owner |
 | `EMAIL_FROM` | the display sender; the From address is always `GMAIL_USER` | owner |
-| `SMS_PROVIDER`, `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM` | `twilio` and its credentials; the production gate fails its health check without a real SMS provider | owner, once the provider and its data processing agreement exist |
+| `SMS_PROVIDER` | **`none` at launch** (email code only, DECISIONS 2026-12-23: no SMS provider exists, no text is ever sent). `twilio` once SMS is turned on (see "Turning SMS on later") | fixed at launch |
+| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM` | leave unset while `SMS_PROVIDER=none`; Twilio's credentials once the provider and its data processing agreement exist | owner, later |
 | `APP_ORIGINS` | the production origins, https, comma separated; the first is the base of every email link | owner |
 | `CLIENT_IP_HEADER` | `cf-connecting-ip` | fixed |
 | `CODE_HMAC_PEPPER`, `CRON_SECRET`, `SCHEDULER_KEY` | each `openssl rand -hex 32` | you, once |
@@ -336,8 +337,42 @@ ran in the last 26 hours**. Both need the scheduler to have run: the audit check
 the five jobs the gate counts (`purge`, `sweep-storage`, `audit-checkpoint`, `auth-orphans`, `senior-transition`)
 run between 01:10 and 03:55 UTC. Run the gate again the next morning, after 04:00 UTC; both checks must then
 PASS. Every other line, including "health ok with real providers", must PASS on day one. That health check
-needs the Gmail secrets and a real SMS provider (step 5); until Twilio exists it fails, and the owner decides
-whether to launch with it.
+needs the Gmail secrets (step 5). At launch the SMS provider is `none`, which the check accepts **only while the
+database switch is off** (the line "phone verification switch" shows it); with the switch on it needs `twilio`.
+
+## Email code only, and turning SMS on later
+
+At launch the project has no SMS provider. Members confirm their identity (sign-up, claiming a pre-loaded record,
+an invitation sign-up) with the **email code only**, and the phone number they give is saved **without a code and
+marked unverified**. A phone change on the profile is saved at once, also unverified. The officers' verification
+queue shows "Phone not verified". The SMS code is fully built and comes back by flipping the switch; it has one
+source of truth per layer:
+
+| Layer | Switch | Default |
+|---|---|---|
+| Database (signup, claim, profile change, queue) | row `phone_verification` in `internal.settings`; only the value `on` turns SMS on | no row = off |
+| Edge functions | `SMS_PROVIDER` (`none` or `twilio`); the `signup` function asks the database, never its own flag | `none` in production |
+| App (screens) | `VITE_PHONE_VERIFICATION` (`true` or `false`), a build variable of the Vercel production project | off |
+
+So at launch: **do nothing for SMS**. Set `SMS_PROVIDER=none` in step 5, leave the three Twilio secrets unset, do
+not set `VITE_PHONE_VERIFICATION`, and insert no settings row. Step 4 stays as written (the Send SMS hook and its
+secret stay configured; no text is requested while the switch is off).
+
+### Turning SMS on later
+
+1. Get the SMS provider and its data processing agreement; put `SMS_PROVIDER=twilio` and the three Twilio secrets
+   into the function secrets (step 5) and redeploy `signup`, `send-sms` and `health` (step 6).
+2. Set the Twilio credentials in the dashboard's Phone provider settings if Supabase asks for them for the Send SMS
+   hook, and re-run the read-back of step 4.
+3. Turn the database on (one statement, no migration):
+   `insert into internal.settings (key, value) values ('phone_verification', 'on') on conflict (key) do update set value = excluded.value;`
+4. Set `VITE_PHONE_VERIFICATION=true` in the Vercel production project and redeploy the app.
+5. Run the gate (step 12): the line "phone verification switch" must say `on` and "health ok with real providers"
+   needs `twilio`. Try a sign-up and a profile phone change with a real number.
+
+Turn the database step and the app step on together: a signup started while the database says on and the app says
+off would ask for a code the form does not show. Numbers saved unverified stay unverified; the member confirms
+them with the next phone change. To go back, set the row's value to `off` (or delete it) and unset the app variable.
 
 ## If something fails
 
@@ -360,4 +395,5 @@ owner has decided.
 
 - Whether `supabase/.remote-applied` is committed after the first apply, and the `--include-all` rule with its
   rehearsal on a restored dump: per DECISIONS 2026-12-23 "Production goes live after M2d".
-- The SMS provider for production (the health check in the gate needs a real one).
+- The SMS provider for production, and the day SMS is turned on ("Turning SMS on later"). Until then members
+  confirm with the email code only (DECISIONS 2026-12-23).

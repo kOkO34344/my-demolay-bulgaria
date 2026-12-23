@@ -86,6 +86,7 @@ export function createSupabaseSignupRepository(deps: SupabaseDeps): SignupReposi
         signupId: answer.signupId,
         ...target,
         delivery: 'email_sms',
+        phoneCode: answer.phoneCode,
         expiresAt: answer.expiresAt,
       };
     },
@@ -98,6 +99,7 @@ export function createSupabaseSignupRepository(deps: SupabaseDeps): SignupReposi
         signupId,
         ...target,
         delivery: 'email_sms',
+        phoneCode: answer.phoneCode,
         expiresAt: answer.expiresAt,
       };
       return ticket;
@@ -110,7 +112,7 @@ export function createSupabaseSignupRepository(deps: SupabaseDeps): SignupReposi
           action: 'verify',
           signupId: input.signupId,
           emailCode: input.emailCode,
-          phoneCode: input.phoneCode,
+          ...(input.phoneCode ? { phoneCode: input.phoneCode } : {}),
         },
         signupVerifyResponseSchema,
       );

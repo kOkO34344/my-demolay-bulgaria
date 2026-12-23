@@ -34,6 +34,27 @@ describe('VerificationQueuePage', () => {
     expect(within(parent).getByText(/Child found: Konstantin Genov/)).toBeInTheDocument();
   });
 
+  it('tells the verifier when a phone was saved without a code', async () => {
+    signInAs('national_coordinator');
+    const real = await repositories.verifications.list();
+    vi.spyOn(repositories.verifications, 'list').mockResolvedValue(
+      real.map((row) => ({ ...row, phone: '+359000000123', phoneVerifiedAt: null })),
+    );
+    const { user } = renderQueue();
+    await screen.findByText('2 accounts are waiting.');
+    await user.click(screen.getByRole('button', { name: 'Review Plamen Genov' }));
+    const drawer = await screen.findByRole('dialog', { name: 'Plamen Genov' });
+    expect(within(drawer).getByText('Phone not verified')).toBeInTheDocument();
+  });
+
+  it('shows no such label when the phone was confirmed', async () => {
+    const { user } = renderQueue();
+    await screen.findByText('2 accounts are waiting.');
+    await user.click(screen.getByRole('button', { name: 'Review Plamen Genov' }));
+    const drawer = await screen.findByRole('dialog', { name: 'Plamen Genov' });
+    expect(within(drawer).queryByText('Phone not verified')).not.toBeInTheDocument();
+  });
+
   it.each([
     [
       { found: false, inVerifierScope: false },

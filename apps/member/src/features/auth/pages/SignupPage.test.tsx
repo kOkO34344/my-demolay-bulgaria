@@ -200,6 +200,7 @@ describe('SignupPage', () => {
       email: 'kalin.petrov@example.org',
       phone: '+359888000111',
       delivery: 'email_sms',
+      phoneCode: true,
       expiresAt: new Date(clock.now().getTime() + 30 * 60_000).toISOString(),
     });
     const { user } = renderSignup();

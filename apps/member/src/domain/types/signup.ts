@@ -65,6 +65,8 @@ export interface SignupTicket {
   phone: string;
   /** `simulated`: the prototype shows the codes on screen. `email_sms`: a real email and SMS went out. */
   delivery: 'simulated' | 'email_sms';
+  /** False when no phone code was sent (email code only): the form asks for the email code alone. */
+  phoneCode: boolean;
   /** Only with `delivery: 'simulated'`; the email code is always required, also for invitations. */
   simulatedEmailCode?: string;
   simulatedPhoneCode?: string;
@@ -74,7 +76,8 @@ export interface SignupTicket {
 export interface SignupVerifyInput {
   signupId: ID;
   emailCode: string;
-  phoneCode: string;
+  /** Absent when the ticket said no phone code was sent. */
+  phoneCode?: string;
 }
 
 /**
@@ -95,7 +98,8 @@ export interface SignupRequest {
   userId: ID;
   submittedAt: ISODateTime;
   emailVerifiedAt: ISODateTime;
-  phoneVerifiedAt: ISODateTime;
+  /** Null when the phone was saved without a code (email code only). */
+  phoneVerifiedAt: ISODateTime | null;
   /** DeM ID as entered (non-parents). Copied to the profile on approval. */
   claimedDemId: string | null;
   /** Parents: the child's DeM ID as entered. Resolved to a link on approval. */

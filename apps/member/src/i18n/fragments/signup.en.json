@@ -12,7 +12,8 @@
       },
       "account": {
         "title": "Your account",
-        "description": "Your email address becomes your username. We confirm both your email and your phone."
+        "description": "Your email address becomes your username. We confirm both your email and your phone.",
+        "descriptionEmail": "Your email address becomes your username. We confirm your email; your phone number is saved without a code."
       },
       "consent": {
         "title": "Consent",
@@ -20,7 +21,9 @@
       },
       "verify": {
         "title": "Confirm your email and phone",
-        "description": "Enter the code sent to each."
+        "description": "Enter the code sent to each.",
+        "titleEmail": "Confirm your email",
+        "descriptionEmail": "Enter the code we sent to your email."
       },
       "done": {
         "title": "Almost there",
@@ -69,7 +72,9 @@
       "resend": "Send new codes",
       "startAgain": "Start again",
       "sentTitle": "Codes sent",
-      "sentBody": "We sent one code by email and one by SMS. Enter both below."
+      "sentBody": "We sent one code by email and one by SMS. Enter both below.",
+      "sentBodyEmail": "We sent a code by email. Enter it below.",
+      "simulatedBodyEmail": "In production the code would arrive by email. This prototype shows it here."
     },
     "done": {
       "confirmation": "Your account is waiting for verification",

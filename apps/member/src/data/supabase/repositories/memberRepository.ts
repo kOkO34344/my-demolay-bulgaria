@@ -1,4 +1,5 @@
 import { memberDetailSchema, memberListSchema, directorySchema } from '@db/contracts/foundation';
+import { z } from 'zod';
 
 import {
   ApiUnavailableError,
@@ -21,6 +22,7 @@ import type {
   PhoneChangeTicket,
 } from '@/domain';
 import { clock } from '@/lib/clock';
+import { phoneVerificationOn } from '@/lib/phoneVerification';
 
 import { isUuid } from '../dto';
 import { toSupabaseError } from '../errors';
@@ -34,6 +36,8 @@ import { dataUrlToBlob, removeObjects, uploadObject } from '../storage';
 /** The code lives 30 minutes on the hosted project (M4b sets it; the local GoTrue accepts longer). */
 const PHONE_CODE_TTL_SECONDS = 1800;
 const DEFAULT_PAGE_SIZE = 25;
+
+const phoneSetSchema = z.object({ changed: z.boolean() });
 
 const EXTENSIONS: Readonly<Record<string, string>> = {
   'image/jpeg': 'jpg',
@@ -217,6 +221,11 @@ export function createSupabaseMemberRepository(deps: SupabaseDeps): MemberReposi
 
     async requestPhoneChange(input) {
       const phone = normalizePhone(input.phone);
+      if (!phoneVerificationOn()) {
+        // Email code only: SQL validates and saves the number, unverified (member_phone_set).
+        await callRpc(deps, 'member_phone_set', { p_phone: phone }, { contract: phoneSetSchema });
+        return { phone, expiresAt: clock.nowIso(), attemptsLeft: null, delivery: 'saved' };
+      }
       const { error } = await deps.client.auth.updateUser({ phone });
       if (error) throw toSupabaseError(error);
       const next: PhoneChangeTicket = {

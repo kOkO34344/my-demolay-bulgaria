@@ -21,7 +21,8 @@
     },
     "signup": {
       "emailHint": "You will sign in with this email address.",
-      "accountDescription": "You will sign in with your email address. We confirm both your email and your phone."
+      "accountDescription": "You will sign in with your email address. We confirm both your email and your phone.",
+      "accountDescriptionEmail": "Your email address becomes your username. We confirm your email; your phone number is saved without a code."
     }
   }
 }

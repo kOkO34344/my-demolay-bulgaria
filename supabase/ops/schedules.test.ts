@@ -25,6 +25,7 @@ describe('schedules.sql', () => {
       'dm-sweep-storage': '40 3 * * *',
       'dm-auth-orphans': '55 3 * * *',
       'dm-audit-checkpoint': '30 2 * * *',
+      'dm-senior-transition': '10 1 * * *',
     });
     expect(new Set(jobs.map((job) => job.name)).size).toBe(jobs.length);
     expect(sql.match(/cron\.schedule\(/g)).toHaveLength(jobs.length);

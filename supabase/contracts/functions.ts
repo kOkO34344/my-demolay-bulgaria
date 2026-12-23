@@ -22,6 +22,7 @@ export const FUNCTION_NAMES = [
   'signup',
   'resource-download',
   'invitation-email',
+  'claim-send',
   'avatar-resize',
   'send-email',
   'send-sms',
@@ -274,6 +275,7 @@ export const SCHEDULED_JOBS = [
   'sweep-storage',
   'audit-checkpoint',
   'auth-orphans',
+  'senior-transition',
 ] as const;
 export type ScheduledJob = (typeof SCHEDULED_JOBS)[number];
 export const scheduledRequestSchema = z.strictObject({ job: z.enum(SCHEDULED_JOBS) });
@@ -337,6 +339,7 @@ export const FUNCTION_CONTRACTS = {
     request: invitationEmailRequestSchema,
     response: invitationEmailResponseSchema,
   },
+  'claim-send': { request: claimSendRequestSchema, response: claimSendResponseSchema },
   'avatar-resize': { request: avatarResizeRequestSchema, response: avatarResizeResponseSchema },
   'send-email': { request: sendEmailHookSchema, response: hookResponseSchema },
   'send-sms': { request: sendSmsHookSchema, response: hookResponseSchema },

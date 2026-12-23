@@ -74,7 +74,7 @@ describe('check-legal-content', () => {
   });
 
   it('fails when the two languages carry different versions', () => {
-    edit('parent.en.md', (text) => text.replace('version: 2027-02', 'version: 2027-04'));
+    edit('parent.en.md', (text) => text.replace('version: 2027-01', 'version: 2027-04'));
     expect(rules()).toEqual(['parent.*.md:version-mismatch']);
   });
 
@@ -180,8 +180,13 @@ describe('check-legal-content', () => {
         path.join(src, 'features/x.test-support.ts'),
         "import.meta.glob('../content/legal/__fixtures__/*.md');\n",
       );
+      writeFileSync(
+        path.join(src, 'features/leak.tsx'),
+        "import { fixtureCatalogue } from './legalFixtures.test-support';\n",
+      );
       expect(checkLegal({ dir, sourceDir: src })).toEqual([
         { file: path.join('features', 'bad.ts'), rule: 'fixture-import' },
+        { file: path.join('features', 'leak.tsx'), rule: 'fixture-import' },
       ]);
     } finally {
       rmSync(src, { recursive: true, force: true });

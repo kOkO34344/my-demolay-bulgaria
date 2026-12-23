@@ -172,7 +172,10 @@ export function checkLegal({ dir = LEGAL_DIR, env = null, sourceDir = null, allo
   if (sourceDir && existsSync(sourceDir)) {
     for (const file of walk(sourceDir)) {
       if (!/\.(ts|tsx)$/.test(file) || /\.(test|test-support)\.tsx?$/.test(file)) continue;
-      if (readFileSync(file, 'utf8').includes('__fixtures__')) {
+      const source = readFileSync(file, 'utf8');
+      // The folder itself, or the test-only module that loads it (an import of that module from
+      // production code would pull the fixtures into the bundle).
+      if (source.includes('__fixtures__') || /\.test-support['"]/.test(source)) {
         add(path.relative(sourceDir, file), 'fixture-import');
       }
     }

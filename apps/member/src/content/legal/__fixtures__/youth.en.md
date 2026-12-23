@@ -1,7 +1,7 @@
 ---
 title: Fixture youth protection policy
-version: 2027-03
-effective: 2027-03-01
+version: 2027-01
+effective: 2027-01-15
 status: final
 ---
 The Bulgarian text is binding. FICTIONAL TEST TEXT, not a legal document.

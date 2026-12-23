@@ -28,7 +28,7 @@ describe('LegalIndexPage', () => {
       '/legal/privacy',
     );
     expect(
-      within(items[2] as HTMLElement).getByText('Version 2027-03, in force from 1 March 2027'),
+      within(items[2] as HTMLElement).getByText('Version 2027-01, in force from 15 January 2027'),
     ).toBeInTheDocument();
     expect(
       within(items[0] as HTMLElement).getByText(/What personal data we keep/),

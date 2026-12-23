@@ -39,6 +39,10 @@ describe('legalContent: the fixtures', () => {
     expect(privacy.languages.bg.title).toBe('Тестова политика за поверителност');
     expect(privacy.version).toBe('2027-01');
     expect(privacy.effective).toBe('2027-01-15');
+    // One version for the launch, like the rows of the migration: they must agree.
+    expect(new Set(fixtureCatalogue().documents.map((d) => d.version))).toEqual(
+      new Set(['2027-01']),
+    );
     expect(privacy.kind).toBe('privacy');
     expect(catalogue.document('youth').kind).toBe('terms');
   });
@@ -61,8 +65,7 @@ describe('legalContent: the fixtures', () => {
     const catalogue = fixtureCatalogue();
     expect(catalogue.consentVersionOf('privacy')).toBe('2027-01');
     expect(catalogue.consentVersionOf('photo')).toBe('2027-01');
-    // terms 2027-01, youth 2027-03, parent 2027-02
-    expect(catalogue.consentVersionOf('terms')).toBe('2027-03');
+    expect(catalogue.consentVersionOf('terms')).toBe('2027-01');
     for (const kind of Object.keys(CONSENT_BUNDLES) as (keyof typeof CONSENT_BUNDLES)[]) {
       const latest = CONSENT_BUNDLES[kind]
         .map((slug) => catalogue.document(slug).version)
@@ -70,6 +73,24 @@ describe('legalContent: the fixtures', () => {
         .at(-1);
       expect(catalogue.consentVersionOf(kind)).toBe(latest);
     }
+  });
+
+  it('takes the latest version in the bundle when the documents differ', () => {
+    const files = clone();
+    const bump = (name: string, version: string, effective: string) => {
+      const key = keyOf(name);
+      files[key] = (files[key] as string)
+        .replace('version: 2027-01', `version: ${version}`)
+        .replace('effective: 2027-01-15', `effective: ${effective}`);
+    };
+    // terms 2027-01, youth 2027-03, parent 2027-02
+    for (const lang of ['bg', 'en']) {
+      bump(`youth.${lang}.md`, '2027-03', '2027-03-01');
+      bump(`parent.${lang}.md`, '2027-02', '2027-02-01');
+    }
+    const catalogue = buildLegalCatalogue(files);
+    expect(catalogue.consentVersionOf('terms')).toBe('2027-03');
+    expect(catalogue.consentVersionOf('privacy')).toBe('2027-01');
   });
 
   it('has the same version in both languages of every document', () => {

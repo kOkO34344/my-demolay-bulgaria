@@ -173,7 +173,7 @@ describe('HelpdeskPage', () => {
   it('renders in Bulgarian', async () => {
     renderPage({ lang: 'bg' });
     expect(await screen.findByRole('heading', { level: 1, name: 'Помощ' })).toBeInTheDocument();
-    expect(await screen.findByText('Отговорена, ваш ред')).toBeInTheDocument();
+    expect(await screen.findByText('Отговорена, твой ред')).toBeInTheDocument();
     expect(screen.getByText('Моят профил или влизане')).toBeInTheDocument();
   });
 

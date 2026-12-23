@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { CircleCheckIcon, ClockIcon } from 'lucide-react';
+import { CircleAlertIcon, CircleCheckIcon, ClockIcon } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -20,6 +20,7 @@ import { errorMessageKey } from '@/data/errors';
 import { useConfirmPhoneChange, useRequestPhoneChange } from '@/data/hooks';
 import type { CurrentMember } from '@/domain';
 import { phoneChangeConfirmSchema, phoneChangeRequestSchema } from '@/domain/schemas';
+import { phoneVerificationOn } from '@/lib/phoneVerification';
 
 interface PhoneValues {
   phone: string;
@@ -41,6 +42,7 @@ export function PhoneVerification({
   canEdit: boolean;
 }) {
   const { t } = useTranslation();
+  const withCode = phoneVerificationOn();
   const request = useRequestPhoneChange();
   const confirm = useConfirmPhoneChange();
   const [demoCode, setDemoCode] = useState<string | null>(null);
@@ -77,6 +79,12 @@ export function PhoneVerification({
   const onRequest = phoneForm.handleSubmit(async (values) => {
     try {
       const ticket = await request.mutateAsync(values);
+      if (ticket.delivery === 'saved') {
+        // Email code only: the number is stored at once and stays unverified.
+        phoneForm.reset({ phone: '' });
+        toast.success(t('profile.phone.saved'));
+        return;
+      }
       // The simulated code exists in demo mode only; with the database the provider sends an SMS.
       setDemoCode(ticket.simulatedCode ?? null);
       setSmsSent(ticket.delivery === 'sms');
@@ -108,7 +116,7 @@ export function PhoneVerification({
     <SectionCard
       id="phone"
       title={t('profile.phone.title')}
-      description={t('profile.phone.description')}
+      description={t(withCode ? 'profile.phone.description' : 'profile.phone.descriptionEmailOnly')}
       className="scroll-mt-24"
     >
       <div className="flex flex-col gap-5">
@@ -124,6 +132,12 @@ export function PhoneVerification({
               <span className="inline-flex items-center gap-1 text-success-soft-foreground">
                 <CircleCheckIcon aria-hidden="true" className="size-4" />
                 {t('profile.phone.verified')}
+              </span>
+            ) : null}
+            {member.private.phone && !member.private.phoneVerifiedAt ? (
+              <span className="inline-flex items-center gap-1 text-muted-foreground">
+                <CircleAlertIcon aria-hidden="true" className="size-4" />
+                {t('profile.phone.unverified')}
               </span>
             ) : null}
           </span>
@@ -210,7 +224,9 @@ export function PhoneVerification({
               <div>
                 <Button type="submit" variant="outline" disabled={request.isPending}>
                   {request.isPending ? <Spinner aria-hidden="true" /> : null}
-                  {request.isPending ? t('profile.phone.requesting') : t('profile.phone.request')}
+                  {request.isPending
+                    ? t(withCode ? 'profile.phone.requesting' : 'profile.phone.saving')
+                    : t(withCode ? 'profile.phone.request' : 'profile.phone.save')}
                 </Button>
               </div>
             </form>

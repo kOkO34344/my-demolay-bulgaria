@@ -7,7 +7,7 @@
     "photoCount_one": "{{count}} снимка",
     "photoCount_other": "{{count}} снимки",
     "feed": {
-      "description": "Публикации от вашата обител, DeMolay България и DeMolay Europe.",
+      "description": "Публикации от твоята обител, DeMolay България и DeMolay Europe.",
       "feedLabel": "Покажи публикации от",
       "feeds": {
         "all": "Всички",
@@ -20,10 +20,10 @@
       "unreadOnly": "Само непрочетени",
       "resultCount_one": "{{count}} публикация",
       "resultCount_other": "{{count}} публикации",
-      "allRead": "Прочели сте всички публикации тук.",
+      "allRead": "Прочел си всички публикации тук.",
       "emptyFeed": "Тук все още няма публикации.",
       "emptyTitle": "Все още няма новини",
-      "emptyDescription": "Когато вашата обител или националното ръководство публикува нещо, то ще се появи тук."
+      "emptyDescription": "Когато твоята обител или националното ръководство публикува нещо, то ще се появи тук."
     },
     "detail": {
       "back": "Обратно към новините",

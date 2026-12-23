@@ -19,6 +19,7 @@
     "audit": {
       "emailChanged": "The e-mail address of the account was changed",
       "phoneChanged": "The phone number of the account was changed to {{masked}}",
+      "mfaReset": "The two-step sign-in factors of a member were reset",
       "privateViewed": "Viewed the private details of a member"
     },
     "notifications": {

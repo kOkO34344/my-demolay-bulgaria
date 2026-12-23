@@ -16,7 +16,9 @@
       },
       "verify": {
         "title": "Confirm your email and phone",
-        "description": "Enter the code we sent to your email and the code sent by text message."
+        "description": "Enter the code we sent to your email and the code sent by text message.",
+        "titleEmail": "Confirm your email",
+        "descriptionEmail": "Enter the code we sent to your email."
       },
       "done": {
         "title": "Done",

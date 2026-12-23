@@ -30,6 +30,7 @@ export const queryKeys = {
   auth: {
     all: [...root, 'auth'] as const,
     session: () => [...root, 'auth', 'session'] as const,
+    mfa: () => [...root, 'auth', 'mfa'] as const,
   },
   members: {
     all: [...root, 'members'] as const,

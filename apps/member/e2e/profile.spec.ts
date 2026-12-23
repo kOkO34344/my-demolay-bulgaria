@@ -52,6 +52,9 @@ async function signOut(page: Page) {
   await expect(page).toHaveURL(/\/login$/);
 }
 
+/** The SMS code step is walked only when the build has it on (see playwright.config.ts). */
+const SMS_ON = process.env.E2E_PHONE_VERIFICATION === 'true';
+
 test('a member edits the bio, confirms a new phone number and changes the password', async ({
   page,
 }) => {
@@ -72,18 +75,26 @@ test('a member edits the bio, confirms a new phone number and changes the passwo
   await save.click();
   await expect(page.getByText('Your profile was saved.')).toBeVisible();
 
-  // Phone: the new number waits for its code, the old one stays verified.
   await page.getByRole('textbox', { name: 'New phone number' }).fill('+359 000 000 999');
-  await page.getByRole('button', { name: 'Send a code' }).click();
-  await expect(page.getByText('Waiting for confirmation')).toBeVisible();
-  await expect(page.getByText('Verified', { exact: true })).toBeVisible();
-  const demo = await page.getByText(/^Demo code: \d{6}$/).textContent();
-  const code = /\d{6}/.exec(demo ?? '')?.[0] ?? '';
-  const codeField = page.getByRole('textbox', { name: /Confirmation code/ });
-  await expect(codeField).toHaveAttribute('autocomplete', 'one-time-code');
-  await codeField.fill(code);
-  await page.getByRole('button', { name: 'Confirm number' }).click();
-  await expect(page.getByText('Waiting for confirmation')).toHaveCount(0);
+  if (SMS_ON) {
+    // The new number waits for its code, the old one stays verified.
+    await page.getByRole('button', { name: 'Send a code' }).click();
+    await expect(page.getByText('Waiting for confirmation')).toBeVisible();
+    await expect(page.getByText('Verified', { exact: true })).toBeVisible();
+    const demo = await page.getByText(/^Demo code: \d{6}$/).textContent();
+    const code = /\d{6}/.exec(demo ?? '')?.[0] ?? '';
+    const codeField = page.getByRole('textbox', { name: /Confirmation code/ });
+    await expect(codeField).toHaveAttribute('autocomplete', 'one-time-code');
+    await codeField.fill(code);
+    await page.getByRole('button', { name: 'Confirm number' }).click();
+    await expect(page.getByText('Waiting for confirmation')).toHaveCount(0);
+  } else {
+    // Email code only: the number is saved at once and marked unverified.
+    await expect(page.getByRole('button', { name: 'Send a code' })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Save number' }).click();
+    await expect(page.getByText('Your phone number was saved. It is not verified.')).toBeVisible();
+    await expect(page.getByText('Not verified', { exact: true })).toBeVisible();
+  }
   await expect(page.getByText('+359 000 000 999')).toBeVisible();
 
   // Directory visibility.

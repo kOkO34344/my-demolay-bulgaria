@@ -92,20 +92,43 @@ export const signupFunctionInputSchema = z.strictObject({
 });
 export type SignupFunctionInput = z.infer<typeof signupFunctionInputSchema>;
 
+const turnstileToken = z.string().min(1).max(2048);
+
 export const signupRequestSchema = z.discriminatedUnion('action', [
-  z.strictObject({ action: z.literal('start'), input: signupFunctionInputSchema }),
-  z.strictObject({ action: z.literal('resend'), signupId: uuid }),
+  z.strictObject({
+    action: z.literal('start'),
+    input: signupFunctionInputSchema,
+    /** The Cloudflare Turnstile token of the human check; required when the function has a secret (single use). */
+    turnstileToken: turnstileToken.optional(),
+  }),
+  z.strictObject({
+    action: z.literal('resend'),
+    signupId: uuid,
+    turnstileToken: turnstileToken.optional(),
+  }),
   z.strictObject({
     action: z.literal('verify'),
     signupId: uuid,
     emailCode: sixDigits,
-    phoneCode: sixDigits,
+    /** Absent when the signup was told that no phone code is sent (the phone_verification switch is off). */
+    phoneCode: sixDigits.optional(),
   }),
 ]);
 export type SignupRequest = z.infer<typeof signupRequestSchema>;
 
-export const signupStartResponseSchema = z.strictObject({ signupId: uuid, expiresAt: isoDateTime });
-export const signupResendResponseSchema = z.strictObject({ expiresAt: isoDateTime });
+/**
+ * `phoneCode` says whether a code was texted: false while the phone_verification switch is off
+ * (DECISIONS 2026-12-23), when the email code alone confirms the signup.
+ */
+export const signupStartResponseSchema = z.strictObject({
+  signupId: uuid,
+  expiresAt: isoDateTime,
+  phoneCode: z.boolean(),
+});
+export const signupResendResponseSchema = z.strictObject({
+  expiresAt: isoDateTime,
+  phoneCode: z.boolean(),
+});
 export const signupVerifyResponseSchema = z.discriminatedUnion('verified', [
   z.strictObject({
     verified: z.literal(true),
@@ -189,8 +212,17 @@ export type ClaimSendResponse = z.infer<typeof claimSendResponseSchema>;
 
 // ---- avatar-resize (signed-in member) ---------------------------------------------------------
 
-/** `path` is an object the caller uploaded to the `avatars` bucket under `<uid>/avatar/`. */
-export const avatarResizeRequestSchema = z.strictObject({ path: z.string().min(1).max(300) });
+/**
+ * `path` is an object the caller uploaded. Without `bucket` it is in `avatars` under `<uid>/avatar/` and the copy is a
+ * square of at most 512 pixels. With `bucket` 'event-images' (`events/<event>/<uuid>.<ext>`) or 'post-photos'
+ * (`<post>/<uuid>.<ext>`) the copy keeps the whole picture, at most 1600 pixels on the longest side, and is written
+ * and the original removed with the caller's own rights.
+ */
+export const PHOTO_BUCKETS = ['event-images', 'post-photos'] as const;
+export const avatarResizeRequestSchema = z.strictObject({
+  path: z.string().min(1).max(300),
+  bucket: z.enum(PHOTO_BUCKETS).optional(),
+});
 /** The new object; the app passes `path` to `update_own_profile` as `avatarUrl`. */
 export const avatarResizeResponseSchema = z.strictObject({
   path: z.string().min(1),
@@ -299,7 +331,10 @@ export const healthResponseSchema = z.strictObject({
   ok: z.boolean(),
   env: z.enum(['local', 'staging', 'production']).optional(),
   providers: z
-    .strictObject({ email: z.enum(['sink', 'resend', 'gmail']), sms: z.enum(['sink', 'twilio']) })
+    .strictObject({
+      email: z.enum(['sink', 'resend', 'gmail']),
+      sms: z.enum(['sink', 'twilio', 'none']),
+    })
     .optional(),
   version: z.string().optional(),
   clientIpTag: z.string().nullable().optional(),

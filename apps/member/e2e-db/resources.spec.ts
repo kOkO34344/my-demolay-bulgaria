@@ -198,7 +198,7 @@ test.describe('library management', () => {
     await page.getByRole('radio', { name: 'BG (Български)' }).click();
     await page.getByRole('button', { name: 'Нов ресурс' }).click();
     await page.getByLabel('Файл', { exact: true }).setInputFiles(big);
-    await expect(page.getByText('Файлът е твърде голям. Изберете файл до 50 MB.')).toBeVisible();
+    await expect(page.getByText('Файлът е твърде голям. Избери файл до 50 MB.')).toBeVisible();
     fs.rmSync(big, { force: true });
   });
 });

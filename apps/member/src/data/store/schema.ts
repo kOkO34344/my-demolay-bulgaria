@@ -53,8 +53,8 @@ export interface MemberRecord extends MemberProfile {
   /** = userId (every stored entity is keyed by `id`). */
   id: ID;
   private: Omit<MemberPrivateFields, 'phoneVerifiedAt'>;
-  /** When the phone was last confirmed with a code; absent means verified at `joinedAt`. */
-  phoneVerifiedAt?: ISODateTime;
+  /** When the phone was last confirmed with a code; absent means verified at `joinedAt`, null means never verified. */
+  phoneVerifiedAt?: ISODateTime | null;
   /** A requested but unconfirmed phone change. The stored number does not change until confirmed. */
   pendingPhone?: PendingPhoneRecord;
   /** Message language of emails and text messages; absent reads as `bg` (decision 42). */

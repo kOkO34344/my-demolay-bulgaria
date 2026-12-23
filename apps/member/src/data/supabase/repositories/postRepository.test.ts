@@ -6,7 +6,7 @@ import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@
 import { deriveRequestId, idempotent, withRequestId } from '@/data/requestId';
 import type { AnnouncementInput, PostPhoto } from '@/domain';
 
-import { createFakeSupabase, fail } from '../testing/fakeClient';
+import { createFakeSupabase, fail, functionHttpError } from '../testing/fakeClient';
 import { contractFixture, subjectFixture, uuid } from '../testing/fixtures';
 import { createSupabasePostRepository } from './postRepository';
 
@@ -188,6 +188,43 @@ describe('posts.get and errors', () => {
     });
     const post = await createSupabasePostRepository(fake.deps).get(POST_ID);
     expect(post.photos[0]?.src).toBe('');
+  });
+});
+
+describe('post photos: the clean copy (avatar-resize with a bucket)', () => {
+  const build = (answer: () => unknown) =>
+    createFakeSupabase({
+      env: { functionsEnabled: true },
+      rpc: {
+        create_post: postFixture(),
+        update_post: (args: Record<string, unknown>) => {
+          const photos = (args.p_input as { photos: unknown[] }).photos;
+          return postFixture({ updatedAt: LATER, photos: photos.map((_, i) => photoRow(i + 1)) });
+        },
+      },
+      functions: { 'avatar-resize': answer },
+    });
+  const create = (fake: ReturnType<typeof build>) =>
+    createSupabasePostRepository(fake.deps).create({ ...INPUT, photos: [newPhoto(uuid(31))] });
+
+  it('stores the path and size of the copy the function made', async () => {
+    const copy = `${POST_ID}/copy.webp`;
+    const fake = build(() => ({ path: copy, width: 640, height: 480, bytes: 100 }));
+    await create(fake);
+    const stored = (fake.rpcCalls('update_post')[0]?.args.p_input as { photos: unknown[] }).photos;
+    expect(stored).toMatchObject([{ storagePath: copy, width: 640, height: 480 }]);
+    expect(fake.calls.find((c) => c.kind === 'function')).toMatchObject({
+      body: { bucket: 'post-photos' },
+    });
+  });
+
+  it('removes the upload and stops when the function refuses the picture', async () => {
+    const fake = build(() =>
+      functionHttpError(422, { error: { status: 422, key: 'edgeErrors.errors.imageUnreadable' } }),
+    );
+    await expect(create(fake)).rejects.toBeInstanceOf(ValidationError);
+    expect(fake.rpcCalls('update_post')).toEqual([]);
+    expect(fake.calls.some((c) => c.kind === 'storage' && c.method === 'remove')).toBe(true);
   });
 });
 

@@ -2651,6 +2651,7 @@ export type Database = {
           file_size: number;
           file_type: string;
           id: string;
+          import_key: string | null;
           language: string;
           search_text: string | null;
           status: string;
@@ -2679,6 +2680,7 @@ export type Database = {
           file_size: number;
           file_type: string;
           id?: string;
+          import_key?: string | null;
           language: string;
           search_text?: never;
           status?: string;
@@ -2706,6 +2708,7 @@ export type Database = {
           file_size?: number;
           file_type?: string;
           id?: string;
+          import_key?: string | null;
           language?: string;
           search_text?: never;
           status?: string;
@@ -2960,6 +2963,7 @@ export type Database = {
           password_hash: string;
           phone: string;
           phone_code_hash: string;
+          phone_code_required: boolean | null;
           resend_count: number;
           updated_at: string;
           verified_at: string | null;
@@ -2987,6 +2991,7 @@ export type Database = {
           password_hash: string;
           phone: string;
           phone_code_hash: string;
+          phone_code_required?: boolean | null;
           resend_count?: number;
           updated_at?: string;
           verified_at?: string | null;
@@ -3013,6 +3018,7 @@ export type Database = {
           password_hash?: string;
           phone?: string;
           phone_code_hash?: string;
+          phone_code_required?: boolean | null;
           resend_count?: number;
           updated_at?: string;
           verified_at?: string | null;
@@ -3050,7 +3056,7 @@ export type Database = {
           email_verified_at: string;
           invitation_id: string | null;
           invited_by: string | null;
-          phone_verified_at: string;
+          phone_verified_at: string | null;
           submitted_at: string;
           user_id: string;
         };
@@ -3063,7 +3069,7 @@ export type Database = {
           email_verified_at: string;
           invitation_id?: string | null;
           invited_by?: string | null;
-          phone_verified_at: string;
+          phone_verified_at?: string | null;
           submitted_at?: string;
           user_id: string;
         };
@@ -3075,7 +3081,7 @@ export type Database = {
           email_verified_at?: string;
           invitation_id?: string | null;
           invited_by?: string | null;
-          phone_verified_at?: string;
+          phone_verified_at?: string | null;
           submitted_at?: string;
           user_id?: string;
         };
@@ -3748,6 +3754,9 @@ export type Database = {
         };
         Returns: Json;
       };
+      member_phone_set: { Args: { p_phone: string }; Returns: Json };
+      mfa_reset: { Args: { p_reason: string; p_user_id: string }; Returns: Json };
+      mfa_status: { Args: Record<PropertyKey, never>; Returns: Json };
       minor_review_decide: {
         Args: { p_child_id: string; p_decision: string; p_reason: string; p_request_id?: string };
         Returns: Json;
@@ -3945,7 +3954,12 @@ export type Database = {
         Args: { p: Json; p_actor: string; p_request_id?: string };
         Returns: Json;
       };
+      service_phone_verification: { Args: Record<PropertyKey, never>; Returns: boolean };
       service_purge_registry_rows: { Args: Record<PropertyKey, never>; Returns: number };
+      service_resource_import: {
+        Args: { p: Json; p_actor: string; p_request_id?: string };
+        Returns: Json;
+      };
       service_senior_transition_run: { Args: { p_at?: string }; Returns: Json };
       service_wave_claim_batch: {
         Args: { p_actor: string; p_filter?: Json; p_request_id?: string; p_wave: number };

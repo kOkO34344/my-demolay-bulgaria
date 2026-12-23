@@ -15,7 +15,7 @@ import type { EventCreateInput, EventInput } from '@/domain';
 import { buildCalendar } from '@/domain/rules/calendar';
 import { clock } from '@/lib/clock';
 
-import { createFakeSupabase, fail } from '../testing/fakeClient';
+import { createFakeSupabase, fail, functionHttpError } from '../testing/fakeClient';
 import { CHAPTER_ID, NOW_ISO, USER_ID, contractFixture, uuid } from '../testing/fixtures';
 import { createSupabaseEventRepository } from './eventRepository';
 
@@ -390,6 +390,55 @@ describe('events.setImage', () => {
     );
     expect(order).toEqual(['get_event', 'upload', 'set_event_image', 'remove']);
     expect(String(rpc?.args.p_request_id)).toMatch(/^[0-9a-f-]{36}$/);
+  });
+
+  describe('the clean copy (avatar-resize with a bucket)', () => {
+    const build = (answer: () => unknown) =>
+      createFakeSupabase({
+        env: { functionsEnabled: true },
+        rpc: {
+          get_event: eventFixture({ imageUrl: null }),
+          set_event_image: (args: Record<string, unknown>) =>
+            eventFixture({ imageUrl: args.p_path as string }),
+        },
+        functions: { 'avatar-resize': answer },
+      });
+    const copyPath = `events/${EVENT_ID}/copy.webp`;
+    const uploaded = (fake: ReturnType<typeof build>) => {
+      const upload = fake.calls.find((c) => c.kind === 'storage' && c.method === 'upload');
+      return upload?.kind === 'storage' ? (upload.args[0] as string) : '';
+    };
+
+    it('saves the path of the copy the function made', async () => {
+      const fake = build(() => ({ path: copyPath, width: 800, height: 600, bytes: 100 }));
+      await createSupabaseEventRepository(fake.deps).setImage(EVENT_ID, { src: DATA_URL });
+      const call = fake.calls.find((c) => c.kind === 'function');
+      expect(call).toMatchObject({
+        name: 'avatar-resize',
+        body: { path: uploaded(fake), bucket: 'event-images' },
+      });
+      expect(fake.rpcCalls('set_event_image')[0]?.args.p_path).toBe(copyPath);
+    });
+
+    it('keeps the upload when the function is not deployed', async () => {
+      const fake = build(() => functionHttpError(404, { message: 'Function not found' }));
+      await createSupabaseEventRepository(fake.deps).setImage(EVENT_ID, { src: DATA_URL });
+      expect(fake.rpcCalls('set_event_image')[0]?.args.p_path).toBe(uploaded(fake));
+    });
+
+    it('removes the upload and saves nothing when the function refuses the picture', async () => {
+      const fake = build(() =>
+        functionHttpError(422, {
+          error: { status: 422, key: 'edgeErrors.errors.imageUnreadable' },
+        }),
+      );
+      await expect(
+        createSupabaseEventRepository(fake.deps).setImage(EVENT_ID, { src: DATA_URL }),
+      ).rejects.toBeInstanceOf(ValidationError);
+      expect(fake.rpcCalls('set_event_image')).toEqual([]);
+      const removed = fake.calls.find((c) => c.kind === 'storage' && c.method === 'remove');
+      expect(removed).toMatchObject({ args: [[uploaded(fake)]] });
+    });
   });
 
   it('keeps the file of an imported cover: it is also the first gallery photo', async () => {

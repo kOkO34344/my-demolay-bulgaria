@@ -164,7 +164,7 @@ describe('SignupPage', () => {
 
   it.each([
     ['en', 'We could not deliver the message. Please try again in a moment.'],
-    ['bg', 'Не успяхме да изпратим съобщението. Опитайте отново след малко.'],
+    ['bg', 'Не успяхме да изпратим съобщението. Опитай отново след малко.'],
   ] as const)('says why the codes could not be sent, in %s', async (lang, expected) => {
     vi.spyOn(repositories.signup, 'start').mockRejectedValue(
       new ServiceError('edgeErrors.errors.deliveryFailed'),
@@ -200,6 +200,7 @@ describe('SignupPage', () => {
       email: 'kalin.petrov@example.org',
       phone: '+359888000111',
       delivery: 'email_sms',
+      phoneCode: true,
       expiresAt: new Date(clock.now().getTime() + 30 * 60_000).toISOString(),
     });
     const { user } = renderSignup();

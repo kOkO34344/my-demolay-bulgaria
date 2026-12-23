@@ -46,9 +46,10 @@ async function acceptAndCreate(page: Page) {
 async function confirmCodes(page: Page) {
   const notice = page.getByText('Simulated codes').locator('..').locator('..');
   const codes = await notice.getByText(/^\d{6}$/).allTextContents();
-  expect(codes).toHaveLength(2);
+  // Email code only by default; the SMS step is walked when the build has it on.
+  expect(codes).toHaveLength(process.env.E2E_PHONE_VERIFICATION === 'true' ? 2 : 1);
   await page.getByLabel(/^Code sent to [a-z]/).fill(codes[0] ?? '');
-  await page.getByLabel(/^Code sent to \+359/).fill(codes[1] ?? '');
+  if (codes[1]) await page.getByLabel(/^Code sent to \+359/).fill(codes[1]);
   await page.getByRole('button', { name: 'Confirm' }).click();
 }
 

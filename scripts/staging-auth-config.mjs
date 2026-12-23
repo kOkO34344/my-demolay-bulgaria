@@ -86,6 +86,8 @@ export function desiredAuthConfig(config, values, ref) {
     mailer_otp_length: auth.email.otp_length,
     mailer_otp_exp: auth.email.otp_expiry,
     sms_otp_exp: SMS_OTP_EXP,
+    mfa_totp_enroll_enabled: auth.mfa?.totp?.enroll_enabled === true,
+    mfa_totp_verify_enabled: auth.mfa?.totp?.verify_enabled === true,
     rate_limit_email_sent: RATE_LIMIT_EMAIL,
     rate_limit_sms_sent: RATE_LIMIT_SMS,
     hook_custom_access_token_enabled: auth.hook.custom_access_token.enabled,

@@ -52,7 +52,7 @@ describe('mail code extraction', () => {
   it('finds the first 6-digit group and ignores longer numbers', () => {
     const mail = {
       Subject: 'Your password reset code',
-      Text: 'Order 12345678 ...\nYour code:\n\n481516\n\nValid for 60 minutes.\nВашият код: 234234',
+      Text: 'Order 12345678 ...\nYour code:\n\n481516\n\nValid for 60 minutes.\nТвоят код: 234234',
     };
     expect(codeIn(mail)).toBe('481516');
     expect(() => codeIn({ Text: 'no code 12345', Subject: '' })).toThrow(/no 6-digit code/);

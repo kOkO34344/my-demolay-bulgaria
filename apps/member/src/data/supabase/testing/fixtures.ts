@@ -107,7 +107,7 @@ export function chapterFixture(overrides: Record<string, unknown> = {}) {
     slug: 'chapter-one',
     name: text('Chapter One', 'Първи'),
     city: text('Sofia', 'София'),
-    description: text('A chapter', 'Една глава'),
+    description: text('A chapter', 'Една обител'),
     foundedAt: '2020-05-01',
     meeting: {
       schedule: text('Fridays', 'Петъци'),

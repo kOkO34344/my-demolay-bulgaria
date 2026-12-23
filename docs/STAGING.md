@@ -90,6 +90,13 @@ Every command refuses to run when `STAGING_PROJECT_REF` is empty, equals `PRODUC
    fails it tries with Docker, which then has to be running.
 9. **Sign-in settings:** `scripts/staging.sh auth-config --dry-run`, read the differences, then
    `scripts/staging.sh auth-config`. If a field name is rejected, send Claude the printed line.
+9a. **Content Security Policy host.** `apps/member/vercel.json` lets the browser talk to and load images from one
+   Supabase project, the production one, and nothing else. For staging, make a throwaway branch that names your
+   staging project instead, and publish that branch as `staging` (instead of `main:staging` in step 10): switch to
+   a new branch, run `sed -i '' "s/acysokrrrlhdkurbooqu/$STAGING_PROJECT_REF/g" apps/member/vercel.json` (on Linux
+   drop the `''`), commit, and force-push that branch to the remote branch `staging`.
+   Never merge that commit into `main`. Without it the staging app loads, but sign-in and images are blocked
+   by the browser. The sign-up human check (Turnstile) needs nothing for staging: with no keys it is skipped.
 10. **Turn on the app:** `git push origin main:staging`. When Vercel has built, open the address in a
     private window and check that there is no Vercel login page.
 11. **Scheduler.** Dashboard, Database, Extensions: enable `pg_cron`, `pg_net` and `supabase_vault` (if one

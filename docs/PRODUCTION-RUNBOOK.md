@@ -122,6 +122,7 @@ dashboard, one by one, then verify each. The values come from `supabase/config.j
 | Confirm phone | on | Sign In / Providers, Phone | `sms_autoconfirm` = false |
 | SMS OTP expiry | 1800 s | Sign In / Providers, Phone | `sms_otp_exp` |
 | Anonymous sign-ins, manual linking | off | Sign In / Providers | |
+| Multi-factor: TOTP (authenticator app), enrol and verify | on | Sign In / Providers, Multi-Factor | `mfa_totp_enroll_enabled`, `mfa_totp_verify_enabled` = true |
 | JWT expiry | 900 s | JWT Keys / Settings | `jwt_exp` |
 | Refresh token rotation | on, reuse interval 10 s | Sessions | `refresh_token_rotation_enabled`, `security_refresh_token_reuse_interval` |
 | Rate limit, emails and SMS | 30 an hour each | Rate Limits | `rate_limit_email_sent`, `rate_limit_sms_sent` |
@@ -174,13 +175,18 @@ Then delete the file or keep it only in the password manager. Names, with no val
 | `GMAIL_APP_PASSWORD` | a Google app password, without spaces | owner, from the Google account |
 | `EMAIL_FROM_NAME` | `My DeMolay Bulgaria` | owner |
 | `EMAIL_FROM` | the display sender; the From address is always `GMAIL_USER` | owner |
-| `SMS_PROVIDER`, `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM` | `twilio` and its credentials; the production gate fails its health check without a real SMS provider | owner, once the provider and its data processing agreement exist |
+| `SMS_PROVIDER` | **`none` at launch** (email code only, DECISIONS 2026-12-23: no SMS provider exists, no text is ever sent). `twilio` once SMS is turned on (see "Turning SMS on later") | fixed at launch |
+| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM` | leave unset while `SMS_PROVIDER=none`; Twilio's credentials once the provider and its data processing agreement exist | owner, later |
 | `APP_ORIGINS` | the production origins, https, comma separated; the first is the base of every email link | owner |
 | `CLIENT_IP_HEADER` | `cf-connecting-ip` | fixed |
 | `CODE_HMAC_PEPPER`, `CRON_SECRET`, `SCHEDULER_KEY` | each `openssl rand -hex 32` | you, once |
 | `SEND_EMAIL_HOOK_SECRET`, `SEND_SMS_HOOK_SECRET` | the `v1,whsec_...` values of step 4 | dashboard |
 | `ALERT_EMAIL_TO`, `AUDIT_CHECKPOINT_EMAIL_TO` | the mailboxes that read job alerts and audit checkpoints | owner |
-| `EMAIL_DAILY_MAX`, `EMAIL_SYSTEM_RESERVE`, `SMS_ENABLED`, `SMS_DAILY_MAX_SIGNUP`, `SMS_DAILY_MAX_ACCOUNT`, `SMS_IP_DAILY_MAX`, `SMS_PER_NUMBER_PER_HOUR`, `SMS_ALERT_PERCENT`, `SMS_CODE_MINUTES`, `OUTBOX_BATCH` | optional; the defaults are in `supabase/functions/_shared/core/config.ts` | owner |
+| `EMAIL_DAILY_MAX`, `EMAIL_SYSTEM_RESERVE` | **`300` and `100`** in production (the Gmail account's daily limit decides `EMAIL_DAILY_MAX`; the reserve is what recovery, invitations and alerts can always use). Anonymous sign-up may use at most `EMAIL_SIGNUP_DAILY_MAX` (default 60) a day, and never more than `EMAIL_DAILY_MAX - EMAIL_SYSTEM_RESERVE` (200 here), so a flood of sign-ups cannot stop a password recovery | owner |
+| `EMAIL_SIGNUP_DAILY_MAX`, `SIGNUP_IP_DAILY_MAX` | optional; defaults 60 sign-up emails a day for everybody and 20 sign-up starts a day per client address | owner |
+| `TURNSTILE_SECRET_KEY` | the Turnstile secret key ("Turnstile", below). With it set every sign-up start and resend is verified with Cloudflare | owner, from Cloudflare |
+| `TURNSTILE_DISABLED` | leave unset. `true` only as the explicit choice to run production **without** the human check while no key exists; ignored once `TURNSTILE_SECRET_KEY` is set. Without a secret and without this, production refuses to start a sign-up (fail closed) | owner |
+| `SMS_ENABLED`, `SMS_DAILY_MAX_SIGNUP`, `SMS_DAILY_MAX_ACCOUNT`, `SMS_IP_DAILY_MAX`, `SMS_PER_NUMBER_PER_HOUR`, `SMS_ALERT_PERCENT`, `SMS_CODE_MINUTES`, `OUTBOX_BATCH` | optional; the defaults are in `supabase/functions/_shared/core/config.ts` | owner |
 | `DM_VERSION` | optional; `health` shows it | the deploy |
 
 Never set on production: `SINK_VIEW_TOKEN`, `STAGING_MAIL_ALLOWLIST`. Production refuses a sink and `health`
@@ -196,15 +202,28 @@ Deploy every function except `dev-sink`, with the platform JWT check off (each f
 
 ```
 supabase functions deploy signup resource-download invitation-email claim-send avatar-resize \
-  send-email send-sms send-outbox scheduled health --no-verify-jwt --project-ref "$PRODUCTION_PROJECT_REF"
+  send-email send-sms send-outbox scheduled health --no-verify-jwt --use-api \
+  --import-map supabase/functions/deno.json --project-ref "$PRODUCTION_PROJECT_REF"
 ```
 
-If bundling on the servers fails, start Docker and run it again. Verify: `supabase functions list --project-ref
+`--use-api` bundles on the Supabase servers: a local Docker bundle of `signup` is about 35 MB and the platform
+refuses it (status 413). `--import-map` is required with `--use-api`: without it the server bundler cannot
+resolve the bare imports (`zod`, `@supabase/supabase-js`) and refuses the bundle. Then call
+`curl -sS "https://$PRODUCTION_PROJECT_REF.supabase.co/functions/v1/health"`: expected `{"ok":true}`. Verify: `supabase functions list --project-ref
 "$PRODUCTION_PROJECT_REF"` shows ten functions, all ACTIVE, and no `dev-sink`.
 
 ## 7. Schedules
 
-Enable the extensions `pg_cron`, `pg_net` and `supabase_vault` (Dashboard, Database, Extensions), then:
+Enable the extensions `pg_cron`, `pg_net` and `supabase_vault` (Dashboard, Database, Extensions; `supabase_vault`
+is usually on already). The same from the shell:
+
+```
+psql "$PRODUCTION_DB_URL" -v ON_ERROR_STOP=1 \
+  -c "create extension if not exists pg_cron with schema pg_catalog" \
+  -c "create extension if not exists pg_net with schema extensions"
+```
+
+Then:
 
 ```
 export SCHEDULE_PROJECT_URL="https://$PRODUCTION_PROJECT_REF.supabase.co"
@@ -336,8 +355,144 @@ ran in the last 26 hours**. Both need the scheduler to have run: the audit check
 the five jobs the gate counts (`purge`, `sweep-storage`, `audit-checkpoint`, `auth-orphans`, `senior-transition`)
 run between 01:10 and 03:55 UTC. Run the gate again the next morning, after 04:00 UTC; both checks must then
 PASS. Every other line, including "health ok with real providers", must PASS on day one. That health check
-needs the Gmail secrets and a real SMS provider (step 5); until Twilio exists it fails, and the owner decides
-whether to launch with it.
+needs the Gmail secrets (step 5). At launch the SMS provider is `none`, which the check accepts **only while the
+database switch is off** (the line "phone verification switch" shows it); with the switch on it needs `twilio`.
+
+## Email code only, and turning SMS on later
+
+At launch the project has no SMS provider. Members confirm their identity (sign-up, claiming a pre-loaded record,
+an invitation sign-up) with the **email code only**, and the phone number they give is saved **without a code and
+marked unverified**. A phone change on the profile is saved at once, also unverified. The officers' verification
+queue shows "Phone not verified". The SMS code is fully built and comes back by flipping the switch; it has one
+source of truth per layer:
+
+| Layer | Switch | Default |
+|---|---|---|
+| Database (signup, claim, profile change, queue) | row `phone_verification` in `internal.settings`; only the value `on` turns SMS on | no row = off |
+| Edge functions | `SMS_PROVIDER` (`none` or `twilio`); the `signup` function asks the database, never its own flag | `none` in production |
+| App (screens) | `VITE_PHONE_VERIFICATION` (`true` or `false`), a build variable of the Vercel production project | off |
+
+So at launch: **do nothing for SMS**. Set `SMS_PROVIDER=none` in step 5, leave the three Twilio secrets unset, do
+not set `VITE_PHONE_VERIFICATION`, and insert no settings row. Step 4 stays as written (the Send SMS hook and its
+secret stay configured; no text is requested while the switch is off).
+
+**A missing row means off.** Any environment that already runs with SMS on (a staging project with a provider, a
+local stack the full-stack suites use) must insert the row `phone_verification = 'on'` **before or together with**
+the migration `20260101930410_phone_verification_switch`; otherwise SMS turns off when it is applied. Local stacks
+get it from `scripts/stack-prepare.mjs`. The production gate prints the switch as the line "phone verification
+switch" (`on` or `off`), so check it after every apply.
+
+### Turning SMS on later
+
+1. Get the SMS provider and its data processing agreement; put `SMS_PROVIDER=twilio` and the three Twilio secrets
+   into the function secrets (step 5) and redeploy `signup`, `send-sms` and `health` (step 6).
+2. Set the Twilio credentials in the dashboard's Phone provider settings if Supabase asks for them for the Send SMS
+   hook, and re-run the read-back of step 4.
+3. Turn the database on (one statement, no migration):
+   `insert into internal.settings (key, value) values ('phone_verification', 'on') on conflict (key) do update set value = excluded.value;`
+4. Set `VITE_PHONE_VERIFICATION=true` in the Vercel production project and redeploy the app.
+5. Run the gate (step 12): the line "phone verification switch" must say `on` and "health ok with real providers"
+   needs `twilio`. Try a sign-up and a profile phone change with a real number.
+
+Turn the database step and the app step on together: a signup started while the database says on and the app says
+off would ask for a code the form does not show. Numbers saved unverified stay unverified; the member confirms
+them with the next phone change. To go back, set the row's value to `off` (or delete it) and unset the app variable.
+
+## Turnstile (the human check of sign-up)
+
+Cloudflare Turnstile keeps automatic sign-ups out. It is free and needs a Cloudflare account, not a Cloudflare
+website. The owner does this once:
+
+1. Cloudflare dashboard, Turnstile, Add widget. Name: `My DeMolay Bulgaria`. Hostnames: the production address
+   (for example `my.demolay.bg`) and, if you want to test it there, `localhost`. Widget mode: Managed.
+2. Copy the **site key** (public) and the **secret key** into the password manager.
+3. Secret key to the functions: add `TURNSTILE_SECRET_KEY=<secret key>` to the secrets file of step 5 and run
+   `supabase secrets set --env-file ... --project-ref "$PRODUCTION_PROJECT_REF"` again. No redeploy is needed.
+4. Site key to the app: in the Vercel production project add the variable `VITE_TURNSTILE_SITE_KEY=<site key>`
+   and redeploy (the site key is public by design; it is the only Turnstile value in the browser).
+5. Verify: open the sign-up page in a private window. The "Security check" box appears above "Create account";
+   the button works once it is solved. `curl -sS -X POST "https://$PRODUCTION_PROJECT_REF.supabase.co/functions/v1/signup" -H 'content-type: application/json' -d '{"action":"resend","signupId":"00000000-0000-4000-8000-000000000000"}'`
+   answers 403 `humanCheckFailed` (no token), not 200.
+
+Order matters: the secret without the site key locks every visitor out of sign-up (they cannot get a token);
+the site key without the secret is harmless (the token is ignored). So set the **site key first**, redeploy, then
+the secret. To launch before the keys exist, set `TURNSTILE_DISABLED=true` and remove it when the keys are in.
+Without a key and without that switch, production answers 503 to a sign-up start on purpose. Local stacks and
+staging skip the check when no secret is set. The Content Security Policy already allows
+`challenges.cloudflare.com` (`apps/member/vercel.json`).
+
+## Two-step sign-in (authenticator app)
+
+Required (DECISIONS 2026-12-23, "Security hardening after the audit") for the system administrator, every
+national role except the general advisor (executive director, national representative, national MC, secretary,
+coordinator, treasurer) and anyone who holds `person.read`, `system.manage` or `integration.manage`. It is on
+in the database only when the switch row exists, so the migration cannot lock anybody out by itself.
+
+Turning it on:
+
+1. Step 4: MFA TOTP enrolment and verification on (`mfa_totp_enroll_enabled`, `mfa_totp_verify_enabled`).
+2. Deploy the app that has the enrolment screen (it ships with the same release as the migration).
+3. Each person in the groups above signs in and scans the QR code with an authenticator app (or types the
+   key shown under it), then types the first code. Until the switch is on they can skip nothing; they are simply
+   not yet required. Do the owner's own account first.
+4. When every one of them has enrolled, turn enforcement on:
+
+   ```
+   psql "$PRODUCTION_DB_URL" -v ON_ERROR_STOP=1 -c \
+     "insert into internal.settings (key, value) values ('mfa_enforcement', 'on') on conflict (key) do update set value = excluded.value"
+   ```
+
+   From then on a required user whose session has not passed the code step has only the rights of a plain
+   member of their type, whatever role they hold (the database decides, not the screen). To switch off in an
+   emergency: the same statement with `'off'`.
+
+### Recovery
+
+- **Someone else lost their phone.** A system administrator (signed in with the code step) opens the person in
+  the member list and resets their two-step sign-in; the call is `public.mfa_reset(user_id, reason)`, writes
+  the audit entry `mfa.reset` with the reason, removes every factor and ends the person's sessions. The person
+  signs in again and enrols a new device. The administrator cannot reset their own factors.
+- **The owner (or the only administrator) lost their phone.** Nobody can sign in with the code step, so use the
+  database as its owner. Find the account, then remove the factors and the sessions:
+
+  ```
+  psql "$PRODUCTION_DB_URL" -v ON_ERROR_STOP=1 <<'SQL'
+  begin;
+  -- check this is the right person before going on
+  select u.id, m.display_name_en, m.status from auth.users u join public.members m on m.user_id = u.id
+    where lower(u.email) = lower('<the email>');
+  delete from auth.mfa_factors where user_id = '<user id>';
+  select internal.revoke_sessions('<user id>');
+  commit;
+  SQL
+  ```
+
+  Replace `<the email>` and `<user id>`, and run only after you checked the person by another channel (a call).
+  The next sign-in goes to the enrolment screen. This path leaves no audit entry, so write down who asked, when and why. With a second
+  enrolled administrator use the app's reset instead; it is audited.
+
+- **Recovery by design:** keep at least two enrolled system administrators, so one lost phone never needs the
+  database.
+
+## Rotating secrets
+
+Rotate on a schedule (once a year) and at once when a value was seen by someone who should not have it (a
+screenshot, a chat, a laptop that was lost). Generate with `openssl rand -hex 32`, write it to the password
+manager first, then set it. `supabase secrets list` shows digests, never values, so compare digests to confirm.
+Secrets take effect on the next call of a function; no redeploy.
+
+| Secret                                           | How to rotate                                                                                                                                                         | What it affects                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CRON_SECRET`                                    | `supabase secrets set CRON_SECRET=<new> --project-ref "$PRODUCTION_PROJECT_REF"`                                                                                      | Only the manual calls of the operator (the production gate, step 12). The cron jobs never hold it. Nothing else changes                                                                                                                                                                                                                                                                                                                                             |
+| `SCHEDULER_KEY`                                  | Set the new value as a function secret, then run `scripts/apply-schedules.sh` with the same new value (step 7), which writes it into the vault and the ten jobs       | Between the two steps the scheduled jobs answer 401 and the outbox waits; the next run after step 2 takes up the backlog. Do both within a few minutes                                                                                                                                                                                                                                                                                                              |
+| `SEND_EMAIL_HOOK_SECRET`, `SEND_SMS_HOOK_SECRET` | Dashboard, Authentication, Hooks: generate a new secret on the hook, copy it, `supabase secrets set` it at once                                                       | Until both sides agree every sign-in email (code, recovery, invitation) fails with a clear error; the person tries again. Do it when few people are signing in                                                                                                                                                                                                                                                                                                      |
+| `CODE_HMAC_PEPPER`                               | `supabase secrets set CODE_HMAC_PEPPER=<new> ...` when nobody is signing up                                                                                           | Every code and counter hash made with the old value stops matching: a sign-up that is in progress (30 minutes) must be started again, invitation and claim codes not yet used are refused and must be re-sent, and the daily counters (limits per address, email and SMS budgets) start from zero for the day. It protects nothing stored forever, so there is no data to re-encrypt. Never lose it without replacing it: a missing pepper makes sign-up answer 503 |
+| `GMAIL_APP_PASSWORD`                             | Google account, Security, App passwords: create a new one, set it with `supabase secrets set`, then delete the old app password in Google                             | Mail fails between the delete and the set, so set the new one first. If the account's password or two-step settings changed, all app passwords are revoked and this is the fix                                                                                                                                                                                                                                                                                      |
+| `TURNSTILE_SECRET_KEY`                           | Cloudflare, Turnstile, the widget, Rotate secret key (the old one can stay valid for a short grace period: use it); `supabase secrets set TURNSTILE_SECRET_KEY=<new>` | While the old secret is refused a sign-up start answers 503 notConfigured. The site key does not change                                                                                                                                                                                                                                                                                                                                                             |
+| Supabase publishable and secret API keys         | Dashboard, Project Settings, API Keys                                                                                                                                 | Not covered here: the publishable key is in the app build (redeploy), the secret key is only the platform's                                                                                                                                                                                                                                                                                                                                                         |
+
+After any rotation run `scripts/production-gate.sh --after-apply` (or step 12's gate) and check that a sign-in
+email and a sign-up reach their inbox.
 
 ## If something fails
 
@@ -360,4 +515,5 @@ owner has decided.
 
 - Whether `supabase/.remote-applied` is committed after the first apply, and the `--include-all` rule with its
   rehearsal on a restored dump: per DECISIONS 2026-12-23 "Production goes live after M2d".
-- The SMS provider for production (the health check in the gate needs a real one).
+- The SMS provider for production, and the day SMS is turned on ("Turning SMS on later"). Until then members
+  confirm with the email code only (DECISIONS 2026-12-23).

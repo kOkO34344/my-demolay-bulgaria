@@ -73,6 +73,8 @@ export default defineConfig({
       VITE_DEMO_MODE: 'false',
       VITE_CONTRACT_CHECK: 'true',
       VITE_FUNCTIONS_ENABLED: 'true',
+      // The stack has the database switch on (scripts/stack-prepare.mjs): these specs walk the SMS steps.
+      VITE_PHONE_VERIFICATION: 'true',
       E2E_SUPABASE_ORIGIN: new URL(stack.SUPABASE_URL).origin,
     },
   },

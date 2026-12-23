@@ -52,6 +52,11 @@ import {
 } from '@/domain';
 import { needsParentConsent } from '@/domain/rules/people';
 import { labelKeys } from '@/i18n/labels';
+import { phoneVerificationOn } from '@/lib/phoneVerification';
+
+import { humanCheckEnabled } from '@/lib/humanCheck';
+
+import { HumanCheck } from './HumanCheck';
 import { toSofiaDateKey, useFormatters, useLocalized } from '@/i18n/public';
 import { clock } from '@/lib/clock';
 import { paths } from '@/lib/routes';
@@ -91,6 +96,17 @@ const verifySchema = signupVerifySchema.extend({
     .trim()
     .regex(/^\d{6}$/, { error: 'validation.invalidCode' }),
 });
+
+/** The phone code is asked for only when the ticket says a text was sent. */
+const verifySchemaFor = (phoneCode: boolean) =>
+  phoneCode
+    ? verifySchema.extend({
+        phoneCode: z
+          .string()
+          .trim()
+          .regex(/^\d{6}$/, { error: 'validation.invalidCode' }),
+      })
+    : verifySchema;
 
 /** Fields on each form step (server errors jump back to the step that holds the field). */
 const STEP_FIELDS: Record<SignupStep, Array<FieldPath<FlowValues>>> = {
@@ -550,8 +566,10 @@ function VerifyStep({
   const resend = useResendSignupCodes();
   const [error, setError] = useState<string | null>(null);
   const [mustRestart, setMustRestart] = useState(false);
+  const [humanToken, setHumanToken] = useState<string | null>(null);
+  const [humanReset, setHumanReset] = useState(0);
   const form = useForm<SignupVerifyFormValues>({
-    resolver: zodResolver(verifySchema),
+    resolver: zodResolver(verifySchemaFor(ticket.phoneCode)),
     defaultValues: { signupId: ticket.signupId, emailCode: '', phoneCode: '' },
   });
 
@@ -585,7 +603,10 @@ function VerifyStep({
   const reissue = async () => {
     setError(null);
     try {
-      const next = await resend.mutateAsync(ticket.signupId);
+      const next = await resend.mutateAsync({
+        signupId: ticket.signupId,
+        humanToken: humanToken ?? undefined,
+      });
       form.reset({ signupId: next.signupId, emailCode: '', phoneCode: '' });
       onReissue(next);
     } catch (caught) {
@@ -596,6 +617,9 @@ function VerifyStep({
       }
       const { key, params } = errorMessageKey(caught);
       setError(t(key, params));
+    } finally {
+      // A token works once.
+      setHumanReset((n) => n + 1);
     }
   };
 
@@ -604,7 +628,13 @@ function VerifyStep({
       <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="flex flex-col gap-5">
         {ticket.delivery === 'simulated' ? (
           <InfoNotice tone="demo" icon={MailIcon} title={t('signup.verify.simulatedTitle')}>
-            <p>{t('signup.verify.simulatedBody')}</p>
+            <p>
+              {t(
+                ticket.phoneCode
+                  ? 'signup.verify.simulatedBody'
+                  : 'signup.verify.simulatedBodyEmail',
+              )}
+            </p>
             <p className="mt-2 flex items-center gap-2 text-foreground">
               <MailIcon aria-hidden="true" className="size-4" />
               {t('signup.verify.emailCode')}:{' '}
@@ -612,20 +642,22 @@ function VerifyStep({
                 {ticket.simulatedEmailCode}
               </strong>
             </p>
-            <p className="mt-1 flex items-center gap-2 text-foreground">
-              <SmartphoneIcon aria-hidden="true" className="size-4" />
-              {t('signup.verify.phoneCode')}:{' '}
-              <strong className="text-lg tracking-[0.2em] tabular-nums-lining">
-                {ticket.simulatedPhoneCode}
-              </strong>
-            </p>
+            {ticket.phoneCode ? (
+              <p className="mt-1 flex items-center gap-2 text-foreground">
+                <SmartphoneIcon aria-hidden="true" className="size-4" />
+                {t('signup.verify.phoneCode')}:{' '}
+                <strong className="text-lg tracking-[0.2em] tabular-nums-lining">
+                  {ticket.simulatedPhoneCode}
+                </strong>
+              </p>
+            ) : null}
             <p className="mt-2 text-muted-foreground">
               {t('signup.verify.codesExpire', { time: time(ticket.expiresAt) })}
             </p>
           </InfoNotice>
         ) : (
           <InfoNotice icon={MailIcon} title={t('signup.verify.sentTitle')}>
-            <p>{t('signup.verify.sentBody')}</p>
+            <p>{t(ticket.phoneCode ? 'signup.verify.sentBody' : 'signup.verify.sentBodyEmail')}</p>
             <p className="mt-2 text-muted-foreground">
               {t('signup.verify.codesExpire', { time: time(ticket.expiresAt) })}
             </p>
@@ -642,11 +674,13 @@ function VerifyStep({
           name="emailCode"
           label={t('signup.verify.emailCodeLabel', { email: emailLabel })}
         />
-        <CodeField
-          form={form}
-          name="phoneCode"
-          label={t('signup.verify.phoneCodeLabel', { phone: ticket.phone })}
-        />
+        {ticket.phoneCode ? (
+          <CodeField
+            form={form}
+            name="phoneCode"
+            label={t('signup.verify.phoneCodeLabel', { phone: ticket.phone })}
+          />
+        ) : null}
         {mustRestart ? (
           <Button type="button" size="lg" className="w-full" onClick={onRestart}>
             {t('signup.verify.startAgain')}
@@ -667,10 +701,11 @@ function VerifyStep({
               variant="link"
               className="self-start"
               onClick={() => void reissue()}
-              disabled={resend.isPending}
+              disabled={resend.isPending || (humanCheckEnabled() && !humanToken)}
             >
               {t('signup.verify.resend')}
             </Button>
+            <HumanCheck onToken={setHumanToken} resetSignal={humanReset} />
           </>
         )}
       </form>
@@ -702,9 +737,13 @@ export function SignupFlow({
   const [signedIn, setSignedIn] = useState(false);
   const claim = invitation?.kind === 'claim' ? invitation : null;
   const byEmail = useLoginIdentifierKind() === 'email';
+  /** The wording key for the email-code-only variant (DECISIONS 2026-12-23). */
+  const variant = (key: string) => (phoneVerificationOn() ? key : `${key}Email`);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const isFirstStage = useRef(true);
   const start = useStartSignup();
+  const [humanToken, setHumanToken] = useState<string | null>(null);
+  const [humanReset, setHumanReset] = useState(0);
   const login = useLogin();
   const form = useForm<FlowValues>({ defaultValues: valuesFor(invitation) });
 
@@ -777,7 +816,10 @@ export function SignupFlow({
     try {
       const language = i18n.language.startsWith('bg') ? 'bg' : 'en';
       setTicket(
-        await start.mutateAsync(toInput(form.getValues(), invitation, invitationToken, language)),
+        await start.mutateAsync({
+          input: toInput(form.getValues(), invitation, invitationToken, language),
+          humanToken: humanToken ?? undefined,
+        }),
       );
       setStage('verify');
     } catch (caught) {
@@ -802,6 +844,9 @@ export function SignupFlow({
       }
       const { key, params } = errorMessageKey(caught);
       setFormError(t(key, params));
+    } finally {
+      // A token works once: a refused or successful start needs a new check for the next try.
+      setHumanReset((n) => n + 1);
     }
   };
 
@@ -849,15 +894,17 @@ export function SignupFlow({
         ) : null}
       </div>
       <h2 ref={headingRef} tabIndex={-1} className="mb-1 text-xl outline-none">
-        {claim ? t(`claim.stages.${stage}.title`) : t(`signup.stages.${stage}.title`)}
+        {t(
+          `${claim ? 'claim' : 'signup'}.stages.${stage}.${stage === 'verify' ? variant('title') : 'title'}`,
+        )}
       </h2>
       <p className="mb-6 text-muted-foreground">
         {t(
           claim
-            ? `claim.stages.${stage}.description`
+            ? `claim.stages.${stage}.${stage === 'verify' ? variant('description') : 'description'}`
             : stage === 'account' && byEmail
-              ? 'authSupabase.signup.accountDescription'
-              : `signup.stages.${stage}.description`,
+              ? `authSupabase.signup.${variant('accountDescription')}`
+              : `signup.stages.${stage}.${stage === 'verify' || stage === 'account' ? variant('description') : 'description'}`,
         )}
       </p>
 
@@ -888,6 +935,9 @@ export function SignupFlow({
             {stage === 'consent' ? (
               <ConsentStep form={form} parentConfirms={parentConfirms} />
             ) : null}
+            {stage === 'consent' ? (
+              <HumanCheck onToken={setHumanToken} resetSignal={humanReset} />
+            ) : null}
             <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
               {stage !== 'details' ? (
                 <Button type="button" variant="outline" size="lg" onClick={back}>
@@ -896,7 +946,13 @@ export function SignupFlow({
               ) : (
                 <span />
               )}
-              <Button type="submit" size="lg" disabled={start.isPending}>
+              <Button
+                type="submit"
+                size="lg"
+                disabled={
+                  start.isPending || (stage === 'consent' && humanCheckEnabled() && !humanToken)
+                }
+              >
                 {start.isPending ? <Spinner aria-hidden="true" /> : null}
                 {stage === 'consent' ? t('signup.createAccount') : t('common.actions.continue')}
               </Button>

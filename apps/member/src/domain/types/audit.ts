@@ -28,6 +28,7 @@ export const AUDIT_ACTIONS = [
   'event.note_added',
   'attendance.recorded',
   'resource.created',
+  'resource.imported',
   'resource.updated',
   'resource.archived',
   'resource.restored',

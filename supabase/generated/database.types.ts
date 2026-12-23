@@ -2651,6 +2651,7 @@ export type Database = {
           file_size: number;
           file_type: string;
           id: string;
+          import_key: string | null;
           language: string;
           search_text: string | null;
           status: string;
@@ -2679,6 +2680,7 @@ export type Database = {
           file_size: number;
           file_type: string;
           id?: string;
+          import_key?: string | null;
           language: string;
           search_text?: never;
           status?: string;
@@ -2706,6 +2708,7 @@ export type Database = {
           file_size?: number;
           file_type?: string;
           id?: string;
+          import_key?: string | null;
           language?: string;
           search_text?: never;
           status?: string;
@@ -3935,6 +3938,10 @@ export type Database = {
       };
       service_phone_verification: { Args: Record<PropertyKey, never>; Returns: boolean };
       service_purge_registry_rows: { Args: Record<PropertyKey, never>; Returns: number };
+      service_resource_import: {
+        Args: { p: Json; p_actor: string; p_request_id?: string };
+        Returns: Json;
+      };
       service_senior_transition_run: { Args: { p_at?: string }; Returns: Json };
       service_wave_claim_batch: {
         Args: { p_actor: string; p_filter?: Json; p_request_id?: string; p_wave: number };

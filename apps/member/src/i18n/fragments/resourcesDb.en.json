@@ -1,5 +1,8 @@
 {
   "resourcesDb": {
+    "audit": {
+      "imported": "Resources were imported into the library."
+    },
     "errors": {
       "fileHintMismatch": "The file details do not match the uploaded file. Upload the file again.",
       "fileMissing": "The file was not found. Upload it again.",

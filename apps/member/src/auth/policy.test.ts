@@ -129,7 +129,10 @@ describe('member types', () => {
       expect(can(subject, 'feed.read', IN_CH1, NOW)).toBe(true);
       expect(can(subject, 'chapter.read', IN_CH1, NOW)).toBe(true);
       expect(can(subject, 'ritual.read', IN_CH1, NOW)).toBe(true);
-      expect(can(subject, 'post.create', undefined, NOW)).toBe(false);
+      // M2i.6: a draft for the own chapter, never publishing or an office's rights.
+      expect(can(subject, 'post.create', IN_CH1, NOW)).toBe(true);
+      expect(can(subject, 'post.publish', undefined, NOW)).toBe(false);
+      expect(can(subject, 'post.approve', undefined, NOW)).toBe(false);
       expect(can(subject, 'event.create', undefined, NOW)).toBe(false);
     }
   });
@@ -147,10 +150,15 @@ describe('member types', () => {
     expect(can(buildSubject('parent', []), 'event.add', IN_CH1, NOW)).toBe(false);
   });
 
-  it('parents never see the directory, never post, and pay only for their linked children', () => {
+  it('parents never see the directory, never publish, and pay only for their linked children', () => {
     const parent = S.parent;
     expect(can(parent, 'chapter.read', IN_CH1, NOW)).toBe(false);
-    expect(can(parent, 'post.create', undefined, NOW)).toBe(false);
+    // M2i.6: a parent writes and submits for the own chapter, nothing more.
+    expect(can(parent, 'post.create', IN_CH1, NOW)).toBe(true);
+    expect(can(parent, 'post.submit', IN_CH1, NOW)).toBe(true);
+    expect(can(parent, 'post.create', OUT_CH4, NOW)).toBe(false);
+    expect(can(parent, 'post.publish', undefined, NOW)).toBe(false);
+    expect(can(parent, 'post.approve', undefined, NOW)).toBe(false);
     expect(can(parent, 'event.rsvp', undefined, NOW)).toBe(false);
     expect(canPayFor(parent, 'u-member', NOW)).toBe(true);
     expect(canPayFor(parent, parent.userId, NOW)).toBe(true);
@@ -188,7 +196,7 @@ describe('member types', () => {
     expect(can(natMc, 'post.publish', undefined, NOW)).toBe(true);
     expect(allowedScopesFor(natMc, 'post.create', ['ch-1', 'ch-2'], NOW)).toEqual({
       national: true,
-      chapterIds: [],
+      chapterIds: ['ch-1'],
       multiChapter: false,
     });
   });
@@ -212,7 +220,8 @@ describe('scope resolution', () => {
 
   it('a capability check without target is true when held at any scope', () => {
     expect(can(S.chapter_secretary, 'post.create', undefined, NOW)).toBe(true);
-    expect(can(S.active_member, 'post.create', undefined, NOW)).toBe(false);
+    expect(can(S.active_member, 'post.create', undefined, NOW)).toBe(true);
+    expect(can(S.active_member, 'post.publish', undefined, NOW)).toBe(false);
     expect(can(null, 'feed.read')).toBe(false);
   });
 });
@@ -696,9 +705,15 @@ describe('resources & member data', () => {
       chapterIds: all,
       multiChapter: true,
     });
+    // M2i.6: the own chapter, never national, never several chapters.
     expect(allowedScopesFor(S.active_member, 'post.create', all, NOW)).toEqual({
       national: false,
-      chapterIds: [],
+      chapterIds: ['ch-1'],
+      multiChapter: false,
+    });
+    expect(allowedScopesFor(S.parent, 'post.create', all, NOW)).toEqual({
+      national: false,
+      chapterIds: ['ch-1'],
       multiChapter: false,
     });
   });
@@ -714,8 +729,12 @@ describe('navigation visibility per persona', () => {
   const BASE = ['home', 'news', 'events', 'chapter', 'resources', 'notifications'];
 
   it.each<[DemoPersonaId, string[]]>([
-    ['active_member', [...BASE, 'helpdesk', 'profile']],
-    ['parent', ['home', 'news', 'events', 'resources', 'notifications', 'helpdesk', 'profile']],
+    // M2i.6: everyone who may write a post finds the own drafts under Content.
+    ['active_member', [...BASE, 'content', 'helpdesk', 'profile']],
+    [
+      'parent',
+      ['home', 'news', 'events', 'resources', 'notifications', 'content', 'helpdesk', 'profile'],
+    ],
     [
       'chapter_secretary',
       [...BASE, 'officerWorkspace', 'content', 'members', 'invitations', 'helpdesk', 'profile'],
@@ -733,7 +752,7 @@ describe('navigation visibility per persona', () => {
         'profile',
       ],
     ],
-    ['chapter_treasurer', [...BASE, 'helpdesk', 'profile']],
+    ['chapter_treasurer', [...BASE, 'content', 'helpdesk', 'profile']],
     [
       'national_coordinator',
       [
@@ -803,11 +822,15 @@ describe('navigation visibility per persona', () => {
 
   it('route guards follow the same table', () => {
     expect(canAccessRoute(S.active_member, 'admin', NOW)).toBe(false);
-    expect(canAccessRoute(S.active_member, 'contentCreate', NOW)).toBe(false);
+    // M2i.6: members, advisors, seniors and parents write posts; the officers' workspace stays closed.
+    expect(canAccessRoute(S.active_member, 'contentCreate', NOW)).toBe(true);
+    expect(canAccessRoute(S.parent, 'contentCreate', NOW)).toBe(true);
+    expect(canAccessRoute(S.active_member, 'officerWorkspace', NOW)).toBe(false);
+    expect(canAccessRoute(S.parent, 'officerWorkspace', NOW)).toBe(false);
     expect(canAccessRoute(S.chapter_secretary, 'contentCreate', NOW)).toBe(true);
     // Submit-only officers find their own drafts on the Content page.
     expect(canAccessRoute(S.chapter_secretary, 'content', NOW)).toBe(true);
-    expect(canAccessRoute(S.chapter_treasurer, 'content', NOW)).toBe(false);
+    expect(canAccessRoute(S.chapter_treasurer, 'content', NOW)).toBe(true);
     expect(canAccessRoute(S.parent, 'chapter', NOW)).toBe(false);
     expect(canAccessRoute(S.national_coordinator, 'members', NOW)).toBe(false);
     expect(canAccessRoute(S.national_coordinator, 'verification', NOW)).toBe(true);

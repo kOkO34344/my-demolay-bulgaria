@@ -229,6 +229,15 @@ function canReadAddressed(
  * "Leadership" audience = subjects who can author content or run events for the addressed
  * chapter(s); for national leadership content, anyone holding those permissions anywhere.
  */
+/**
+ * "Holds an office" probe (M2i.6). `post.create`, `post.update` and `post.submit` are now also held
+ * by every member type (open feed), so they no longer tell an officer from a member. Exactly the
+ * roles that hold `post.create` hold `translation.create`, and no member type does, so it stands
+ * for "has an office that writes posts". Mirrored in SQL by `app.is_leadership_for` and the
+ * draft and visibility rules of band 98.
+ */
+export const OFFICE_PERMISSION: Permission = 'translation.create';
+
 export function isLeadershipFor(
   subject: Subject | null | undefined,
   scope: AudienceScope,
@@ -236,7 +245,7 @@ export function isLeadershipFor(
   now: Date = clock.now(),
 ): boolean {
   if (!subject) return false;
-  const leaderPerms: Permission[] = ['post.create', 'event.create'];
+  const leaderPerms: Permission[] = [OFFICE_PERMISSION, 'event.create'];
   if (isOrganisationWide(scope)) return canAny(subject, leaderPerms, undefined, now);
   return chapterIds.some((chapterId) => canAny(subject, leaderPerms, { chapterId }, now));
 }
@@ -264,7 +273,12 @@ export function canEditAnnouncement(
   const target = announcementTarget(post);
   switch (post.status) {
     case 'draft':
-      return can(subject, 'post.update', target, now) || can(subject, 'post.publish', target, now);
+      // An officer edits any draft of the audience; a member only the own (M2i.6).
+      return (
+        (can(subject, 'post.update', target, now) &&
+          (post.authorId === subject.userId || can(subject, OFFICE_PERMISSION, target, now))) ||
+        can(subject, 'post.publish', target, now)
+      );
     case 'submitted':
       return can(subject, 'post.approve', target, now);
     case 'published':
@@ -279,7 +293,13 @@ export function canSubmitAnnouncement(
   post: PostLike,
   now: Date = clock.now(),
 ): boolean {
-  return post.status === 'draft' && can(subject, 'post.submit', announcementTarget(post), now);
+  if (!subject || post.status !== 'draft') return false;
+  const target = announcementTarget(post);
+  // An officer submits any draft of the audience; a member only the own (M2i.6).
+  return (
+    can(subject, 'post.submit', target, now) &&
+    (post.authorId === subject.userId || can(subject, OFFICE_PERMISSION, target, now))
+  );
 }
 
 export function canWithdrawAnnouncement(
@@ -396,7 +416,7 @@ export function canViewAnnouncement(
     if (post.authorId === subject.userId && subject.accountStatus === 'active') return true;
     const target = announcementTarget(post);
     return (
-      can(subject, 'post.update', target, now) ||
+      (can(subject, 'post.update', target, now) && can(subject, OFFICE_PERMISSION, target, now)) ||
       can(subject, 'post.publish', target, now) ||
       can(subject, 'post.approve', target, now) ||
       can(subject, 'post.archive', target, now)

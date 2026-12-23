@@ -49,8 +49,13 @@ export const MATRIX: MatrixRow[] = [
     cells: ['Y', 'Y', 'Y', 'Y', 'Y', 'Y', '', '', '', '', '', '', '', ''] },
   { capability: 'Publish chapter post', permissions: ['post.publish'], target: 'chapter',
     cells: ['Y', 'Y', 'Y', 'Y', 'Y', '', '', 'C', 'C', '', '', '', '', ''] },
+  // The 'C' cells of columns that carried no posting right in the imported matrix are the M2i.6 open
+  // feed (docs/DECISIONS.md, D1 of the M2i entries, 2026-12-22): every member type, a parent included,
+  // writes, edits and submits posts for the own chapter; approval and publishing are unchanged.
   { capability: 'Submit post for approval', permissions: ['post.submit'], target: 'chapter',
-    cells: ['Y', 'Y', 'Y', 'Y', 'Y', '', '', 'Y', 'Y', 'S', 'S', '', '', ''] },
+    cells: ['Y', 'Y', 'Y', 'Y', 'Y', 'C', 'C', 'Y', 'Y', 'S', 'S', 'C', 'C', 'C'] },
+  { capability: 'Write and edit a draft post (open feed, M2i.6)', permissions: ['post.create', 'post.update'], target: 'chapter',
+    cells: ['Y', 'Y', 'Y', 'Y', 'Y', 'C', 'C', 'Y', 'Y', 'Y', 'Y', 'C', 'C', 'C'] },
   { capability: 'Approve chapter post', permissions: ['post.approve'], target: 'chapter',
     cells: ['Y', 'Y', 'Y', 'Y', 'Y', '', '', 'C', '', '', '', '', '', ''] },
   { capability: 'Upload national document', permissions: ['resource.upload'], target: 'national',

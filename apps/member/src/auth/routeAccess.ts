@@ -62,8 +62,10 @@ export const ROUTE_ACCESS: Record<RouteId, RouteAccessRule> = {
   helpdesk: { allOf: ['helpdesk.create'] },
   helpdeskQueue: { allOf: ['helpdesk.answer'] },
   search: AUTHENTICATED,
+  // 'translation.create' stands for "holds an office that writes posts" (policy.ts OFFICE_PERMISSION):
+  // every member type holds post.create since M2i.6, but the workspace is for officers.
   officerWorkspace: {
-    anyOf: ['post.create', 'event.create', 'attendance.manage', 'resource.upload'],
+    anyOf: ['translation.create', 'event.create', 'attendance.manage', 'resource.upload'],
   },
   /** Everyone who writes posts finds their drafts here; approvers also get the review queue. */
   content: { anyOf: ['post.create', 'post.approve', 'post.publish'] },

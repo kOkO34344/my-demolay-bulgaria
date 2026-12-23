@@ -1,6 +1,7 @@
 'use client';
 
 import type * as React from 'react';
+import { useEscapeLayer } from '@/components/ui/layerStack';
 import { cn } from '@/lib/utils';
 import { XIcon } from 'lucide-react';
 import { Dialog as SheetPrimitive } from 'radix-ui';
@@ -45,16 +46,19 @@ function SheetContent({
   children,
   side = 'right',
   showCloseButton = true,
+  onEscapeKeyDown,
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
   side?: 'top' | 'right' | 'bottom' | 'left';
   showCloseButton?: boolean;
 }) {
+  const escapeLayer = useEscapeLayer(onEscapeKeyDown);
   const { t } = useTranslation();
   return (
     <SheetPortal>
       <SheetOverlay />
       <SheetPrimitive.Content
+        onEscapeKeyDown={escapeLayer}
         data-slot="sheet-content"
         className={cn(
           'fixed z-50 flex flex-col gap-0 overflow-y-auto bg-card text-card-foreground shadow-lg transition ease-out data-[state=closed]:animate-out data-[state=closed]:duration-200 data-[state=open]:animate-in data-[state=open]:duration-300',

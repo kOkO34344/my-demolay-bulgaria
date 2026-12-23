@@ -1,4 +1,5 @@
 import type * as React from 'react';
+import { useEscapeLayer } from '@/components/ui/layerStack';
 import { cn } from '@/lib/utils';
 import { Drawer as DrawerPrimitive } from 'vaul';
 
@@ -37,12 +38,15 @@ function DrawerOverlay({
 function DrawerContent({
   className,
   children,
+  onEscapeKeyDown,
   ...props
 }: React.ComponentProps<typeof DrawerPrimitive.Content>) {
+  const escapeLayer = useEscapeLayer(onEscapeKeyDown);
   return (
     <DrawerPortal data-slot="drawer-portal">
       <DrawerOverlay />
       <DrawerPrimitive.Content
+        onEscapeKeyDown={escapeLayer}
         data-slot="drawer-content"
         className={cn(
           'group/drawer-content fixed z-50 flex h-auto flex-col bg-card text-card-foreground',

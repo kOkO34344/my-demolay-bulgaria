@@ -381,7 +381,7 @@ function DetailsStep({
           label={t('signup.fields.childDemId')}
           description={t('signup.fields.childDemIdHint')}
           required
-          inputProps={{ autoCapitalize: 'characters', spellCheck: false }}
+          inputProps={{ autoCapitalize: 'characters', autoComplete: 'off', spellCheck: false }}
         />
       ) : (
         <TextField
@@ -391,7 +391,7 @@ function DetailsStep({
           label={t('signup.fields.demId')}
           description={t('signup.fields.demIdHint')}
           required
-          inputProps={{ autoCapitalize: 'characters', spellCheck: false }}
+          inputProps={{ autoCapitalize: 'characters', autoComplete: 'off', spellCheck: false }}
         />
       )}
     </div>
@@ -815,7 +815,7 @@ export function SignupFlow({
       <div className="mb-6 flex flex-col gap-2">
         <Link
           to={paths.login()}
-          className="inline-flex items-center gap-1.5 rounded-sm text-sm font-medium text-primary underline decoration-primary/40 underline-offset-4 focus-ring hover:decoration-primary"
+          className="touch-hitbox inline-flex items-center gap-1.5 rounded-sm text-sm font-medium text-primary underline decoration-primary/40 underline-offset-4 focus-ring hover:decoration-primary"
         >
           <ArrowLeftIcon aria-hidden="true" className="size-4" />
           {t('signup.backToSignIn')}

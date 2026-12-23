@@ -42,7 +42,9 @@ const buttonVariants = cva(
         'icon-lg': 'size-11',
       },
     },
-    compoundVariants: [{ variant: 'link', className: 'h-auto px-0 py-0 pointer-coarse:min-h-0' }],
+    compoundVariants: [
+      { variant: 'link', className: 'touch-hitbox h-auto px-0 py-0 pointer-coarse:min-h-0' },
+    ],
     defaultVariants: {
       variant: 'default',
       size: 'default',

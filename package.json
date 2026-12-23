@@ -59,7 +59,8 @@
   "devDependencies": {
     "deno": "2.9.10",
     "prettier": "^3.10.3",
-    "prettier-plugin-tailwindcss": "^0.8.1"
+    "prettier-plugin-tailwindcss": "^0.8.1",
+    "sharp": "^0.35.6"
   },
   "overrides": {
     "eslint-plugin-jsx-a11y": {

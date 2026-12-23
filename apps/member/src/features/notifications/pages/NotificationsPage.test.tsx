@@ -36,7 +36,7 @@ function renderPage(persona: DemoPersonaId, route = '/notifications', lang: 'en'
 }
 
 async function rows() {
-  const list = await screen.findByRole('list', { name: /^(Your notifications|Вашите известия)$/ });
+  const list = await screen.findByRole('list', { name: /^(Your notifications|Твоите известия)$/ });
   return within(list).getAllByRole('listitem');
 }
 

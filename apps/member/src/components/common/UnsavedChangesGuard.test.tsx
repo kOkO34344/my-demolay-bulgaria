@@ -62,7 +62,7 @@ describe('UnsavedChangesGuard', () => {
     const { user } = renderGuard(true);
     await user.click(screen.getByRole('link', { name: 'Go elsewhere' }));
     expect(
-      await screen.findByRole('alertdialog', { name: 'Да излезете ли без запазване?' }),
+      await screen.findByRole('alertdialog', { name: 'Да излезеш ли без запазване?' }),
     ).toBeInTheDocument();
     await act(() => i18n.changeLanguage('en'));
   });

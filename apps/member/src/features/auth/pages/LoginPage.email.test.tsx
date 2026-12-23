@@ -66,7 +66,7 @@ describe('LoginPage in a supabase build', () => {
     await user.type(screen.getByLabelText('Имейл адрес'), 'martin');
     await user.type(screen.getByLabelText('Парола'), 'x');
     await user.click(screen.getByRole('button', { name: 'Вход' }));
-    expect(await screen.findByText('Въведете валиден имейл адрес.')).toBeInTheDocument();
+    expect(await screen.findByText('Въведи валиден имейл адрес.')).toBeInTheDocument();
   });
 
   it.each([

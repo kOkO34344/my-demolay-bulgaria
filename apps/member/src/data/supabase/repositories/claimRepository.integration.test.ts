@@ -17,9 +17,9 @@ describe('claim', () => {
 
   it('answers not found to a confirmation or a step without a record', async () => {
     const member = await signIn('u-member');
-    await expect(
-      idempotent(() => member.claims.confirm({ firstName: 'Test' })),
-    ).rejects.toBeInstanceOf(NotFoundError);
+    await expect(idempotent(() => member.claims.confirm({ city: 'Sofia' }))).rejects.toBeInstanceOf(
+      NotFoundError,
+    );
     await expect(member.claims.setStep('confirm')).rejects.toBeInstanceOf(NotFoundError);
   });
 });

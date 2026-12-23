@@ -33,7 +33,7 @@ describe('waves', () => {
   });
 
   it('previews a wave: who would be invited and who cannot be reached, counts only', async () => {
-    const preview = await admin.waves.preview(3, { search: RUN });
+    const preview = await admin.waves.preview(3, { personIds: ids });
     expect(preview.inWave).toBeGreaterThanOrEqual(2);
     expect(preview.withoutEmail).toBeGreaterThanOrEqual(1);
     expect(JSON.stringify(preview)).not.toContain('example.org');
@@ -46,7 +46,9 @@ describe('waves', () => {
   });
 
   it('needs the claim-send function to send; none is served here', async () => {
-    await expect(admin.waves.open(3, {})).rejects.toBeInstanceOf(ApiUnavailableError);
+    await expect(admin.waves.open(3, { confirm: true })).rejects.toBeInstanceOf(
+      ApiUnavailableError,
+    );
     await expect(idempotent(() => admin.waves.sendOne(ids[0] ?? ''))).rejects.toBeInstanceOf(
       ApiUnavailableError,
     );

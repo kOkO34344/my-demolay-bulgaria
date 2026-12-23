@@ -10,6 +10,7 @@ import { toHex } from '../_shared/core/hmac.ts';
 import { createProviders, type Providers } from '../_shared/core/providers/factory.ts';
 import { emailCodeHash, phoneCodeHash, toBytea } from '../_shared/core/signupCodes.ts';
 import { MemorySinkStore } from '../_shared/core/sinkStore.ts';
+import type { Fetch } from '../_shared/core/turnstile.ts';
 import { signupHandler, start, type SignupService } from './flow.ts';
 
 const PEPPER = 'test-pepper';
@@ -56,6 +57,8 @@ interface Draft {
 
 interface Options {
   env?: Record<string, string>;
+  /** Stands in for Cloudflare's siteverify. */
+  fetch?: Fetch;
   /** Counter kinds that refuse. */
   refuse?: string[];
   invited?: string | null;
@@ -250,6 +253,7 @@ function world(options: Options = {}) {
     },
     now: () => NOW,
     write: (line) => lines.push(line),
+    ...(options.fetch && { fetch: options.fetch }),
   });
 
   async function post(
@@ -343,11 +347,13 @@ Deno.test('start sends both codes and gives SQL only their HMACs', async () => {
     w.calls.map((call) => (call.fn === 'service_counter_take' ? call.args.p_kind : call.fn)),
     [
       'fn_ip',
+      'signup_ip_day',
       'signup_start',
       'service_phone_verification',
       'sms_number',
       'sms_ip_day',
       'sms_day_signup',
+      'email_day_signup',
       'email_day_total',
     ],
   );
@@ -368,7 +374,14 @@ Deno.test(
     );
     assertEquals(
       w.calls.map((call) => (call.fn === 'service_counter_take' ? call.args.p_kind : call.fn)),
-      ['fn_ip', 'signup_start', 'service_phone_verification', 'email_day_total'],
+      [
+        'fn_ip',
+        'signup_ip_day',
+        'signup_start',
+        'service_phone_verification',
+        'email_day_signup',
+        'email_day_total',
+      ],
     );
     // The kill switch for texts does not touch an email-only signup.
     const killed = world({
@@ -682,6 +695,7 @@ Deno.test('a refused counter or the kill switch sends nothing and keeps the draf
     { refuse: ['sms_number'], key: 'edgeErrors.errors.rateLimited' },
     { refuse: ['sms_ip_day'], key: 'edgeErrors.errors.rateLimited' },
     { refuse: ['sms_day_signup'], key: 'edgeErrors.errors.smsBudget' },
+    { refuse: ['email_day_signup'], key: 'edgeErrors.errors.rateLimited' },
     { refuse: ['email_day_total'], key: 'edgeErrors.errors.rateLimited' },
     { env: { SMS_ENABLED: 'false' }, key: 'edgeErrors.errors.smsBudget' },
   ];
@@ -717,6 +731,7 @@ Deno.test('a failed SMS after a sent email is completed by resend', async () => 
   options.smsFails = false;
   assertEquals((await w.post({ action: 'resend', signupId: SIGNUP_ID })).status, 200);
   assertEquals(w.counters.get('email_day_total'), 2);
+  assertEquals(w.counters.get('email_day_signup'), 2);
   assertEquals((await w.verify()).body.verified, true);
 });
 
@@ -780,4 +795,220 @@ Deno.test('missing configuration or a sink in production answers notConfigured',
     assertEquals(answer.body.error.key, 'edgeErrors.errors.notConfigured');
     assertEquals(w.calls, []);
   }
+});
+
+// ---- the email budget split and the per-IP cap ----------------------------------------------------------------
+
+Deno.test(
+  'sign-up takes its own slice and never more than the total minus the system reserve',
+  async () => {
+    const w = world({
+      env: { EMAIL_DAILY_MAX: '300', EMAIL_SYSTEM_RESERVE: '100', EMAIL_SIGNUP_DAILY_MAX: '60' },
+    });
+    assertEquals((await w.post(startBody)).status, 200);
+    const max = (kind: string) =>
+      w.calls.find((c) => c.fn === 'service_counter_take' && c.args.p_kind === kind)!.args.p_max;
+    assertEquals(max('email_day_signup'), 60);
+    assertEquals(max('email_day_total'), 200);
+  },
+);
+
+Deno.test('a slice larger than the open part of the total is cut to it', async () => {
+  const w = world({
+    env: { EMAIL_DAILY_MAX: '100', EMAIL_SYSTEM_RESERVE: '40', EMAIL_SIGNUP_DAILY_MAX: '90' },
+  });
+  assertEquals((await w.post(startBody)).status, 200);
+  const slice = w.calls.find((c) => c.args.p_kind === 'email_day_signup')!;
+  assertEquals(slice.args.p_max, 60);
+});
+
+Deno.test('the daily cap per client address stops a start before SQL', async () => {
+  const w = world({ refuse: ['signup_ip_day'] });
+  const answer = await w.post(startBody);
+  assertEquals(answer.status, 429);
+  assertEquals(w.lastCall('signup_start'), undefined);
+  assertEquals(w.sink.items.length, 0);
+  const take = w.calls.find((c) => c.args.p_kind === 'signup_ip_day')!;
+  assertEquals(take.args.p_max, 20);
+  assertEquals(take.args.p_unit, 'day');
+});
+
+// ---- the human check (Cloudflare Turnstile) ------------------------------------------------------------------
+
+interface Verified {
+  fetch: Fetch;
+  requests: { url: string; body: URLSearchParams }[];
+}
+
+function siteverify(answer: unknown, ok = true): Verified {
+  const requests: Verified['requests'] = [];
+  return {
+    requests,
+    fetch: (url, init) => {
+      requests.push({ url, body: init.body as URLSearchParams });
+      if (answer === 'throw') return Promise.reject(new TypeError('network'));
+      return Promise.resolve(new Response(JSON.stringify(answer), { status: ok ? 200 : 500 }));
+    },
+  };
+}
+
+const WITH_SECRET = { TURNSTILE_SECRET_KEY: 'test-turnstile-secret' };
+
+Deno.test(
+  'with a secret a good token lets start and resend through, and Cloudflare gets secret, token and address',
+  async () => {
+    const check = siteverify({ success: true });
+    const w = world({ env: WITH_SECRET, fetch: check.fetch });
+    assertEquals((await w.post({ ...startBody, turnstileToken: 'good-token' })).status, 200);
+    assertEquals(
+      (await w.post({ action: 'resend', signupId: SIGNUP_ID, turnstileToken: 'good-token-2' }))
+        .status,
+      200,
+    );
+    assertEquals(check.requests.length, 2);
+    assertEquals(
+      check.requests[0]!.url,
+      'https://challenges.cloudflare.com/turnstile/v0/siteverify',
+    );
+    assertEquals(check.requests[0]!.body.get('secret'), 'test-turnstile-secret');
+    assertEquals(check.requests[0]!.body.get('response'), 'good-token');
+    assertEquals(check.requests[0]!.body.get('remoteip'), '192.0.2.1');
+    // Neither the token nor the secret is logged.
+    const logged = w.lines.join('\n');
+    assert(!logged.includes('good-token') && !logged.includes('test-turnstile-secret'));
+  },
+);
+
+Deno.test(
+  'with a secret a missing, refused or unreachable check stops start and resend before SQL',
+  async () => {
+    const cases: {
+      name: string;
+      answer: unknown;
+      token?: string;
+      status: number;
+      key: string;
+      ok?: boolean;
+    }[] = [
+      {
+        name: 'no token',
+        answer: { success: true },
+        status: 403,
+        key: 'edgeErrors.errors.humanCheckFailed',
+      },
+      {
+        name: 'refused',
+        answer: { success: false, 'error-codes': ['timeout-or-duplicate'] },
+        token: 't',
+        status: 403,
+        key: 'edgeErrors.errors.humanCheckFailed',
+      },
+      {
+        name: 'wrong secret',
+        answer: { success: false, 'error-codes': ['invalid-input-secret'] },
+        token: 't',
+        status: 503,
+        key: 'edgeErrors.errors.notConfigured',
+      },
+      {
+        name: 'unreachable',
+        answer: 'throw',
+        token: 't',
+        status: 503,
+        key: 'edgeErrors.errors.serverError',
+      },
+      {
+        name: 'http error',
+        answer: {},
+        ok: false,
+        token: 't',
+        status: 503,
+        key: 'edgeErrors.errors.serverError',
+      },
+    ];
+    for (const c of cases) {
+      for (const action of ['start', 'resend'] as const) {
+        const check = siteverify(c.answer, c.ok ?? true);
+        const w = world({ env: WITH_SECRET, fetch: check.fetch });
+        const body =
+          action === 'start'
+            ? { ...startBody, ...(c.token && { turnstileToken: c.token }) }
+            : { action, signupId: SIGNUP_ID, ...(c.token && { turnstileToken: c.token }) };
+        const answer = await w.post(body);
+        assertEquals(answer.status, c.status, `${c.name} ${action}`);
+        assertEquals(answer.body.error.key, c.key, `${c.name} ${action}`);
+        // Only the per-address function limit ran: nothing reached SQL and nothing was sent.
+        assertEquals(
+          w.calls.map((call) => call.args.p_kind ?? call.fn),
+          ['fn_ip'],
+          `${c.name} ${action}`,
+        );
+        assertEquals(w.sink.items.length, 0);
+      }
+    }
+  },
+);
+
+Deno.test('verify is not behind the human check', async () => {
+  const check = siteverify({ success: true });
+  const w = world({ env: WITH_SECRET, fetch: check.fetch });
+  assertEquals((await w.post({ ...startBody, turnstileToken: 'ok' })).status, 200);
+  assertEquals((await w.verify()).body.verified, true);
+  assertEquals(check.requests.length, 1);
+});
+
+Deno.test('local and staging skip the check without a secret', async () => {
+  for (const DM_ENV of ['local', 'staging']) {
+    const check = siteverify({ success: false });
+    const w = world({
+      env: { DM_ENV, EMAIL_PROVIDER: 'sink', SMS_PROVIDER: 'sink', STAGING_MAIL_ALLOWLIST: '' },
+      fetch: check.fetch,
+    });
+    assertEquals((await w.post(startBody)).status, 200, DM_ENV);
+    assertEquals(check.requests.length, 0);
+  }
+});
+
+Deno.test(
+  'production without a secret refuses to start a signup unless TURNSTILE_DISABLED=true',
+  async () => {
+    const check = siteverify({ success: true });
+    const production = {
+      DM_ENV: 'production',
+      EMAIL_PROVIDER: 'resend',
+      SMS_PROVIDER: 'none',
+      RESEND_API_KEY: 'test-key',
+      CRON_SECRET: 'c',
+      SCHEDULER_KEY: 's',
+      SEND_EMAIL_HOOK_SECRET: 'e',
+      SEND_SMS_HOOK_SECRET: 'm',
+    };
+    const closed = world({ env: production, fetch: check.fetch });
+    for (const body of [startBody, { action: 'resend', signupId: SIGNUP_ID }]) {
+      const answer = await closed.post(body);
+      assertEquals(answer.status, 503);
+      assertEquals(answer.body.error.key, 'edgeErrors.errors.notConfigured');
+    }
+    assertEquals(closed.lastCall('signup_start'), undefined);
+    assertEquals(
+      closed.calls.map((call) => call.args.p_kind ?? call.fn),
+      ['fn_ip', 'fn_ip'],
+    );
+    assertEquals(check.requests.length, 0);
+
+    // The explicit switch is read only while no secret is set: the flow then reaches SQL (the sink refusal of
+    // this test world is the next gate).
+    const open = world({ env: { ...production, TURNSTILE_DISABLED: 'true' }, fetch: check.fetch });
+    await open.post(startBody);
+    assert(open.lastCall('signup_start'));
+    assertEquals(check.requests.length, 0);
+  },
+);
+
+Deno.test('a secret wins over TURNSTILE_DISABLED', async () => {
+  const check = siteverify({ success: false, 'error-codes': ['invalid-input-response'] });
+  const w = world({ env: { ...WITH_SECRET, TURNSTILE_DISABLED: 'true' }, fetch: check.fetch });
+  const answer = await w.post({ ...startBody, turnstileToken: 'bad' });
+  assertEquals(answer.status, 403);
+  assertEquals(check.requests.length, 1);
 });

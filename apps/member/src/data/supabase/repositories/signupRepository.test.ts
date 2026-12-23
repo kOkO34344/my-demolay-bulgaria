@@ -183,6 +183,29 @@ describe('signup start', () => {
   });
 });
 
+describe('the human check token', () => {
+  it('goes to the function with start and resend, and is left out without one', async () => {
+    const handler = vi.fn((body: unknown) =>
+      (body as { action: string }).action === 'resend'
+        ? { expiresAt, phoneCode: true }
+        : { signupId: uuid(900), expiresAt, phoneCode: true },
+    );
+    const fake = createFakeSupabase({
+      rpc: { signup_options: OPTIONS },
+      functions: { signup: handler },
+    });
+    const repo = createSupabaseSignupRepository(fake.deps);
+    await repo.start(input, 'token-1');
+    await repo.resend(uuid(900), 'token-2');
+    await repo.start(input);
+    const bodies = handler.mock.calls.map(([body]) => body as Record<string, unknown>);
+    expect(bodies[0]).toMatchObject({ action: 'start', turnstileToken: 'token-1' });
+    expect(bodies[1]).toEqual({ action: 'resend', signupId: uuid(900), turnstileToken: 'token-2' });
+    expect(bodies[2]).not.toHaveProperty('turnstileToken');
+    for (const body of bodies) expect(signupRequestSchema.safeParse(body).success).toBe(true);
+  });
+});
+
 describe('signup resend and verify', () => {
   it('resend returns a ticket for the address the codes went to and maps the cooldown', async () => {
     const answers: unknown[] = [

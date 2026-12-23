@@ -53,6 +53,10 @@ import {
 import { needsParentConsent } from '@/domain/rules/people';
 import { labelKeys } from '@/i18n/labels';
 import { phoneVerificationOn } from '@/lib/phoneVerification';
+
+import { humanCheckEnabled } from '@/lib/humanCheck';
+
+import { HumanCheck } from './HumanCheck';
 import { toSofiaDateKey, useFormatters, useLocalized } from '@/i18n/public';
 import { clock } from '@/lib/clock';
 import { paths } from '@/lib/routes';
@@ -562,6 +566,8 @@ function VerifyStep({
   const resend = useResendSignupCodes();
   const [error, setError] = useState<string | null>(null);
   const [mustRestart, setMustRestart] = useState(false);
+  const [humanToken, setHumanToken] = useState<string | null>(null);
+  const [humanReset, setHumanReset] = useState(0);
   const form = useForm<SignupVerifyFormValues>({
     resolver: zodResolver(verifySchemaFor(ticket.phoneCode)),
     defaultValues: { signupId: ticket.signupId, emailCode: '', phoneCode: '' },
@@ -597,7 +603,10 @@ function VerifyStep({
   const reissue = async () => {
     setError(null);
     try {
-      const next = await resend.mutateAsync(ticket.signupId);
+      const next = await resend.mutateAsync({
+        signupId: ticket.signupId,
+        humanToken: humanToken ?? undefined,
+      });
       form.reset({ signupId: next.signupId, emailCode: '', phoneCode: '' });
       onReissue(next);
     } catch (caught) {
@@ -608,6 +617,9 @@ function VerifyStep({
       }
       const { key, params } = errorMessageKey(caught);
       setError(t(key, params));
+    } finally {
+      // A token works once.
+      setHumanReset((n) => n + 1);
     }
   };
 
@@ -689,10 +701,11 @@ function VerifyStep({
               variant="link"
               className="self-start"
               onClick={() => void reissue()}
-              disabled={resend.isPending}
+              disabled={resend.isPending || (humanCheckEnabled() && !humanToken)}
             >
               {t('signup.verify.resend')}
             </Button>
+            <HumanCheck onToken={setHumanToken} resetSignal={humanReset} />
           </>
         )}
       </form>
@@ -729,6 +742,8 @@ export function SignupFlow({
   const headingRef = useRef<HTMLHeadingElement>(null);
   const isFirstStage = useRef(true);
   const start = useStartSignup();
+  const [humanToken, setHumanToken] = useState<string | null>(null);
+  const [humanReset, setHumanReset] = useState(0);
   const login = useLogin();
   const form = useForm<FlowValues>({ defaultValues: valuesFor(invitation) });
 
@@ -801,7 +816,10 @@ export function SignupFlow({
     try {
       const language = i18n.language.startsWith('bg') ? 'bg' : 'en';
       setTicket(
-        await start.mutateAsync(toInput(form.getValues(), invitation, invitationToken, language)),
+        await start.mutateAsync({
+          input: toInput(form.getValues(), invitation, invitationToken, language),
+          humanToken: humanToken ?? undefined,
+        }),
       );
       setStage('verify');
     } catch (caught) {
@@ -826,6 +844,9 @@ export function SignupFlow({
       }
       const { key, params } = errorMessageKey(caught);
       setFormError(t(key, params));
+    } finally {
+      // A token works once: a refused or successful start needs a new check for the next try.
+      setHumanReset((n) => n + 1);
     }
   };
 
@@ -914,6 +935,9 @@ export function SignupFlow({
             {stage === 'consent' ? (
               <ConsentStep form={form} parentConfirms={parentConfirms} />
             ) : null}
+            {stage === 'consent' ? (
+              <HumanCheck onToken={setHumanToken} resetSignal={humanReset} />
+            ) : null}
             <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
               {stage !== 'details' ? (
                 <Button type="button" variant="outline" size="lg" onClick={back}>
@@ -922,7 +946,13 @@ export function SignupFlow({
               ) : (
                 <span />
               )}
-              <Button type="submit" size="lg" disabled={start.isPending}>
+              <Button
+                type="submit"
+                size="lg"
+                disabled={
+                  start.isPending || (stage === 'consent' && humanCheckEnabled() && !humanToken)
+                }
+              >
                 {start.isPending ? <Spinner aria-hidden="true" /> : null}
                 {stage === 'consent' ? t('signup.createAccount') : t('common.actions.continue')}
               </Button>

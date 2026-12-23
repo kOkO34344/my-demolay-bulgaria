@@ -92,9 +92,20 @@ export const signupFunctionInputSchema = z.strictObject({
 });
 export type SignupFunctionInput = z.infer<typeof signupFunctionInputSchema>;
 
+const turnstileToken = z.string().min(1).max(2048);
+
 export const signupRequestSchema = z.discriminatedUnion('action', [
-  z.strictObject({ action: z.literal('start'), input: signupFunctionInputSchema }),
-  z.strictObject({ action: z.literal('resend'), signupId: uuid }),
+  z.strictObject({
+    action: z.literal('start'),
+    input: signupFunctionInputSchema,
+    /** The Cloudflare Turnstile token of the human check; required when the function has a secret (single use). */
+    turnstileToken: turnstileToken.optional(),
+  }),
+  z.strictObject({
+    action: z.literal('resend'),
+    signupId: uuid,
+    turnstileToken: turnstileToken.optional(),
+  }),
   z.strictObject({
     action: z.literal('verify'),
     signupId: uuid,

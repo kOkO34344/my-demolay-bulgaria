@@ -92,6 +92,11 @@ describe('security headers (vercel.json)', () => {
     ]);
   });
 
+  it('lets only Cloudflare Turnstile load its script and frame, for the sign-up human check', () => {
+    expect(directive(csp, 'script-src')).toContain('https://challenges.cloudflare.com');
+    expect(directive(csp, 'frame-src')).toEqual(['https://challenges.cloudflare.com']);
+  });
+
   it('sends no referrer from invitation links, after the catch-all block', () => {
     const sources = vercel.headers.map((block) => block.source);
     const invite = vercel.headers.find((block) => block.source === '/invite/(.*)');

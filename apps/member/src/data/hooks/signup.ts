@@ -18,11 +18,17 @@ export function useSignupOptions(options?: QueryOptions<SignupOptions>) {
 
 /** Submits the details; resolves with the (simulated) email and phone codes. */
 export function useStartSignup() {
-  return useMutation({ mutationFn: (input: SignupInput) => repositories.signup.start(input) });
+  return useMutation({
+    mutationFn: (variables: { input: SignupInput; humanToken?: string | undefined }) =>
+      repositories.signup.start(variables.input, variables.humanToken),
+  });
 }
 
 export function useResendSignupCodes() {
-  return useMutation({ mutationFn: (signupId: ID) => repositories.signup.resend(signupId) });
+  return useMutation({
+    mutationFn: (variables: { signupId: ID; humanToken?: string | undefined }) =>
+      repositories.signup.resend(variables.signupId, variables.humanToken),
+  });
 }
 
 /** Confirms both codes; the account is then pending administrator verification. */

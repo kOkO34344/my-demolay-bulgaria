@@ -20,7 +20,8 @@
       "ritualUnreadable": "We could not open this ritual file. Please tell the person who uploaded it.",
       "payloadTooLarge": "The request is too large.",
       "notFound": "We could not find what you were looking for.",
-      "originNotAllowed": "This page may not use the service."
+      "originNotAllowed": "This page may not use the service.",
+      "humanCheckFailed": "The security check did not pass. Please try again."
     }
   }
 }

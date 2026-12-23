@@ -9,6 +9,10 @@
  * The default is the dry run: it parses, validates and maps the chapter codes, checks the photo files when --photos-dir is
  * given, prints counts and problems (row numbers and field names, never a cell) and contacts nothing. --apply reads
  * SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY from the environment only. Real data never enters the repository.
+ *
+ * `restricted` (column `restricted`, value `yes`) means participants only: the event hides its participants and its
+ * summary from readers, not the event itself. A restricted row may therefore list no photos; the importer reports
+ * `restricted_with_photos` and blocks --apply until the photos cell is empty.
  */
 import { readFileSync } from 'node:fs';
 import path from 'node:path';

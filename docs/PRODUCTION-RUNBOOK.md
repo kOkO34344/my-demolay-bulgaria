@@ -24,6 +24,22 @@ Run the steps in order. Do not skip one. Every command runs from the repository 
   export PRODUCTION_DB_URL='postgresql://postgres.<ref>:<password>@<pooler host>:5432/postgres'
   ```
 
+  The Supabase CLI also needs an access token and the database password. Type them into your shell only:
+
+  ```
+  read -rs SUPABASE_ACCESS_TOKEN && export SUPABASE_ACCESS_TOKEN      # Dashboard, Account, Access Tokens
+  read -rs SUPABASE_DB_PASSWORD && export SUPABASE_DB_PASSWORD
+  ```
+
+  The CLI refuses to read `supabase/config.jsonc` while the two hook secrets it names are unset, even for
+  commands that never use them. Export these **parse-only placeholders** for steps 3, 5 and 6; they are not
+  secrets and they are never sent anywhere (the real values go in through the env-file of step 5):
+
+  ```
+  export SEND_EMAIL_HOOK_SECRET='v1,whsec_bm90LXVzZWQtYnktdGhpcy1jb21tYW5k'
+  export SEND_SMS_HOOK_SECRET='v1,whsec_bm90LXVzZWQtYnktdGhpcy1jb21tYW5k'
+  ```
+
   Check that the reference is the production project and not staging: `echo $PRODUCTION_PROJECT_REF`, then
   compare it with the address in the dashboard.
 
@@ -59,6 +75,9 @@ supabase link --project-ref "$PRODUCTION_PROJECT_REF"
 supabase db push --dry-run
 supabase db push
 ```
+
+If the direct database host does not answer (IPv6 only), skip `link` and give the pooler address instead:
+`supabase db push --db-url "$PRODUCTION_DB_URL"`.
 
 `db push` applies the migrations only. Seeds never run on production (the seeds are `supabase/seeds/`, loaded
 by `db reset` on local stacks and staging; `db push` does not read them). Read the dry run: it lists every

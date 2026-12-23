@@ -234,7 +234,7 @@
       "resourceRestored": "Възстанови ресурса „{{title}}“",
       "memberStatusChanged": "Промени статуса на профила на {{name}} на „{{status}}“: {{reason}}",
       "profileUpdated": "Обнови собствения си профил",
-      "memberAdminBootstrapped": "Настрой {{name}} като първи системен администратор",
+      "memberAdminBootstrapped": "Настрои {{name}} като първи системен администратор",
       "roleAssigned": "Определи на {{name}} ролята „{{role}}“ ({{scope}}): {{reason}}",
       "roleSynced": "Импортът от регистъра определи на {{name}} ролята „{{role}}“ ({{scope}})",
       "specialAssignmentCreated": "Предостави на {{name}} специалното право „{{permission}}“ до {{end}}",

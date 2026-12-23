@@ -133,6 +133,8 @@ describe('helpers', () => {
       { path: `events/${id}/1.jpg`, position: 1 },
       { path: `events/${id}/2.jpg`, position: 2 },
     ]);
+    // service_event_import sets events.image_path from the photo at the lowest position: the first one.
+    expect(payload.photos[0]).toEqual({ path: photoPath(id, 1), position: 1 });
     expect('chapterCode' in toPayload(parseEvents(csv(ok), book).rows[0]!, id, [])).toBe(false);
   });
 });

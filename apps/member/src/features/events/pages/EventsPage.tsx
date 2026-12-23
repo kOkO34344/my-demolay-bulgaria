@@ -13,7 +13,7 @@ import { SearchInput } from '@/components/common/SearchInput';
 import { PageStack } from '@/components/common/Section';
 import { SegmentedFilter } from '@/components/common/SegmentedFilter';
 import { Button } from '@/components/ui/button';
-import { useEvents } from '@/data/hooks';
+import { useChapters, useEvents } from '@/data/hooks';
 import {
   EVENT_CATEGORIES,
   EVENT_SCOPES,
@@ -22,7 +22,7 @@ import {
   type EventView,
 } from '@/domain';
 import { labelKeys } from '@/i18n/labels';
-import { toSofiaMonthKey, useFormatters } from '@/i18n/public';
+import { toSofiaMonthKey, useFormatters, useLocalized } from '@/i18n/public';
 import { paths } from '@/lib/routes';
 
 import { AudienceInsightsPanel } from '../components/AudienceInsightsPanel';
@@ -57,9 +57,12 @@ function groupEvents(events: EventView[], by: 'month' | 'year'): EventGroup[] {
   return groups;
 }
 
+const NATIONAL_CHAPTER = 'national';
+
 /**
  * Calendar of national and chapter events. Upcoming (soonest first) and past (newest first) tabs,
- * scope, category and search live in the URL (?tab=&scope=&category=&q=).
+ * scope, chapter, category and search live in the URL (?tab=&scope=&chapter=&category=&q=).
+ * The chapter filter is `national` or a chapter id; choosing one clears the scope filter and the other way round.
  */
 export default function EventsPage() {
   const { t } = useTranslation();
@@ -79,6 +82,17 @@ export default function EventsPage() {
     'all',
   );
   const search = params.get('q') ?? '';
+  const { text } = useLocalized();
+  const chapters = useChapters();
+  const chapterParam = params.get('chapter');
+  // An unknown id (a stale link) reads as All once the chapters are loaded.
+  const chapter =
+    chapterParam === NATIONAL_CHAPTER ||
+    (chapterParam && (!chapters.data || chapters.data.some((c) => c.id === chapterParam)))
+      ? chapterParam
+      : 'all';
+  const chapterId = chapter !== 'all' && chapter !== NATIONAL_CHAPTER ? chapter : undefined;
+  const queryScope: EventScope | 'all' = chapter === NATIONAL_CHAPTER ? 'national' : scope;
 
   const setParam = useCallback(
     (key: string, value: string | null) => {
@@ -101,18 +115,25 @@ export default function EventsPage() {
           when: 'all',
           status: 'draft',
           includeUnpublished: true,
-          scope,
+          scope: queryScope,
+          chapterId,
           category,
           search: search || undefined,
         }
-      : { when: tab, scope, category, search: search || undefined },
+      : { when: tab, scope: queryScope, chapterId, category, search: search || undefined },
   );
   const events = query.data;
   const groups = useMemo(
     () => groupEvents(events ?? [], tab === 'past' ? 'year' : 'month'),
     [events, tab],
   );
-  const filtered = scope !== 'all' || category !== 'all' || search !== '';
+  const filtered = scope !== 'all' || chapter !== 'all' || category !== 'all' || search !== '';
+
+  const chapterOptions = [
+    { value: 'all', label: t('events.list.allChapters') },
+    { value: NATIONAL_CHAPTER, label: t('events.list.nationalOnly') },
+    ...(chapters.data ?? []).map((c) => ({ value: c.id, label: text(c.name) })),
+  ];
 
   const clearFilters = () =>
     setParams(tab !== 'upcoming' ? new URLSearchParams({ tab }) : new URLSearchParams(), {
@@ -149,7 +170,7 @@ export default function EventsPage() {
               ...(canSeeDrafts ? [{ value: 'drafts', label: t('eventEditor.list.drafts') }] : []),
             ]}
           />
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-end">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-[minmax(0,1fr)_auto_auto_auto] sm:items-end">
             <SearchInput
               label={t('events.list.searchLabel')}
               placeholder={t('events.list.searchPlaceholder')}
@@ -160,7 +181,18 @@ export default function EventsPage() {
             <FilterSelect
               label={t('common.labels.scope')}
               value={scope}
-              onValueChange={(value) => setParam('scope', value === 'all' ? null : value)}
+              onValueChange={(value) =>
+                setParams(
+                  (previous) => {
+                    const next = new URLSearchParams(previous);
+                    next.delete('chapter');
+                    if (value === 'all') next.delete('scope');
+                    else next.set('scope', value);
+                    return next;
+                  },
+                  { replace: true },
+                )
+              }
               options={[
                 { value: 'all', label: t('events.list.allScopes') },
                 ...EVENT_SCOPES.map((value) => ({
@@ -169,6 +201,26 @@ export default function EventsPage() {
                 })),
               ]}
               triggerClassName="min-w-0 sm:w-44"
+            />
+            <FilterSelect
+              label={t('common.labels.chapter')}
+              value={chapter}
+              onValueChange={(value) =>
+                setParams(
+                  (previous) => {
+                    const next = new URLSearchParams(previous);
+                    next.delete('scope');
+                    if (value === 'all') next.delete('chapter');
+                    else next.set('chapter', value);
+                    return next;
+                  },
+                  { replace: true },
+                )
+              }
+              options={chapterOptions}
+              disabled={chapters.isPending}
+              triggerClassName="min-w-0 sm:w-52"
+              className="col-span-2 sm:col-span-1"
             />
             <FilterSelect
               label={t('common.labels.category')}

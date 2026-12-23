@@ -85,3 +85,33 @@ test('the detail of a month-precision event shows month and year and the note', 
   await expect(page.getByRole('button', { name: 'Add to calendar' })).toHaveCount(0);
   expect(problems).toEqual([]);
 });
+
+test('the Chapter filter narrows Upcoming and Past, and the choice stays in the URL', async ({
+  page,
+}) => {
+  const problems = collectConsoleProblems(page);
+  await signIn(page);
+  await page.goto('/events?tab=past');
+  await expect(page.getByRole('link', { name: 'Founders’ Day gathering' })).toBeVisible();
+  const chapter = page.getByRole('combobox', { name: 'Chapter' });
+  await expect(chapter).toBeEnabled();
+  const box = await chapter.boundingBox();
+  if (page.viewportSize() && page.viewportSize()!.width < 640) {
+    expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+  }
+  await chapter.click();
+  await page.getByRole('option', { name: 'Sveta Sofia Chapter' }).click();
+  await expect(page).toHaveURL(/chapter=ch-1/);
+  await expect(page.getByRole('link', { name: 'Park clean-up morning' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Founders’ Day gathering' })).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole('combobox', { name: 'Chapter' })).toHaveText('Sveta Sofia Chapter');
+  await expect(page.getByRole('link', { name: 'Park clean-up morning' })).toBeVisible();
+  await page.getByRole('combobox', { name: 'Chapter' }).click();
+  await page.getByRole('option', { name: 'National' }).click();
+  await expect(page).toHaveURL(/chapter=national/);
+  await expect(page.getByRole('link', { name: 'Founders’ Day gathering' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Park clean-up morning' })).toHaveCount(0);
+  await expectNoHorizontalScroll(page);
+  expect(problems).toEqual([]);
+});

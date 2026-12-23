@@ -45,5 +45,7 @@ export async function postJsonResult(
   };
   const retryAfter = Number(response.headers.get('retry-after') ?? Number.NaN);
   if (Number.isFinite(retryAfter) && retryAfter >= 0) error.retryAfterSeconds = retryAfter;
+  // A rejected key, a blocked sender or an exhausted quota: nothing is wrong with the message.
+  if ([401, 403, 429].includes(response.status)) error.senderFault = true;
   return { ok: false, error };
 }

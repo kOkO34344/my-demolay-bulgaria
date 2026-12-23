@@ -445,7 +445,7 @@ export const STEPS = {
     check(first.status === 200 && first.json?.ok === true, `health answered ${first.status}`);
     const { providers, env, clientIpTag } = first.json;
     check(env === 'local' || env === 'staging', 'the functions do not run as local or staging');
-    const email = config.local ? ['sink'] : ['sink', 'resend'];
+    const email = config.local ? ['sink'] : ['sink', 'gmail', 'resend'];
     const sms = config.local ? ['sink'] : ['sink', 'twilio'];
     check(email.includes(providers?.email) && sms.includes(providers?.sms), 'unexpected providers');
     check(

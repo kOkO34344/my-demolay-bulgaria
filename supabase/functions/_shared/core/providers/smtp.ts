@@ -24,11 +24,19 @@ export class SmtpFailure extends Error {
   readonly code: string;
   readonly retryAfterSeconds: number | undefined;
 
-  constructor(kind: 'transient' | 'permanent', code: string, retryAfterSeconds?: number) {
+  readonly senderFault: boolean;
+
+  constructor(
+    kind: 'transient' | 'permanent',
+    code: string,
+    retryAfterSeconds?: number,
+    senderFault = false,
+  ) {
     super(code);
     this.kind = kind;
     this.code = code;
     this.retryAfterSeconds = retryAfterSeconds;
+    this.senderFault = senderFault;
     this.name = 'SmtpFailure';
   }
 }

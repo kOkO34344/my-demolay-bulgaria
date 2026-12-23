@@ -63,6 +63,19 @@ describe('wrapEmail', () => {
     expect(html).toContain('012345');
   });
 
+  it('wraps long unbroken text, so a narrow screen does not scroll sideways', () => {
+    const hash = 'a'.repeat(64);
+    const { html } = wrapEmail({
+      lang: 'en',
+      subject: 'S',
+      preheader: 'P',
+      paragraphs: [`Hash: ${hash}`],
+      footer: ['F'],
+    });
+    expect(html).toContain('padding:24px;overflow-wrap:anywhere;word-break:break-word">');
+    expect(html).toContain(hash);
+  });
+
   it('uses only brand colours', () => {
     const brand = ['#1E4488', '#1B365F', '#FFCF00', '#F5F7FA', '#FFFFFF', '#D9DFEA'];
     const used = wrapEmail(input).html.match(/#[0-9A-Fa-f]{6}\b/g) ?? [];

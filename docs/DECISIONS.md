@@ -611,3 +611,17 @@ Recorded before the M4b build. The reasoning, the item sections and the owner qu
 42. **Codes the app never asks for are not sent.** Anyone can ask GoTrue for a one-time sign-in code for a known address or number. The app has no such sign-in, so the hooks answer normally and send nothing; the daily budgets stay for real codes.
 43. **Digests that could not be sent are tried again during the day** (hourly, 05:20 to 18:20 UTC), not at the next daily or weekly run.
 44. **Notification emails say what the app says.** Roles, scopes and permissions stored as codes are shown by name in the reader's language, in the emails and in the app.
+45. **The staging gate's probe is created by a seed, not by a migration.** `service_gate_probe` reads ban and session counts and must not exist in production, which the production gate checks. A migration runs everywhere, so `20260101920060` drops it and `supabase/seeds/97_services.sql` creates it, next to the message sink: local stacks, CI and staging have it, production does not.
+46. **Escape inside a confirmation never closes what is behind it.** Radix registers a new layer a few milliseconds after it appears, and until then the drawer behind took the key and closed with the confirmation. `SideDrawer` and `ResponsiveDialog` leave such a key to `ConfirmDialog` (`confirmationEscape.ts`).
+
+## 2026-12-23: Email goes out through Gmail
+
+Answer from the product owner; open to correction by the product owner.
+
+1. **The Foundation's Gmail account sends every email, not Resend.** This replaces answer 8 of "2026-12-21: M4 scoping and answers about members" and the choice of Resend in decision 3 of the M4b entry. No domain or DNS records are needed. The Resend adapter stays, so a later move to an own domain is configuration only.
+2. **Limits with Gmail:** `EMAIL_DAILY_MAX=400` and `EMAIL_SYSTEM_RESERVE=100`, under Google's limit of about 500 recipients a day. The defaults (90 and 40) stay in the code.
+3. **Sign-in codes use the same way.** Supabase Auth hands its emails to the `send-email` function, so no SMTP settings are made in the Supabase dashboard.
+4. **Staging still writes only to listed addresses** (`STAGING_MAIL_ALLOWLIST`); everything else stays in the development inbox.
+5. **A failing sender costs no email.** When Gmail cannot be reached, rejects the password or has reached its daily limit, the outbox stops, keeps every waiting email without using up one of its five attempts, and tries again: after 5 minutes for a hiccup, after an hour for a rejected password or the daily limit. Before, waiting emails were given up after about 81 minutes. The five attempts still apply to a failure of one message.
+6. **One invitation email per link and day.** Gmail ignores the key with which Resend recognised a repeated request, so `invitation-email` remembers the link itself. "Send again" makes a new link and is always sent.
+7. **Known limit: a worker that stops between sending and recording the result sends that one email twice.** Gmail offers no way to recognise it. Accepted, because the alternative is to lose the email.

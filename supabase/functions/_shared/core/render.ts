@@ -148,7 +148,8 @@ export function wrapEmail(input: EmailInput): RenderedEmail {
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:16px">`,
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:${WHITE};border:1px solid ${LINE}">`,
     `<tr><td style="background:${OXFORD};color:${WHITE};padding:16px 24px;font-weight:700">${BRAND}</td></tr>`,
-    `<tr><td style="padding:24px">${body}</td></tr>`,
+    // Long words (a hash, a pasted address) must wrap, or a phone scrolls sideways.
+    `<tr><td style="padding:24px;overflow-wrap:anywhere;word-break:break-word">${body}</td></tr>`,
     '</table></td></tr></table></body></html>',
   ].join('\n');
   return { subject, text: blocks.map(blockText).join('\n\n'), html };

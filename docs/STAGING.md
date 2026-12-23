@@ -13,7 +13,7 @@ Nothing here needs a paid plan. All commands run from the repository folder.
 | Supabase project | a Docker stack per slot | `my-demolay-bulgaria`, Frankfurt, Free | a second project (Pro) |
 | Vercel project | none | one, Production Branch `staging` | a second one, from `main` |
 | `DM_ENV` | `local` | `staging` | `production` |
-| Email and SMS | sinks | sinks until a provider exists | Resend and an SMS provider (sinks are refused) |
+| Email and SMS | sinks | sinks, then Gmail for listed addresses | Gmail and an SMS provider (sinks are refused) |
 | Data | seeds | fictional seeds, rebuilt at every `apply` | real members, never seeds |
 
 ## The commands
@@ -103,7 +103,8 @@ Every command refuses to run when `STAGING_PROJECT_REF` is empty, equals `PRODUC
     testers non-admin accounts only; their passwords are in `.env.staging.local`.
 14. **GitHub settings (once).** Settings, Environments: create `staging` with you as required reviewer and
     a deployment-branch rule limited to `main`. Add the secrets listed below. Settings, Code security:
-    turn on **secret scanning and push protection**. Check that `e2e-supabase` and `db` are required
+    turn on **secret scanning and push protection**. Once a production project exists, add
+    `PRODUCTION_PROJECT_REF` to the environment's secrets, so the workflow can refuse it. Check that `e2e-supabase` and `db` are required
     checks on `main`.
 15. **Backups.** The Free plan has none. Staging holds only fictional data and is rebuilt with `apply`
     (`scripts/staging.sh status` repeats this).
@@ -119,19 +120,20 @@ as the commands above, without `secrets`.
 | Name | Where it lives | Who sets it |
 |---|---|---|
 | `STAGING_PROJECT_REF` | `.env.staging.local`, GitHub `staging` | owner |
-| `PRODUCTION_PROJECT_REF` | `.env.staging.local`, once production exists | owner |
+| `PRODUCTION_PROJECT_REF` | `.env.staging.local`, GitHub `staging`, once production exists | owner |
 | `SUPABASE_ACCESS_TOKEN` | `.env.staging.local`, GitHub `staging` | owner |
 | `SUPABASE_DB_PASSWORD` | `.env.staging.local`, GitHub `staging` | owner |
 | `CODE_HMAC_PEPPER`, `CRON_SECRET`, `SCHEDULER_KEY`, `SINK_VIEW_TOKEN`, `SEND_EMAIL_HOOK_SECRET`, `SEND_SMS_HOOK_SECRET` | `.env.staging.local`, Supabase function secrets | `secrets --generate` |
 | `SINK_VIEW_TOKEN` (also) | GitHub `staging` | owner, copied from the file |
 | `PERSONA_PASSWORDS` | `.env.staging.local`, GitHub `staging` | `apply`; owner copies it (without the outer quotes) |
+| `GMAIL_APP_PASSWORD` | `.env.staging.local`, Supabase function secrets | owner, from the Google account |
 | `FUNCTION_SECRETS` | GitHub `staging` | owner: the lines of `.env.staging.local` with the function settings named below (including the six generated secrets), as one multi-line secret |
 | `VITE_*` | Vercel | owner (public values only) |
 
 The scheduler's only key is `SCHEDULER_KEY`; the cron jobs never hold `CRON_SECRET`.
 
 Function settings `secrets` sends when they have a value: `DM_ENV`, `EMAIL_PROVIDER`, `SMS_PROVIDER`,
-`EMAIL_FROM`, `APP_ORIGINS` (the first one is the base of the links in emails and the site address of
+`EMAIL_FROM`, `EMAIL_FROM_NAME`, `GMAIL_USER`, `GMAIL_APP_PASSWORD`, `APP_ORIGINS` (the first one is the base of the links in emails and the site address of
 sign-in), `AUDIT_CHECKPOINT_EMAIL_TO`, `ALERT_EMAIL_TO`, `STAGING_MAIL_ALLOWLIST`, `RESEND_API_KEY`,
 `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM`, `CLIENT_IP_HEADER`, `EMAIL_DAILY_MAX`,
 `EMAIL_SYSTEM_RESERVE`, `SMS_ENABLED`, `SMS_DAILY_MAX_SIGNUP`, `SMS_DAILY_MAX_ACCOUNT`,
@@ -145,6 +147,9 @@ the database connection; without it the connection is encrypted but the server i
 **Changing a secret.** Delete its line in `.env.staging.local`, run `secrets --generate`, then what uses it:
 hook secrets need `auth-config`, `SCHEDULER_KEY` needs `schedules`. `CODE_HMAC_PEPPER` only protects
 signups in progress (30 minutes), so change it when nobody is signing up.
+GitHub keeps its own copy: before you run the deploy workflow again, replace the GitHub `staging` secret
+`FUNCTION_SECRETS` (and `SINK_VIEW_TOKEN`, if it changed) with the new values. Otherwise the workflow
+writes the old ones back, and sign-in codes and scheduled jobs stop working.
 
 ## When a step fails
 
@@ -160,24 +165,34 @@ signups in progress (30 minutes), so change it when nobody is signing up.
 | `schedules` says `psql` is missing | `brew install libpq`, or use `--dry-run` and the SQL editor |
 | The gate shows FAIL | send Claude the line; for a ritual download failure the gate says to lower `RITUAL_MAX_BYTES` |
 | "answered HTTP 401" on the address | turn Vercel Authentication off (step 4) |
+| The gate says "signup start answered 429" | the daily limit of codes for one address was reached: every run sends three texts and `SMS_IP_DAILY_MAX` is 5. Set `SMS_IP_DAILY_MAX=50` in `.env.staging.local` while SMS is a sink, run `secrets`, then `gate` again |
 | Free project paused | open it in the dashboard and restore it; no cron runs while paused |
 
 ## Turning on real providers (settings only)
 
-**Resend** (once you have DNS for `demolay.bg`): create the account, add and verify a sending subdomain
-(SPF, DKIM, return path; do not proxy it through Cloudflare) and create an API key. Then add to
+**Gmail** (the Foundation's account; its own domain can replace it later): turn on 2-step verification for
+the Google account and create an **app password** (Google Account, Security, App passwords). Then add to
 `.env.staging.local`:
 
 ```
-RESEND_API_KEY=<key>
-EMAIL_FROM=My DeMolay Bulgaria <no-reply@mail.demolay.bg>
-EMAIL_PROVIDER=resend
+EMAIL_PROVIDER=gmail
+GMAIL_USER=<the Gmail address>
+GMAIL_APP_PASSWORD=<the app password, without spaces>
+EMAIL_FROM_NAME=My DeMolay Bulgaria
+EMAIL_DAILY_MAX=400
+EMAIL_SYSTEM_RESERVE=100
 STAGING_MAIL_ALLOWLIST=<the addresses that may receive real mail>
 ```
 
 Run `scripts/staging.sh secrets` and `scripts/staging.sh gate`. Staging is public, so only listed
-addresses get real mail; everything else stays in the sink. Resend Free allows 100 emails a day, which
-fits `EMAIL_DAILY_MAX=90`.
+addresses get real mail; everything else stays in the sink. Gmail allows about 500 recipients a day, which
+the two limits above stay under. Sign-in codes go through the same account (the `send-email` function), so
+the SMTP page of the Supabase dashboard stays empty. An outbox row with `smtp_auth_failed` means that the
+app password is wrong or revoked: create a new one and run `secrets` again. The waiting emails are kept and
+go out within an hour.
+
+**Resend** still works as a provider (`EMAIL_PROVIDER=resend`, `RESEND_API_KEY`, `EMAIL_FROM`), but it needs
+a domain with DNS records.
 
 **SMS** (when a provider and its data processing agreement are chosen): with Twilio set
 `SMS_PROVIDER=twilio`, `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM` and list the numbers in

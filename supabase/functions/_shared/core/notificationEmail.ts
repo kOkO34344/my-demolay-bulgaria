@@ -127,6 +127,16 @@ function asHeading(html: string, text: string, level: 1 | 2): string {
   );
 }
 
+/** The same for the lines of one category, which become a list. */
+function asList(html: string, titles: string[]): string {
+  const lines = titles.map((title) => escapeHtml(`- ${title}`)).join('<br>');
+  const items = titles.map((title) => `<li>${escapeHtml(title)}</li>`).join('');
+  return html.replace(
+    `<p style="margin:0 0 16px">${lines}</p>`,
+    () => `<ul style="margin:0 0 16px;padding-left:20px">${items}</ul>`,
+  );
+}
+
 function links(appBaseUrl: string, language: Language, accountOnly: boolean) {
   const wrapper = renderSystem('notification.wrapper', language);
   return {
@@ -182,7 +192,7 @@ export function renderDigestEmail(input: {
       title: notificationTitle(item, language),
     });
     const lines = groups.get(label) ?? [];
-    lines.push(`- ${text}`);
+    lines.push(text);
     groups.set(label, lines);
   }
 
@@ -196,11 +206,14 @@ export function renderDigestEmail(input: {
     paragraphs: [
       digest.subject,
       digest.intro,
-      ...[...groups].flatMap(([label, lines]) => [label, lines.join('\n')]),
+      ...[...groups].flatMap(([label, lines]) => [
+        label,
+        lines.map((line) => `- ${line}`).join('\n'),
+      ]),
     ],
     ...rest,
   });
   let html = asHeading(email.html, digest.subject, 1);
-  for (const label of groups.keys()) html = asHeading(html, label, 2);
+  for (const [label, titles] of groups) html = asList(asHeading(html, label, 2), titles);
   return { ...email, html };
 }

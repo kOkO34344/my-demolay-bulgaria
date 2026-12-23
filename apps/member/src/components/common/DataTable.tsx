@@ -418,7 +418,7 @@ export function DataTable<T>({
                           <button
                             type="button"
                             onClick={() => onRowClick(row)}
-                            className="text-left font-semibold underline-offset-4 focus-ring after:absolute after:inset-0 after:content-[''] hover:underline"
+                            className="text-left font-semibold underline-offset-4 focus-ring after:absolute after:inset-0 after:content-[''] hover:underline max-md:w-full"
                           >
                             {content}
                           </button>

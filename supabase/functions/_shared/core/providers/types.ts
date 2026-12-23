@@ -21,6 +21,11 @@ export interface SendError {
   /** A short code, never an address or a message body. */
   code: string;
   retryAfterSeconds?: number;
+  /**
+   * The sending side failed (no connection, credentials, sender address, quota, rate limit). It says
+   * nothing about the message or its recipient, so the message must be kept for later.
+   */
+  senderFault?: boolean;
 }
 
 export type SendResult = { ok: true; providerId?: string } | { ok: false; error: SendError };

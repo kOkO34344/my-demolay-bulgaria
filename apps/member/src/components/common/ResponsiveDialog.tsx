@@ -25,6 +25,7 @@ import {
 import { useIsDesktop } from '@/lib/hooks';
 import { cn } from '@/lib/utils';
 
+import { leaveEscapeToConfirmation } from './confirmationEscape';
 import { useReturnFocus } from './useReturnFocus';
 
 const DIALOG_WIDTH = {
@@ -84,6 +85,7 @@ export function ResponsiveDialog({
         <DialogContent
           className={cn(DIALOG_WIDTH[size], className)}
           {...returnFocus}
+          onEscapeKeyDown={leaveEscapeToConfirmation}
           {...(description ? {} : { 'aria-describedby': undefined })}
         >
           <DialogHeader>
@@ -106,6 +108,7 @@ export function ResponsiveDialog({
       <DrawerContent
         className={cn('max-h-[92dvh]', className)}
         {...returnFocus}
+        onEscapeKeyDown={leaveEscapeToConfirmation}
         {...(description ? {} : { 'aria-describedby': undefined })}
       >
         <DrawerHeader className="relative pr-14">

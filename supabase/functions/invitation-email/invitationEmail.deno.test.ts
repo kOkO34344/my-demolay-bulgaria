@@ -41,13 +41,23 @@ interface Options {
 function world(options: Options = {}) {
   const calls: { fn: string; args: Record<string, unknown>; as: string }[] = [];
   const sink = new MemorySinkStore();
+  const taken = new Set<string>();
   const lines: string[] = [];
   const ok = (data: unknown) => Promise.resolve({ data, error: null });
 
   const service: RpcClient = {
     rpc(fn, args) {
       calls.push({ fn, args, as: 'service' });
+      if (fn === 'service_counter_release') {
+        taken.delete(args.p_subject as string);
+        return ok(null);
+      }
       if (fn === 'service_counter_take') {
+        if (args.p_kind === 'invite_token') {
+          const allowed = !taken.has(args.p_subject as string);
+          taken.add(args.p_subject as string);
+          return ok({ allowed, resetsAt: '2027-01-06T00:00:00Z' });
+        }
         return ok({
           allowed: !options.refuse?.includes(args.p_kind as string),
           resetsAt: '2027-01-05T11:00:00Z',
@@ -146,19 +156,30 @@ Deno.test('mails the invitation’s own address a link built from APP_ORIGINS', 
     [
       ['fn_user', 30],
       ['invite', 20],
+      ['invite_token', 1],
       ['email_day_total', 90],
     ],
   );
 });
 
-Deno.test('a double click has one idempotency key; a new token has another', async () => {
+Deno.test('a replayed call mails once; another token mails again', async () => {
   const w = world();
-  await w.post();
-  await w.post();
-  const keys = w.sink.items.map((item) => item.meta.idempotencyKey as string);
-  assertEquals(keys[0], keys[1]);
-  assert(keys[0]!.startsWith(`invitation:${ID}:`));
-  assert(!keys[0]!.includes(TOKEN.slice(0, 8)));
+  assertEquals((await w.post()).body, { queued: true });
+  assertEquals((await w.post()).body, { queued: true });
+  assertEquals(w.sink.items.length, 1);
+  const key = w.sink.items[0]!.meta.idempotencyKey as string;
+  assert(key.startsWith(`invitation:${ID}:`));
+  assert(!key.includes(TOKEN.slice(0, 8)));
+});
+
+Deno.test('a send that failed or met the daily cap may be tried again', async () => {
+  for (const options of [{ emailFails: true }, { refuse: ['email_day_total'] }] as Options[]) {
+    const w = world(options);
+    const first = await w.post();
+    assert(first.status !== 200);
+    assertEquals((await w.post()).status, first.status);
+    assertEquals(w.calls.filter((c) => c.fn === 'service_counter_release').length, 2);
+  }
 });
 
 Deno.test('someone with authority over the chapter may send another’s invitation', async () => {

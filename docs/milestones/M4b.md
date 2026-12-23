@@ -674,6 +674,15 @@ Every agent passes `model: 'sonnet'`. The complete args object (`repo` is requir
 
 **Unit tests:** as listed. **E2E:** none (the gate runs in M4b.8 on the local stack and at the owner's staging step).
 
+#### As built in stage 4 (read this before the first staging run)
+
+- **The staging gate** (`scripts/staging-gate.mjs`) runs its 13 steps on a local full stack with `--local`, in CI too, and on staging through `scripts/staging.sh gate`. Steps that need the hosted gateway (the forged `cf-connecting-ip` header, the CORS preflight) are proved on staging only.
+- **`service_gate_probe` moved.** M4b.1 created it in a migration, so the production gate could never pass. `20260101920060` drops it and `supabase/seeds/97_services.sql` creates it (decision 45).
+- **`production-gate.sh --before-apply`** was run on a database without seeds: its four checks pass there and fail on a seeded one. The full gate needs a production project and has not been run.
+- **Every gate run sends three texts.** `SMS_IP_DAILY_MAX` is 5, so a second run on the same day needs a higher value while SMS is a sink (`docs/STAGING.md`, "When a step fails").
+- **Gmail** came after this spec was written and replaces Resend as the provider in use (DECISIONS, 2026-12-23). Every function that calls `createProviders` must pass `smtpConnect`, `send-sms` included, because the factory builds both providers; `_shared/core/providers/wiring.test.ts` checks it.
+- **Not proven before the first staging run:** the field names of the Management API in `staging-auth-config.mjs`, `functions deploy --use-api`, whether hosted GoTrue sends the phone change code with the default phone provider setting, and a real email through Gmail.
+
 ---
 
 ## Shared files and how conflicts are avoided

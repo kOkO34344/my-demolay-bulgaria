@@ -3433,6 +3433,10 @@ export type Database = {
         Returns: Json;
       };
       rsvp_set: { Args: { p_event_id: string; p_status: string }; Returns: Json };
+      service_counter_release: {
+        Args: { p_kind: string; p_subject: string; p_unit?: string };
+        Returns: undefined;
+      };
       service_counter_take: {
         Args: { p_kind: string; p_max: number; p_subject: string; p_unit?: string };
         Returns: Json;

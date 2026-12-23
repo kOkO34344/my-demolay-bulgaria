@@ -40,6 +40,9 @@ describe('check-secrets.sh', () => {
     ['a SendGrid key', join('S', 'G.', 'x'.repeat(22), '.', 'y'.repeat(30))],
     ['a Twilio SID', join('A', 'C', '0123456789abcdef'.repeat(2))],
     ['an auth token', join('TWILIO_AUTH_', 'TOKEN=', 'deadbeefdeadbeef')],
+    ['a Gmail app password', join('GMAIL_APP_', 'PASSWORD=', 'abcdabcdabcdabcd')],
+    ['a spaced app password', join('GMAIL_APP_', 'PASSWORD="', 'abcd efgh ijkl mnop')],
+    ['a database password setting', join('SUPABASE_DB_', 'PASSWORD=', 'Sup3r-S3cret!')],
     ['a private key', join('-----BEGIN ', 'PRIVATE KEY-----')],
     ['a database password', join('postgres', '://postgres.ref:', 'S3cretPw', '@host:5432/db')],
     ['an access token', join('sb', 'p_', 'a1'.repeat(20))],
@@ -62,6 +65,7 @@ describe('check-secrets.sh', () => {
         jwt('anon'),
         'postgresql://postgres:postgres@127.0.0.1:54322/postgres',
         "postgresql://postgres.<ref>:<password>@host, startsWith('sb_secret_'), TWILIO_AUTH_TOKEN=",
+        'SUPABASE_DB_PASSWORD=<database password> GMAIL_APP_PASSWORD="$PASSWORD" GMAIL_APP_PASSWORD=',
       ].join('\n'),
     });
     expect(result.stderr).toBe('');

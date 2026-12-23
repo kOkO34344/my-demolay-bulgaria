@@ -54,7 +54,9 @@ export function MemberRoster({
         <span className="flex min-w-0 items-center gap-3">
           <UserAvatar name={row.displayName} seed={row.userId} src={row.avatarUrl} size="sm" />
           <span className="flex min-w-0 flex-col">
-            <span className="truncate font-medium">{text(row.displayName)}</span>
+            <span className="truncate font-medium max-md:wrap-anywhere max-md:whitespace-normal">
+              {text(row.displayName)}
+            </span>
             {row.importedPosition ? (
               <span className="truncate text-xs text-muted-foreground">
                 {text(row.importedPosition.title)}

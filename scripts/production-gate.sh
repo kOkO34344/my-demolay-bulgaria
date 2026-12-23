@@ -56,7 +56,7 @@ if ! "$before_apply"; then
     process.stdin.on("end", () => {
       try {
         const h = JSON.parse(text);
-        const real = h.providers?.email === "resend" && h.providers?.sms === "twilio";
+        const real = ["gmail", "resend"].includes(h.providers?.email) && h.providers?.sms === "twilio";
         process.exit(h.ok === true && h.env === "production" && real ? 0 : 1);
       } catch {
         process.exit(1);

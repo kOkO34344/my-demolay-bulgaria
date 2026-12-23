@@ -128,13 +128,24 @@ export function buildMessage(
   return { messageId, data: lines.join('\r\n') };
 }
 
+const SENDER_STEPS: ReadonlySet<string> = new Set([
+  'smtp_greeting',
+  'smtp_ehlo',
+  'smtp_auth_failed',
+  'smtp_sender_rejected',
+]);
+
 /** Gmail's daily sending limit is a 550 5.4.5: permanent for the reply, but worth trying tomorrow. */
 function failure(reply: SmtpReply, permanentCode: string): SmtpFailure {
   if (reply.code >= 500 && /\b5\.4\.5\b/.test(reply.text)) {
-    return new SmtpFailure('transient', 'smtp_quota', 3600);
+    return new SmtpFailure('transient', 'smtp_quota', 3600, true);
   }
-  if (reply.code >= 400 && reply.code < 500) return new SmtpFailure('transient', 'smtp_4xx');
-  if (reply.code >= 500) return new SmtpFailure('permanent', permanentCode);
+  // A refusal before the recipient is named is about our side, for example a revoked app password.
+  const ours = SENDER_STEPS.has(permanentCode);
+  if (reply.code >= 400 && reply.code < 500) {
+    return new SmtpFailure('transient', 'smtp_4xx', undefined, ours);
+  }
+  if (reply.code >= 500) return new SmtpFailure('permanent', permanentCode, undefined, ours);
   return new SmtpFailure('transient', 'smtp_protocol');
 }
 
@@ -206,6 +217,8 @@ export function gmailEmailProvider(config: GmailConfig, deps: GmailDeps): EmailP
         run.catch(() => undefined);
         const known =
           error instanceof SmtpFailure ? error : new SmtpFailure('transient', 'network');
+        // Without a connection Gmail has not seen the message, so nothing can be wrong with it.
+        const senderFault = known.senderFault || session === undefined;
         log('warn', 'email_send_failed', {
           provider: 'gmail',
           class: known.kind,
@@ -219,6 +232,7 @@ export function gmailEmailProvider(config: GmailConfig, deps: GmailDeps): EmailP
             ...(known.retryAfterSeconds !== undefined && {
               retryAfterSeconds: known.retryAfterSeconds,
             }),
+            ...(senderFault && { senderFault: true }),
           },
         };
       } finally {

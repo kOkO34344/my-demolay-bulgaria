@@ -245,6 +245,27 @@ describe('secrets', () => {
     expect(api.requests).toEqual([]);
   });
 
+  it('sends the Gmail settings and hides the app password when the call fails', async () => {
+    const gmail = {
+      EMAIL_PROVIDER: 'gmail',
+      GMAIL_USER: 'sender@example.org',
+      GMAIL_APP_PASSWORD: 'fake-app-password',
+      EMAIL_FROM_NAME: 'My DeMolay Bulgaria',
+    };
+    await expect(run(setup(gmail), ['secrets'])).rejects.toThrow('STAGING_MAIL_ALLOWLIST');
+
+    const listed = { ...gmail, STAGING_MAIL_ALLOWLIST: 'owner@example.org' };
+    const api = fakeFetch(() => ({}));
+    await run(setup(listed), ['secrets'], { fetch: api.fetch });
+    expect(sent(api)).toMatchObject(listed);
+
+    const refusing = () =>
+      Promise.resolve(new Response(`bad value ${gmail.GMAIL_APP_PASSWORD}`, { status: 400 }));
+    const failure = await run(setup(listed), ['secrets'], { fetch: refusing }).catch(String);
+    expect(failure).toContain('***');
+    expect(failure).not.toContain(gmail.GMAIL_APP_PASSWORD);
+  });
+
   it('--generate creates only the missing secrets, privately, and prints none', async () => {
     const f = setup({ CRON_SECRET: '', SEND_SMS_HOOK_SECRET: '', SINK_VIEW_TOKEN: '' });
     const api = fakeFetch(() => ({}));

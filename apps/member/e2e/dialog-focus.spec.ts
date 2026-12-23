@@ -85,3 +85,29 @@ test('the resource form works by keyboard alone', async ({ page }) => {
   await expect(add).toBeFocused();
   expect(problems).toEqual([]);
 });
+
+test('Escape right after a confirmation opens closes only the confirmation', async ({ page }) => {
+  const problems = collectConsoleProblems(page);
+  await signIn(page, 'member.demo', 'Demo!Member2026');
+  await page.goto('/helpdesk?ticket=tk-member-login');
+  const drawer = page.getByRole('dialog', { name: /Cannot sign in after changing my phone/ });
+  const close = drawer.getByRole('button', { name: 'Close ticket' });
+  await expect(close).toBeVisible();
+
+  // Without a pause: the drawer behind is still the registered top layer for some milliseconds. The
+  // race is not lost every time, so it is run a few times.
+  for (let i = 0; i < 5; i++) {
+    await close.focus();
+    await page.keyboard.press('Enter');
+    const confirm = page.getByRole('alertdialog');
+    await confirm.waitFor();
+    await page.keyboard.press('Escape');
+    await expect(confirm).toBeHidden();
+    await expect(close).toBeFocused();
+    await expect(page).toHaveURL(/ticket=tk-member-login/);
+  }
+
+  await page.keyboard.press('Escape');
+  await expect(drawer).toBeHidden();
+  expect(problems).toEqual([]);
+});

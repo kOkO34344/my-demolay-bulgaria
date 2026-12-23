@@ -30,8 +30,8 @@ Working rules (agreed 2026-11-30):
 | Current milestones | **M4b** edge functions, services and staging (`kOkO34344`): M4b.0 done, the four-stage build is running. **M2d** member registry (`gio-atp`): in progress on their own branch. M2i, M2e, M2f, M2g and M2h follow M2d, also by `gio-atp` |
 | Branches | `milestone/M4b-edge-staging` (worktree `.claude/worktrees/milestone-M4b`, from `main` `7712529`). `milestone/M2d-member-registry` belongs to `gio-atp`; this side does not touch it. The tracker is on `docs/progress-tracker` in the main checkout |
 | Launch target | **Phase 1 (M6) in February 2027** (owner, 2026-12-13); 50 to 150 users in year one. M4b, M5, M6 and M2d to M2i remain; the owed external items below are the main schedule risk |
-| In flight | Nothing runs. M4b is **paused after its build** at the owner's request; `milestone/M4b-edge-staging` (`c7d61c3`) is pushed and has no open PR on purpose. Open PR: this tracker |
-| Next | (1) M4b: show the owner the site on localhost, then the review round (8 lenses, compared with `739c282`), the open points of 2026-12-23 below, the orchestrator checklist and the closing PR. (2) Staging with the owner: Supabase token and database password, Vercel settings, GitHub `staging` environment, then the staging gate. (3) Owed before testers and launch: Resend account and DNS (early January), an SMS provider and DPA, privacy texts, named sysadmins, the production plans |
+| In flight | Nothing runs. M4b is **paused after its build** at the owner's request; `milestone/M4b-edge-staging` (`c7d61c3`) is pushed and has no open PR on purpose. The owner is looking at the build on localhost (2026-12-23). #69 is merged; #70 (`gio-atp`, Gmail) is open |
+| Next | (1) M4b: the owner's remarks on the localhost preview, #70 merged and its follow-ups on the M4b branch, then the review round (8 lenses, compared with `739c282`), the open points of 2026-12-23 below, the orchestrator checklist and the closing PR. (2) Staging with the owner: Supabase token and database password, Vercel settings, GitHub `staging` environment, then the staging gate. (3) Owed before testers and launch: the Gmail secrets, an SMS provider and DPA, privacy texts, named sysadmins, the production plans |
 
 ## Architecture (decided 2026-11-30)
 
@@ -136,7 +136,7 @@ Working rules (agreed 2026-11-30):
 **To provision (only DNS for demolay.bg exists today). Decided 2026-12-14: the owner creates and pays for the accounts, with a step-by-step checklist from Claude. Changed 2026-12-20: free plans for now; staging is needed for M4b:**
 - [x] Supabase account, **Free plan** (owner, 2026-12-20). **Staging project `my-demolay-bulgaria`, ref `vxsecjnmlfxlwfnjycqo`, Central EU (Frankfurt)** (created by the owner 2026-12-21, replacing an Ireland project), linked to the GitHub repository with "Deploy to production" off; public sign-ups off. Fictional data only; never the production project The Free plan has no backups, pauses idle projects and caps uploads, so the production plan is an open owner question before M6
 - [x] Vercel account, **Hobby (free) plan** (owner, 2026-12-20). The owner connected the GitHub repository to Vercel project `zappy3/my-demolay-bulgaria` (2026-12-21); Claude fixed its build settings; builds are paused ("Don't build anything") until M4b points production at the `staging` branch (see the session log). Hobby is for non-commercial personal use, so the production plan is an open owner question before M6
-- [ ] Resend account and sending domain on demolay.bg (DNS records): the owner sets them up in **early January 2027** (2026-12-21); Claude provides the step-by-step checklist then
+- [ ] Email: **changed 2026-12-23, Gmail instead of Resend** (confirmed by the owner): the app sends through the Foundation's Gmail account, with no Resend account and no DNS records for now. The provider is in `gio-atp`'s [#70](https://github.com/DeMolayBG/my-demolay-bulgaria/pull/70) (open). Still owed: the Gmail address and app password as function secrets, and the SMTP settings of Supabase Auth
 - [ ] SMS provider, with a DPA: **decided later** (2026-12-21); M4b builds a Twilio adapter and keeps SMS in the development inbox until then
 - [ ] Sentry, EU region: none yet (2026-12-20)
 - [ ] Cloudflare Turnstile: none yet (2026-12-20; needed for M5)
@@ -222,6 +222,12 @@ Working rules (agreed 2026-11-30):
   - Not proven until the owner's first staging run: the Management API's field names, `functions deploy --use-api`, and whether hosted GoTrue sends the phone change code with the default phone provider setting.
   - Claude has read the app changes and the deploy workflow of stage 4, not yet the staging scripts line by line. The spec needs an "as built in stage 4" note, the README a staging section.
 - **Owner:** the watermark is a pale grey diagonal line of name, date and code plus a small footer; it can be made stronger (one constant).
+- **2026-12-23, Gmail replaces Resend (owner):** #70 is written against `main` (stages 1 and 2) and merges into `milestone/M4b-edge-staging` without conflicts, but stages 3 and 4 do not know Gmail yet. After #70 is merged, and before the review round, this side adds on the M4b branch:
+  - `scheduled/index.ts` passes `smtpConnect` (without it every scheduled job fails when `EMAIL_PROVIDER=gmail`).
+  - `scripts/lib/staging.mjs` sends `GMAIL_USER`, `GMAIL_APP_PASSWORD` and `EMAIL_FROM_NAME`, and treats the password as a secret.
+  - `staging-gate.mjs` and `production-gate.sh` accept `gmail` as a real provider; `docs/STAGING.md` describes it.
+  - A DECISIONS entry, because item 8 of 2026-12-21 (Resend in early January) no longer holds.
+- **2026-12-23, preview for the owner:** the merged build (`c7d61c3`) runs on this machine on slot 9 with the real functions; sign-in, recovery code, invitation email, notification email and a watermarked ritual were tried and work, with no console errors.
 - **Done with:** the M4b build in four stages, with a private copy of the workflow that stops when an integration skips a branch (the M4a lesson) and runs two builders at a time.
 
 ### 2026-12-22 (late night): M4a checklist finished; #57 ready for the owner

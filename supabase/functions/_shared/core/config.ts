@@ -49,9 +49,10 @@ const schema = z.object({
     (value) => (value === 'local' || value === 'staging' ? value : 'production'),
     z.enum(['local', 'staging', 'production']),
   ),
-  EMAIL_PROVIDER: choice(['sink', 'resend'], 'sink'),
+  EMAIL_PROVIDER: choice(['sink', 'resend', 'gmail'], 'sink'),
   SMS_PROVIDER: choice(['sink', 'twilio'], 'sink'),
   EMAIL_FROM: text,
+  EMAIL_FROM_NAME: text,
   APP_ORIGINS: origins,
   STAGING_MAIL_ALLOWLIST: list,
   EMAIL_DAILY_MAX: count(90),
@@ -73,6 +74,15 @@ const schema = z.object({
   SEND_EMAIL_HOOK_SECRET: text,
   SEND_SMS_HOOK_SECRET: text,
   RESEND_API_KEY: text,
+  /** The sender and login of the Gmail provider; never an address in code. */
+  GMAIL_USER: text.refine(
+    (value) =>
+      value === undefined ||
+      /^[^\s<>"',;:()[\]\\]+@[^\s<>"',;:()[\]\\]+\.[^\s<>"',;:()[\]\\]+$/.test(value),
+    'must be one email address',
+  ),
+  /** Google shows the app password in groups of four; the spaces are dropped. */
+  GMAIL_APP_PASSWORD: text.transform((value) => value?.replace(/\s+/g, '') || undefined),
   TWILIO_ACCOUNT_SID: text,
   TWILIO_AUTH_TOKEN: text,
   TWILIO_FROM: text,
@@ -106,6 +116,7 @@ export function parseConfig(env: Record<string, string | undefined>): Config {
 export function missingProviderSecrets(config: Config): string[] {
   const needed: (keyof Config)[] = [];
   if (config.EMAIL_PROVIDER === 'resend') needed.push('RESEND_API_KEY');
+  if (config.EMAIL_PROVIDER === 'gmail') needed.push('GMAIL_USER', 'GMAIL_APP_PASSWORD');
   if (config.SMS_PROVIDER === 'twilio') {
     needed.push('TWILIO_ACCOUNT_SID', 'TWILIO_AUTH_TOKEN', 'TWILIO_FROM');
   }

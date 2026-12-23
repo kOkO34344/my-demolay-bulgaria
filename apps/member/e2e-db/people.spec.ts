@@ -5,7 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { adminClient } from './support/admin';
 import { collectConsoleProblems } from './support/console';
 import { persona } from './support/personas';
-import { signInAs } from './support/session';
+import { apiAs, signInAs } from './support/session';
 
 /**
  * M2d.9 the people registry and the rollout waves against the local stack: the sysadmin searches, opens a
@@ -57,6 +57,10 @@ test.beforeAll(async () => {
     p_actor: persona('u-admin').id,
   });
   if (error) throw new Error(`seed failed: ${error.message}`);
+  // The first-sign-in questions would redirect every page of the spec.
+  for (const key of ['u-admin', 'u-advisor']) {
+    expect((await (await apiAs(key)).rpc('onboarding_skip')).error).toBeNull();
+  }
 });
 
 test.describe('the registry', () => {

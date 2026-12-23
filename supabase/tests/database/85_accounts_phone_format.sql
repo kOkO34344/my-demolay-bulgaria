@@ -2,6 +2,8 @@
 -- trigger (auth.users -> member_private) stores the '+' form, and the same number in the two forms is no change.
 begin;
 select plan(23);
+-- These tests cover the SMS-on contact sync (the switch is off without the row; see 93_people_phone_switch).
+insert into internal.settings (key, value) values ('phone_verification', 'on');
 select tests.set_now('2026-06-01T00:00:00Z');
 
 create function pg_temp.phone_rows(p_uid uuid) returns int language sql as $$

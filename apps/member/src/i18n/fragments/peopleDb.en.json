@@ -28,7 +28,8 @@
       "socialMedia": "Add at most 6 social media accounts, each up to 120 characters.",
       "unknownChapterCode": "The import names a chapter code that is not set up.",
       "waveClosed": "This wave is closed.",
-      "waveNotOpen": "This wave is not open yet."
+      "waveNotOpen": "This wave is not open yet.",
+      "phoneInUse": "This phone number cannot be used."
     },
     "audit": {
       "birthDateConfirmed": "A person confirmed their birth date at first sign-in.",

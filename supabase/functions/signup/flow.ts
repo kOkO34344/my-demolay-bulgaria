@@ -310,8 +310,10 @@ export async function verify(
       { email: draft?.email ?? '', phone: draft?.phone ?? '' },
       { email: emailCode, phone: phoneCode },
     )),
-  })) as SignupVerifyResponse;
+  })) as SignupVerifyResponse & { phoneVerified?: boolean };
   if (!answer.verified) return answer;
+  // The mode SQL applied to this signup: a switch flipped since then changes nothing for it.
+  const sms = answer.phoneVerified === true;
   if (!draft) throw new EdgeError('edgeErrors.errors.serverError', 500);
 
   // The signup's id is the user's id, so a repeated `verify` finds the user it already made.
@@ -319,7 +321,6 @@ export async function verify(
   // one fails here and the other finishes the signup.
   // With SMS on, the number is confirmed (it was texted a code). With it off the number is not given
   // to GoTrue at all: it would sit there unconfirmed, and the project may have no phone provider.
-  const sms = await phoneCodeWanted(run);
   const { data, error } = await run.service.auth.admin.createUser({
     id: signupId,
     email: draft.email,

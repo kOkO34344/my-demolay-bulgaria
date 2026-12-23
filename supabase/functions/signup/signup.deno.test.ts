@@ -72,6 +72,8 @@ interface Options {
   emailFails?: boolean;
   /** The phone_verification switch in SQL (default on: the existing tests cover SMS on). */
   phoneVerification?: boolean;
+  /** The switch flips right after `signup_verify` has answered (the race between it and createUser). */
+  flipAfterVerify?: boolean;
 }
 
 interface Account {
@@ -91,6 +93,7 @@ function world(options: Options = {}) {
   const held: (() => void)[] = [];
   const counters = new Map<string, number>();
   let draft: Draft | null = null;
+  let phoneSwitch = options.phoneVerification ?? true;
   const sink = new MemorySinkStore();
   const lines: string[] = [];
   const refuse = new Set(options.refuse ?? []);
@@ -114,7 +117,7 @@ function world(options: Options = {}) {
           });
         }
         case 'service_phone_verification':
-          return ok(options.phoneVerification ?? true);
+          return ok(phoneSwitch);
         case 'service_invitation_email':
           return ok(options.invited ?? null);
         case 'signup_start': {
@@ -140,9 +143,12 @@ function world(options: Options = {}) {
           if (!draft) return fail('PT404', 'signup.errors.expired');
           const emailOk = draft.emailHash === args.p_email_code_hash;
           // SQL ignores the phone hash while the switch is off.
-          const phoneOk =
-            options.phoneVerification === false || draft.phoneHash === args.p_phone_code_hash;
-          if (emailOk && phoneOk) return ok({ verified: true });
+          const mode = phoneSwitch;
+          const phoneOk = !mode || draft.phoneHash === args.p_phone_code_hash;
+          if (emailOk && phoneOk) {
+            if (options.flipAfterVerify) phoneSwitch = !phoneSwitch;
+            return ok({ verified: true, phoneVerified: mode });
+          }
           draft.failed += 1;
           if (draft.failed >= 5) {
             draft = null;
@@ -401,6 +407,22 @@ Deno.test(
     assertEquals(w.created[0]!.email_confirm, true);
   },
 );
+
+Deno.test('verify follows the mode SQL applied, not a switch that flipped since', async () => {
+  const off = world({
+    phoneVerification: false,
+    flipAfterVerify: true,
+    env: { SMS_PROVIDER: 'none' },
+  });
+  await off.post(startBody);
+  await off.post({ action: 'verify', signupId: SIGNUP_ID, emailCode: off.codes().emailCode });
+  assertEquals('phone' in off.created[0]!, false);
+  const on = world({ flipAfterVerify: true });
+  await on.post(startBody);
+  await on.verify();
+  assertEquals(on.created[0]!.phone, '+359000000900');
+  assertEquals(on.created[0]!.phone_confirm, true);
+});
 
 Deno.test('with the phone switch on verify confirms the phone with GoTrue', async () => {
   const w = world();

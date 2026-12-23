@@ -1,7 +1,7 @@
 -- Email code only at launch (M2d, DECISIONS 2026-12-23): the phone_verification switch in internal.settings.
 -- OFF (no row): the phone code is not asked for, a phone is saved unverified. ON: today's behaviour.
 begin;
-select plan(30);
+select plan(44);
 select tests.set_now('2026-12-23T09:00:00Z');
 
 create function pg_temp.pl(over jsonb default '{}') returns jsonb language sql as $$
@@ -77,6 +77,33 @@ select is(tests.rows_as('u-member', $$ select public.member_phone_set('+35900000
 select is(pg_temp.err($$ select public.member_phone_set('0888123456') $$, 'u-member'), 'PT422:messages.validation.phoneFormat', 'off: a number that is not E.164 is refused');
 select ok(tests.throws_code('anon', $$ select public.member_phone_set('+359000000778') $$, '42501'), 'off: anon has no grant on member_phone_set');
 
+
+
+-- off: phone squatting (the email is the identity, a number is not) ------------------------------------------------
+-- 1. finalize ignores a phone match while off
+create temp table s_sq as select pg_temp.start(pg_temp.pl('{"email":"squat@example.org","phone":"+359000000777"}'), '10.9.0.7') as id;
+select is((pg_temp.verify((select id from s_sq), '\xe1', '\x00')) ->> 'phoneVerified', 'false', 'off: verify says the phone was not verified');
+select is(pg_temp.finalize((select id from s_sq), '70000000-0000-4000-8000-0000000000c5', 'squat@example.org') ->> 'status', 'pending_verification', 'off: finalize with a phone another member holds still makes the account');
+select is((select count(*)::int from public.members where user_id = '70000000-0000-4000-8000-0000000000c5'), 1, 'off: the account exists (a number cannot be squatted)');
+select is((select count(*)::int from public.member_private mp where mp.phone = '+359000000777'), 2, 'off: two members hold the number, the email decides');
+-- 2. the same email is still an existing account
+create temp table s_sq2 as select pg_temp.start(pg_temp.pl('{"email":"squat@example.org","phone":"+359000000445"}'), '10.9.0.8') as id;
+select pg_temp.verify((select id from s_sq2), '\xe1', '\x00');
+select is(pg_temp.finalize((select id from s_sq2), '70000000-0000-4000-8000-0000000000c6', 'squat2@example.org') ->> 'status', 'pending_verification', 'off: a repeated email answers the same way');
+select is((select count(*)::int from public.members where user_id = '70000000-0000-4000-8000-0000000000c6'), 0, 'off: and writes no second account');
+-- 3. member_phone_set and claim_confirm refuse a number another user holds
+select is(pg_temp.err($$ select public.member_phone_set('+359000000777') $$, 'u-officer'), 'PT409:peopleDb.errors.phoneInUse', 'off: member_phone_set refuses a number another member holds');
+select is(pg_temp.err($$ select public.claim_confirm('{"phone":"+359000000777"}'::jsonb) $$, 'u-officer'), 'PT409:peopleDb.errors.phoneInUse', 'off: claim_confirm refuses a number another member holds');
+-- 4. GoTrue stays consistent: a stale confirmed phone is cleared and never synced back
+select is((select phone from auth.users where id = tests.uid('u-member')) is null, true, 'off: member_phone_set cleared the GoTrue phone');
+update auth.users set phone = '359000000001', phone_confirmed_at = internal.now() where id = tests.uid('u-member');
+select is((select phone from public.member_private where user_id = tests.uid('u-member')), '+359000000777', 'off: a confirmed GoTrue phone is not synced over the saved number');
+update auth.users set email = 'again.member@example.org', email_confirmed_at = internal.now() where id = tests.uid('u-member');
+select is((select phone from public.member_private where user_id = tests.uid('u-member')), '+359000000777', 'off: an email confirmation does not write the old phone back either');
+-- 5. rate limit and notification
+select is((select count(*)::int from public.notifications n where n.user_id = tests.uid('u-member') and n.title::text like '%dbCore.notifications.phoneChanged%'), 1, 'off: member_phone_set notifies the member');
+select is((select count(*)::int from generate_series(1, 6) i where pg_temp.err(format('select public.member_phone_set(%L)', '+3590000008' || lpad(i::text, 2, '0')), 'u-member') = 'ok'), 4, 'off: member_phone_set allows 5 changes an hour (the first one was used above)');
+select is(pg_temp.err($$ select public.member_phone_set('+359000000899') $$, 'u-member'), 'PT409:accounts.errors.rateLimited', 'off: the sixth change in an hour is refused');
 
 -- ON ---------------------------------------------------------------------------------------------------------------
 insert into internal.settings (key, value) values ('phone_verification', 'on');

@@ -2960,6 +2960,7 @@ export type Database = {
           password_hash: string;
           phone: string;
           phone_code_hash: string;
+          phone_code_required: boolean | null;
           resend_count: number;
           updated_at: string;
           verified_at: string | null;
@@ -2987,6 +2988,7 @@ export type Database = {
           password_hash: string;
           phone: string;
           phone_code_hash: string;
+          phone_code_required?: boolean | null;
           resend_count?: number;
           updated_at?: string;
           verified_at?: string | null;
@@ -3013,6 +3015,7 @@ export type Database = {
           password_hash?: string;
           phone?: string;
           phone_code_hash?: string;
+          phone_code_required?: boolean | null;
           resend_count?: number;
           updated_at?: string;
           verified_at?: string | null;

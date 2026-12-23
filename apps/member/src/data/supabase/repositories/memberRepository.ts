@@ -45,6 +45,12 @@ const EXTENSIONS: Readonly<Record<string, string>> = {
   'image/webp': 'webp',
 };
 
+/** Two spellings of one number (GoTrue has digits only, SQL a leading +). */
+function sameNumber(a: string | null | undefined, b: string): boolean {
+  const digits = (value: string) => value.replace(/[^\d]/g, '');
+  return !!a && digits(a) === digits(b);
+}
+
 /** GoTrue keeps a phone as digits only and the app shows it with a leading `+`. */
 function withPlus(phone: string): string {
   const digits = phone.replace(/[^\d]/g, '');
@@ -97,8 +103,12 @@ export function createSupabaseMemberRepository(deps: SupabaseDeps): MemberReposi
       ...me,
       private: {
         ...me.private,
+        // Verified only while GoTrue still holds this very number: a number saved without a code
+        // (member_phone_set) leaves an older confirmation behind that must not vouch for it.
         phoneVerifiedAt:
-          me.private.phone && confirmedAt ? new Date(confirmedAt).toISOString() : null,
+          me.private.phone && confirmedAt && sameNumber(user?.phone, me.private.phone)
+            ? new Date(confirmedAt).toISOString()
+            : null,
       },
       pendingPhone,
     };

@@ -91,7 +91,7 @@ select is((select email_code_hash from public.signup_drafts where id = (select i
 select is(pg_temp.verify_ok((select id from s2)), '{"verified":false,"error":"signup.errors.wrongCode","field":"emailCode","attemptsLeft":4}'::jsonb, 'a wrong e-mail code is reported on emailCode with the attempts left');
 select is((select failed_attempts from public.signup_drafts where id = (select id from s2)), 1, 'the failed attempt is counted (persisted)');
 select is(tests.rows_as('service', format('select public.signup_verify(%L, %L::bytea, %L::bytea) as r', (select id from s2), '\xe2', '\xb1')) -> 0 -> 'r' ->> 'field', 'phoneCode', 'a wrong phone code is reported on phoneCode');
-select is(tests.rows_as('service', format('select public.signup_verify(%L, %L::bytea, %L::bytea) as r', (select id from s2), '\xe2', '\xb2')) -> 0 -> 'r', '{"verified":true}'::jsonb, 'the right pair verifies');
+select is(tests.rows_as('service', format('select public.signup_verify(%L, %L::bytea, %L::bytea) as r', (select id from s2), '\xe2', '\xb2')) -> 0 -> 'r', '{"verified":true,"phoneVerified":true}'::jsonb, 'the right pair verifies (and says the phone was verified)');
 select is((select verified_at is not null from public.signup_drafts where id = (select id from s2)), true, 'verified_at is set');
 -- the fifth failure deletes the draft
 create temp table s3 as select pg_temp.draft(pg_temp.pl('{"email":"five@example.org","phone":"+359000000941"}'), '10.0.3.2') as id;

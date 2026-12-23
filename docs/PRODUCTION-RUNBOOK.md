@@ -358,6 +358,12 @@ So at launch: **do nothing for SMS**. Set `SMS_PROVIDER=none` in step 5, leave t
 not set `VITE_PHONE_VERIFICATION`, and insert no settings row. Step 4 stays as written (the Send SMS hook and its
 secret stay configured; no text is requested while the switch is off).
 
+**A missing row means off.** Any environment that already runs with SMS on (a staging project with a provider, a
+local stack the full-stack suites use) must insert the row `phone_verification = 'on'` **before or together with**
+the migration `20260101930410_phone_verification_switch`; otherwise SMS turns off when it is applied. Local stacks
+get it from `scripts/stack-prepare.mjs`. The production gate prints the switch as the line "phone verification
+switch" (`on` or `off`), so check it after every apply.
+
 ### Turning SMS on later
 
 1. Get the SMS provider and its data processing agreement; put `SMS_PROVIDER=twilio` and the three Twilio secrets

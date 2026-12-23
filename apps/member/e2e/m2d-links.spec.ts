@@ -281,14 +281,64 @@ test('the launch flow: wave, claim, wizard, registry, minors, parent consent and
   expect(problems).toEqual([]);
 });
 
-test('the new parent of a person under 14 cannot give the consent before the account opens', () => {
-  test.skip(
-    true,
-    'Mock gap, reported as a finding: a pending parent cannot sign in ("Until then you cannot sign in"), ' +
-      'and Approve needs the consent, so the consent step of /welcome?step=parent-consent cannot be reached ' +
-      "for a parent made from the child's link. The path stops at waiting_consent with Approve off " +
-      '(covered in the launch flow). The step itself is covered for the seeded active parent in minors.spec.ts.',
+test('the new parent of a person under 14 signs in to a restricted screen, gives the consent and both accounts open', async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  const problems = collectConsoleProblems(page);
+  const parent = { email: 'parent.thirteen@example.org', first: 'Petar', last: 'Exampleov' };
+  await childAndParentSignUp(page, MINOR13, parent);
+  await expect(page.getByText(/give the consent that your child's account needs/)).toBeVisible();
+
+  // The parent's account is still pending, and the only screen it opens is the parent's.
+  await page.goto('/login');
+  await page.getByLabel('Username').fill(parent.email);
+  await page.getByRole('textbox', { name: 'Password' }).fill(PASSWORD);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page).toHaveURL(/\/welcome\?step=parent-consent$/);
+  await expect(page.getByRole('heading', { level: 1, name: "Your child's consent" })).toBeVisible();
+  await expect(page.getByRole('navigation')).toHaveCount(0);
+  for (const path of ['/', '/events', '/news', '/profile', '/admin', '/verification']) {
+    await page.goto(path);
+    await expect(page).toHaveURL(/\/welcome\?step=parent-consent$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText("Your child's consent");
+  }
+  await noHorizontalScroll(page);
+
+  // The consent: a box on behalf of the child, then the status turns to given.
+  await expect(page.getByRole('button', { name: 'Give consent' })).toBeVisible();
+  await page.getByRole('checkbox', { name: /terms of use/ }).check();
+  await page.getByRole('button', { name: 'Give consent' }).click();
+  await expect(
+    page.getByRole('status').filter({ hasText: 'The consent is recorded.' }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await expect(page).toHaveURL(/\/login$/);
+
+  // The administrator sees the item ready and approves both accounts.
+  await signIn(page, ...ADMIN);
+  await page.goto('/verification?view=minors');
+  const card = page.getByTestId('minor-card').filter({ hasText: '13 years old' });
+  await expect(card).not.toContainText("Waiting for the parent's consent");
+  await card.getByRole('button', { name: /^Review both: / }).click();
+  const review = page.getByRole('dialog', { name: 'Review both accounts' });
+  await expect(review.getByRole('button', { name: 'Approve both' })).toBeEnabled();
+  await activateByKeyboard(page, review.getByRole('button', { name: 'Approve both' }));
+  const approve = page.getByRole('alertdialog', { name: 'Approve both accounts?' });
+  await activateByKeyboard(page, approve.getByRole('button', { name: 'Approve both' }));
+  await expect(page.getByTestId('minor-card').filter({ hasText: '13 years old' })).toHaveCount(0);
+  await page.goto('/admin/members?q=Exampleov');
+  await expect(page.getByRole('row').filter({ hasText: 'Petar Exampleov' })).toContainText(
+    'Active',
   );
+  await signOut(page);
+
+  // The parent now signs in to the whole app.
+  await signIn(page, parent.email, PASSWORD);
+  await expect(page.getByRole('navigation').first()).toBeVisible();
+  await page.goto('/events');
+  await expect(page).toHaveURL(/\/events$/);
+  expect(problems).toEqual([]);
 });
 
 test('every new route and tab opens for the administrator and reflows at 390 and 320 px', async ({

@@ -1,7 +1,7 @@
 import type { Permission, PolicyTarget, Subject } from '@/domain';
 import { ROUTE_PATTERNS, type AdminSection, type RouteId } from '@/lib/routes';
 
-import { can } from './policy';
+import { can, isRestrictedSession } from './policy';
 
 /**
  * Permission-based route & navigation access table. Route guards and every navigation surface
@@ -97,6 +97,9 @@ export const ROUTE_ACCESS: Record<RouteId, RouteAccessRule> = {
   adminWaves: { allOf: ['wave.manage'] },
 };
 
+/** The only signed-in route a restricted session (a pending parent) may open. */
+export const RESTRICTED_ROUTES: readonly RouteId[] = ['welcome'];
+
 /** Route-level check (object-level checks still happen inside pages via policy helpers). */
 export function canAccessRoute(
   subject: Subject | null | undefined,
@@ -106,6 +109,7 @@ export function canAccessRoute(
   const rule = ROUTE_ACCESS[routeId];
   if (rule.public) return true;
   if (!subject) return false;
+  if (isRestrictedSession(subject)) return RESTRICTED_ROUTES.includes(routeId);
   const target = rule.atNational ? NATIONAL_TARGET : undefined;
   if (rule.allOf && !rule.allOf.every((p) => can(subject, p, target, now))) return false;
   if (rule.anyOf && !rule.anyOf.some((p) => can(subject, p, target, now))) return false;

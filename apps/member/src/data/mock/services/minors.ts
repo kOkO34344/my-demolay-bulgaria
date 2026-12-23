@@ -25,6 +25,29 @@ export function parentOfChild(childId: ID): MemberRecord | undefined {
   return invitation?.acceptedUserId ? db.get('members', invitation.acceptedUserId) : undefined;
 }
 
+/**
+ * A pending parent whose child under 14 is still pending may hold a restricted session: the parent
+ * screen is where the consent is given (M2d.8). Mirrors `internal.pending_parent_awaiting_consent`.
+ * Any other pending account stays refused.
+ */
+export function pendingParentAwaitsConsent(userId: ID): boolean {
+  const user = db.get('users', userId);
+  const member = db.get('members', userId);
+  if (user?.status !== 'pending' || member?.memberType !== 'parent') return false;
+  const now = clock.now();
+  return (
+    db.find('members', (child) => {
+      if (child.memberType === 'parent' || db.get('users', child.userId)?.status !== 'pending') {
+        return false;
+      }
+      return (
+        needsParentConsent(child.private.birthDate, now) &&
+        parentOfChild(child.userId)?.userId === userId
+      );
+    }).length > 0
+  );
+}
+
 /** The three consents of an under-14 exist, given by a parent. */
 export function parentConsentGiven(child: MemberRecord): boolean {
   return child.private.consents.some((c) => !!c.givenByUserId);

@@ -110,6 +110,12 @@
     "respondedAt",
     "status"
   ],
+  "EVENT_PHOTO_FIELDS": [
+    "caption",
+    "id",
+    "path",
+    "position"
+  ],
   "EVENT_TOTALS_FIELDS": [
     "capacity",
     "going",
@@ -127,6 +133,7 @@
     "chapterName",
     "createdAt",
     "createdBy",
+    "datePrecision",
     "endsAt",
     "id",
     "imageUrl",
@@ -137,6 +144,8 @@
     "organizer",
     "organizerId",
     "participantVisibility",
+    "photoCount",
+    "photos",
     "publishedAt",
     "registrationDeadline",
     "scope",

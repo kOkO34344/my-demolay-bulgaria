@@ -413,6 +413,45 @@ export type Database = {
           },
         ];
       };
+      event_photos: {
+        Row: {
+          caption_bg: string;
+          caption_en: string;
+          created_at: string;
+          event_id: string;
+          id: string;
+          path: string;
+          position: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          caption_bg?: string;
+          caption_en?: string;
+          created_at?: string;
+          event_id: string;
+          id?: string;
+          path: string;
+          position: number;
+        };
+        Update: {
+          caption_bg?: string;
+          caption_en?: string;
+          created_at?: string;
+          event_id?: string;
+          id?: string;
+          path?: string;
+          position?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'event_photos_event_id_fkey';
+            columns: ['event_id'];
+            isOneToOne: false;
+            referencedRelation: 'events';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       events: {
         Row: {
           address_bg: string;
@@ -424,11 +463,13 @@ export type Database = {
           chapter_id: string | null;
           created_at: string;
           created_by: string;
+          date_precision: string;
           description_bg: string;
           description_en: string;
           ends_at: string;
           id: string;
           image_path: string | null;
+          import_key: string | null;
           location_name_bg: string;
           location_name_en: string;
           location_url: string | null;
@@ -460,11 +501,13 @@ export type Database = {
           chapter_id?: string | null;
           created_at?: string;
           created_by: string;
+          date_precision?: string;
           description_bg?: string;
           description_en?: string;
           ends_at: string;
           id?: string;
           image_path?: string | null;
+          import_key?: string | null;
           location_name_bg?: string;
           location_name_en?: string;
           location_url?: string | null;
@@ -495,11 +538,13 @@ export type Database = {
           chapter_id?: string | null;
           created_at?: string;
           created_by?: string;
+          date_precision?: string;
           description_bg?: string;
           description_en?: string;
           ends_at?: string;
           id?: string;
           image_path?: string | null;
+          import_key?: string | null;
           location_name_bg?: string;
           location_name_en?: string;
           location_url?: string | null;
@@ -3832,6 +3877,10 @@ export type Database = {
       rsvp_set: { Args: { p_event_id: string; p_status: string }; Returns: Json };
       service_counter_take: {
         Args: { p_kind: string; p_max: number; p_subject: string; p_unit?: string };
+        Returns: Json;
+      };
+      service_event_import: {
+        Args: { p: Json; p_actor: string; p_request_id?: string };
         Returns: Json;
       };
       service_gate_probe: { Args: { p_user_id: string }; Returns: Json };

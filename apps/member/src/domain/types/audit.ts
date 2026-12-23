@@ -24,6 +24,7 @@ export const AUDIT_ACTIONS = [
   'event.cancelled',
   'event.capacity_changed',
   'event.visibility_changed',
+  'event.imported',
   'event.note_added',
   'attendance.recorded',
   'resource.created',

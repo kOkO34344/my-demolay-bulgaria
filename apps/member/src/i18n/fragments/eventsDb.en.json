@@ -1,5 +1,8 @@
 {
   "eventsDb": {
+    "audit": {
+      "imported": "Past events were imported."
+    },
     "errors": {
       "invalidImagePath": "This image location is not valid for this event.",
       "invalidTransition": "This event can't be changed in its current state.",

@@ -3727,6 +3727,7 @@ export type Database = {
           p_lease_seconds?: number;
           p_limit_users?: number;
           p_period: string;
+          p_retry_only?: boolean;
           p_worker?: string;
         };
         Returns: {

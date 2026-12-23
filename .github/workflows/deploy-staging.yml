@@ -1,0 +1,69 @@
+name: deploy-staging
+
+# Manual only (docs/STAGING.md). It runs the branch it is started on and stops unless that is main, so
+# nothing unreviewed can read the secrets of the staging environment, which needs a reviewer.
+on:
+  workflow_dispatch:
+    inputs:
+      what:
+        description: What to apply to staging (the gate always runs)
+        type: choice
+        required: true
+        default: all
+        options: [migrations, functions, all]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: deploy-staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: staging
+    steps:
+      - name: Only from main
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "deploy-staging runs from main only, not $GITHUB_REF" >&2
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Deploy and check
+        env:
+          WHAT: ${{ inputs.what }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          STAGING_PROJECT_REF: ${{ secrets.STAGING_PROJECT_REF }}
+          FUNCTION_SECRETS: ${{ secrets.FUNCTION_SECRETS }}
+          SINK_VIEW_TOKEN: ${{ secrets.SINK_VIEW_TOKEN }}
+          PERSONA_PASSWORDS: ${{ secrets.PERSONA_PASSWORDS }}
+        run: |
+          set -euo pipefail
+          scripts/staging.sh check
+          scripts/staging.sh link
+          if [ "$WHAT" != functions ]; then
+            scripts/staging.sh apply --confirm "$STAGING_PROJECT_REF"
+          fi
+          if [ "$WHAT" != migrations ]; then
+            scripts/staging.sh functions
+          fi
+          if [ "$WHAT" = all ]; then
+            scripts/staging.sh auth-config
+          fi
+          if [ "$WHAT" != functions ]; then
+            scripts/staging.sh schedules
+          fi
+          scripts/staging.sh gate

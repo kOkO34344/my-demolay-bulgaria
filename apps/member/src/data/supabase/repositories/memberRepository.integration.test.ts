@@ -12,6 +12,7 @@ import type { Repositories } from '@/data/repositories';
 import { idempotent } from '@/data/requestId';
 import type { MemberDetail } from '@/domain';
 import { adminClient } from '@/test/stack/client';
+import { resetFunctionLimits } from '@/test/stack/limits';
 import { e2eCredentials, personaTable, stackEnv } from '@/test/stack/env';
 import { createPhonePool, digits } from '@/test/stack/phonePool';
 
@@ -126,6 +127,33 @@ describe('members: own profile', () => {
       await idempotent(() => repositories.members.updateOwnProfile({ avatarUrl: null }));
     }
     expect((await repositories.members.getMe()).avatarUrl).toBeNull();
+  });
+});
+
+describe('members: avatar-resize', () => {
+  it('saves the 512 px copy the function made and leaves no original', async () => {
+    resetFunctionLimits();
+    const { deps, id: userId } = await signIn('u-member');
+    const repositories = createSupabaseRepositories({
+      ...deps,
+      env: { contractCheck: true, functionsEnabled: true },
+    });
+    const folder = `${userId}/avatar`;
+    const names = async () =>
+      ((await adminClient().storage.from('avatars').list(folder)).data ?? []).map((o) => o.name);
+    const before = await names();
+    try {
+      const saved = await idempotent(() =>
+        repositories.members.updateOwnProfile({ avatarUrl: PNG }),
+      );
+      const response = await fetch(saved.avatarUrl ?? '');
+      expect(response.headers.get('content-type')).toContain('image/webp');
+      const added = (await names()).filter((name) => !before.includes(name));
+      expect(added).toHaveLength(1);
+      expect(added[0]).toMatch(/\.webp$/);
+    } finally {
+      await idempotent(() => repositories.members.updateOwnProfile({ avatarUrl: null }));
+    }
   });
 });
 

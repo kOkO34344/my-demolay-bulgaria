@@ -131,6 +131,20 @@ Deno.test('reauthentication: the nonce code goes to the account', async () => {
   assertStringIncludes(sink.items[0]?.text ?? '', reauthentication.email_data.token);
 });
 
+Deno.test('a one-time sign-in code is neither sent nor counted', async () => {
+  const { handler, sink, takes, logs } = setup();
+  const payload = {
+    ...recovery,
+    email_data: { ...recovery.email_data, email_action_type: 'magiclink' },
+  };
+  const response = await handler(await call(payload));
+  assertEquals([response.status, await response.json()], [200, {}]);
+  assertEquals([sink.items.length, takes.length], [0, 0]);
+  const output = logs.join('\n');
+  assertStringIncludes(output, 'unused_code_ignored');
+  assert(!output.includes(email) && !output.includes(recovery.email_data.token));
+});
+
 Deno.test('a repeated call keeps its idempotency key', async () => {
   const { handler, keys } = setup();
   await handler(await call(recovery));

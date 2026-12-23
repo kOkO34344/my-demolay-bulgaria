@@ -9,6 +9,7 @@ import type { NotificationRepository } from '@/data/repositories';
 import type { Notification, NotificationPreferences } from '@/domain';
 
 import { isUuid } from '../dto';
+import { labelMessage } from '../messageLabels';
 import { callRpc, type SupabaseDeps } from '../rpc';
 
 /** `notification_list` clamps `p_limit` to 1 to 200; a query without a limit asks for the most. */
@@ -47,7 +48,11 @@ export function createSupabaseNotificationRepository(deps: SupabaseDeps): Notifi
         { contract: notificationListSchema },
       );
       // Params may be null or boolean in SQL; `resolveParam` (i18n/message.ts) is null-safe.
-      return (rows as unknown as Notification[]).filter(isVisible);
+      return (rows as unknown as Notification[]).filter(isVisible).map((notification) => ({
+        ...notification,
+        title: labelMessage(notification.title),
+        body: labelMessage(notification.body),
+      }));
     },
 
     async unreadCount() {

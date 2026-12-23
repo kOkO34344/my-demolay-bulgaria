@@ -71,6 +71,23 @@ describe('audit.list', () => {
     expect(result.items[1]?.actor).toBeNull();
   });
 
+  it('reads the codes in summaries as texts', async () => {
+    const items = [
+      entry({
+        summary: {
+          kind: 'key',
+          key: 'messages.audit.roleSynced',
+          params: { name: text('Ann'), role: 'ch_sec', scope: 'chapter' },
+        },
+      }),
+    ];
+    const fake = createFakeSupabase({ rpc: { audit_list: { ...page, items } } });
+    const result = await createSupabaseAuditRepository(fake.deps).list();
+    expect(result.items[0]?.summary).toMatchObject({
+      params: { role: { en: 'Chapter Secretary' }, scope: { en: 'Chapter' } },
+    });
+  });
+
   it('maps a refusal and an invalid query', async () => {
     const refused = createFakeSupabase({
       rpc: {

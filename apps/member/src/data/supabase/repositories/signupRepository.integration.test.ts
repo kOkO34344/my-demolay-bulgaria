@@ -82,7 +82,7 @@ function signupInput(overrides: Partial<SignupInput> = {}): SignupInput {
     lastName: `Signup${counter}`,
     email: `signup-${run}-${counter}@example.org`,
     phone: nextSmsPhone(),
-    birthDate: `${new Date().getUTCFullYear() - 16}-03-20`,
+    birthDate: `${new Date().getUTCFullYear() - 19}-03-20`,
     chapterId: CH1,
     demId: `DEM-SU-${run.toUpperCase()}-${counter}`,
     childDemId: null,

@@ -59,15 +59,30 @@ describe('VerificationQueuePage', () => {
   it('approves an account after confirmation', async () => {
     const { user } = renderQueue();
     await screen.findByText('2 accounts are waiting.');
+    await user.click(screen.getByRole('button', { name: 'Review Plamen Genov' }));
+    const drawer = await screen.findByRole('dialog', { name: 'Plamen Genov' });
+    await user.click(within(drawer).getByRole('button', { name: 'Approve' }));
+    const confirm = await screen.findByRole('alertdialog', { name: 'Approve Plamen Genov?' });
+    await user.click(within(confirm).getByRole('button', { name: 'Approve' }));
+    expect(await screen.findByText('Plamen Genov approved.')).toBeInTheDocument();
+    expect(await screen.findByText('1 account is waiting.')).toBeInTheDocument();
+    expect(db.get('users', 'u-par4')?.status).toBe('active');
+  });
+
+  it('keeps a member under 18 in the queue, with the reason and a way to the review of minors', async () => {
+    const { user } = renderQueue();
+    await screen.findByText('2 accounts are waiting.');
+    expect(
+      within(card('Lyubomir Nedelchev')).getByText(/Under 18: a parent must be linked/),
+    ).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Review Lyubomir Nedelchev' }));
     const drawer = await screen.findByRole('dialog', { name: 'Lyubomir Nedelchev' });
-    expect(within(drawer).getByText('DEM-BG-00011')).toBeInTheDocument();
-    await user.click(within(drawer).getByRole('button', { name: 'Approve' }));
-    const confirm = await screen.findByRole('alertdialog', { name: 'Approve Lyubomir Nedelchev?' });
-    await user.click(within(confirm).getByRole('button', { name: 'Approve' }));
-    expect(await screen.findByText('Lyubomir Nedelchev approved.')).toBeInTheDocument();
-    expect(await screen.findByText('1 account is waiting.')).toBeInTheDocument();
-    expect(db.get('users', 'u-s11')?.status).toBe('active');
+    expect(within(drawer).getByRole('button', { name: 'Approve' })).toBeDisabled();
+    expect(within(drawer).getByRole('button', { name: 'Reject' })).toBeEnabled();
+    await user.click(within(drawer).getByRole('link', { name: 'Open the review of minors' }));
+    expect(await screen.findByRole('radio', { name: 'Minors and parents' })).toBeChecked();
+    expect(await screen.findByText('Lyubomir Nedelchev')).toBeInTheDocument();
+    expect(db.get('users', 'u-s11')?.status).toBe('pending');
   });
 
   it('rejects only with a reason of at least 5 characters', async () => {
@@ -94,7 +109,7 @@ describe('VerificationQueuePage', () => {
     const minors = screen.getByRole('radio', { name: 'Minors and parents' });
     expect(screen.getByRole('radio', { name: 'Requests' })).toBeChecked();
     await user.click(minors);
-    expect(await screen.findByText('No minors are waiting')).toBeInTheDocument();
+    expect(await screen.findByText('1 minor is waiting, 0 ready to review.')).toBeInTheDocument();
     expect(screen.queryByText('2 accounts are waiting.')).not.toBeInTheDocument();
     await user.click(screen.getByRole('radio', { name: 'Requests' }));
     expect(await screen.findByText('2 accounts are waiting.')).toBeInTheDocument();

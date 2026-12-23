@@ -156,7 +156,9 @@ test('the administrator reviews a child and the parent together, by keyboard', a
   const approve = page.getByRole('alertdialog', { name: 'Approve both accounts?' });
   await expect(approve).toContainText('Both accounts become active');
   await activateByKeyboard(page, approve.getByRole('button', { name: 'Approve both' }));
-  await expect(page.getByText('No minors are waiting')).toBeVisible();
+  // Only the seeded self-signup 14-year-old is left.
+  await expect(page.getByTestId('minor-card')).toHaveCount(1);
+  await expect(page.getByTestId('minor-card')).toContainText('Lyubomir Nedelchev');
   // The decided pair is gone: focus returns to the list heading, not to the page.
   await expect(page.getByRole('heading', { level: 2, name: 'Minors and parents' })).toBeFocused();
   expect(problems).toEqual([]);
@@ -201,7 +203,8 @@ test('a rejection needs a reason and ends both signups', async ({ page }) => {
   await signInAsAdmin(page);
 
   await page.goto('/verification?view=minors');
-  const card = page.getByTestId('minor-card');
+  // The demo seed's self-signup 14-year-old (Lyubomir) waits in this list too; the test reviews the other card.
+  const card = page.getByTestId('minor-card').filter({ hasText: '15 years old' });
   await expect(card).toContainText('Waiting for the parent');
   await card.getByRole('button', { name: /^Review both: / }).click();
   const dialog = page.getByRole('dialog', { name: 'Review both accounts' });
@@ -213,7 +216,9 @@ test('a rejection needs a reason and ends both signups', async ({ page }) => {
   const confirm = page.getByRole('alertdialog', { name: 'Reject both signups?' });
   await confirm.getByRole('textbox').fill('Not a member of the family');
   await confirm.getByRole('button', { name: 'Reject both' }).click();
-  await expect(page.getByText('No minors are waiting')).toBeVisible();
+  // Only the seeded self-signup 14-year-old is left.
+  await expect(page.getByTestId('minor-card')).toHaveCount(1);
+  await expect(page.getByTestId('minor-card')).toContainText('Lyubomir Nedelchev');
   expect(problems).toEqual([]);
 });
 

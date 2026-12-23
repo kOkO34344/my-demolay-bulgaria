@@ -88,10 +88,10 @@ insert into tests.lint_allow (kind, name, domain, reason) values
   ('service_function', 'public.service_bootstrap_first_admin', 'bootstrap', 'Called once by the production bootstrap script (service role): creates the first system administrator while none exists.'),
   ('service_function', 'public.service_chapter_create', 'bootstrap', 'Called by the production bootstrap script (service role): creates a chapter and maps its registry code; the actor must hold system.manage.');
 
--- Audited-RPC registry (read by 72_meta_audit). One row per RPC name: verification_decide is registered with its approve branch.
+-- Audited-RPC registry (read by 72_meta_audit). One row per RPC name: verification_decide is registered with its reject branch (u-s11 is 14: an approval goes through minor_review_decide).
 insert into tests.audited_rpcs (rpc, action, persona, args) values
-  ('verification_decide', 'account.approved', 'u-national-officer',
-   '{"p_user_id":"uid:u-s11","p_decision":"approve","p_reason":"Registry meta-test"}'),
+  ('verification_decide', 'account.rejected', 'u-national-officer',
+   '{"p_user_id":"uid:u-s11","p_decision":"reject","p_reason":"Registry meta-test"}'),
   ('invitation_create', 'invitation.created', 'u-officer',
    '{"p":{"email":"meta.invitee@example.org","firstName":"Meta","lastName":"Invitee","memberType":"active","chapterId":"c0a00000-0000-4000-8000-000000000001","demId":"DEM-META-0001"}}'),
   ('invitation_revoke', 'invitation.revoked', 'u-officer', '{"p_id":"70000000-0000-4000-8000-000000000001"}'),

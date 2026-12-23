@@ -1,16 +1,29 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 import { db } from '@/data/store';
 import { axeViolations, renderWithProviders, screen, summarizeViolations, within } from '@/test';
 
-import { childClaims, parentSignsUp } from '../minorTesting';
+import { childClaims, parentSignsUp, withoutSeededMinor } from '../minorTesting';
 import { MinorReviewList } from './MinorReviewList';
 
 function renderList(lang: 'en' | 'bg' = 'en') {
   return renderWithProviders(<MinorReviewList />, { persona: 'sysadmin', lang });
 }
 
+describe('MinorReviewList: the demo seed', () => {
+  it('lists the seeded self-signup 14-year-old, who waits for a parent and for the consent', async () => {
+    renderList();
+    const card = await screen.findByTestId('minor-card');
+    expect(within(card).getByText('Lyubomir Nedelchev')).toBeInTheDocument();
+    expect(within(card).getByText('Waiting for the parent')).toBeInTheDocument();
+    expect(within(card).getByText(/14 years old/)).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('1 minor is waiting, 0 ready to review.');
+  });
+});
+
 describe('MinorReviewList', () => {
+  beforeEach(withoutSeededMinor);
+
   it('shows an empty state when no minor is waiting', async () => {
     renderList();
     expect(await screen.findByText('No minors are waiting')).toBeInTheDocument();

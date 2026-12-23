@@ -3,7 +3,7 @@
 -- get_me, my_subject, my_parent_children and parent_consent_give for its own child. A pending parent without a waiting under-14 child,
 -- and every other pending account, is still refused by the hook.
 begin;
-select plan(74);
+select plan(81);
 select tests.set_now('2026-12-22 09:00:00+00');
 
 create function pg_temp.err(q text, p text default 'service') returns text language plpgsql as $$
@@ -191,6 +191,18 @@ select is((select count(*)::int from public.parent_child_links where parent_id =
 select is(pg_temp.call('u-admin', format('public.minor_review_decide(%L, ''approve'', null)', tests.uid('c-ss'))) is not null, true, 'the administrator approves the self-signup child and the parent');
 select is((select count(*)::int from public.members where user_id in (tests.uid('c-ss'), tests.uid('p-ss')) and status = 'active')
         + (select count(*)::int from public.parent_child_links where parent_id = tests.uid('p-ss') and child_id = tests.uid('c-ss') and ended_at is null and source = 'admin'), 3, 'both are active and the one link keeps its admin source');
+
+-- an administrator's link is the trust step: the parent's typed child DeM ID need not match the child's claimed one
+select pg_temp.finish(pg_temp.draft(pg_temp.pl(null, 'ss2-kid', '{"memberType":"active","demId":"SS-KID16","birthDate":"2010-06-06","invitationToken":null,"chapterId":"c0a00000-0000-4000-8000-000000000001"}'), '10.7.2.3'), tests.uid('c-ss2'), 'own-ss2-kid@example.org');
+select pg_temp.finish(pg_temp.draft(pg_temp.pl(null, 'ss2-par', '{"memberType":"parent","childDemId":"TYPED-WRONG","demId":null,"birthDate":"1979-03-03","invitationToken":null,"chapterId":"c0a00000-0000-4000-8000-000000000001"}'), '10.7.2.4'), tests.uid('p-ss2'), 'own-ss2-par@example.org');
+select is((select count(*)::int from public.members where user_id in (tests.uid('c-ss2'), tests.uid('p-ss2')) and status = 'pending'), 2, 'a 16-year-old self-signup child and a parent with a different typed DeM ID wait');
+select is(internal.minor_parent_of(tests.uid('c-ss2')), null, 'the review finds no parent for the child yet');
+select is(pg_temp.err(format('select public.minor_review_decide(%L, ''approve'', null)', tests.uid('c-ss2')), 'u-admin'), 'PT409|peopleDb.errors.parentMissing', 'approval without a parent is refused');
+select is(pg_temp.call('u-admin', format('public.parent_link_add(%L, %L)', tests.uid('p-ss2'), tests.uid('c-ss2'))) ->> 'linked', 'true', 'the administrator links them');
+select is((select count(*)::int from public.parent_child_links where parent_id = tests.uid('p-ss2') and child_id = tests.uid('c-ss2') and ended_at is null and source = 'admin'), 1, 'one open admin link exists');
+select is(pg_temp.call('u-admin', format('public.minor_review_decide(%L, ''approve'', null)', tests.uid('c-ss2'))) ->> 'parentId', tests.uid('p-ss2')::text, 'the review approves the pair: the typed DeM ID is not compared when an admin link exists');
+select is((select count(*)::int from public.members where user_id in (tests.uid('c-ss2'), tests.uid('p-ss2')) and status = 'active')
+        + (select count(*)::int from public.parent_child_links where parent_id = tests.uid('p-ss2') and child_id = tests.uid('c-ss2') and ended_at is null and source = 'admin'), 3, 'both are active and the link keeps its admin source');
 
 -- the other pending parent, and the helper's privileges
 select is(pg_temp.hook('p-a') -> 'error' ->> 'message', 'account_pending', 'the other pending parent is still refused');

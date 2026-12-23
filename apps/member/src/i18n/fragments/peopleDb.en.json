@@ -14,6 +14,7 @@
       "enrichmentEmpty": "Answer at least one question, or skip this step.",
       "enrichmentLength": "Each answer must be between 50 and 500 characters.",
       "invalidImport": "The import file is not valid.",
+      "minorNeedsReview": "This member is under 18, so a parent must be linked. Approve them in the review of minors.",
       "nothingToConfirm": "There is nothing left to confirm.",
       "parentChildMismatch": "These two accounts cannot be linked.",
       "parentConsentMissing": "A parent must give consent first for a member under 14.",

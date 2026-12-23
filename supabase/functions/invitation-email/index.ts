@@ -1,6 +1,7 @@
 import { createProviders } from '../_shared/core/providers/factory.ts';
 import type { RpcClient } from '../_shared/core/signupCounters.ts';
 import { claimsVerifier, serviceClient, userClient } from '../_shared/deno/clients.ts';
+import { smtpConnect } from '../_shared/deno/smtpConnect.ts';
 import { postgresSink } from '../_shared/deno/postgresSink.ts';
 import { invitationEmailHandler } from './flow.ts';
 
@@ -12,6 +13,6 @@ Deno.serve(
     user: (req) => userClient(req, env) as unknown as RpcClient,
     verify: claimsVerifier(env),
     providers: (config) =>
-      createProviders(config, { fetch, sinkStore: postgresSink(env.SUPABASE_DB_URL) }),
+      createProviders(config, { fetch, smtpConnect, sinkStore: postgresSink(env.SUPABASE_DB_URL) }),
   }),
 );

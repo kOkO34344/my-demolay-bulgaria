@@ -22,7 +22,7 @@ with counts as (
     end as checkpoints
 ),
 expected(job) as (
-  values ('purge'), ('sweep-storage'), ('audit-checkpoint'), ('auth-orphans')
+  values ('purge'), ('sweep-storage'), ('audit-checkpoint'), ('auth-orphans'), ('senior-transition')
 ),
 missing_jobs as (
   select string_agg(e.job, ', ' order by e.job) as names

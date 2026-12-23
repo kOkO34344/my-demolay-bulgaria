@@ -174,8 +174,7 @@ describe('SignupPage', () => {
     await user.click(screen.getByRole('button', { name: 'Continue' }));
     await fillAccount(user);
     await user.click(screen.getByRole('button', { name: 'Continue' }));
-    await user.click(await screen.findByRole('checkbox', { name: /privacy notice/ }));
-    await user.click(screen.getByRole('checkbox', { name: /terms of use/ }));
+    await user.click(await screen.findByRole('checkbox', { name: /terms of use/ }));
     // The form is filled in English; the answer is read in the language chosen when it arrives.
     await act(() => i18n.changeLanguage(lang));
     await user.click(screen.getByRole('button', { name: i18n.t('signup.createAccount') }));

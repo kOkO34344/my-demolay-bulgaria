@@ -40,7 +40,10 @@ export function AppProviders({
             <TooltipProvider>
               {children}
               {withToaster ? (
-                <Toaster position="bottom-right" mobileOffset={{ bottom: 88 }} />
+                <Toaster
+                  position="bottom-right"
+                  mobileOffset={{ bottom: 'calc(88px + env(safe-area-inset-bottom))' }}
+                />
               ) : null}
             </TooltipProvider>
           </AuthProvider>

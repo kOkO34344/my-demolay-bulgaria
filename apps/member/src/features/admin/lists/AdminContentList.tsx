@@ -77,7 +77,7 @@ export function AdminContentList() {
           <Link
             to={paths.contentEdit(row.id)}
             lang={content.lang}
-            className="font-medium underline-offset-4 hover:underline"
+            className="touch-hitbox font-medium underline-offset-4 hover:underline"
           >
             {title}
           </Link>

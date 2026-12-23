@@ -56,7 +56,7 @@ export function ImportStatusCard() {
                     {' · '}
                     <Link
                       to="?exceptions=open#registry-exceptions"
-                      className="underline underline-offset-2"
+                      className="touch-hitbox underline underline-offset-2"
                     >
                       {t('registryImport.status.viewExceptions')}
                     </Link>

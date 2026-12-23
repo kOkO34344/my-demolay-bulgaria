@@ -115,7 +115,7 @@ export function AdminMembersList() {
               {canOpen ? (
                 <Link
                   to={paths.members({ member: row.userId })}
-                  className="truncate font-medium underline-offset-4 hover:underline"
+                  className="touch-hitbox truncate font-medium underline-offset-4 hover:underline"
                 >
                   {name}
                 </Link>

@@ -159,6 +159,9 @@ export async function run(argv: string[], deps: RunDeps): Promise<RunResult> {
   );
   log(`Excluded by the overrides: ${merged.excludedIds.length}.`);
   log(`Discrepancies: ${merged.discrepancies.length}.`);
+  log(
+    `Unclear phones: ${merged.unclearPhones.length} in the CSV, ${ledger?.unclearPhones.length ?? 0} in the ledger.`,
+  );
   if (ledger) {
     log(
       `Ledger: ${merged.unmatched.length} unmatched, ${merged.ambiguous.length} ambiguous, ` +

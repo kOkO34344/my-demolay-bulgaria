@@ -16,8 +16,38 @@ describe('parseAmountMinor', () => {
     ['1.200', 120000],
     ['-5,00', -500],
     ['0', 0],
+    ['999.9999999999999', 100000],
+    ['99.99999999999999', 10000],
+    ['999.99999999999999', 100000],
+    ['9.999999999999999', 1000],
+    ['-9.9999999999999999', -1000],
+    ['12,5000000000001', 1250],
+    ['1200.0000000000002', 120000],
   ])('%s is %s minor units', (text, minor) => {
     expect(parseAmountMinor(text)).toBe(minor);
+  });
+
+  it('rounds float noise only within 0.000001 of a whole number of cents', () => {
+    // 0.0000009 cents off (rounds down), exactly 0.000001 off (accepted), just over (unreadable)
+    expect(parseAmountMinor('12.340000009')).toBe(1234);
+    expect(parseAmountMinor('12.340000010')).toBe(1234);
+    expect(parseAmountMinor('12.340000011')).toBeNull();
+    // round up side: 12.349999990 is 0.000001 cents below 1235, 12.349999989 is just over
+    expect(parseAmountMinor('12.349999990')).toBe(1235);
+    expect(parseAmountMinor('12.349999989')).toBeNull();
+    expect(parseAmountMinor('-12.349999990')).toBe(-1235);
+    // a half cent, and ordinary three or more decimals that are not noise
+    expect(parseAmountMinor('12.3450')).toBeNull();
+    expect(parseAmountMinor('12.3456')).toBeNull();
+    expect(parseAmountMinor('0.00000001')).toBe(0);
+    expect(parseAmountMinor('0.000000011')).toBeNull();
+    expect(parseAmountMinor('0.00001')).toBeNull();
+    expect(parseAmountMinor('0.0001')).toBeNull();
+    expect(parseAmountMinor('0.0011')).toBeNull();
+  });
+
+  it('keeps three decimals as a thousands group', () => {
+    expect(parseAmountMinor('12.345')).toBe(1234500);
   });
 
   it.each(['', '  ', 'abc', '12,345,6', '1,2,3x', '12,500,5'])(

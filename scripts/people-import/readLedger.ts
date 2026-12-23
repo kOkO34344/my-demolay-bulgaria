@@ -1,6 +1,7 @@
 import { detectDelimiter, parseCsv } from '../../apps/member/src/domain/rules/csvRead.ts';
 import { normalizeRegistryDate } from '../../apps/member/src/domain/rules/registry.ts';
 import { normalizeHeader, ImportAbort } from './readCsv.ts';
+import { comparablePhone, normalizePhone } from './phone.ts';
 import { looksLikeSerial, serialToIso } from './serial.ts';
 import type {
   CellIssue,
@@ -28,6 +29,11 @@ export function parseLedgerDate(text: string): string | null {
 /**
  * An amount as a decimal string to integer minor units, without floats. Accepts `12`, `12.5`,
  * `12,50`, `1 200,00`, `1,200.50` and a leading minus. Null for an empty or unreadable cell.
+ *
+ * A spreadsheet export can carry float noise (`999.9999999999999`). A value with one separator and
+ * four or more decimals is accepted only when it is within 0.000001 of a whole number of cents
+ * (the distance is measured in cents), and is then rounded to cents. Any other such value is null.
+ * Exactly three decimals stay a thousands group (`1.200` is twelve hundred).
  */
 export function parseAmountMinor(text: string): number | null {
   let value = text.replace(/[\s\u00a0]/g, '');
@@ -38,6 +44,8 @@ export function parseAmountMinor(text: string): number | null {
     value = value.slice(1);
   }
   if (!/^[\d.,]+$/.test(value)) return null;
+  const noisy = /^(\d+)[.,](\d{4,})$/.exec(value);
+  if (noisy) return roundNoisyAmount(noisy[1] as string, noisy[2] as string, negative);
   const commas = value.split(',').length - 1;
   const dots = value.split('.').length - 1;
   const sep = Math.max(value.lastIndexOf(','), value.lastIndexOf('.'));
@@ -59,6 +67,21 @@ export function parseAmountMinor(text: string): number | null {
   whole = whole.replace(/[.,]/g, '');
   if (!/^\d+$/.test(whole)) return null;
   const minor = Number(whole) * 100 + Number(fraction.padEnd(2, '0'));
+  if (!Number.isSafeInteger(minor)) return null;
+  return negative ? -minor : minor;
+}
+
+const NOISE_LIMIT = 10n ** 6n; // 0.000001 = 1 / 1_000_000
+
+/** Rounds `whole.fraction` (fraction has four or more digits) to cents, or null when it is not noise. */
+function roundNoisyAmount(whole: string, fraction: string, negative: boolean): number | null {
+  const cents = fraction.slice(0, 2);
+  const rest = BigInt(fraction.slice(2));
+  const scale = 10n ** BigInt(fraction.length - 2);
+  const up = rest * 2n >= scale;
+  const distance = up ? scale - rest : rest;
+  if (distance * NOISE_LIMIT > scale) return null;
+  const minor = Number(whole) * 100 + Number(cents) + (up ? 1 : 0);
   if (!Number.isSafeInteger(minor)) return null;
   return negative ? -minor : minor;
 }
@@ -92,6 +115,8 @@ export interface ReadLedgerResult {
   years: string[];
   issues: CellIssue[];
   unreadableAmounts: number;
+  /** Phone cells that fit no known shape, by spreadsheet row and header only. */
+  unclearPhones: { row: number; column: string }[];
 }
 
 /**
@@ -158,6 +183,7 @@ export function readLedger(text: string, config: ColumnsConfig): ReadLedgerResul
 
   const issues: CellIssue[] = [];
   let unreadableAmounts = 0;
+  const unclearPhones: { row: number; column: string }[] = [];
   const columnLabel = (year: string, header: string) => `${year}/${header}`;
   const headerAt = (idx: number) => config.ledger.headers[idx] ?? '';
   const indexOfKey = (key: IdentityKey) => IDENTITY_KEYS.indexOf(key);
@@ -247,7 +273,12 @@ export function readLedger(text: string, config: ColumnsConfig): ReadLedgerResul
     };
     optional('name', get('name'));
     optional('birthDate', dateOf('birthDate'));
-    optional('phone', get('phone'));
+    const phoneOf = (key: 'phone' | 'phone2'): string => {
+      const result = normalizePhone(get(key));
+      if (!result.clear) unclearPhones.push({ row, column: headerAt(indexOfKey(key)) });
+      return result.value;
+    };
+    optional('phone', phoneOf('phone'));
     optional('email', get('email'));
     optional('requestedOn', dateOf('requestedOn'));
     optional('admittedOn', dateOf('admittedOn'));
@@ -255,7 +286,7 @@ export function readLedger(text: string, config: ColumnsConfig): ReadLedgerResul
     optional('guarantor', get('guarantor'));
     optional('lodge', get('lodge'));
     optional('orient', get('orient'));
-    optional('phone2', get('phone2'));
+    optional('phone2', phoneOf('phone2'));
     optional('emails', get('emails'));
 
     const demId = get('demId');
@@ -272,13 +303,13 @@ export function readLedger(text: string, config: ColumnsConfig): ReadLedgerResul
     const name = nameHeader && fields.name ? fields.name : null;
     rows.push({ row, demId: ledger.key.demId, name, ledger });
   }
-  return { rows, years: blocks.map((b) => b.year), issues, unreadableAmounts };
+  return { rows, years: blocks.map((b) => b.year), issues, unreadableAmounts, unclearPhones };
 }
 
 /** The form in which two values are compared for a difference. */
 export function comparable(field: string, value: string): string {
   if (field === 'email' || field === 'emails') return value.trim().toLowerCase();
-  if (field === 'phone' || field === 'phone2') return value.replace(/\D/g, '');
+  if (field === 'phone' || field === 'phone2') return comparablePhone(value);
   if (field === 'birthDate') return parseLedgerDate(value) ?? value.trim();
   return value.trim().toLowerCase();
 }

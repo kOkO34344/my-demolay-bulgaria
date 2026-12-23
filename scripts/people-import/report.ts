@@ -88,6 +88,10 @@ export function buildSummary(ctx: ReportContext): Record<string, unknown> {
       ...merged.dateIssues.map((i) => ({ source: 'csv', ...i })),
       ...(ledger?.issues ?? []).map((i) => ({ source: 'ledger', ...i })),
     ],
+    unclearPhones: {
+      csv: merged.unclearPhones.length,
+      ledger: ledger?.unclearPhones.length ?? 0,
+    },
     overridesSetUnused: merged.unusedSet.length,
     legacyDues: { ledgerRows: withLedger.length, entries: ctx.legacyEntries.length },
     apply: ctx.apply ?? null,
@@ -127,6 +131,11 @@ export function buildReport(ctx: ReportContext): Record<string, string> {
   files['awaiting-dem-id.csv'] = toCsv([
     ['import key', 'city'],
     ...merged.createdFromLedger.map((r) => [`ledger-row-${r.row}`, r.ledger.fields.city]),
+  ]);
+  files['unclear-phones.csv'] = toCsv([
+    ['source', 'key', 'column'],
+    ...merged.unclearPhones.map((u) => ['csv', u.key, u.column]),
+    ...(ctx.ledger?.unclearPhones ?? []).map((u) => ['ledger', `ledger-row-${u.row}`, u.column]),
   ]);
   files['unmapped-headers.txt'] = `${[
     'Headers of the file with no mapped field (kept whole in extra_columns):',

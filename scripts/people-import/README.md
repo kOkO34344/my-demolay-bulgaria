@@ -95,6 +95,22 @@ The commands below are the whole interface; there is no `--help`.
   `set.ledger-row-<n>.chapter_code`. A DeM ID is never
   guessed or generated.
 
+## Amounts and phones
+
+- **Amounts** (old debts, admission, months, paid, due) are read to integer minor units. A value
+  with one separator and four or more decimals (the float noise of an xlsx export, such as
+  `999.9999999999999`) is accepted only when it is within 0.000001 of a whole number of cents
+  (measured in cents) and is rounded to cents; any other such value is an unreadable amount. Exactly
+  three decimals stay a thousands group (`1.200` is 1200).
+- **Every CSV cell** loses one leading apostrophe (the Excel text marker) before it is stored.
+- **Phones** (`Preferred Phone`, the ledger `Телефон` and `Телефон2`, and every unmapped header that
+  names a phone, such as `Alternate Phone` and the parent phones) are written in one form: spaces,
+  dashes, dots, brackets and slashes are removed; `+359…`, `00359…`, `0XXXXXXXXX`, `359XXXXXXXXX` and
+  a 9-digit number starting with 8 or 9 become `+359XXXXXXXXX` (a `0` right after `+359` is dropped);
+  another country's `+` (or `00`) number becomes `+<digits>`. Anything else stays as cleaned text and
+  is an **unclear phone**: listed by key and header in `unclear-phones.csv`, counted in
+  `summary.json` (`unclearPhones`), never printed with its value. Phones are compared in this form.
+
 ## The overrides file
 
 Local, git-ignored (name it `*.local.json` if it lives in the repository tree; keep it outside it
@@ -127,6 +143,7 @@ Written with mode `0600` to `--report-dir`. The files hold personal data and are
 | `unmatched-ledger.csv`, `ambiguous-ledger.csv`          | ledger rows whose DeM ID is unknown or appears twice (never merged)        |
 | `ledger-no-id.csv`, `awaiting-dem-id.csv`               | ledger rows without a DeM ID, and the people created without one           |
 | `ledger-suggestions.csv`                                | candidate DeM IDs by exact transliteration of the ledger name (only with `ledgerNameColumn`)  |
+| `unclear-phones.csv`                                    | source, key and header of each phone that fits no known shape              |
 | `unmapped-headers.txt`, `statuses.txt`                  | headers kept in `extra_columns`; the distinct `DeMolay Status` texts       |
 | `no-birth-date.csv`, `no-email.csv`, `minors.csv`       | the people the waves need to handle                                        |
 | `legacy-dues-preview.csv`                               | per DeM ID and year: sum of months, paid, due, opening debt, to be confirmed |

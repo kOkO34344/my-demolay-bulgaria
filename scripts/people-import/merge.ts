@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 
 import { normalizeRegistryDate } from '../../apps/member/src/domain/rules/registry.ts';
+import { normalizePhone } from './phone.ts';
 import { comparable } from './readLedger.ts';
 import { ImportAbort, normalizeHeader, type ReadCsvResult } from './readCsv.ts';
 import { toCyrillic, toLatin, nameKey } from './translit.ts';
@@ -101,10 +102,17 @@ export interface MergeResult {
   createdFromLedger: LedgerRow[];
   excludedIds: string[];
   dateIssues: CellIssue[];
+  /** CSV phone cells that fit no known shape: DeM ID and header only. */
+  unclearPhones: { key: string; column: string }[];
   chapterSources: { listedOrgNo: number; primaryChapter: number };
   dualChapterCount: number;
   statuses: string[];
   unusedSet: string[];
+}
+
+/** An unmapped header that names a phone (Alternate Phone, Parent/guardian 1 Phone, ...). */
+function isPhoneHeader(header: string): boolean {
+  return normalizeHeader(header).includes('phone');
 }
 
 export function emptyToNull(value: string | undefined): string | null {
@@ -340,7 +348,13 @@ export function merge(input: MergeInput): MergeResult {
     return header === undefined ? '' : (cells[header] ?? '');
   };
   const dateIssues: CellIssue[] = [];
+  const unclearPhones: { key: string; column: string }[] = [];
   const problems: string[] = [];
+  const phoneOf = (value: string, key: string, column: string): string => {
+    const result = normalizePhone(value);
+    if (!result.clear) unclearPhones.push({ key, column });
+    return result.value;
+  };
   const dualHeader = csv.headers.find((h) => normalizeHeader(h) === 'dualchapter');
   const primaryHeader = csv.headers.find((h) => normalizeHeader(h) === 'primarychapter');
   const excludeSet = new Set(overrides.exclude);
@@ -380,7 +394,7 @@ export function merge(input: MergeInput): MergeResult {
       const column: CsvColumn | null = csv.columnOf[i] ?? null;
       const value = row.cells[header] ?? '';
       if (column === null || column.target === 'extra') {
-        extraColumns[header] = value;
+        extraColumns[header] = isPhoneHeader(header) ? phoneOf(value, demId, header) : value;
         return;
       }
       const target = column.target;
@@ -410,6 +424,8 @@ export function merge(input: MergeInput): MergeResult {
         store[name] = parseParentStatus(value);
       } else if (name === 'email') {
         store[name] = emptyToNull(value)?.toLowerCase() ?? null;
+      } else if (target === 'core.phone') {
+        store[name] = emptyToNull(phoneOf(value, demId, header));
       } else {
         store[name] = emptyToNull(value);
       }
@@ -645,6 +661,7 @@ export function merge(input: MergeInput): MergeResult {
     createdFromLedger,
     excludedIds,
     dateIssues,
+    unclearPhones,
     chapterSources,
     dualChapterCount,
     statuses: [...statuses].sort(),

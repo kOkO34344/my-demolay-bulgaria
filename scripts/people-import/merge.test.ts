@@ -159,7 +159,7 @@ describe('merge: the ledger enriches, field by field', () => {
   it('fills an empty CSV field from the ledger: birth date (serial), phone, email, sponsor lodge', () => {
     const p = person(merged, '990004');
     expect(p.core.birth_date).toBe('2004-05-20');
-    expect(p.core.phone).toBe('+359 000 000 104');
+    expect(p.core.phone).toBe('+359000000104');
     expect(p.core.email).toBe('dimo@example.test');
     expect(p.restricted.sponsor_lodge).toBe('Fictional Lodge No. 1');
     expect(p.restricted.sponsor_lodge_town).toBe('Пловдив');
@@ -171,6 +171,28 @@ describe('merge: the ledger enriches, field by field', () => {
       [],
     );
     expect(merged.discrepancies.filter((d) => d.demId === '990002')).toEqual([]);
+  });
+
+  it('does not list the same phone written two ways, and lists a real difference', () => {
+    const text = fixtureText('people.csv').replace('+359 000 000 101', "'+359 000 000 101");
+    const same = runMerge({ csv: text }).merged;
+    expect(person(same, '990001').core.phone).toBe('+359000000101');
+    expect(same.discrepancies.filter((d) => d.field === 'phone')).toEqual([]);
+    const other = runMerge({
+      csv: fixtureText('people.csv').replace('+359 000 000 101', '0 88 000 0999'),
+    }).merged;
+    const diff = other.discrepancies.filter((d) => d.field === 'phone');
+    expect(diff).toHaveLength(1);
+    expect(diff[0]).toMatchObject({ demId: '990001', csvValue: '+359880000999' });
+  });
+
+  it('normalises the extra phone columns and lists the unclear phones by key and header', () => {
+    const text = fixtureText('people.csv')
+      .replace('+359 000 000 101', '12-34')
+      .replace('990001,Alex', '990001,Alex');
+    const { merged } = runMerge({ csv: text });
+    expect(person(merged, '990001').core.phone).toBe('1234');
+    expect(merged.unclearPhones).toEqual([{ key: '990001', column: 'Preferred Phone' }]);
   });
 
   it('lists no difference between year blocks: the identity columns stand once', () => {

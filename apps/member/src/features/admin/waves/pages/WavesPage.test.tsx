@@ -111,6 +111,6 @@ describe('WavesPage', () => {
     await screen.findByRole('article', { name: lang === 'bg' ? 'Вълна 2' : 'Wave 2' });
     await waitFor(() => expect(container.querySelector('[data-wave-preview]')).not.toBeNull());
     const violations = await axeViolations(container);
-    expect(violations, summarizeViolations(violations)).toEqual([]);
+    expect(summarizeViolations(violations)).toEqual([]);
   });
 });

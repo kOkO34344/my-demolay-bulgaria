@@ -101,7 +101,7 @@ describe('WaveCard', () => {
 });
 
 describe('WavePreview', () => {
-  it('shows only numbers and points to People for the missing emails', async () => {
+  it('shows only numbers and points to People for the missing emails', () => {
     renderWithProviders(<WavePreview counts={counts} previousWave={null} />, {
       persona: 'sysadmin',
     });

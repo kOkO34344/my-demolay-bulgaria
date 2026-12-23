@@ -12,6 +12,7 @@ export interface RawEnv {
   VITE_SUPABASE_ANON_KEY?: string;
   VITE_CONTRACT_CHECK?: string;
   VITE_FUNCTIONS_ENABLED?: string;
+  VITE_PHONE_VERIFICATION?: string;
   MODE?: string;
   /** True in the dev server and in tests; false in production builds. */
   DEV?: boolean;
@@ -42,6 +43,13 @@ export interface AppEnv {
   contractCheck: boolean;
   /** Call the edge functions (M4b). Default off: flows that need one show "not connected yet". */
   functionsEnabled: boolean;
+  /**
+   * Confirm a phone number with an SMS code (`VITE_PHONE_VERIFICATION`). Default OFF: email code only
+   * (DECISIONS 2026-12-23). This is the UI's copy of the switch; the database's is the row
+   * `phone_verification` in `internal.settings`, and the two are turned on together
+   * (docs/PRODUCTION-RUNBOOK.md).
+   */
+  phoneVerification: boolean;
   mockLatency: LatencyRange;
   isTest: boolean;
 }
@@ -90,6 +98,7 @@ export function parseEnv(raw: RawEnv): AppEnv {
     supabaseAnonKey: anonKey ? anonKey : null,
     contractCheck: parseFlag(raw.VITE_CONTRACT_CHECK, raw.DEV === true || raw.MODE === 'test'),
     functionsEnabled: parseFlag(raw.VITE_FUNCTIONS_ENABLED, false),
+    phoneVerification: parseFlag(raw.VITE_PHONE_VERIFICATION, false),
     mockLatency: parseLatency(raw),
     isTest: raw.MODE === 'test',
   };

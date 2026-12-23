@@ -8,14 +8,14 @@ insert into svc_fns values
   ('public.outbox_claim(integer,text,integer)'), ('public.outbox_claim_digests(text,integer,text,integer,boolean)'),
   ('public.outbox_complete(uuid[],text,text,text,timestamptz)'), ('public.service_counter_take(text,text,integer,text)'),
   ('public.service_counter_release(text,text,text)'), ('public.service_invitation_email(text)'), ('public.service_invitation_get(uuid,text)'),
-  ('public.service_member_exists(uuid)'), ('public.service_member_language(uuid)'),
+  ('public.service_member_exists(uuid)'), ('public.service_member_language(uuid)'), ('public.service_phone_verification()'),
   ('public.service_orphan_auth_user_ids(interval,integer)'), ('public.service_gate_probe(uuid)'),
   ('public.audit_checkpoint_take()'), ('public.audit_checkpoint_mark(bigint,text)'),
   ('public.storage_orphans(text,interval,integer)'), ('public.watermark_leftovers(interval,integer)'),
   ('public.resource_uploads_expired(integer)'), ('public.resource_uploads_forget(uuid[])'),
   ('public.service_purge_registry_rows()'), ('public.purge_service_data()'), ('public.job_run_record(text,boolean,jsonb)');
 
-select is((select count(*)::int from svc_fns where to_regprocedure(sig) is not null), 20, 'every function exists with its fixed signature');
+select is((select count(*)::int from svc_fns where to_regprocedure(sig) is not null), 21, 'every function exists with its fixed signature');
 select is_empty($$ select s.sig from svc_fns s join pg_proc p on p.oid = s.sig::regprocedure where not p.prosecdef $$,
   'every function is security definer');
 select is_empty($$ select s.sig from svc_fns s join pg_proc p on p.oid = s.sig::regprocedure

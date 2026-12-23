@@ -45,6 +45,8 @@ export default defineConfig({
       VITE_MOCK_LATENCY_MS: '0',
       VITE_DEMO_MODE: 'true',
       VITE_DATA_SOURCE: 'mock',
+      // The suites below cover SMS verification; the email-only behaviour has its own tests.
+      VITE_PHONE_VERIFICATION: 'true',
     },
     coverage: {
       provider: 'v8',

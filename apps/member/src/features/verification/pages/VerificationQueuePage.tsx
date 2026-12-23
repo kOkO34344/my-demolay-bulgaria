@@ -341,7 +341,11 @@ function ReviewDrawer({
                     {request.phone}
                     {request.phoneVerifiedAt ? (
                       <span className="sr-only"> ({t('verification.confirmed')})</span>
-                    ) : null}
+                    ) : (
+                      <span className="ml-2 rounded-sm bg-warning-soft px-1.5 py-0.5 text-xs font-medium text-warning-soft-foreground">
+                        {t('verification.phoneUnverified')}
+                      </span>
+                    )}
                   </VerifiedLine>
                 ) : null,
               },

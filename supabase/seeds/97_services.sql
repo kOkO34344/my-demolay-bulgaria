@@ -62,6 +62,7 @@ insert into tests.lint_allow (kind, name, domain, reason) values
   ('service_function', 'public.service_invitation_get', 'services', 'Loads an invitation and checks its token before the invitation e-mail is sent.'),
   ('service_function', 'public.service_member_exists', 'services', 'Detects that signup_finalize wrote no member.'),
   ('service_function', 'public.service_member_language', 'services', 'Message language for the GoTrue mail and SMS hooks.'),
+  ('service_function', 'public.service_phone_verification', 'services', 'Whether signup sends a phone code (the phone_verification switch).'),
   ('service_function', 'public.service_orphan_auth_user_ids', 'services', 'Lists signup users without a member row for cleanup.'),
   ('service_function', 'public.service_gate_probe', 'services', 'Staging gate: member status, ban and session counts; refuses outside test environments.'),
   ('service_function', 'public.audit_checkpoint_take', 'services', 'Scheduled external checkpoint of the audit hash chain.'),

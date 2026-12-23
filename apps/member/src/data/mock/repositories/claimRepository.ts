@@ -23,6 +23,7 @@ import {
   type EnrichmentAnswers,
   type MyPersonRecord,
 } from '@/domain/types/people';
+import { phoneVerificationOn } from '@/lib/phoneVerification';
 import { clock } from '@/lib/clock';
 
 import { validateInput } from '../helpers';
@@ -150,7 +151,7 @@ export function createMockClaimRepository(): ClaimRepository {
               userId: member.userId,
               submittedAt: now,
               emailVerifiedAt: now,
-              phoneVerifiedAt: now,
+              phoneVerifiedAt: phoneVerificationOn() ? now : null,
               claimedDemId: person.demId,
               childDemId: null,
               invitedBy: null,

@@ -52,6 +52,7 @@ import {
 } from '@/domain';
 import { needsParentConsent } from '@/domain/rules/people';
 import { labelKeys } from '@/i18n/labels';
+import { phoneVerificationOn } from '@/lib/phoneVerification';
 import { toSofiaDateKey, useFormatters, useLocalized } from '@/i18n/public';
 import { clock } from '@/lib/clock';
 import { paths } from '@/lib/routes';
@@ -91,6 +92,17 @@ const verifySchema = signupVerifySchema.extend({
     .trim()
     .regex(/^\d{6}$/, { error: 'validation.invalidCode' }),
 });
+
+/** The phone code is asked for only when the ticket says a text was sent. */
+const verifySchemaFor = (phoneCode: boolean) =>
+  phoneCode
+    ? verifySchema.extend({
+        phoneCode: z
+          .string()
+          .trim()
+          .regex(/^\d{6}$/, { error: 'validation.invalidCode' }),
+      })
+    : verifySchema;
 
 /** Fields on each form step (server errors jump back to the step that holds the field). */
 const STEP_FIELDS: Record<SignupStep, Array<FieldPath<FlowValues>>> = {
@@ -551,7 +563,7 @@ function VerifyStep({
   const [error, setError] = useState<string | null>(null);
   const [mustRestart, setMustRestart] = useState(false);
   const form = useForm<SignupVerifyFormValues>({
-    resolver: zodResolver(verifySchema),
+    resolver: zodResolver(verifySchemaFor(ticket.phoneCode)),
     defaultValues: { signupId: ticket.signupId, emailCode: '', phoneCode: '' },
   });
 
@@ -604,7 +616,13 @@ function VerifyStep({
       <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="flex flex-col gap-5">
         {ticket.delivery === 'simulated' ? (
           <InfoNotice tone="demo" icon={MailIcon} title={t('signup.verify.simulatedTitle')}>
-            <p>{t('signup.verify.simulatedBody')}</p>
+            <p>
+              {t(
+                ticket.phoneCode
+                  ? 'signup.verify.simulatedBody'
+                  : 'signup.verify.simulatedBodyEmail',
+              )}
+            </p>
             <p className="mt-2 flex items-center gap-2 text-foreground">
               <MailIcon aria-hidden="true" className="size-4" />
               {t('signup.verify.emailCode')}:{' '}
@@ -612,20 +630,22 @@ function VerifyStep({
                 {ticket.simulatedEmailCode}
               </strong>
             </p>
-            <p className="mt-1 flex items-center gap-2 text-foreground">
-              <SmartphoneIcon aria-hidden="true" className="size-4" />
-              {t('signup.verify.phoneCode')}:{' '}
-              <strong className="text-lg tracking-[0.2em] tabular-nums-lining">
-                {ticket.simulatedPhoneCode}
-              </strong>
-            </p>
+            {ticket.phoneCode ? (
+              <p className="mt-1 flex items-center gap-2 text-foreground">
+                <SmartphoneIcon aria-hidden="true" className="size-4" />
+                {t('signup.verify.phoneCode')}:{' '}
+                <strong className="text-lg tracking-[0.2em] tabular-nums-lining">
+                  {ticket.simulatedPhoneCode}
+                </strong>
+              </p>
+            ) : null}
             <p className="mt-2 text-muted-foreground">
               {t('signup.verify.codesExpire', { time: time(ticket.expiresAt) })}
             </p>
           </InfoNotice>
         ) : (
           <InfoNotice icon={MailIcon} title={t('signup.verify.sentTitle')}>
-            <p>{t('signup.verify.sentBody')}</p>
+            <p>{t(ticket.phoneCode ? 'signup.verify.sentBody' : 'signup.verify.sentBodyEmail')}</p>
             <p className="mt-2 text-muted-foreground">
               {t('signup.verify.codesExpire', { time: time(ticket.expiresAt) })}
             </p>
@@ -642,11 +662,13 @@ function VerifyStep({
           name="emailCode"
           label={t('signup.verify.emailCodeLabel', { email: emailLabel })}
         />
-        <CodeField
-          form={form}
-          name="phoneCode"
-          label={t('signup.verify.phoneCodeLabel', { phone: ticket.phone })}
-        />
+        {ticket.phoneCode ? (
+          <CodeField
+            form={form}
+            name="phoneCode"
+            label={t('signup.verify.phoneCodeLabel', { phone: ticket.phone })}
+          />
+        ) : null}
         {mustRestart ? (
           <Button type="button" size="lg" className="w-full" onClick={onRestart}>
             {t('signup.verify.startAgain')}
@@ -702,6 +724,8 @@ export function SignupFlow({
   const [signedIn, setSignedIn] = useState(false);
   const claim = invitation?.kind === 'claim' ? invitation : null;
   const byEmail = useLoginIdentifierKind() === 'email';
+  /** The wording key for the email-code-only variant (DECISIONS 2026-12-23). */
+  const variant = (key: string) => (phoneVerificationOn() ? key : `${key}Email`);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const isFirstStage = useRef(true);
   const start = useStartSignup();
@@ -849,15 +873,17 @@ export function SignupFlow({
         ) : null}
       </div>
       <h2 ref={headingRef} tabIndex={-1} className="mb-1 text-xl outline-none">
-        {claim ? t(`claim.stages.${stage}.title`) : t(`signup.stages.${stage}.title`)}
+        {t(
+          `${claim ? 'claim' : 'signup'}.stages.${stage}.${stage === 'verify' ? variant('title') : 'title'}`,
+        )}
       </h2>
       <p className="mb-6 text-muted-foreground">
         {t(
           claim
-            ? `claim.stages.${stage}.description`
+            ? `claim.stages.${stage}.${stage === 'verify' ? variant('description') : 'description'}`
             : stage === 'account' && byEmail
-              ? 'authSupabase.signup.accountDescription'
-              : `signup.stages.${stage}.description`,
+              ? `authSupabase.signup.${variant('accountDescription')}`
+              : `signup.stages.${stage}.${stage === 'verify' || stage === 'account' ? variant('description') : 'description'}`,
         )}
       </p>
 

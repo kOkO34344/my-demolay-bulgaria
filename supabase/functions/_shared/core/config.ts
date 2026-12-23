@@ -50,7 +50,8 @@ const schema = z.object({
     z.enum(['local', 'staging', 'production']),
   ),
   EMAIL_PROVIDER: choice(['sink', 'resend', 'gmail'], 'sink'),
-  SMS_PROVIDER: choice(['sink', 'twilio'], 'sink'),
+  /** `none`: no SMS provider (email code only, the phone_verification switch is off); it never sends. */
+  SMS_PROVIDER: choice(['sink', 'twilio', 'none'], 'sink'),
   EMAIL_FROM: text,
   EMAIL_FROM_NAME: text,
   APP_ORIGINS: origins,

@@ -85,6 +85,14 @@ describe('assertProductionSafe', () => {
     expect(check({ ...base, DM_ENV: 'staging', SINK_VIEW_TOKEN: 't' })).not.toThrow();
   });
 
+  it('accepts production without an SMS provider (email code only), but not without the hook secret', () => {
+    const emailOnly = { ...production, SMS_PROVIDER: 'none', TWILIO_ACCOUNT_SID: undefined };
+    expect(check(emailOnly)).not.toThrow();
+    expect(check({ ...emailOnly, SEND_SMS_HOOK_SECRET: undefined })).toThrow(
+      'unsafe production configuration',
+    );
+  });
+
   it.each([
     ['a sink email provider', { EMAIL_PROVIDER: 'sink' }],
     ['a sink SMS provider', { SMS_PROVIDER: 'sink' }],

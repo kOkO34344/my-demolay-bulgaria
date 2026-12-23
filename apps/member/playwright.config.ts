@@ -64,6 +64,9 @@ export default defineConfig({
       VITE_MOCK_LATENCY_MS: '0',
       // The smoke tests use the Demo access cards, which production builds leave out by default.
       VITE_DEMO_MODE: 'true',
+      // Email code only is the default (DECISIONS 2026-12-23). `E2E_PHONE_VERIFICATION=true npm run test:e2e`
+      // builds with the SMS code step on; the specs that walk it follow the same variable.
+      VITE_PHONE_VERIFICATION: process.env.E2E_PHONE_VERIFICATION === 'true' ? 'true' : 'false',
     },
   },
 });

@@ -188,7 +188,10 @@ function linkedChildIds(record: MemberRecord): string[] {
 function privateFieldsOf(record: MemberRecord): MemberPrivateFields {
   return {
     ...record.private,
-    phoneVerifiedAt: record.phoneVerifiedAt ?? `${record.joinedAt}T00:00:00.000Z`,
+    phoneVerifiedAt:
+      record.phoneVerifiedAt === undefined
+        ? `${record.joinedAt}T00:00:00.000Z`
+        : record.phoneVerifiedAt,
   };
 }
 

@@ -35,7 +35,9 @@ async function start(person: Applicant, overrides: Record<string, unknown> = {})
   await resetLimits();
   const answer = await signup({ action: 'start', input: await signupInput(person, overrides) });
   expect(answer.status).toBe(200);
-  expect(Object.keys(answer.body).sort()).toEqual(['expiresAt', 'signupId']);
+  expect(Object.keys(answer.body).sort()).toEqual(['expiresAt', 'phoneCode', 'signupId']);
+  // The full stack runs with the phone switch on, so a code is texted.
+  expect(answer.body.phoneCode).toBe(true);
   return answer.body.signupId as string;
 }
 

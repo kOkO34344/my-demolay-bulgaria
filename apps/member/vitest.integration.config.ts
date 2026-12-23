@@ -38,6 +38,8 @@ export default defineConfig({
       DM_SLOT: String(slotFrom()),
       VITE_DATA_SOURCE: 'supabase',
       VITE_DEMO_MODE: 'false',
+      // The full stack runs with the phone switch on (stack-prepare.mjs), so the app must match it.
+      VITE_PHONE_VERIFICATION: 'true',
     },
   },
 });

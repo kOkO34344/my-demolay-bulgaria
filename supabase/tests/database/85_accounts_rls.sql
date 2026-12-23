@@ -61,7 +61,8 @@ select ok(tests.throws_code('u-member', $$ insert into public.member_consents (u
 select ok(tests.throws_code('u-member', $$ update public.member_private set phone = '+359000000999' where user_id = tests.uid('u-member') $$, '42501'),
   'bug 6: a direct update of member_private.phone as authenticated is a privilege error (no phone-change RPC exists in this item)');
 select is((select count(*)::int from pg_proc p where p.pronamespace = 'public'::regnamespace and (p.proname like '%phone%' or p.proname like '%contact%')
-            and p.proname not in ('custom_access_token_hook')), 0, 'bug 6: no phone or contact change function exists');
+            and p.proname not in ('custom_access_token_hook', 'service_phone_verification', 'member_phone_set')), 0,
+  'bug 6: no phone or contact change function exists (besides the email-only switch: member_phone_set refuses while SMS is on, see 93_people_phone_switch)');
 
 select * from finish();
 rollback;

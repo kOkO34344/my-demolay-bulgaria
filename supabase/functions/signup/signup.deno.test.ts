@@ -70,6 +70,10 @@ interface Options {
   holdFinalize?: boolean;
   smsFails?: boolean;
   emailFails?: boolean;
+  /** The phone_verification switch in SQL (default on: the existing tests cover SMS on). */
+  phoneVerification?: boolean;
+  /** The switch flips right after `signup_verify` has answered (the race between it and createUser). */
+  flipAfterVerify?: boolean;
 }
 
 interface Account {
@@ -89,6 +93,7 @@ function world(options: Options = {}) {
   const held: (() => void)[] = [];
   const counters = new Map<string, number>();
   let draft: Draft | null = null;
+  let phoneSwitch = options.phoneVerification ?? true;
   const sink = new MemorySinkStore();
   const lines: string[] = [];
   const refuse = new Set(options.refuse ?? []);
@@ -111,6 +116,8 @@ function world(options: Options = {}) {
             resetsAt: '2027-01-06T00:00:00Z',
           });
         }
+        case 'service_phone_verification':
+          return ok(phoneSwitch);
         case 'service_invitation_email':
           return ok(options.invited ?? null);
         case 'signup_start': {
@@ -135,7 +142,13 @@ function world(options: Options = {}) {
         case 'signup_verify': {
           if (!draft) return fail('PT404', 'signup.errors.expired');
           const emailOk = draft.emailHash === args.p_email_code_hash;
-          if (emailOk && draft.phoneHash === args.p_phone_code_hash) return ok({ verified: true });
+          // SQL ignores the phone hash while the switch is off.
+          const mode = phoneSwitch;
+          const phoneOk = !mode || draft.phoneHash === args.p_phone_code_hash;
+          if (emailOk && phoneOk) {
+            if (options.flipAfterVerify) phoneSwitch = !phoneSwitch;
+            return ok({ verified: true, phoneVerified: mode });
+          }
           draft.failed += 1;
           if (draft.failed >= 5) {
             draft = null;
@@ -191,8 +204,10 @@ function world(options: Options = {}) {
           if (options.createError) return refused(options.createError);
           const all = [...users.values()];
           if (all.some((user) => user.email === attributes.email)) return refused('email_exists');
-          if (all.some((user) => user.phone === attributes.phone)) return refused('phone_exists');
-          const { id, email, phone, app_metadata } = attributes;
+          if (attributes.phone && all.some((user) => user.phone === attributes.phone)) {
+            return refused('phone_exists');
+          }
+          const { id, email, phone = '', app_metadata } = attributes;
           users.set(id, { email, phone, app_metadata });
           return Promise.resolve({ data: { user: { id } }, error: null });
         },
@@ -326,8 +341,96 @@ Deno.test('start sends both codes and gives SQL only their HMACs', async () => {
   }
   assertEquals(
     w.calls.map((call) => (call.fn === 'service_counter_take' ? call.args.p_kind : call.fn)),
-    ['fn_ip', 'signup_start', 'sms_number', 'sms_ip_day', 'sms_day_signup', 'email_day_total'],
+    [
+      'fn_ip',
+      'signup_start',
+      'service_phone_verification',
+      'sms_number',
+      'sms_ip_day',
+      'sms_day_signup',
+      'email_day_total',
+    ],
   );
+  assertEquals(body.phoneCode, true);
+});
+
+Deno.test(
+  'with the phone switch off start sends the email code only and takes no SMS counter',
+  async () => {
+    const w = world({ phoneVerification: false, env: { SMS_PROVIDER: 'none' } });
+    const { status, body } = await w.post(startBody);
+    assertEquals(status, 200);
+    signupStartResponseSchema.parse(body);
+    assertEquals(body.phoneCode, false);
+    assertEquals(
+      w.sink.items.map((item) => item.channel),
+      ['email'],
+    );
+    assertEquals(
+      w.calls.map((call) => (call.fn === 'service_counter_take' ? call.args.p_kind : call.fn)),
+      ['fn_ip', 'signup_start', 'service_phone_verification', 'email_day_total'],
+    );
+    // The kill switch for texts does not touch an email-only signup.
+    const killed = world({
+      phoneVerification: false,
+      env: { SMS_PROVIDER: 'none', SMS_ENABLED: 'false' },
+    });
+    assertEquals((await killed.post(startBody)).status, 200);
+  },
+);
+
+Deno.test('with the phone switch off resend sends the email code only', async () => {
+  const w = world({ phoneVerification: false, env: { SMS_PROVIDER: 'none' } });
+  await w.post(startBody);
+  const { status, body } = await w.post({ action: 'resend', signupId: SIGNUP_ID });
+  assertEquals(status, 200);
+  signupResendResponseSchema.parse(body);
+  assertEquals(body.phoneCode, false);
+  assertEquals(
+    w.sink.items.map((item) => item.channel),
+    ['email', 'email'],
+  );
+});
+
+Deno.test(
+  'with the phone switch off verify needs the email code and gives GoTrue no phone',
+  async () => {
+    const w = world({ phoneVerification: false, env: { SMS_PROVIDER: 'none' } });
+    await w.post(startBody);
+    const { emailCode } = w.codes();
+    const { status, body } = await w.post({ action: 'verify', signupId: SIGNUP_ID, emailCode });
+    assertEquals(status, 200);
+    assertEquals(body, { verified: true, status: 'pending_verification' });
+    assertEquals(w.created.length, 1);
+    assertEquals('phone' in w.created[0]!, false);
+    assertEquals('phone_confirm' in w.created[0]!, false);
+    assertEquals(w.created[0]!.email_confirm, true);
+  },
+);
+
+Deno.test('verify follows the mode SQL applied, not a switch that flipped since', async () => {
+  const off = world({
+    phoneVerification: false,
+    flipAfterVerify: true,
+    env: { SMS_PROVIDER: 'none' },
+  });
+  await off.post(startBody);
+  await off.post({ action: 'verify', signupId: SIGNUP_ID, emailCode: off.codes().emailCode });
+  assertEquals('phone' in off.created[0]!, false);
+  const on = world({ flipAfterVerify: true });
+  await on.post(startBody);
+  await on.verify();
+  assertEquals(on.created[0]!.phone, '+359000000900');
+  assertEquals(on.created[0]!.phone_confirm, true);
+});
+
+Deno.test('with the phone switch on verify confirms the phone with GoTrue', async () => {
+  const w = world();
+  await w.post(startBody);
+  const { status } = await w.verify();
+  assertEquals(status, 200);
+  assertEquals(w.created[0]!.phone, '+359000000900');
+  assertEquals(w.created[0]!.phone_confirm, true);
 });
 
 Deno.test('the p argument keeps every key of the parsed input, also a later one', async () => {

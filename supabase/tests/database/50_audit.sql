@@ -2,6 +2,8 @@
 -- the confirmed-only contact sync.
 begin;
 select plan(46);
+-- These tests cover the SMS-on contact sync (the switch is off without the row; see 93_people_phone_switch).
+insert into internal.settings (key, value) values ('phone_verification', 'on');
 
 -- registry of the guarded foundation tables
 select cmp_ok((select count(*)::int from internal.require_audit_registry), '>=', 9, 'the foundation registers at least its nine guarded tables');

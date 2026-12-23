@@ -54,7 +54,11 @@ describe('signup options', () => {
 
 describe('signup start', () => {
   it('invokes the signup function with the contract body and answers a ticket without codes', async () => {
-    const handler = vi.fn((_body: unknown) => ({ signupId: uuid(900), expiresAt }));
+    const handler = vi.fn((_body: unknown) => ({
+      signupId: uuid(900),
+      expiresAt,
+      phoneCode: true,
+    }));
     const fake = createFakeSupabase({
       rpc: { signup_options: OPTIONS },
       functions: { signup: handler },
@@ -71,6 +75,7 @@ describe('signup start', () => {
       email: 'kalin.petrov@example.org',
       phone: '+359888123456',
       delivery: 'email_sms',
+      phoneCode: true,
       expiresAt,
     });
     expect(ticket).not.toHaveProperty('simulatedEmailCode');
@@ -78,7 +83,11 @@ describe('signup start', () => {
   });
 
   it("passes a minor's parent email to the function and leaves it out otherwise", async () => {
-    const handler = vi.fn((_body: unknown) => ({ signupId: uuid(900), expiresAt }));
+    const handler = vi.fn((_body: unknown) => ({
+      signupId: uuid(900),
+      expiresAt,
+      phoneCode: true,
+    }));
     const fake = createFakeSupabase({
       rpc: { signup_options: OPTIONS },
       functions: { signup: handler },
@@ -97,7 +106,11 @@ describe('signup start', () => {
   });
 
   it('sends the consent versions the form was shown, not the ones that are current now', async () => {
-    const handler = vi.fn((_body: unknown) => ({ signupId: uuid(900), expiresAt }));
+    const handler = vi.fn((_body: unknown) => ({
+      signupId: uuid(900),
+      expiresAt,
+      phoneCode: true,
+    }));
     const shown = { privacy: '2026-09', terms: '2026-09', photo: '2026-09' };
     let current = { ...OPTIONS, consentVersions: shown };
     const fake = createFakeSupabase({
@@ -117,7 +130,11 @@ describe('signup start', () => {
   });
 
   it('sends the invitation token and no email or chapter of the invitee', async () => {
-    const handler = vi.fn((_body: unknown) => ({ signupId: uuid(900), expiresAt }));
+    const handler = vi.fn((_body: unknown) => ({
+      signupId: uuid(900),
+      expiresAt,
+      phoneCode: true,
+    }));
     const fake = createFakeSupabase({
       rpc: { signup_options: OPTIONS },
       functions: { signup: handler },
@@ -168,7 +185,10 @@ describe('signup start', () => {
 
 describe('signup resend and verify', () => {
   it('resend returns a ticket for the address the codes went to and maps the cooldown', async () => {
-    const answers: unknown[] = [{ signupId: uuid(900), expiresAt }, { expiresAt }];
+    const answers: unknown[] = [
+      { signupId: uuid(900), expiresAt, phoneCode: true },
+      { expiresAt, phoneCode: true },
+    ];
     const handler = vi.fn((_body: unknown) => answers.shift());
     const fake = createFakeSupabase({
       rpc: { signup_options: OPTIONS },

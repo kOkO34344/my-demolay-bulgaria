@@ -85,7 +85,12 @@
         "wrongCode": "This code is not correct.",
         "tooManyAttempts": "Too many wrong codes. Request a new code.",
         "invalidOrExpired": "This code is not correct or has expired. Request a new code."
-      }
+      },
+      "descriptionEmailOnly": "Your phone number is required. At the moment it is saved without a code and is not verified.",
+      "save": "Save number",
+      "saving": "Saving",
+      "saved": "Your phone number was saved. It is not verified.",
+      "unverified": "Not verified"
     },
     "privacy": {
       "title": "Privacy",

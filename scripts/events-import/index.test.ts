@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import sharp from 'sharp';
@@ -31,7 +31,6 @@ beforeAll(async () => {
   writeFileSync(path.join(photos, 'a/two.jpeg'), await picture(100, 100, 'jpeg'));
   writeFileSync(path.join(photos, 'b/camp.png'), await picture(300, 200, 'png'));
   writeFileSync(path.join(photos, 'b/list.pdf'), '%PDF-1.4 fictional');
-  writeFileSync(path.join(photos, 'c/only.jpg'), await picture(64, 64, 'jpeg'));
 });
 
 afterAll(() => rmSync(photos, { recursive: true, force: true }));
@@ -97,8 +96,8 @@ describe('dry run', () => {
       chapter: 2,
       monthPrecision: 1,
       restricted: 1,
-      photoRefs: 5,
-      images: 4,
+      photoRefs: 4,
+      images: 3,
       skippedNonImages: 1,
     });
     expect(d.lines.join('\n')).toContain('no network call was made');
@@ -122,7 +121,6 @@ describe('dry run', () => {
       '1:photo_unreadable',
       '1:photo_file_missing',
       '2:photo_file_missing',
-      '4:photo_file_missing',
     ]);
     const output = d.lines.join('\n');
     expect(output).not.toContain('fx-001');
@@ -177,13 +175,27 @@ describe('apply', () => {
     expect(fake.objects.size).toBe(0);
   });
 
+  it('refuses a restricted row that lists photos and writes nothing', async () => {
+    const fake = fakeClient();
+    const csvPath = path.join(photos, 'restricted-with-photo.csv');
+    writeFileSync(
+      csvPath,
+      readFileSync(CSV, 'utf8').replace(/(fx-004,.*?Измислен град,),yes/u, '$1a/one.jpg,yes'),
+    );
+    const args = applyArgs.map((a) => (a === CSV ? csvPath : a));
+    await expect(
+      run([...args, '--photos-dir', photos], deps({ env, client: fake.client })),
+    ).rejects.toThrow(/Fix the problems/);
+    expect(fake.calls).toEqual([]);
+  });
+
   it('uploads resized JPEGs at fixed paths and is idempotent', async () => {
     const fake = fakeClient();
     const first = await run(
       [...applyArgs, '--photos-dir', photos],
       deps({ env, client: fake.client }),
     );
-    expect(first.applied).toEqual({ created: 5, updated: 0, unchanged: 0, uploaded: 4 });
+    expect(first.applied).toEqual({ created: 5, updated: 0, unchanged: 0, uploaded: 3 });
     expect(
       [...fake.objects.keys()].every((p) => /^events\/[0-9a-f-]{36}\/[1-9]\.jpg$/.test(p)),
     ).toBe(true);
@@ -193,8 +205,8 @@ describe('apply', () => {
       [...applyArgs, '--photos-dir', photos],
       deps({ env, client: fake.client }),
     );
-    expect(second.applied).toEqual({ created: 0, updated: 0, unchanged: 5, uploaded: 4 });
-    expect(fake.objects.size).toBe(4);
+    expect(second.applied).toEqual({ created: 0, updated: 0, unchanged: 5, uploaded: 3 });
+    expect(fake.objects.size).toBe(3);
     expect(fake.events.size).toBe(5);
   });
 

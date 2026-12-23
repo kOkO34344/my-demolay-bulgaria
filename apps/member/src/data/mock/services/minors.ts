@@ -7,7 +7,12 @@ import { clock } from '@/lib/clock';
 
 import { domainOf } from './claims';
 
-/** The parent account linked to a child: by a `linkedMemberIds` entry, or through the child's `minor_claim` invitation. */
+/**
+ * The parent account linked to a child: by a `linkedMemberIds` entry (an administrator's link), or through the child's
+ * `minor_claim` invitation (the address the child typed). This is the trusted linkage of
+ * `internal.minor_parent_trusted_of`. The mock has no counterpart of the unverified rank 3 (a parent's own
+ * `childDemId`), so a pending parent can never reach a child through a DeM ID they typed.
+ */
 export function parentOfChild(childId: ID): MemberRecord | undefined {
   const linked = db.find(
     'members',

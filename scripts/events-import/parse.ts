@@ -148,6 +148,8 @@ export function parseEvents(text: string, chapterCodes: ChapterCodeBook): ParseR
     if (!(CATEGORIES as readonly string[]).includes(category)) bad('invalid', 'category');
 
     const photos = parsePhotos(cell('photos'), row, problems);
+    // `restricted` means participants only: a gallery would show the event's people to every reader of the event.
+    if (restricted === 'yes' && cell('photos') !== '') bad('restricted_with_photos', 'photos');
     if (problems.length > before) return;
     rows.push({
       row,

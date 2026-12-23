@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 
 import { normalizeRegistryDate } from '../../apps/member/src/domain/rules/registry.ts';
 import { normalizePhone } from './phone.ts';
+import { maskCell } from './mask.ts';
 import { comparable } from './readLedger.ts';
 import { ImportAbort, normalizeHeader, type ReadCsvResult } from './readCsv.ts';
 import { toCyrillic, toLatin, nameKey } from './translit.ts';
@@ -470,7 +471,10 @@ export function merge(input: MergeInput): MergeResult {
   if (noChapterLines.length > 0)
     problems.push(`rows with no chapter code: ${noChapterLines.join(', ')}`);
   if (unknownCodes.size > 0) {
-    problems.push(`chapter codes that do not resolve: ${[...unknownCodes].sort().join(', ')}`);
+    // Count and masked forms (three characters and the length): a cell is never printed whole.
+    problems.push(
+      `chapter codes that do not resolve: ${unknownCodes.size} (${[...unknownCodes].sort().map(maskCell).join(', ')})`,
+    );
   }
   if (problems.length > 0) throw new ImportAbort('The CSV cannot be imported', problems);
 

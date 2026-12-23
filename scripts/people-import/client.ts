@@ -56,7 +56,8 @@ export function createServiceClient(env: ServiceEnv): ServiceClient {
       const wanted = email.trim().toLowerCase();
       for (let page = 1; page <= 50; page += 1) {
         const { data, error } = await supabase.auth.admin.listUsers({ page, perPage: 200 });
-        if (error) throw new ImportAbort('The actor could not be looked up', [error.message]);
+        if (error)
+          throw new ImportAbort('The actor could not be looked up', [error.code ?? 'no code']);
         const hit = data.users.find((u) => u.email?.toLowerCase() === wanted);
         if (hit) return hit.id;
         if (data.users.length < 200) break;

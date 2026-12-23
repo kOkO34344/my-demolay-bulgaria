@@ -189,6 +189,20 @@ describe('readLedger', () => {
     );
   });
 
+  it('names columns by letter and never prints a header cell', () => {
+    const text = fixtureText('ledger.csv').replace('Обител', 'Град');
+    try {
+      readLedger(text, columns);
+      expect.unreachable();
+    } catch (error) {
+      const details = (error as { details?: string[] }).details ?? [];
+      expect(details.length).toBeGreaterThan(0);
+      expect(details.join('|')).toMatch(/columns A to /);
+      expect(details.join('|')).not.toContain('Град');
+      expect(details.join('|')).not.toContain('Дата на раждане');
+    }
+  });
+
   it('aborts when the year labels are missing', () => {
     expect(() => readLedger('a,b\nc,d\n', columns)).toThrow('no year block labels');
   });

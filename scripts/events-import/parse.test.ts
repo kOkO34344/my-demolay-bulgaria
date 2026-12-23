@@ -70,6 +70,14 @@ describe('parseEvents problems', () => {
     ]);
   });
 
+  it('refuses photos on a restricted row and keeps a restricted row without photos', () => {
+    expect(problemsOf(csv({ ...ok, restricted: 'yes', photos: 'a/b.jpg' }))).toEqual([
+      { row: 1, code: 'restricted_with_photos', field: 'photos' },
+    ]);
+    expect(problemsOf(csv({ ...ok, restricted: 'yes', photos: '' }))).toEqual([]);
+    expect(problemsOf(csv({ ...ok, restricted: '', photos: 'a/b.jpg' }))).toEqual([]);
+  });
+
   it('checks the dates, the time and the end', () => {
     expect(problemsOf(csv({ ...ok, ends_on: '2022-05-04' }))).toEqual([
       { row: 1, code: 'ends_before_start', field: 'ends_on' },

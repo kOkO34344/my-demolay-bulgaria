@@ -125,6 +125,16 @@ describe('guards', () => {
     expect(calls).toEqual([]);
   });
 
+  it('logs unmapped headers as counts and masked forms, never whole', async () => {
+    const { client } = fakeClient();
+    const d = deps({ client });
+    await run(['--csv', CSV, '--report-dir', tmp(), '--ledger', LEDGER], d);
+    const text = d.lines.join('\n');
+    expect(text).toContain('Unmapped headers: 3');
+    expect(text).toContain('Ext…(17)');
+    expect(text).not.toContain('Extra Fictional');
+  });
+
   it('git ignores the report and overrides paths', () => {
     for (const p of [
       '.people-import-out/summary.json',
@@ -277,7 +287,8 @@ describe('logging', () => {
     const code = await main(['--csv', bad, '--report-dir', path.join(dir, 'r')]);
     expect(code).toBe(1);
     const text = err.mock.calls.flat().join('\n');
-    expect(text).toContain('123456');
+    expect(text).toContain('123…(6)');
+    expect(text).not.toContain('123456');
     expect(text).not.toContain('Secretname');
   });
 });

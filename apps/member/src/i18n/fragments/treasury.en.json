@@ -1,0 +1,177 @@
+{
+  "treasury": {
+    "descriptionNational": "Dues across the country: what was collected, what is still to collect, and who is behind.",
+    "descriptionChapter": "Dues of your chapter: what was collected, what is still to collect, and who is behind.",
+    "tabs": {
+      "label": "Treasury sections",
+      "overview": "Overview",
+      "members": "Members",
+      "payments": "Payments",
+      "old": "Old debts",
+      "settings": "Settings"
+    },
+    "overview": {
+      "from": "From",
+      "to": "To",
+      "chapter": "Chapter",
+      "allChapters": "All chapters",
+      "figures": "Figures",
+      "range": "From {{from}} to {{to}}",
+      "collected": "Collected",
+      "toCollect": "To collect",
+      "arrears": "Overdue",
+      "charged": "Charged",
+      "counts": "Members",
+      "byChapter": "By chapter",
+      "legacyTitle": "Old debts (2022–2026)",
+      "legacyApart": "Kept apart: never added to the figures above.",
+      "legacyPeople": "People with old debts",
+      "byChapterCaption": "Figures by chapter"
+    },
+    "members": {
+      "caption": "Members and their dues",
+      "search": "Search by DeM ID or name",
+      "state": "Show",
+      "allStates": "Everyone",
+      "name": "Name",
+      "demId": "DeM ID",
+      "noDemId": "No DeM ID",
+      "oldDebts": "Old debts",
+      "none": "None",
+      "lastPayment": "Last payment",
+      "never": "Never",
+      "account": "Account",
+      "empty": "No members match."
+    },
+    "old": {
+      "caption": "Members with old debts",
+      "apart": "The old debts of 2022–2026 with the ledger's actual numbers, kept apart from the dues that start in 2027. Open a person to record a payment on the old debts.",
+      "empty": "No old debts on this page."
+    },
+    "payments": {
+      "howRecord": "Record each bank transfer or cash payment once you see it in the bank. Paste the payment reference to find the person.",
+      "readOnly": "You can see payments but not record them.",
+      "perPerson": "Each person's payments, with their receipts, are in their ledger.",
+      "openMembers": "Open the members list"
+    },
+    "drawer": {
+      "loading": "Loading…",
+      "demId": "DeM ID {{demId}}",
+      "balance": "Balance",
+      "arrears": "Overdue",
+      "plan": "Plan",
+      "overLimit": "Paid beyond the last month owed (to refund)",
+      "flags": "Notes",
+      "notOwed": "Owes no dues now",
+      "adjustments": "Adjustments",
+      "adjustmentLine": "{{kind}} ({{ledger}}): {{amount}} on {{date}}"
+    },
+    "record": {
+      "open": "Record payment",
+      "title": "Record a payment",
+      "reference": "Payment reference (optional)",
+      "referenceHint": "Paste the reference from the bank statement, such as DM-990101-2027-01.",
+      "referenceFound": "Reference read: the person is looked up below.",
+      "referenceOld": "Reference for old debts: the payment goes to the old debts.",
+      "referenceUnknown": "This is not a payment reference. Find the person by DeM ID or name.",
+      "person": "Person",
+      "findPerson": "Find the person",
+      "findHint": "Type a DeM ID or at least two letters of the name.",
+      "matches": "Matching people",
+      "noMatch": "Nobody matches.",
+      "pick": "{{name}}, {{demId}}, {{chapter}}",
+      "changePerson": "Change person",
+      "amount": "Amount in euro",
+      "amountHint": "For example 24,00",
+      "receivedOn": "Received on",
+      "method": "Method",
+      "ledger": "Apply to",
+      "note": "Note (optional)",
+      "noteHint": "Up to {{count}} characters. Do not enter personal data.",
+      "recordAnyway": "Record it anyway",
+      "submit": "Record payment",
+      "saving": "Recording…",
+      "done": "Payment recorded. Receipt {{number}}.",
+      "errors": {
+        "person": "Choose the person who paid."
+      }
+    },
+    "void": {
+      "button": "Void",
+      "buttonFor": "Void the payment of {{what}}",
+      "what": "{{amount}} received on {{date}}",
+      "title": "Void this payment?",
+      "description": "The payment of {{what}} stays in the ledger as voided and its receipt is cancelled. The receipt number is never used again.",
+      "reason": "Reason",
+      "confirm": "Void payment",
+      "pending": "Voiding…",
+      "done": "Payment voided."
+    },
+    "adjust": {
+      "open": "Adjust",
+      "title": "Adjust the dues of {{name}}",
+      "description": "A waiver, correction, write-off or refund. It is recorded with your name and cannot be deleted.",
+      "kind": "Kind",
+      "direction": "Direction",
+      "lower": "Lowers what is owed",
+      "raise": "Raises what is owed",
+      "lowersHint": "This amount is taken off what is owed.",
+      "raisesHint": "This amount is added to what is owed.",
+      "reason": "Reason",
+      "reasons": {
+        "hardship": "Financial hardship",
+        "board_decision": "Board decision",
+        "recording_error": "Recording error",
+        "age_out": "Over the age limit",
+        "duplicate_payment": "Duplicate payment",
+        "other": "Other"
+      },
+      "submit": "Save adjustment",
+      "saving": "Saving…",
+      "done": "Adjustment saved."
+    },
+    "export": {
+      "button": {
+        "balances": "Balances (CSV)",
+        "payments": "Payments (CSV)"
+      },
+      "title": {
+        "balances": "Export balances?",
+        "payments": "Export payments?"
+      },
+      "description": "The file holds at most {{count}} rows from your scope.",
+      "personal": "The file holds names and amounts. Keep it safe and delete it when you are done.",
+      "recorded": "The export is recorded in the audit log.",
+      "confirm": "Export",
+      "pending": "Exporting…",
+      "done_one": "Exported {{count}} row.",
+      "done_other": "Exported {{count}} rows."
+    },
+    "settings": {
+      "readOnly": "Only system administrators change these settings.",
+      "current": "Current settings",
+      "startMonth": "First month of dues",
+      "aheadDays": "Days ahead a charge is made",
+      "offsets": "Reminders (days from the due date)",
+      "offsetsHint": "Comma separated, for example -7, 3, 17, 31.",
+      "remindersFrom": "Reminders start on",
+      "remindersFromHint": "Nothing is overdue and no reminder is sent before this date. Leave empty until launch.",
+      "notSet": "Not set",
+      "q18": "Counsel confirmed the 10-year retention",
+      "q21": "The accountant confirmed the receipt wording",
+      "yes": "Yes",
+      "no": "No",
+      "rates": "Rates",
+      "effectiveFrom": "From",
+      "newRates": "New rates",
+      "newRatesHint": "A new row from the chosen month. Charges already made keep their rate.",
+      "rateLabel": "{{cadence}} in euro",
+      "saveRates": "Add rates",
+      "ratesSaved": "Rates added.",
+      "edit": "Change settings",
+      "save": "Save settings",
+      "saved": "Settings saved.",
+      "ratesCaption": "Rate history"
+    }
+  }
+}

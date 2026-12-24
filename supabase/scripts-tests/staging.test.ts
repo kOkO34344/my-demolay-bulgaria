@@ -198,6 +198,8 @@ describe('functions', () => {
     }
     expect(call).toContain('--no-verify-jwt');
     expect(call).toContain('--use-api');
+    expect(call).toContain('--import-map supabase/functions/deno.json');
+    expect(existsSync(path.join(repo, 'supabase/functions/deno.json'))).toBe(true);
   });
 
   it('leaves dev-sink out for production', async () => {

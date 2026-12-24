@@ -105,6 +105,8 @@ type Fault =
   | 'secretaryApproves'
   | 'sessionsKept'
   | 'noPhoneNotification'
+  | 'phoneCodesOff'
+  | 'textsAnyway'
   | 'recoverSilent'
   | 'chainBroken'
   | 'jobFails'
@@ -319,6 +321,12 @@ function fakeProject(config: Config, faults: Fault[] = []) {
         });
         return json({ id, token });
       }
+      case 'member_phone_set': {
+        if (!has('phoneCodesOff')) return json({}, 403);
+        (user as User).phone = args.p_phone as string;
+        if (!has('noPhoneNotification')) notifications.push('notifications.phoneChanged');
+        return json({ changed: true });
+      }
       case 'get_me':
         return json({ private: { email: user?.email, phone: user?.phone } });
       case 'notification_list':
@@ -348,8 +356,12 @@ function fakeProject(config: Config, faults: Fault[] = []) {
       const id = next('signup');
       drafts.set(id, { input, token });
       sendCode('email', invitation?.email ?? input.email ?? '');
-      sendCode('sms', input.phone ?? '');
-      return json({ signupId: id, expiresAt: '2030-01-01T00:00:00Z' });
+      if (!has('phoneCodesOff') || has('textsAnyway')) sendCode('sms', input.phone ?? '');
+      return json({
+        signupId: id,
+        expiresAt: '2030-01-01T00:00:00Z',
+        phoneCode: !has('phoneCodesOff'),
+      });
     }
     const draft = drafts.get(body.signupId);
     if (!draft) return json({}, 404);
@@ -514,6 +526,24 @@ describe('staging gate', () => {
     expect(failedSteps(output.split('\n'))).toEqual([]);
     expect(result.failed + result.skipped).toBe(0);
     expect(output).toContain('PASS 12 CORS: 2 origins');
+  });
+
+  it('passes on staging without phone codes, as at launch, and saves the number directly', async () => {
+    const { result, output, project } = await run(['phoneCodesOff'], false);
+    expect(failedSteps(output.split('\n'))).toEqual([]);
+    expect(result.failed + result.skipped).toBe(0);
+    expect(output).toContain('phone saved without one (phone codes are off)');
+    expect(project.writes).toContain('rpc:member_phone_set');
+  });
+
+  it('keeps the text messages tested on the local stack', async () => {
+    const { output } = await run(['phoneCodesOff']);
+    expect(output).toMatch(/FAIL 5 signup and invitations.*npm run stack:prepare/);
+  });
+
+  it('fails when a text is sent although the phone codes are off', async () => {
+    const { output } = await run(['phoneCodesOff', 'textsAnyway'], false);
+    expect(output).toMatch(/FAIL 5 signup and invitations.*a text message was sent/);
   });
 
   it.each(['noEnv', 'production'] as const)('writes nothing when %s', async (fault) => {

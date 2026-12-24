@@ -55,6 +55,7 @@ export const FILE_TYPES = [
   'pptx',
   'png',
   'jpg',
+  'webp',
   'svg',
   'zip',
   'mp4',
@@ -98,6 +99,7 @@ export const ENTITY_TYPES = [
   'dues_setting',
   'dues_receipt',
   'setting',
+  'parent_post',
 ] as const;
 export type EntityType = (typeof ENTITY_TYPES)[number];
 

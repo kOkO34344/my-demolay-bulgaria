@@ -19,6 +19,8 @@ export const PERMISSION_GROUPS = [
   'audit',
   'integration',
   'people',
+  'analytics',
+  'parents',
   'system',
 ] as const;
 export type PermissionGroup = (typeof PERMISSION_GROUPS)[number];
@@ -85,6 +87,8 @@ export const PERMISSION_CATALOGUE: Record<Permission, PermissionMeta> = {
   'resource.upload': meta('resource.upload', 'resources', CONTENT_SCOPES),
   'resource.update': meta('resource.update', 'resources', CONTENT_SCOPES),
   'resource.archive': meta('resource.archive', 'resources', CONTENT_SCOPES),
+  'resource.submit': meta('resource.submit', 'resources', CONTENT_SCOPES),
+  'resource.approve': meta('resource.approve', 'resources', CONTENT_SCOPES),
   'ritual.read': meta('ritual.read', 'resources', CONTENT_SCOPES),
   'chapter.read': meta('chapter.read', 'chapters', CONTENT_SCOPES),
   'chapter.update': meta('chapter.update', 'chapters', CONTENT_SCOPES),
@@ -118,6 +122,11 @@ export const PERMISSION_CATALOGUE: Record<Permission, PermissionMeta> = {
   'person.restricted.read': meta('person.restricted.read', 'people', NATIONAL_UP),
   'person.manage': meta('person.manage', 'people', NATIONAL_UP),
   'wave.manage': meta('wave.manage', 'people', SYSTEM_ONLY),
+  'analytics.read': meta('analytics.read', 'analytics', NATIONAL_UP),
+  'analytics.user.read': meta('analytics.user.read', 'analytics', NATIONAL_UP),
+  'parents.read': meta('parents.read', 'parents', CONTENT_SCOPES),
+  'parents.post': meta('parents.post', 'parents', CONTENT_SCOPES),
+  'parents.moderate': meta('parents.moderate', 'parents', NATIONAL_UP),
   'system.manage': meta('system.manage', 'system', SYSTEM_ONLY),
 };
 

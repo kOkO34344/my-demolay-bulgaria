@@ -20,6 +20,7 @@ export const SECTION_META: Record<NavSection, { labelKey: string; path: string }
   dues: { labelKey: 'nav.dues', path: ROUTE_PATTERNS.dues },
   treasury: { labelKey: 'nav.treasury', path: ROUTE_PATTERNS.treasury },
   abroad: { labelKey: 'nav.abroad', path: ROUTE_PATTERNS.abroad },
+  parents: { labelKey: 'nav.parents', path: ROUTE_PATTERNS.parents },
   admin: { labelKey: 'nav.administration', path: ROUTE_PATTERNS.admin },
 };
 

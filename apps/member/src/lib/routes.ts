@@ -18,6 +18,7 @@ export const ADMIN_SECTIONS = [
   'people',
   'waves',
   'chapter-questionnaire',
+  'usage',
 ] as const;
 export type AdminSection = (typeof ADMIN_SECTIONS)[number];
 
@@ -54,6 +55,8 @@ export const ROUTE_PATTERNS = {
   helpdesk: '/helpdesk',
   helpdeskQueue: '/helpdesk/queue',
   abroad: '/abroad',
+  /** The parents' section: feed, own posts, parents' library, moderation (M2g.9). */
+  parents: '/parents',
   search: '/search',
   officerWorkspace: '/workspace',
   content: '/content',
@@ -84,6 +87,8 @@ export const ROUTE_PATTERNS = {
   /** One numbered payment receipt (M2f). */
   duesReceipt: '/dues/receipt/:paymentId',
   adminChapterQuestionnaire: '/admin/chapter-questionnaire',
+  /** Usage analytics (M2g.4). */
+  adminUsage: '/admin/usage',
 } as const;
 
 export type RouteId = keyof typeof ROUTE_PATTERNS;
@@ -134,6 +139,18 @@ export const paths = {
     withQuery(ROUTE_PATTERNS.helpdeskQueue, query),
   /** "DeMolay around the world": jurisdictions abroad and the Europe coordinator (M2g.6). */
   abroad: () => ROUTE_PATTERNS.abroad,
+  /** The parents' section (M2g.9). */
+  parents: (query?: { view?: 'feed' | 'mine' | 'library' | 'review'; new?: '1' }) =>
+    withQuery(ROUTE_PATTERNS.parents, query),
+  /** Usage dashboards (M2g.4); `user` opens the per-user drawer. */
+  adminUsage: (query?: {
+    from?: string;
+    to?: string;
+    view?: 'overview' | 'features' | 'chapters' | 'cities' | 'where' | 'users';
+    chapter?: string;
+    feature?: string;
+    user?: string;
+  }) => withQuery(ROUTE_PATTERNS.adminUsage, query),
   search: (query?: { q?: string }) => withQuery(ROUTE_PATTERNS.search, query),
   onboarding: (redirectTo?: string) =>
     withQuery(ROUTE_PATTERNS.onboarding, { redirect: redirectTo }),

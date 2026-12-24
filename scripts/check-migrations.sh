@@ -156,6 +156,7 @@ if [ "$LINT" = "1" ]; then
       || "$b" =~ ^92_services_[a-z0-9_]+\.sql$ \
       || "$b" =~ ^95_dues_[a-z0-9_]+\.sql$ \
       || "$b" =~ ^96_tours_[a-z0-9_]+\.sql$ \
+      || "$b" =~ ^96_(usage|library|parents)_[a-z0-9_]+\.sql$ \
       || "$b" =~ ^98_(events|legal|feed)_[a-z0-9_]+\.sql$ \
       || "$b" =~ ^88_(helpdesk|event_days)_[a-z0-9_]+\.sql$ ]] || err "$f: pgTAP file name is not in the numbering table (non-test files live outside supabase/tests/database)"
   done

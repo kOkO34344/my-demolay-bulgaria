@@ -1,5 +1,5 @@
 {
-  "grantsSha256": "f2264c889a321da1eab4c151afc4119568bcd160a17ae6c36cc66fd3c0c83819",
+  "grantsSha256": "bda189648bd30c8d5ebfcdf44761fa38ffa8d3af9904eabc49a9f18c5bc1ba1c",
   "limits": {
     "ADULT_AGE": 18,
     "BROADCAST_PER_HOUR": 5,
@@ -11,6 +11,9 @@
     "EVENT_NOTE_MAX": 2000,
     "EVENT_OPEN_UPCOMING_PER_CHAPTER": 100,
     "INSIGHTS_MIN_GROUP": 5,
+    "LIBRARY_DOC_MAX_MIB": 25,
+    "LIBRARY_IMAGE_MAX_MIB": 10,
+    "LIBRARY_VIDEO_MAX_MIB": 50,
     "LIMIT_NOTE": 1000,
     "LIMIT_TITLE": 160,
     "MIN_AGE": 12,
@@ -77,6 +80,12 @@
     {
       "linked": false,
       "memberType": "active",
+      "permission": "parents.read",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "memberType": "active",
       "permission": "payment.pay",
       "scopeLevel": "self"
     },
@@ -102,6 +111,12 @@
       "linked": false,
       "memberType": "active",
       "permission": "resource.read",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "memberType": "active",
+      "permission": "resource.submit",
       "scopeLevel": "chapter"
     },
     {
@@ -167,6 +182,12 @@
     {
       "linked": false,
       "memberType": "advisor",
+      "permission": "parents.read",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "memberType": "advisor",
       "permission": "payment.pay",
       "scopeLevel": "self"
     },
@@ -192,6 +213,12 @@
       "linked": false,
       "memberType": "advisor",
       "permission": "resource.read",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "memberType": "advisor",
+      "permission": "resource.submit",
       "scopeLevel": "chapter"
     },
     {
@@ -237,6 +264,18 @@
       "scopeLevel": "self"
     },
     {
+      "linked": false,
+      "memberType": "parent",
+      "permission": "parents.post",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "memberType": "parent",
+      "permission": "parents.read",
+      "scopeLevel": "chapter"
+    },
+    {
       "linked": true,
       "memberType": "parent",
       "permission": "payment.pay",
@@ -264,6 +303,12 @@
       "linked": false,
       "memberType": "parent",
       "permission": "resource.read",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "memberType": "parent",
+      "permission": "resource.submit",
       "scopeLevel": "chapter"
     },
     {
@@ -323,6 +368,12 @@
     {
       "linked": false,
       "memberType": "senior",
+      "permission": "parents.read",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "memberType": "senior",
       "permission": "payment.pay",
       "scopeLevel": "self"
     },
@@ -353,6 +404,12 @@
     {
       "linked": false,
       "memberType": "senior",
+      "permission": "resource.submit",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "memberType": "senior",
       "permission": "ritual.read",
       "scopeLevel": "chapter"
     }
@@ -361,6 +418,24 @@
     {
       "code": "account.verify",
       "grp": "members",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "national",
+        "system"
+      ]
+    },
+    {
+      "code": "analytics.read",
+      "grp": "analytics",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "national",
+        "system"
+      ]
+    },
+    {
+      "code": "analytics.user.read",
+      "grp": "analytics",
       "plannedPhase": null,
       "scopeLevels": [
         "national",
@@ -657,6 +732,37 @@
       ]
     },
     {
+      "code": "parents.moderate",
+      "grp": "parents",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "national",
+        "system"
+      ]
+    },
+    {
+      "code": "parents.post",
+      "grp": "parents",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "chapter",
+        "multi_chapter",
+        "national",
+        "system"
+      ]
+    },
+    {
+      "code": "parents.read",
+      "grp": "parents",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "chapter",
+        "multi_chapter",
+        "national",
+        "system"
+      ]
+    },
+    {
       "code": "payment.pay",
       "grp": "payments",
       "plannedPhase": null,
@@ -800,6 +906,17 @@
       ]
     },
     {
+      "code": "resource.approve",
+      "grp": "resources",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "chapter",
+        "multi_chapter",
+        "national",
+        "system"
+      ]
+    },
+    {
       "code": "resource.archive",
       "grp": "resources",
       "plannedPhase": null,
@@ -812,6 +929,17 @@
     },
     {
       "code": "resource.read",
+      "grp": "resources",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "chapter",
+        "multi_chapter",
+        "national",
+        "system"
+      ]
+    },
+    {
+      "code": "resource.submit",
       "grp": "resources",
       "plannedPhase": null,
       "scopeLevels": [
@@ -1090,6 +1218,13 @@
     {
       "linked": false,
       "nationalOnly": false,
+      "permission": "resource.approve",
+      "role": "ch_chairman",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
       "permission": "resource.archive",
       "role": "ch_chairman",
       "scopeLevel": "chapter"
@@ -1475,6 +1610,20 @@
     {
       "linked": false,
       "nationalOnly": false,
+      "permission": "analytics.read",
+      "role": "exec_director",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "analytics.user.read",
+      "role": "exec_director",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
       "permission": "attendance.manage",
       "role": "exec_director",
       "scopeLevel": "national"
@@ -1616,6 +1765,13 @@
       "linked": false,
       "nationalOnly": false,
       "permission": "notification.send.national",
+      "role": "exec_director",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "parents.moderate",
       "role": "exec_director",
       "scopeLevel": "national"
     },
@@ -2077,6 +2233,20 @@
     {
       "linked": false,
       "nationalOnly": false,
+      "permission": "analytics.read",
+      "role": "nat_rep",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "analytics.user.read",
+      "role": "nat_rep",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
       "permission": "attendance.manage",
       "role": "nat_rep",
       "scopeLevel": "national"
@@ -2190,6 +2360,13 @@
       "linked": false,
       "nationalOnly": false,
       "permission": "notification.send.national",
+      "role": "nat_rep",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "parents.moderate",
       "role": "nat_rep",
       "scopeLevel": "national"
     },
@@ -2336,6 +2513,20 @@
     {
       "linked": false,
       "nationalOnly": false,
+      "permission": "analytics.read",
+      "role": "nat_sec",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "analytics.user.read",
+      "role": "nat_sec",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
       "permission": "attendance.manage",
       "role": "nat_sec",
       "scopeLevel": "national"
@@ -2470,6 +2661,13 @@
       "linked": false,
       "nationalOnly": false,
       "permission": "notification.send.national",
+      "role": "nat_sec",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "parents.moderate",
       "role": "nat_sec",
       "scopeLevel": "national"
     },
@@ -2659,6 +2857,20 @@
       "linked": false,
       "nationalOnly": false,
       "permission": "account.verify",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "analytics.read",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "analytics.user.read",
       "role": "sysadmin",
       "scopeLevel": "system"
     },
@@ -2861,6 +3073,20 @@
     {
       "linked": false,
       "nationalOnly": false,
+      "permission": "parents.moderate",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "parents.read",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
       "permission": "payment.pay",
       "role": "sysadmin",
       "scopeLevel": "self"
@@ -2959,6 +3185,13 @@
     {
       "linked": false,
       "nationalOnly": false,
+      "permission": "resource.approve",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
       "permission": "resource.archive",
       "role": "sysadmin",
       "scopeLevel": "system"
@@ -2967,6 +3200,13 @@
       "linked": false,
       "nationalOnly": false,
       "permission": "resource.read",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "resource.submit",
       "role": "sysadmin",
       "scopeLevel": "system"
     },

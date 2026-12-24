@@ -371,12 +371,14 @@
       "sync": "Registry import",
       "people": "People",
       "waves": "Waves",
-      "chapterQuestionnaire": "Chapter questionnaire"
+      "chapterQuestionnaire": "Chapter questionnaire",
+      "usage": "Usage"
     },
     "verification": "Account verification",
     "invitations": "Invitations",
     "dues": "Dues",
-    "treasury": "Treasury"
+    "treasury": "Treasury",
+    "parents": "Parents"
   },
   "chapterTerm": {
     "singular": "Chapter",
@@ -485,7 +487,9 @@
       "system": "System",
       "payments": "Payments",
       "helpdesk": "Helpdesk",
-      "people": "People"
+      "people": "People",
+      "analytics": "Usage analytics",
+      "parents": "Parents"
     },
     "items": {
       "feed": {
@@ -588,6 +592,14 @@
         "archive": {
           "label": "Archive resources",
           "description": "Archive and restore resources."
+        },
+        "submit": {
+          "label": "Submit to the library",
+          "description": "Send a document, picture or video to the library; it waits for approval."
+        },
+        "approve": {
+          "label": "Approve library submissions",
+          "description": "Approve or reject the files members send to the library."
         }
       },
       "chapter": {
@@ -775,6 +787,32 @@
           "label": "Manage rollout waves",
           "description": "Preview, open, remind and close a wave and send one claim link."
         }
+      },
+      "analytics": {
+        "read": {
+          "label": "View usage totals",
+          "description": "See sign-ins and feature use per chapter, city and feature."
+        },
+        "user": {
+          "read": {
+            "label": "View usage per person",
+            "description": "See one person's sign-ins with the full IP address and city. Every view is audited."
+          }
+        }
+      },
+      "parents": {
+        "read": {
+          "label": "Read the parents' section",
+          "description": "Read the parents' feed and the parents' library."
+        },
+        "post": {
+          "label": "Post to the parents' feed",
+          "description": "Send an idea, request or proposal; an administrator approves it first."
+        },
+        "moderate": {
+          "label": "Moderate the parents' feed",
+          "description": "Approve or reject the parents' posts."
+        }
       }
     },
     "plannedPhase": "Phase {{phase}} — not built yet"
@@ -799,7 +837,8 @@
     },
     "visibility": {
       "all_members": "All members",
-      "leadership": "Leadership only"
+      "leadership": "Leadership only",
+      "parents": "Parents' section"
     }
   },
   "eventCategories": {
@@ -820,7 +859,8 @@
     "leadership": "Leadership",
     "forms": "Forms",
     "branding": "Branding",
-    "rituals": "Rituals"
+    "rituals": "Rituals",
+    "parents": "Parents"
   },
   "resourceLanguages": {
     "en": "English",
@@ -941,7 +981,8 @@
     "dues_plan": "Dues plan",
     "dues_setting": "Dues setting",
     "dues_receipt": "Receipt",
-    "setting": "Setting"
+    "setting": "Setting",
+    "parent_post": "Parents' post"
   },
   "auditActions": {
     "auth": {
@@ -985,7 +1026,11 @@
       "archived": "Archived resource",
       "restored": "Restored resource",
       "downloaded": "Downloaded resource",
-      "imported": "Imported resources"
+      "imported": "Imported resources",
+      "submitted": "Submitted a file to the library",
+      "approved": "Approved a library submission",
+      "rejected": "Rejected a library submission",
+      "withdrawn": "Withdrew a library submission"
     },
     "member": {
       "status_changed": "Changed account status",
@@ -1106,6 +1151,15 @@
       "provider_event_applied": "Applied a card payment",
       "provider_event_rejected": "Rejected a card payment event",
       "exported": "Exported dues data"
+    },
+    "usage": {
+      "user_viewed": "Viewed usage per person"
+    },
+    "parent_post": {
+      "submitted": "Submitted a parents' post",
+      "approved": "Approved a parents' post",
+      "rejected": "Rejected a parents' post",
+      "withdrawn": "Withdrew a parents' post"
     }
   },
   "languages": {

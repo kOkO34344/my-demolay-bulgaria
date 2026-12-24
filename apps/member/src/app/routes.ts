@@ -41,6 +41,7 @@ export type NavSection =
   | 'dues'
   | 'treasury'
   | 'abroad'
+  | 'parents'
   | 'admin';
 
 export type FeatureOwner =
@@ -60,6 +61,7 @@ export type FeatureOwner =
   | 'verification'
   | 'helpdesk'
   | 'abroad'
+  | 'parents'
   | 'search'
   | 'admin'
   | 'access'
@@ -417,6 +419,17 @@ export const APP_ROUTES: readonly AppRouteDefinition[] = [
     access: { routeId: 'abroad' },
   },
   {
+    id: 'parents',
+    path: P.parents,
+    titleKey: 'nav.parents',
+    section: 'parents',
+    owner: 'parents',
+    file: 'src/features/parents/pages/ParentsPage.tsx',
+    load: () => import('@/features/parents/pages/ParentsPage'),
+    skeleton: 'list',
+    access: { routeId: 'parents' },
+  },
+  {
     id: 'search',
     path: P.search,
     titleKey: 'nav.search',
@@ -587,6 +600,14 @@ export const APP_ROUTES: readonly AppRouteDefinition[] = [
         'admin',
         'src/features/admin/chapterQuestionnaire/pages/ChapterQuestionnaireReviewPage.tsx',
         () => import('@/features/admin/chapterQuestionnaire/pages/ChapterQuestionnaireReviewPage'),
+      ],
+      [
+        'adminUsage',
+        P.adminUsage,
+        'nav.admin.usage',
+        'admin',
+        'src/features/admin/pages/AdminUsagePage.tsx',
+        () => import('@/features/admin/pages/AdminUsagePage'),
       ],
     ] as const
   ).map(([id, path, titleKey, owner, file, load]): AppRouteDefinition => ({

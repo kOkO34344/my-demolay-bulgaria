@@ -38,6 +38,8 @@ export const PERMISSIONS = [
   'resource.upload',
   'resource.update',
   'resource.archive',
+  'resource.submit',
+  'resource.approve',
   'ritual.read',
   'chapter.read',
   'chapter.update',
@@ -71,6 +73,11 @@ export const PERMISSIONS = [
   'person.restricted.read',
   'person.manage',
   'wave.manage',
+  'analytics.read',
+  'analytics.user.read',
+  'parents.read',
+  'parents.post',
+  'parents.moderate',
   'system.manage',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];

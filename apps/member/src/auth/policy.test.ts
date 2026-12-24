@@ -112,9 +112,9 @@ describe('permission matrix (docs/ROLES-AND-PERMISSIONS.md §4)', () => {
     expect([...COLUMNS, 'ch_jc'].filter((c) => c !== 'parent').sort()).toEqual([...ROLES].sort());
   });
 
-  it('system administrators hold every permission', () => {
+  it("system administrators hold every permission but posting to the parents' feed (M2g.8)", () => {
     const sysadmin = new Set(ROLE_DEFINITIONS.sysadmin.grants.map((g) => g.permission));
-    expect([...sysadmin].sort()).toEqual([...PERMISSIONS].sort());
+    expect([...sysadmin].sort()).toEqual(PERMISSIONS.filter((p) => p !== 'parents.post').sort());
   });
 });
 
@@ -729,10 +729,20 @@ describe('navigation visibility per persona', () => {
   const BASE = ['home', 'news', 'events', 'chapter', 'resources', 'notifications'];
 
   it.each<[DemoPersonaId, string[]]>([
-    ['active_member', [...BASE, 'dues', 'abroad', 'helpdesk', 'profile']],
+    ['active_member', [...BASE, 'dues', 'abroad', 'parents', 'helpdesk', 'profile']],
     [
       'parent',
-      ['home', 'news', 'events', 'resources', 'notifications', 'dues', 'helpdesk', 'profile'],
+      [
+        'home',
+        'news',
+        'events',
+        'resources',
+        'notifications',
+        'dues',
+        'parents',
+        'helpdesk',
+        'profile',
+      ],
     ],
     [
       'chapter_secretary',
@@ -744,6 +754,7 @@ describe('navigation visibility per persona', () => {
         'invitations',
         'dues',
         'abroad',
+        'parents',
         'helpdesk',
         'profile',
       ],
@@ -760,11 +771,15 @@ describe('navigation visibility per persona', () => {
         'treasury',
         'dues',
         'abroad',
+        'parents',
         'helpdesk',
         'profile',
       ],
     ],
-    ['chapter_treasurer', [...BASE, 'treasury', 'dues', 'abroad', 'helpdesk', 'profile']],
+    [
+      'chapter_treasurer',
+      [...BASE, 'treasury', 'dues', 'abroad', 'parents', 'helpdesk', 'profile'],
+    ],
     [
       'national_coordinator',
       [
@@ -777,6 +792,7 @@ describe('navigation visibility per persona', () => {
         'admin',
         'dues',
         'abroad',
+        'parents',
         'helpdesk',
         'profile',
       ],
@@ -795,6 +811,7 @@ describe('navigation visibility per persona', () => {
         'treasury',
         'dues',
         'abroad',
+        'parents',
         'helpdesk',
         'profile',
       ],
@@ -857,6 +874,14 @@ describe('navigation visibility per persona', () => {
     expect(ROUTE_ACCESS.abroad).toEqual({ anyOf: ['event.rsvp', 'chapter.read'] });
   });
 
+  it("the parents' section opens to every signed-in member type (M2g.9)", () => {
+    for (const memberType of ['active', 'senior', 'advisor', 'parent'] as const) {
+      expect(canAccessRoute(buildSubject(memberType, []), 'parents', NOW), memberType).toBe(true);
+    }
+    expect(canAccessRoute(null, 'parents', NOW)).toBe(false);
+    expect(ROUTE_ACCESS.parents).toEqual({ allOf: ['parents.read'] });
+  });
+
   it('route guards follow the same table', () => {
     expect(canAccessRoute(S.active_member, 'admin', NOW)).toBe(false);
     // M2i.6: members, advisors, seniors and parents write posts; the officers' workspace stays closed.
@@ -891,13 +916,29 @@ describe('navigation visibility per persona', () => {
     expect(tabSections(nationalRole('nat_coord'))).toEqual(['roles', 'translations']);
     // The people registry (M2d): the Executive Officer (EO), the National Representative and the
     // National Secretary read it; only the sysadmin also gets Waves.
-    expect(tabSections(nationalRole('nat_rep'))).toEqual(['roles', 'translations', 'people']);
+    // Usage (M2g.4): the same three admins, through analytics.read, not system.manage.
+    expect(tabSections(nationalRole('nat_rep'))).toEqual([
+      'roles',
+      'translations',
+      'people',
+      'usage',
+    ]);
     for (const role of ['exec_director', 'nat_sec'] as const) {
-      expect(tabSections(nationalRole(role))).toEqual(['roles', 'translations', 'sync', 'people']);
+      expect(tabSections(nationalRole(role))).toEqual([
+        'roles',
+        'translations',
+        'sync',
+        'people',
+        'usage',
+      ]);
       expect(canAccessRoute(nationalRole(role), 'adminSync', NOW)).toBe(true);
     }
     for (const role of ROLES)
       expect(canAccessRoute(nationalRole(role), 'adminWaves', NOW), role).toBe(role === 'sysadmin');
+    for (const role of ROLES)
+      expect(canAccessRoute(nationalRole(role), 'adminUsage', NOW), role).toBe(
+        ['sysadmin', 'exec_director', 'nat_rep', 'nat_sec'].includes(role),
+      );
     // nat_mc holds translation.create (nationalOnly) but not role.read.
     expect(tabSections(nationalRole('nat_mc'))).toEqual(['translations']);
     expect(tabSections(S.chapter_chairman)).toEqual(['roles']);

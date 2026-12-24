@@ -18,6 +18,8 @@ export const RESOURCE_CATEGORIES = [
   'rituals',
   'forms',
   'branding',
+  /** The parents' section of the library (M2g.3): parents submit here only. */
+  'parents',
 ] as const;
 export type ResourceCategory = (typeof RESOURCE_CATEGORIES)[number];
 
@@ -25,10 +27,12 @@ export type ResourceCategory = (typeof RESOURCE_CATEGORIES)[number];
 export const RESOURCE_LANGUAGES = ['en', 'bg', 'both'] as const;
 export type ResourceLanguage = (typeof RESOURCE_LANGUAGES)[number];
 
-export const RESOURCE_STATUSES = ['active', 'archived'] as const;
+/** `pending` and `rejected` are member submissions under review (M2g.3). */
+export const RESOURCE_STATUSES = ['active', 'archived', 'pending', 'rejected'] as const;
 export type ResourceStatus = (typeof RESOURCE_STATUSES)[number];
 
-export const RESOURCE_VISIBILITIES = ['all_members', 'leadership'] as const;
+/** `parents`: the parents' section, read by every holder of parents.read (M2g.3). */
+export const RESOURCE_VISIBILITIES = ['all_members', 'leadership', 'parents'] as const;
 export type ResourceVisibility = (typeof RESOURCE_VISIBILITIES)[number];
 
 export interface ResourceTranslation {

@@ -40,6 +40,7 @@ export type NavSection =
   | 'helpdesk'
   | 'dues'
   | 'treasury'
+  | 'abroad'
   | 'admin';
 
 export type FeatureOwner =
@@ -58,6 +59,7 @@ export type FeatureOwner =
   | 'invitations'
   | 'verification'
   | 'helpdesk'
+  | 'abroad'
   | 'search'
   | 'admin'
   | 'access'
@@ -402,6 +404,17 @@ export const APP_ROUTES: readonly AppRouteDefinition[] = [
     load: () => import('@/features/helpdesk/pages/HelpdeskQueuePage'),
     skeleton: 'list',
     access: { routeId: 'helpdeskQueue' },
+  },
+  {
+    id: 'abroad',
+    path: P.abroad,
+    titleKey: 'nav.abroad',
+    section: 'abroad',
+    owner: 'abroad',
+    file: 'src/features/abroad/pages/AbroadPage.tsx',
+    load: () => import('@/features/abroad/pages/AbroadPage'),
+    skeleton: 'list',
+    access: { routeId: 'abroad' },
   },
   {
     id: 'search',

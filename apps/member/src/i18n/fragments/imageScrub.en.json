@@ -1,0 +1,14 @@
+{
+  "imageScrub": {
+    "type": "Choose a JPEG, PNG or WebP picture.",
+    "heic": "This picture is in HEIC format, which cannot be used here. Save or share it as JPEG and try again.",
+    "tooLarge": "This picture is too large (more than 40 megapixels). Choose a smaller one.",
+    "decode": "We could not read this picture. Try another one.",
+    "animatedFlattened": "This picture was animated. Only its first frame is kept.",
+    "scrubbedNote": "Location and camera details are removed from your picture before it is sent.",
+    "videoScrubbedNote": "The place where the video was filmed is removed before it is sent.",
+    "videoCannotVerify": "We could not remove the location from this video. Export it again as MP4 from your phone's share menu and try again.",
+    "videoUnsupported": "This video cannot be used. Choose an MP4 video, or export it again as MP4 from your phone's share menu.",
+    "videoTooLarge": "This video is too long for us to check where it was filmed. Choose a shorter one."
+  }
+}

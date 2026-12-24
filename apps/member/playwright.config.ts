@@ -33,6 +33,12 @@ export default defineConfig({
     screenshot: 'only-on-failure',
     locale: 'en-GB',
     timezoneId: 'Europe/Sofia',
+    // The role tour (M2g.10) would cover the first page of every spec: the demo backend reads this
+    // switch as "every tour seen". e2e/tours.spec.ts clears it to see the tour.
+    storageState: {
+      cookies: [],
+      origins: [{ origin: BASE_URL, localStorage: [{ name: 'dm.demo.tours', value: 'off' }] }],
+    },
   },
   projects: [
     {

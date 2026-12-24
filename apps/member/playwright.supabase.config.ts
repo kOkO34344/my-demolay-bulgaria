@@ -78,6 +78,8 @@ export default defineConfig({
       // The stack's functions take card payments through the sink and its database flag is 'ready' (render-slot-config.mjs,
       // stack-prepare.mjs): the dues spec pays by card (M2f.7).
       VITE_PAYMENTS_STRIPE: 'on',
+      // The role tips would cover the first page of every flow (TourProvider); none of these specs tests them.
+      VITE_E2E_NO_AUTO_TOUR: 'true',
       E2E_SUPABASE_ORIGIN: new URL(stack.SUPABASE_URL).origin,
     },
   },

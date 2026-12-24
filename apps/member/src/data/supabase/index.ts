@@ -22,6 +22,7 @@ import { createSupabaseResourceRepository } from './repositories/resourceReposit
 import { createSupabaseRoleRepository } from './repositories/roleRepository';
 import { createSupabaseSignupRepository } from './repositories/signupRepository';
 import { createSupabaseSyncRepository } from './repositories/syncRepository';
+import { createSupabaseTourRepository } from './repositories/tourRepository';
 import { createSupabaseTranslationRepository } from './repositories/translationRepository';
 import { createSupabaseVerificationRepository } from './repositories/verificationRepository';
 import { createSupabaseWaveRepository } from './repositories/waveRepository';
@@ -43,7 +44,7 @@ export function createDeps(): SupabaseDeps {
   };
 }
 
-/** All 23 repositories on one set of dependencies. */
+/** All 24 repositories on one set of dependencies. */
 export function createSupabaseRepositories(deps: SupabaseDeps = createDeps()): Repositories {
   return {
     auth: createSupabaseAuthRepository(deps),
@@ -69,5 +70,6 @@ export function createSupabaseRepositories(deps: SupabaseDeps = createDeps()): R
     minors: createSupabaseMinorRepository(deps),
     legal: createSupabaseLegalRepository(deps),
     dues: createSupabaseDuesRepository(deps),
+    tours: createSupabaseTourRepository(deps),
   };
 }

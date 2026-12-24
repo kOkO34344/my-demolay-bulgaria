@@ -129,5 +129,14 @@ export function createSupabaseHelpdeskRepository(deps: SupabaseDeps): HelpdeskRe
       const counts = await callRpc(deps, 'queue_counts', {}, { contract: ticketQueueCountsSchema });
       return { open: counts.open, answered: counts.answered };
     },
+
+    /**
+     * STUB until the database has the setting (M2g.6). The address is meant to live in a settings
+     * row `europe_coordinator_email` read through a granted RPC; `internal.settings` has no grants
+     * and no such RPC exists yet, so the adapter answers "not set" and the page hides the button.
+     */
+    europeCoordinatorEmail() {
+      return Promise.resolve(null);
+    },
   };
 }

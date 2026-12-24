@@ -43,7 +43,7 @@ const accountInactive = () =>
     hint: 'account_inactive',
   });
 
-describe('all 23 repositories', () => {
+describe('all 24 repositories', () => {
   const fake = createFakeSupabase();
   const supabase = createSupabaseRepositories(fake.deps);
   const mock = createMockRepositories();
@@ -62,7 +62,7 @@ describe('all 23 repositories', () => {
       (n, repo) => n + Object.keys(repo).length,
       0,
     );
-    expect(count).toBe(183);
+    expect(count).toBe(187);
   });
 
   const implemented = new Set([
@@ -241,6 +241,8 @@ describe('all 23 repositories', () => {
     'minors.decide',
     'minors.linkParent',
     'minors.giveParentConsent',
+    // M2g.6: answers "not set" until the database has the setting (a stub, not a refusal)
+    'helpdesk.europeCoordinatorEmail',
     // M2i.4: accept the current legal documents again
     'legal.consentStatus',
     'legal.acceptCurrent',
@@ -261,6 +263,10 @@ describe('all 23 repositories', () => {
     'dues.checkoutPrepare',
     'dues.receipt',
     'dues.startCheckout',
+    // M2g.10: role tours seen
+    'tours.seen',
+    'tours.markSeen',
+    'tours.reset',
   ]);
 
   it('rejects every other method with NotImplementedError, which withTypedErrors turns into an AppError', async () => {

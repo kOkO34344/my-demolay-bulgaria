@@ -228,3 +228,12 @@ describe('helpdesk error mapping', () => {
     );
   });
 });
+
+describe('supabase helpdesk adapter: the Europe coordinator setting (M2g.6 stub)', () => {
+  it('answers "not set" without a database call until the setting has a read RPC', async () => {
+    const fake = createFakeSupabase();
+    const repo = createSupabaseHelpdeskRepository(fake.deps);
+    await expect(repo.europeCoordinatorEmail()).resolves.toBeNull();
+    expect(fake.calls).toEqual([]);
+  });
+});

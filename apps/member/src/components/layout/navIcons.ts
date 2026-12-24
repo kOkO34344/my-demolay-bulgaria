@@ -7,6 +7,7 @@ import {
   FileTextIcon,
   FolderOpenIcon,
   HandCoinsIcon,
+  GlobeIcon,
   HeadsetIcon,
   HouseIcon,
   LandmarkIcon,
@@ -40,6 +41,7 @@ export const NAV_ICONS: Record<NavSection, LucideIcon> = {
   helpdesk: LifeBuoyIcon,
   dues: BanknoteIcon,
   treasury: HandCoinsIcon,
+  abroad: GlobeIcon,
   admin: Settings2Icon,
 };
 

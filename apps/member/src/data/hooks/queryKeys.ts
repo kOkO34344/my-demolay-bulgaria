@@ -141,6 +141,7 @@ export const queryKeys = {
     list: (query: TicketListQuery) => [...root, 'helpdesk', 'list', query] as const,
     detail: (ticketId: ID) => [...root, 'helpdesk', 'detail', ticketId] as const,
     queueCounts: () => [...root, 'helpdesk', 'queueCounts'] as const,
+    europeCoordinator: () => [...root, 'helpdesk', 'europeCoordinator'] as const,
   },
   people: {
     all: [...root, 'people'] as const,
@@ -180,6 +181,10 @@ export const queryKeys = {
   legal: {
     all: [...root, 'legal'] as const,
     status: () => [...root, 'legal', 'status'] as const,
+  },
+  tours: {
+    all: [...root, 'tours'] as const,
+    seen: () => [...root, 'tours', 'seen'] as const,
   },
 } as const;
 

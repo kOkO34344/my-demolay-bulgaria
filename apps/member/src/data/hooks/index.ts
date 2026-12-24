@@ -29,3 +29,4 @@ export * from './dues';
 export * from './claims';
 export * from './minors';
 export * from './legal';
+export * from './tours';

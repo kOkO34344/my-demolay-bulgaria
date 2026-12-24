@@ -1,0 +1,205 @@
+{
+  "tours": {
+    "dialog": {
+      "progress": "{{current}} / {{total}}",
+      "back": "Back",
+      "next": "Next",
+      "done": "Done",
+      "skip": "Skip",
+      "open": "Open"
+    },
+    "replay": "Show the tour again",
+    "cards": {
+      "news": {
+        "title": "News",
+        "line1": "Your chapter's and the national news, in one feed.",
+        "line2": "Want to share something? Write a post and the officers approve it."
+      },
+      "events": {
+        "title": "Calendar",
+        "line1": "Meetings and events, of your chapter and of the whole country.",
+        "line2": "Open one and say whether you're coming."
+      },
+      "eventsAdd": {
+        "title": "Calendar and your own events",
+        "line1": "See what is coming and say whether you're coming.",
+        "line2": "Know of a meeting or a trip? Add it yourself, no approval needed."
+      },
+      "resources": {
+        "title": "Library",
+        "line1": "Documents, the seven obligatory days and the ritual for your degree.",
+        "line2": "PDFs open right in the app, no download needed."
+      },
+      "chapter": {
+        "title": "Your chapter",
+        "line1": "See who is in your chapter and who leads it.",
+        "line2": "Search the directory to find a brother."
+      },
+      "search": {
+        "title": "Search",
+        "line1": "One box for news, events, documents and people.",
+        "line2": "It only shows what you are allowed to see."
+      },
+      "helpdesk": {
+        "title": "Help",
+        "line1": "Something wrong or unclear?",
+        "line2": "Raise a ticket and we will answer."
+      },
+      "profile": {
+        "title": "Your profile",
+        "line1": "Your details, photo, privacy and notifications.",
+        "line2": "Here you also change your password and review your consents."
+      },
+      "parentNews": {
+        "title": "News",
+        "line1": "What is happening in your child's chapter and in the whole country.",
+        "line2": "Have an idea or a request? Write a post; a leader approves it first."
+      },
+      "parentEvents": {
+        "title": "Calendar",
+        "line1": "The meetings and events of your child's chapter.",
+        "line2": "Open an event to see the date, the time and the place."
+      },
+      "parentResources": {
+        "title": "Library",
+        "line1": "Documents and forms for parents and members.",
+        "line2": "PDFs open right in the app, no download needed."
+      },
+      "parentConsents": {
+        "title": "Consents",
+        "line1": "Review the consents you gave for your child.",
+        "line2": "You can renew them here when the documents change."
+      },
+      "parentHelp": {
+        "title": "Help",
+        "line1": "Something wrong or unclear?",
+        "line2": "Raise a ticket and we will answer."
+      },
+      "workspace": {
+        "title": "Workspace",
+        "line1": "Your chapter's to-dos in one place.",
+        "line2": "Drafts, approvals and missing attendance wait here."
+      },
+      "eventCreate": {
+        "title": "New event",
+        "line1": "Create the chapter's meetings and events.",
+        "line2": "Save a draft; it goes public once it is approved."
+      },
+      "eventsFill": {
+        "title": "Fill in missing details",
+        "line1": "Calendar events that still lack details wait for you.",
+        "line2": "The first officer to save an event fills it in for everyone."
+      },
+      "postCreate": {
+        "title": "New post",
+        "line1": "Publish news for your chapter.",
+        "line2": "Write the text, add photos and publish."
+      },
+      "postApprovals": {
+        "title": "Approve posts",
+        "line1": "Posts sent by members and officers wait for review.",
+        "line2": "Approve them, or return them with a note."
+      },
+      "eventApprovals": {
+        "title": "Approve events",
+        "line1": "Draft events wait for you in the Drafts tab of the calendar.",
+        "line2": "Publish the good ones or send them back."
+      },
+      "roster": {
+        "title": "Roster",
+        "line1": "Keep the member list current.",
+        "line2": "Review who belongs and change their access."
+      },
+      "documents": {
+        "title": "Documents",
+        "line1": "Upload minutes and documents for the chapter.",
+        "line2": "Members read them in the Library."
+      },
+      "attendance": {
+        "title": "Attendance",
+        "line1": "After a meeting, open the event and mark who came.",
+        "line2": "Missing attendance shows up in your workspace."
+      },
+      "duesComing": {
+        "title": "Dues are coming",
+        "line1": "A new page in the menu will show your chapter's dues and let you record payments.",
+        "line2": "Until it arrives nothing changes; we will tell you when it is ready."
+      },
+      "duesComingNational": {
+        "title": "Dues are coming",
+        "line1": "A new page in the menu will show the balances and arrears of all chapters.",
+        "line2": "Until it arrives nothing changes; we will tell you when it is ready."
+      },
+      "nationalEvents": {
+        "title": "National events",
+        "line1": "Create events for the whole jurisdiction.",
+        "line2": "Choose who it is for before you save."
+      },
+      "nationalPosts": {
+        "title": "National posts",
+        "line1": "Publish news for every chapter.",
+        "line2": "A published post reaches all members."
+      },
+      "accounts": {
+        "title": "New accounts",
+        "line1": "People who signed up wait for your approval.",
+        "line2": "Check the details, then approve or reject."
+      },
+      "people": {
+        "title": "People registry",
+        "line1": "Everyone pre-loaded from the registry, signed up or not.",
+        "line2": "Open a person to see their status and chapter."
+      },
+      "invitations": {
+        "title": "Invitations",
+        "line1": "Invite someone to join the platform.",
+        "line2": "They get a link by email and are matched to the right chapter."
+      },
+      "console": {
+        "title": "Admin console",
+        "line1": "Members, chapters, content, events and translations, in tabs.",
+        "line2": "You only see the tabs you are allowed to use."
+      },
+      "roles": {
+        "title": "Roles and mappings",
+        "line1": "Give roles and see what each one can do.",
+        "line2": "Mappings turn registry positions into roles automatically."
+      },
+      "audit": {
+        "title": "Audit log",
+        "line1": "Every sensitive change is recorded: who, what and when.",
+        "line2": "Filter it to answer “who changed this?”."
+      },
+      "libraryUploads": {
+        "title": "Library uploads",
+        "line1": "Upload national documents, forms and rituals.",
+        "line2": "Choose who can read each file before you save."
+      },
+      "twoStep": {
+        "title": "Two-step sign-in",
+        "line1": "When the app asks, set up an authenticator app: each sign-in is then confirmed with a code.",
+        "line2": "Keep that app safe: a lost phone needs a reset by another administrator."
+      },
+      "waves": {
+        "title": "Launch waves",
+        "line1": "Send the sign-in links wave by wave.",
+        "line2": "Open a wave only when its chapters are ready."
+      },
+      "helpdeskQueue": {
+        "title": "Helpdesk queue",
+        "line1": "Answer members' tickets.",
+        "line2": "Open ones come first; close a ticket when it is solved."
+      },
+      "install": {
+        "title": "Add to your home screen",
+        "ios": "Open My DeMolay in Safari, tap Share, then “Add to Home Screen”, then “Add”.",
+        "android": "In Chrome, open the menu (⋮) and tap “Install app” or “Add to home screen”.",
+        "desktop": "In Chrome or Edge, click the install icon in the address bar.",
+        "now": "Install now",
+        "iosFormal": "Open My DeMolay in Safari, tap Share, then “Add to Home Screen”, then “Add”.",
+        "androidFormal": "In Chrome, open the menu (⋮) and tap “Install app” or “Add to home screen”.",
+        "desktopFormal": "In Chrome or Edge, click the install icon in the address bar."
+      }
+    }
+  }
+}

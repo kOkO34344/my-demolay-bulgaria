@@ -221,6 +221,127 @@ export type Database = {
           },
         ];
       };
+      chapter_questionnaire_responses: {
+        Row: {
+          chapter_id: string;
+          contact_email: string | null;
+          created_at: string;
+          description: string | null;
+          events_note: string | null;
+          founded_year: number | null;
+          general_note: string | null;
+          may_contact: boolean | null;
+          meeting_address: string | null;
+          meeting_day: string | null;
+          meeting_place: string | null;
+          meeting_time: string | null;
+          planned_events: NonNullable<Json>;
+          updated_at: string;
+          user_id: string;
+          wrong_event_ids: string[];
+        };
+        ComputedFields: never;
+        Insert: {
+          chapter_id: string;
+          contact_email?: string | null;
+          created_at?: string;
+          description?: string | null;
+          events_note?: string | null;
+          founded_year?: number | null;
+          general_note?: string | null;
+          may_contact?: boolean | null;
+          meeting_address?: string | null;
+          meeting_day?: string | null;
+          meeting_place?: string | null;
+          meeting_time?: string | null;
+          planned_events?: NonNullable<Json>;
+          updated_at?: string;
+          user_id: string;
+          wrong_event_ids?: string[];
+        };
+        Update: {
+          chapter_id?: string;
+          contact_email?: string | null;
+          created_at?: string;
+          description?: string | null;
+          events_note?: string | null;
+          founded_year?: number | null;
+          general_note?: string | null;
+          may_contact?: boolean | null;
+          meeting_address?: string | null;
+          meeting_day?: string | null;
+          meeting_place?: string | null;
+          meeting_time?: string | null;
+          planned_events?: NonNullable<Json>;
+          updated_at?: string;
+          user_id?: string;
+          wrong_event_ids?: string[];
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'chapter_questionnaire_responses_chapter_id_fkey';
+            columns: ['chapter_id'];
+            isOneToOne: false;
+            referencedRelation: 'chapters';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'chapter_questionnaire_responses_chapter_id_fkey';
+            columns: ['chapter_id'];
+            isOneToOne: false;
+            referencedRelation: 'public_chapters';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'chapter_questionnaire_responses_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
+      chapter_questionnaire_reviews: {
+        Row: {
+          chapter_id: string;
+          reviewed_at: string;
+          reviewed_by: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          chapter_id: string;
+          reviewed_at?: string;
+          reviewed_by?: string | null;
+        };
+        Update: {
+          chapter_id?: string;
+          reviewed_at?: string;
+          reviewed_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'chapter_questionnaire_reviews_chapter_id_fkey';
+            columns: ['chapter_id'];
+            isOneToOne: true;
+            referencedRelation: 'chapters';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'chapter_questionnaire_reviews_chapter_id_fkey';
+            columns: ['chapter_id'];
+            isOneToOne: true;
+            referencedRelation: 'public_chapters';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'chapter_questionnaire_reviews_reviewed_by_fkey';
+            columns: ['reviewed_by'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
       chapters: {
         Row: {
           city_bg: string;
@@ -3617,6 +3738,18 @@ export type Database = {
       chapter_get: { Args: { p_chapter_id: string }; Returns: Json };
       chapter_list: { Args: Record<PropertyKey, never>; Returns: Json };
       chapter_people_list: { Args: { p_chapter: string; p_query?: Json }; Returns: Json };
+      chapter_questionnaire_mark_reviewed: {
+        Args: { p_chapter_id: string; p_request_id?: string; p_reviewed?: boolean };
+        Returns: Json;
+      };
+      chapter_questionnaire_mine: { Args: Record<PropertyKey, never>; Returns: Json };
+      chapter_questionnaire_overview: { Args: Record<PropertyKey, never>; Returns: Json };
+      chapter_questionnaire_review_get: { Args: { p_chapter_id: string }; Returns: Json };
+      chapter_questionnaire_save: { Args: { p_input: Json; p_request_id?: string }; Returns: Json };
+      chapter_questionnaire_set_enabled: {
+        Args: { p_enabled: boolean; p_request_id?: string };
+        Returns: Json;
+      };
       chapter_summaries: { Args: Record<PropertyKey, never>; Returns: Json };
       check_assign_role: {
         Args: { p_role: string; p_scope: Json; p_target: string };

@@ -10,7 +10,9 @@
       "eventEdit": "Edit event",
       "eventAttendance": "Attendance",
       "contentCreate": "New post",
-      "contentEdit": "Edit post"
+      "contentEdit": "Edit post",
+      "apply": "Apply for membership",
+      "applicationDetail": "Application"
     },
     "nav": {
       "profileAndSettings": "Profile & settings",

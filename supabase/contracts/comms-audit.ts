@@ -91,6 +91,7 @@ export const notificationPreferencesSchema = z.strictObject({
     approvals: channel,
     account: channel,
     system: channel,
+    chat: channel,
   }),
   digest: z.enum(['off', 'daily', 'weekly']),
 });

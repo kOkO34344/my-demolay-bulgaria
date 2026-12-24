@@ -35,6 +35,16 @@ export const DB_LIMITS = {
   EVENT_ADD_MAX_DAYS_BACK: 1,
   /** Most rows one page of the dues member list returns (M2f). */
   DUES_PAGE_MAX: 50,
+  /** Messages, comments and closed reports are kept this many months, then purged (M2h). */
+  MESSAGE_RETENTION_MONTHS: 48,
+  /** Longest message body, in characters (M2h). */
+  MESSAGE_MAX_CHARS: 2000,
+  /** Longest comment body, in characters (M2h). */
+  COMMENT_MAX_CHARS: 1000,
+  /** Applications that do not lead to membership are purged after this many months (M2h). */
+  APPLICATION_RETENTION_MONTHS: 12,
+  /** New one-to-one conversations one member may start per day (M2h). */
+  CHAT_NEW_DIRECT_PER_DAY: 20,
 } as const;
 
 export type DbLimitKey = keyof typeof DB_LIMITS;

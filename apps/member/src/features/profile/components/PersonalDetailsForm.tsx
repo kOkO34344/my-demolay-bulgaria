@@ -23,6 +23,7 @@ import { errorMessageKey } from '@/data/errors';
 import { useUpdateOwnProfile } from '@/data/hooks';
 import { DateTime } from '@/components/common';
 import { MESSAGE_LANGUAGES, type CurrentMember, type MessageLanguage } from '@/domain';
+import { hasPhotoConsent } from '@/domain/rules/consents';
 import { LIMITS } from '@/domain/schemas';
 import { vmsg } from '@/i18n/validation';
 
@@ -55,8 +56,8 @@ export function PersonalDetailsForm({ member, canEdit }: PersonalDetailsFormProp
   const fileInput = useRef<HTMLInputElement>(null);
   const [avatar, setAvatar] = useState<AvatarChange>(undefined);
   const [avatarError, setAvatarError] = useState<string | null>(null);
-  const hasPhotoConsent = member.private.consents.some((c) => c.kind === 'photo');
-  const uploadAllowed = canEdit && hasPhotoConsent;
+  const photoAllowed = hasPhotoConsent(member.private.consents);
+  const uploadAllowed = canEdit && photoAllowed;
 
   const form = useForm<Values>({
     resolver: zodResolver(schema),
@@ -176,7 +177,7 @@ export function PersonalDetailsForm({ member, canEdit }: PersonalDetailsFormProp
             </div>
             <p className="text-sm text-muted-foreground">{t('profile.personal.avatar.note')}</p>
             <p className="text-sm text-muted-foreground">
-              {hasPhotoConsent
+              {photoAllowed
                 ? t('profile.personal.avatar.requirements')
                 : t('profile.personal.avatar.noConsent')}
             </p>

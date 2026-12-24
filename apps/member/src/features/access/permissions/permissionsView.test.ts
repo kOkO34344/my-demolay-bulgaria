@@ -85,9 +85,14 @@ describe('docs/ROLES-AND-PERMISSIONS.md section 4', () => {
 });
 
 describe('member columns', () => {
-  it('keeps the merged column honest: active, senior and advisor share their grants', () => {
-    expect(MEMBER_TYPE_GRANTS.senior).toEqual(MEMBER_TYPE_GRANTS.active);
+  it('keeps the merged column honest: active members and advisors share their grants', () => {
     expect(MEMBER_TYPE_GRANTS.advisor).toEqual(MEMBER_TYPE_GRANTS.active);
+  });
+
+  it('keeps the senior column honest: the active grants without event.add', () => {
+    expect(MEMBER_TYPE_GRANTS.senior).toEqual(
+      MEMBER_TYPE_GRANTS.active.filter((g) => g.permission !== 'event.add'),
+    );
   });
 
   it('reads the cells from MEMBER_TYPE_GRANTS', () => {

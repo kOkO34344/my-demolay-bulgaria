@@ -12,6 +12,7 @@ import {
   canSubmitAnnouncement,
   canViewAnnouncement,
   canWithdrawAnnouncement,
+  OFFICE_PERMISSION,
 } from '@/auth/policy';
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@/data/errors';
 import type { PostRepository } from '@/data/repositories';
@@ -378,7 +379,12 @@ export function createMockPostRepository(): PostRepository {
           attachments: data.attachments,
           relatedIds: sanitizeRelated(data.relatedIds, null),
           photos: data.photos,
-          publicMirror: { requested: data.publicMirror, approvedBy: null, approvedAt: null },
+          // Only an officer for the audience may ask for the public mirror (owner, 2026-12-24).
+          publicMirror: {
+            requested: data.publicMirror && can(subject, OFFICE_PERMISSION, target),
+            approvedBy: null,
+            approvedAt: null,
+          },
         };
         db.transaction(() => {
           db.upsert('announcements', post);
@@ -430,7 +436,13 @@ export function createMockPostRepository(): PostRepository {
           attachments: data.attachments,
           relatedIds: sanitizeRelated(data.relatedIds, post.id),
           photos: data.photos,
-          publicMirror: { ...post.publicMirror, requested: data.publicMirror },
+          // A member who is not an officer cannot change the public mirror request (owner, 2026-12-24).
+          publicMirror: {
+            ...post.publicMirror,
+            requested: can(subject, OFFICE_PERMISSION, target)
+              ? data.publicMirror
+              : post.publicMirror.requested,
+          },
           updatedAt: now.toISOString(),
         };
         // A change to what the public page shows needs a fresh sign-off (an adult's, for a minor).
@@ -438,7 +450,7 @@ export function createMockPostRepository(): PostRepository {
           ? {
               ...draft,
               publicMirror: resolvePublicMirror(
-                data.publicMirror,
+                draft.publicMirror.requested,
                 post.status,
                 signOffFor(subject, draft, now),
                 now,

@@ -5,8 +5,10 @@ import {
   canViewAttendance,
   canViewEvent,
   eventTarget,
+  isOwnOpenEvent,
 } from '@/auth/policy';
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@/data/errors';
+import { DB_LIMITS } from '@/domain/limits';
 import type { EventRepository } from '@/data/repositories';
 import { appendAudit, db, mockCall, requireSubject } from '@/data/store';
 import { buildCalendar } from '@/domain/rules/calendar';
@@ -44,6 +46,7 @@ import {
   type Event,
   type EventInput,
   type EventNote,
+  type EventPromptList,
   type EventView,
   type ID,
   type MessageParam,
@@ -252,6 +255,86 @@ function attendanceSheet(event: Event): AttendanceEntry[] {
     );
 }
 
+/** Content changes that bump an event's revision (the trigger of M2i.1); an RSVP or the participant setting does not. */
+const REVISION_FIELDS = new Set([
+  'title',
+  'summary',
+  'description',
+  'category',
+  'schedule',
+  'location',
+  'scope',
+  'capacity',
+]);
+
+/** `revision + 1` when a content field changed (or `force`), else the same revision. */
+function nextRevision(before: Event, after: Event, force = false): number {
+  const changed = changedFields(before, after).fields.some((f) => REVISION_FIELDS.has(f));
+  return force || changed ? before.revision + 1 : before.revision;
+}
+
+/**
+ * Who hears about a member-added event: the active holders of the Master Councillor, Chairman and Secretary roles whose
+ * open assignment lists the chapter (the creator is dropped by the caller). No administrators and no ordinary members.
+ */
+const OPEN_EVENT_OFFICER_ROLES: ReadonlySet<string> = new Set(['ch_mc', 'ch_chairman', 'ch_sec']);
+
+function chapterEventOfficers(chapterId: ID): ID[] {
+  const activeIds = new Set(db.find('users', (u) => u.status === 'active').map((u) => u.id));
+  return [
+    ...new Set(
+      db
+        .find(
+          'roleAssignments',
+          (a) =>
+            a.endedAt === null &&
+            OPEN_EVENT_OFFICER_ROLES.has(a.role) &&
+            a.scope.level === 'chapter' &&
+            a.scope.chapterIds?.includes(chapterId) === true &&
+            activeIds.has(a.userId),
+        )
+        .map((a) => a.userId),
+    ),
+  ].sort();
+}
+
+/** When a placeholder was filled in or dismissed: read from the audit entry (it names a person, this does not). */
+function filledAtOf(event: Event): string {
+  const entry = db
+    .find(
+      'auditLog',
+      (a) =>
+        a.entityId === event.id &&
+        (a.action === 'event.details_filled' || a.action === 'event.placeholder_dismissed'),
+    )
+    .sort((a, b) => b.at.localeCompare(a.at))[0];
+  return entry?.at ?? event.updatedAt;
+}
+
+/** The first save of a placeholder wins; a later one hears when, never by whom. */
+function assertPlaceholderOpen(event: Event, expectedRevision: number): void {
+  if (!event.needsDetails) {
+    throw new ConflictError('eventsOpenDb.errors.alreadyFilled', { filledAt: filledAtOf(event) });
+  }
+  if (event.revision !== expectedRevision) {
+    throw new ConflictError('eventsOpenDb.errors.changedMeanwhile');
+  }
+}
+
+/** Ids only: the title, the creator's name and any text stay out of the audit entry of an added event. */
+function auditOpenEvent(subject: Subject, action: AuditAction, key: string, event: Event): void {
+  appendAudit(subject, {
+    action,
+    entityType: 'event',
+    entityId: event.id,
+    chapterId: event.chapterId,
+    summary: msg(`messages.audit.${key}`),
+    metadata: { eventId: event.id, ...(event.chapterId ? { chapterId: event.chapterId } : {}) },
+  });
+}
+
+const DAY_MS = 24 * 3600 * 1000;
+
 /** The client's language (the API will read Accept-Language; the mock reads the stored choice). */
 function requestLanguage(): 'en' | 'bg' {
   return sessionStore.get(STORAGE_KEYS.language) === 'bg' ? 'bg' : 'en';
@@ -358,6 +441,9 @@ export function createMockEventRepository(): EventRepository {
           createdBy: subject.userId,
           createdAt: now,
           updatedAt: now,
+          needsDetails: false,
+          revision: 1,
+          addedByMember: false,
         };
         db.transaction(() => {
           db.upsert('events', event);
@@ -374,11 +460,20 @@ export function createMockEventRepository(): EventRepository {
       mockCall((): EventView => {
         const subject = requireSubject();
         const event = visibleEvent(subject, eventId);
-        if (!mayUpdate(subject, event))
+        // The creator of a member-added event edits it while they may still add events (M2i); managers as before.
+        const manager = mayUpdate(subject, event);
+        if (!manager && !isOwnOpenEvent(subject, event))
           throw new ForbiddenError('permission_denied', 'event.update');
         assertNotCancelled(event);
         const data = validateInput(eventInputSchema, input);
         assertChapterExists(data.chapterId);
+        // A creator who is not a manager neither moves the event nor changes who sees the participant list.
+        if (!manager) {
+          data.scope = event.scope;
+          data.chapterId = event.chapterId;
+          data.participantVisibility = event.participantVisibility;
+          data.obligatoryDay = event.obligatoryDay;
+        }
         const moved = data.scope !== event.scope || data.chapterId !== event.chapterId;
         if (moved && !canCreateEvent(subject, { scope: data.scope, chapterId: data.chapterId })) {
           throw new ForbiddenError('permission_denied', 'event.create');
@@ -391,7 +486,8 @@ export function createMockEventRepository(): EventRepository {
           throw new ConflictError('eventsDb.errors.moveBlocked');
         }
         const translations = translationsOf(data);
-        if (event.status === 'published')
+        // A member-added event needs only a title in one language, also once it is published.
+        if (event.status === 'published' && !event.addedByMember)
           assertReadyToPublish({ translations, location: data.location });
         const going = countGoing(rsvpsOf(event.id));
         if (data.capacity !== null && data.capacity < going) {
@@ -425,6 +521,7 @@ export function createMockEventRepository(): EventRepository {
             data.obligatoryDay === undefined ? event.obligatoryDay : data.obligatoryDay,
           updatedAt: clock.nowIso(),
         };
+        updated.revision = nextRevision(event, updated);
         const change = changedFields(event, updated);
         db.transaction(() => {
           db.upsert('events', updated);
@@ -459,11 +556,211 @@ export function createMockEventRepository(): EventRepository {
               }),
               body: msg('messages.notifications.eventUpdated.body'),
               link: eventLink(updated),
-              actorId: subject.userId,
+              actorId: updated.addedByMember ? null : subject.userId,
             });
           }
         });
         return toEventView(updated, subject);
+      }),
+
+    addEvent: (input) =>
+      mockCall((): EventView => {
+        const subject = requireSubject();
+        const data = validateInput(eventInputSchema, input);
+        assertChapterExists(data.chapterId);
+        // Only a chapter event of the caller's own chapter (`event.add` is held at chapter scope).
+        const chapterId = data.chapterId;
+        if (data.scope !== 'chapter' || !chapterId || !can(subject, 'event.add', { chapterId })) {
+          throw new ForbiddenError('permission_denied', 'event.add');
+        }
+        const now = clock.now();
+        const startsMs = Date.parse(data.startsAt);
+        if (
+          startsMs < now.getTime() - DB_LIMITS.EVENT_ADD_MAX_DAYS_BACK * DAY_MS ||
+          startsMs > now.getTime() + DB_LIMITS.EVENT_ADD_MAX_DAYS_AHEAD * DAY_MS
+        ) {
+          throw new ValidationError(
+            { startsAt: 'eventsOpenDb.errors.dateWindow' },
+            'eventsOpenDb.errors.dateWindow',
+          );
+        }
+        // Abuse guards: an hour, a day, and what one chapter may hold.
+        const mine = db.find('events', (e) => e.addedByMember && e.createdBy === subject.userId);
+        if (
+          mine.filter((e) => Date.parse(e.createdAt) > now.getTime() - 3600 * 1000).length >=
+          DB_LIMITS.EVENT_ADD_PER_HOUR
+        ) {
+          throw new ConflictError('accounts.errors.rateLimited');
+        }
+        if (
+          mine.filter((e) => Date.parse(e.createdAt) > now.getTime() - DAY_MS).length >=
+          DB_LIMITS.EVENT_ADD_PER_DAY
+        ) {
+          throw new ConflictError('eventsOpenDb.errors.dailyLimit');
+        }
+        if (
+          db.find(
+            'events',
+            (e) =>
+              e.addedByMember &&
+              e.chapterId === chapterId &&
+              e.status !== 'cancelled' &&
+              Date.parse(e.endsAt) >= now.getTime(),
+          ).length >= DB_LIMITS.EVENT_OPEN_UPCOMING_PER_CHAPTER
+        ) {
+          throw new ConflictError('eventsOpenDb.errors.chapterFull');
+        }
+        const translations = translationsOf(data);
+        const stamp = clock.nowIso();
+        const event: Event = {
+          id: createId('ev'),
+          status: 'published',
+          scope: 'chapter',
+          chapterId,
+          category: data.category,
+          translations,
+          translationStatus: computeTranslationStatus(
+            'event',
+            undefined,
+            undefined,
+            translations,
+            can(subject, 'translation.review', { chapterId }),
+          ),
+          startsAt: data.startsAt,
+          endsAt: data.endsAt,
+          location: data.location,
+          organizerId: subject.userId,
+          capacity: null,
+          registrationDeadline: null,
+          participantVisibility: 'organizers',
+          obligatoryDay: null,
+          notes: [],
+          cancelledReason: null,
+          cancelledAt: null,
+          publishedAt: stamp,
+          // No picture on a member-added event.
+          imageUrl: null,
+          datePrecision: 'exact',
+          photos: [],
+          photoCount: 0,
+          createdBy: subject.userId,
+          createdAt: stamp,
+          updatedAt: stamp,
+          needsDetails: false,
+          revision: 1,
+          addedByMember: true,
+        };
+        db.transaction(() => {
+          db.upsert('events', event);
+          auditOpenEvent(subject, 'event.added', 'eventAdded', event);
+          // Ids only and no actor: the notification must not name the creator to the officers.
+          notifyUsers(
+            chapterEventOfficers(chapterId).filter((id) => id !== subject.userId),
+            {
+              category: 'events',
+              title: msg('messages.notifications.eventAdded.title'),
+              body: msg('messages.notifications.eventAdded.body'),
+              link: eventLink(event),
+              actorId: null,
+            },
+          );
+        });
+        return toEventView(event, subject);
+      }),
+
+    fillEventDetails: (eventId, input, expectedRevision) =>
+      mockCall((): EventView => {
+        const subject = requireSubject();
+        const event = visibleEvent(subject, eventId);
+        if (!can(subject, 'event.details.fill', eventTarget(event)))
+          throw new ForbiddenError('permission_denied', 'event.details.fill');
+        assertPlaceholderOpen(event, expectedRevision);
+        // Validated as a draft: a title in one language, a later end, an https link. Scope and status are not taken.
+        const data = validateInput(eventInputSchema, input);
+        const translations = translationsOf(data);
+        const updated: Event = {
+          ...event,
+          category: data.category,
+          translations,
+          translationStatus: computeTranslationStatus(
+            'event',
+            undefined,
+            undefined,
+            translations,
+            can(subject, 'translation.review', eventTarget(event)),
+          ),
+          startsAt: data.startsAt,
+          endsAt: data.endsAt,
+          location: data.location,
+          datePrecision: 'exact',
+          needsDetails: false,
+          revision: event.revision + 1,
+          updatedAt: clock.nowIso(),
+        };
+        db.transaction(() => {
+          db.upsert('events', updated);
+          // No notification: the event was published already, the other officers simply stop being asked.
+          auditOpenEvent(subject, 'event.details_filled', 'eventDetailsFilled', updated);
+        });
+        return toEventView(updated, subject);
+      }),
+
+    dismissPlaceholder: (eventId, reason, expectedRevision) =>
+      mockCall((): EventView => {
+        const subject = requireSubject();
+        const data = validateInput(cancelEventSchema, { reason });
+        const event = visibleEvent(subject, eventId);
+        if (!can(subject, 'event.details.fill', eventTarget(event)))
+          throw new ForbiddenError('permission_denied', 'event.details.fill');
+        assertPlaceholderOpen(event, expectedRevision);
+        const now = clock.nowIso();
+        const cancelled: Event = {
+          ...event,
+          status: 'cancelled',
+          cancelledAt: now,
+          cancelledReason: data.reason,
+          needsDetails: false,
+          revision: event.revision + 1,
+          updatedAt: now,
+        };
+        db.transaction(() => {
+          db.upsert('events', cancelled);
+          auditOpenEvent(
+            subject,
+            'event.placeholder_dismissed',
+            'eventPlaceholderDismissed',
+            cancelled,
+          );
+        });
+        return toEventView(cancelled, subject);
+      }),
+
+    myEventPrompts: () =>
+      mockCall((): EventPromptList => {
+        const subject = requireSubject();
+        const now = clock.now();
+        const mine = db
+          .find(
+            'events',
+            (e) =>
+              e.needsDetails &&
+              e.status === 'published' &&
+              Date.parse(e.endsAt) >= now.getTime() &&
+              can(subject, 'event.details.fill', eventTarget(e), now),
+          )
+          .sort((a, b) => a.startsAt.localeCompare(b.startsAt) || a.id.localeCompare(b.id));
+        return {
+          total: mine.length,
+          items: mine.slice(0, 50).map((e) => ({
+            eventId: e.id,
+            chapterId: e.chapterId,
+            scope: e.scope,
+            startsAt: e.startsAt,
+            titleBg: e.translations.bg?.title ?? null,
+            titleEn: e.translations.en?.title ?? null,
+            revision: e.revision,
+          })),
+        };
       }),
 
     publish: (eventId) =>
@@ -493,7 +790,8 @@ export function createMockEventRepository(): EventRepository {
       mockCall((): EventView => {
         const subject = requireSubject();
         const event = visibleEvent(subject, eventId);
-        if (!can(subject, 'event.cancel', eventTarget(event)))
+        // `event.cancel`, or the creator of a member-added event (M2i, the reason is required as always).
+        if (!can(subject, 'event.cancel', eventTarget(event)) && !isOwnOpenEvent(subject, event))
           throw new ForbiddenError('permission_denied', 'event.cancel');
         if (event.status !== 'published') invalidTransition();
         const data = validateInput(cancelEventSchema, { reason });
@@ -504,6 +802,7 @@ export function createMockEventRepository(): EventRepository {
           cancelledAt: now,
           cancelledReason: data.reason,
           updatedAt: now,
+          revision: event.revision + 1,
         };
         db.transaction(() => {
           db.upsert('events', cancelled);
@@ -517,7 +816,7 @@ export function createMockEventRepository(): EventRepository {
             }),
             body: msg('messages.notifications.eventCancelled.body', { reason: data.reason }),
             link: eventLink(event),
-            actorId: subject.userId,
+            actorId: event.addedByMember ? null : subject.userId,
           });
         });
         return toEventView(cancelled, subject);

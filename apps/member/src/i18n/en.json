@@ -370,7 +370,8 @@
       "audit": "Audit log",
       "sync": "Registry import",
       "people": "People",
-      "waves": "Waves"
+      "waves": "Waves",
+      "chapterQuestionnaire": "Chapter questionnaire"
     },
     "verification": "Account verification",
     "invitations": "Invitations"
@@ -525,6 +526,16 @@
         "create": {
           "label": "Create events",
           "description": "Create and publish events."
+        },
+        "add": {
+          "label": "Add events to the chapter calendar",
+          "description": "Add an event to the own chapter's calendar; it is published at once, with no approval step."
+        },
+        "details": {
+          "fill": {
+            "label": "Fill in placeholder events",
+            "description": "Fill in the placeholder events of the chapter; the first to save wins."
+          }
         },
         "update": {
           "label": "Edit events",
@@ -922,7 +933,8 @@
     "audit": "Audit log",
     "verification": "Verification",
     "person": "Person record",
-    "wave": "Rollout wave"
+    "wave": "Rollout wave",
+    "setting": "Setting"
   },
   "auditActions": {
     "auth": {
@@ -952,7 +964,10 @@
       "capacity_changed": "Changed event capacity",
       "visibility_changed": "Changed participant visibility",
       "note_added": "Added organizer note",
-      "imported": "Imported past events"
+      "imported": "Imported past events",
+      "added": "Added event",
+      "details_filled": "Filled in a placeholder event",
+      "placeholder_dismissed": "Dismissed a placeholder event"
     },
     "attendance": {
       "recorded": "Recorded attendance"
@@ -972,6 +987,7 @@
       "phone_changed": "Changed phone number",
       "email_changed": "Changed email address",
       "consent_changed": "Changed consent",
+      "consents_reaccepted": "Accepted the current legal documents",
       "admin_bootstrapped": "Set up the first system administrator",
       "promoted_senior": "Moved to senior at 21"
     },
@@ -1045,6 +1061,11 @@
       "chapter_picked": "Picked a chapter at first sign-in",
       "claim_sent": "Sent a claim link",
       "claimed": "Claimed a person record"
+    },
+    "chapter_questionnaire": {
+      "saved": "Saved answers to the chapter questionnaire",
+      "reviewed": "Marked a chapter's questionnaire answers reviewed",
+      "switched": "Switched the chapter questionnaire"
     },
     "wave": {
       "opened": "Opened a rollout wave",

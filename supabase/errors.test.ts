@@ -57,6 +57,24 @@ describe('SQLSTATE to typed error table', () => {
     expect(conflict).toMatchObject({ reasonKey: 'dbCore.errors.lastAdmin' });
   });
 
+  it('passes the scalar detail of a conflict on as params (the time a placeholder was filled in)', () => {
+    const filled = mapSqlError({
+      code: 'PT409',
+      message: 'eventsOpenDb.errors.alreadyFilled',
+      details: '{"filledAt":"2027-01-05T10:00:00.000Z","nested":{"x":1}}',
+    });
+    expect(filled).toMatchObject({
+      reasonKey: 'eventsOpenDb.errors.alreadyFilled',
+      params: { filledAt: '2027-01-05T10:00:00.000Z' },
+    });
+    const none = mapSqlError({
+      code: 'PT409',
+      message: 'dbCore.errors.lastAdmin',
+      details: 'not json',
+    });
+    expect(none).toMatchObject({ params: undefined });
+  });
+
   it('keeps account_inactive, and downgrades only unknown reasons', () => {
     expect(mapSqlError({ code: 'PT403', hint: 'account_inactive' })).toMatchObject({
       reason: 'account_inactive',

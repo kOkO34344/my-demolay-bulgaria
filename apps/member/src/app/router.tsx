@@ -12,6 +12,7 @@ import { paths } from '@/lib/routes';
 import {
   APP_ROUTES,
   NOT_FOUND_ROUTE,
+  OPEN_ROUTES,
   PUBLIC_ROUTES,
   SHELL_ROUTE_PATTERNS,
   type AppRouteDefinition,
@@ -94,6 +95,10 @@ function buildRoutes(): RouteObject[] {
             element: routeElement(route, true),
           })),
         },
+        ...OPEN_ROUTES.map((route) => ({
+          path: route.path,
+          element: routeElement(route, true),
+        })),
         {
           element: <ProtectedLayout />,
           children: appChildren,

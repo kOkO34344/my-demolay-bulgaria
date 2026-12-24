@@ -13,6 +13,7 @@ import type {
   MemberProfile,
   Notification,
   OnboardingRecord,
+  QuestionnaireInput,
   PositionRoleMapping,
   Resource,
   RoleAssignment,
@@ -46,7 +47,7 @@ import type {
  * Bump whenever the seed data or record shapes change: stale sessionStorage snapshots with a
  * different version are discarded and re-seeded on next load.
  */
-export const SCHEMA_VERSION = 11;
+export const SCHEMA_VERSION = 13;
 
 /** Server-side member record (public profile + restricted fields). Never returned to the UI as-is. */
 export interface MemberRecord extends MemberProfile {
@@ -276,6 +277,8 @@ export interface DatabaseCollections {
   signupRequests: Record<ID, SignupRequest>;
   invitations: Record<ID, Invitation>;
   onboarding: Record<ID, OnboardingRecord>;
+  questionnaireResponses: Record<ID, QuestionnaireResponseRecord>;
+  questionnaireReviews: Record<ID, QuestionnaireReviewRecord>;
   tickets: Record<ID, TicketRecord>;
   ticketMessages: Record<ID, TicketMessage>;
   personRecords: Record<ID, PersonRecordRow>;
@@ -314,6 +317,8 @@ export const COLLECTION_NAMES: CollectionName[] = [
   'signupRequests',
   'invitations',
   'onboarding',
+  'questionnaireResponses',
+  'questionnaireReviews',
   'tickets',
   'ticketMessages',
   'personRecords',
@@ -355,6 +360,22 @@ export interface SignupDraftRecord {
   resendCount?: number;
 }
 
+/** One person's answers about one chapter (id = `<userId>:<chapterId>`). */
+export interface QuestionnaireResponseRecord {
+  id: ID;
+  userId: ID;
+  chapterId: ID;
+  input: QuestionnaireInput;
+  updatedAt: ISODateTime;
+}
+
+/** The administrator's "reviewed" mark (id = chapterId). */
+export interface QuestionnaireReviewRecord {
+  id: ID;
+  reviewedAt: ISODateTime;
+  reviewedBy: ID;
+}
+
 /** Singleton values (not collections). */
 export interface DatabaseMeta {
   session: SessionRecord | null;
@@ -363,6 +384,8 @@ export interface DatabaseMeta {
   passwordResets: Record<string, PasswordResetRecord>;
   /** Keyed by signup id. */
   signupDrafts: Record<string, SignupDraftRecord>;
+  /** The beta chapter questionnaire switch (the database setting `chapter_questionnaire`); off by default. */
+  chapterQuestionnaireOn: boolean;
   /** Salt of the mock identity key (see `identityKey`); never written to the audit log. */
   registrySalt: string;
   /** ISO time the data was seeded (seeds may compute relative dates from it). */
@@ -401,6 +424,8 @@ export function emptyCollections(): DatabaseCollections {
     signupRequests: {},
     invitations: {},
     onboarding: {},
+    questionnaireResponses: {},
+    questionnaireReviews: {},
     tickets: {},
     ticketMessages: {},
     personRecords: {},
@@ -417,6 +442,7 @@ export function defaultMeta(seededAt: ISODateTime): DatabaseMeta {
     authThrottle: { failedAttempts: 0, lockedUntil: null },
     passwordResets: {},
     signupDrafts: {},
+    chapterQuestionnaireOn: false,
     registrySalt: 'mock-registry-salt',
     seededAt,
   };

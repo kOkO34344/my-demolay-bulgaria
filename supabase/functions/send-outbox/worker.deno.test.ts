@@ -2,6 +2,7 @@ import { assert, assertEquals } from '@std/assert';
 
 import { sendOutboxResponseSchema } from '../../contracts/functions.ts';
 import type { OutboxClaimRow, OutboxDigestRow } from '../../contracts/services.ts';
+import { renderNotificationEmail } from '../_shared/core/notificationEmail.ts';
 import { createLogger } from '../_shared/core/log.ts';
 import { resendEmailProvider } from '../_shared/core/providers/emailResend.ts';
 import type { EmailMessage, EmailProvider, EmailResult } from '../_shared/core/providers/types.ts';
@@ -598,3 +599,72 @@ Deno.test('out of time, the digests not yet claimed are marked for the retry run
   assertEquals(f.completed[1]!.outcome, 'release');
   assertEquals(f.completed[1]!.options.retryAt, new Date(now + 60_000).toISOString());
 });
+
+Deno.test(
+  'a burst of event mail past the daily budget waits for the next day and is never dropped',
+  async () => {
+    const eventId = '3f0e7a1c-5d2b-4c8e-9a6f-0b1d2c3e4f5a';
+    const event = () =>
+      row({
+        category: 'events',
+        key: 'messages.notifications.eventAdded',
+        params: { eventId, chapterId: uuid() },
+      });
+    const today = [event(), event(), event(), event(), event()];
+    // Budget of 3 for the outbox lane: 90 - 87 reserve.
+    const f = fakes({ batches: [today] });
+    const first = await immediate(f.deps, { EMAIL_DAILY_MAX: 90, EMAIL_SYSTEM_RESERVE: 87 });
+    assertEquals(first, { claimed: 5, sent: 3, retried: 0, failed: 0, skipped: 0, capped: true });
+    const held = f.completed.find((c) => c.outcome === 'release')!;
+    assertEquals(held.ids, [today[3]!.id, today[4]!.id]);
+    // Released with the reset time and without a failure: SQL gives the attempt back and keeps the row pending.
+    assertEquals(held.options, { error: 'daily_cap', retryAt: RESETS });
+    assert(f.completed.every((c) => c.outcome !== 'permanent' && c.outcome !== 'transient'));
+    // The next day has a fresh counter, and the same two rows go out.
+    const tomorrow = fakes({ batches: [[today[3]!, today[4]!]] });
+    const second = await immediate(tomorrow.deps, {
+      EMAIL_DAILY_MAX: 90,
+      EMAIL_SYSTEM_RESERVE: 87,
+    });
+    assertEquals(second, { claimed: 2, sent: 2, retried: 0, failed: 0, skipped: 0, capped: false });
+    // Each mail links to the event, and its subject is the new-event title in the member's language.
+    const mail = tomorrow.sent[0]!;
+    assert(mail.subject.startsWith('My DeMolay: Ново събитие'));
+    assert(mail.html.includes(`${config.appBaseUrl}/events/${eventId}`));
+  },
+);
+
+Deno.test(
+  'event mail links to the event, in both languages, and a bad id falls back to the inbox',
+  () => {
+    const eventId = '3f0e7a1c-5d2b-4c8e-9a6f-0b1d2c3e4f5a';
+    for (const [key, language, subject] of [
+      ['messages.notifications.eventAdded', 'en', 'My DeMolay: New event in your chapter'],
+      [
+        'messages.notifications.eventAddedParent',
+        'bg',
+        'My DeMolay: Ново събитие в обителта на вашето дете',
+      ],
+      ['messages.notifications.eventAddedAdmin', 'en', 'My DeMolay: New event in a chapter'],
+    ] as const) {
+      const email = renderNotificationEmail({
+        key,
+        params: { eventId, chapterId: 'c0a00000-0000-4000-8000-000000000001' },
+        category: 'events',
+        language,
+        appBaseUrl: 'https://app.example.org',
+      });
+      assertEquals(email.subject, subject);
+      assert(email.html.includes(`https://app.example.org/events/${eventId}`));
+    }
+    const odd = renderNotificationEmail({
+      key: 'messages.notifications.eventAdded',
+      params: { eventId: '../../admin' },
+      category: 'events',
+      language: 'en',
+      appBaseUrl: 'https://app.example.org',
+    });
+    assert(!odd.html.includes('/events/'));
+    assert(odd.html.includes('https://app.example.org/notifications'));
+  },
+);

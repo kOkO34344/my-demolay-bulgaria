@@ -38,19 +38,27 @@ export const ROUTE_ACCESS: Record<RouteId, RouteAccessRule> = {
   forgotPassword: { public: true },
   signup: { public: true },
   invite: { public: true },
+  legalIndex: { public: true },
+  legalDocument: { public: true },
   home: AUTHENTICATED,
   news: { allOf: ['feed.read'] },
   newsDetail: { allOf: ['feed.read'] },
   events: { allOf: ['event.read'] },
   eventCreate: { allOf: ['event.create'] },
+  eventAdd: { allOf: ['event.add'] },
+  eventsFill: { allOf: ['event.details.fill'] },
   eventDetail: { allOf: ['event.read'] },
-  eventEdit: { allOf: ['event.update'] },
+  /** The creator of a member-added event edits it too (the page checks the event itself). */
+  eventEdit: { anyOf: ['event.update', 'event.add'] },
   eventAttendance: { anyOf: ['attendance.read', 'attendance.manage'] },
   chapter: { allOf: ['chapter.read'] },
+  /** Open to every signed-in person; the page asks the database whether the beta switch is on. */
+  chapterQuestionnaire: AUTHENTICATED,
   resources: { allOf: ['resource.read'] },
   notifications: { allOf: ['notification.read'] },
   profile: AUTHENTICATED,
   onboarding: AUTHENTICATED,
+  acceptTerms: AUTHENTICATED,
   welcome: AUTHENTICATED,
   more: AUTHENTICATED,
   helpdesk: { allOf: ['helpdesk.create'] },
@@ -62,8 +70,10 @@ export const ROUTE_ACCESS: Record<RouteId, RouteAccessRule> = {
    */
   abroad: { anyOf: ['event.rsvp', 'chapter.read'] },
   search: AUTHENTICATED,
+  // 'translation.create' stands for "holds an office that writes posts" (policy.ts OFFICE_PERMISSION):
+  // every member type holds post.create since M2i.6, but the workspace is for officers.
   officerWorkspace: {
-    anyOf: ['post.create', 'event.create', 'attendance.manage', 'resource.upload'],
+    anyOf: ['translation.create', 'event.create', 'attendance.manage', 'resource.upload'],
   },
   /** Everyone who writes posts finds their drafts here; approvers also get the review queue. */
   content: { anyOf: ['post.create', 'post.approve', 'post.publish'] },
@@ -87,6 +97,7 @@ export const ROUTE_ACCESS: Record<RouteId, RouteAccessRule> = {
       'adminSync',
       'adminPeople',
       'adminWaves',
+      'adminChapterQuestionnaire',
     ],
   },
   adminMembers: { allOf: ['system.manage', 'member.access.manage'] },
@@ -101,6 +112,7 @@ export const ROUTE_ACCESS: Record<RouteId, RouteAccessRule> = {
   adminSync: { allOf: ['integration.read'] },
   adminPeople: { allOf: ['person.read'] },
   adminWaves: { allOf: ['wave.manage'] },
+  adminChapterQuestionnaire: { allOf: ['system.manage'] },
 };
 
 /** The only signed-in route a restricted session (a pending parent) may open. */
@@ -135,6 +147,12 @@ export interface NavItem {
   shortLabelKey?: string;
   group: NavGroup;
   placements: NavPlacement[];
+  /**
+   * The sidebar link shows only to holders of one of these (the route itself stays open to every
+   * author). Content Management is for officers; members, advisors, seniors and parents write
+   * posts from the News page (M2i.6).
+   */
+  navAnyOf?: Permission[];
 }
 
 /** Ordered navigation model (icons are chosen by the shell per `id`). */
@@ -195,6 +213,7 @@ export const NAV_ITEMS: NavItem[] = [
     labelKey: 'nav.contentManagement',
     group: 'workspace',
     placements: ['sidebar', 'mobileMore'],
+    navAnyOf: ['translation.create', 'post.approve', 'post.publish'],
   },
   {
     id: 'members',
@@ -269,7 +288,10 @@ export function visibleNavItems(
 ): NavItem[] {
   return NAV_ITEMS.filter(
     (item) =>
-      (!placement || item.placements.includes(placement)) && canAccessRoute(subject, item.id, now),
+      (!placement || item.placements.includes(placement)) &&
+      canAccessRoute(subject, item.id, now) &&
+      (!item.navAnyOf ||
+        item.navAnyOf.some((permission) => can(subject, permission, undefined, now))),
   );
 }
 
@@ -292,6 +314,11 @@ export const ADMIN_TABS: AdminTab[] = [
   { section: 'sync', routeId: 'adminSync', labelKey: 'nav.admin.sync' },
   { section: 'people', routeId: 'adminPeople', labelKey: 'nav.admin.people' },
   { section: 'waves', routeId: 'adminWaves', labelKey: 'nav.admin.waves' },
+  {
+    section: 'chapter-questionnaire',
+    routeId: 'adminChapterQuestionnaire',
+    labelKey: 'nav.admin.chapterQuestionnaire',
+  },
 ];
 
 export function visibleAdminTabs(subject: Subject | null | undefined, now?: Date): AdminTab[] {

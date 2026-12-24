@@ -22,9 +22,10 @@ export function EventActionsBar({ event }: { event: EventView }) {
   const policy = usePolicy();
   const publish = usePublishEvent();
 
-  const canEdit = policy.canManageEvent(event) && policy.canAccessRoute('eventEdit');
+  // Managers, and the creator of a member-added event (M2i).
+  const canEdit = policy.canEditEvent(event) && policy.canAccessRoute('eventEdit');
   const canPublish = policy.canPublishEvent(event);
-  const canCancel = policy.canCancelEvent(event);
+  const canCancel = policy.canCancelOwnOrAnyEvent(event);
   const canAttendance = event.status === 'published' && policy.canViewAttendance(event);
   if (!canEdit && !canPublish && !canCancel && !canAttendance) return null;
 

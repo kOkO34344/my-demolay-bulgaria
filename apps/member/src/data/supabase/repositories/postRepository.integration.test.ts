@@ -264,14 +264,22 @@ describe('posts public sign-off and refusals', () => {
     expect(approved.publicApprover?.id).toBeTruthy();
   });
 
-  it('markRead on a draft has no effect, and a plain member cannot create a post', async () => {
+  it('markRead on a draft has no effect; a plain member writes a draft for the own chapter only (M2i.6)', async () => {
     const officer = await signIn('u-officer');
     const draft = await idempotent(() => officer.posts.create(input(title('Own draft'))));
     await expect(officer.posts.markRead(draft.id)).resolves.toBeUndefined();
     expect((await officer.posts.get(draft.id)).isRead).toBe(false);
     const member = await signIn('u-member');
+    const own = await idempotent(() => member.posts.create(input(title('Member draft'))));
+    expect(own.status).toBe('draft');
     await expect(
-      idempotent(() => member.posts.create(input(title('Nope')))),
+      idempotent(() =>
+        member.posts.create(
+          input(title('Nope'), {
+            audience: { scope: 'national', chapterIds: [], visibility: 'all_members' },
+          }),
+        ),
+      ),
     ).rejects.toBeInstanceOf(ForbiddenError);
   });
 });

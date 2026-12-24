@@ -39,7 +39,7 @@ export function AdminEventsList() {
   const state = useMemo(() => parseAdminEvents(params), [params]);
   const events = useEvents(toAdminEventsQuery(state));
   const chapters = useChapters();
-  const canEdit = policy.canAccessRoute('eventEdit');
+  const canEdit = policy.can('event.update');
 
   const change = (patch: Partial<AdminEventsState>) =>
     setParams(serializeAdminEvents({ ...state, ...patch }), { replace: true });

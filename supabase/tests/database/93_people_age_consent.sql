@@ -23,7 +23,7 @@ create function pg_temp.pl(k text, birth text, over jsonb default '{}') returns 
     'chapterId', 'c0a00000-0000-4000-8000-000000000001', 'demId', 'AGE-' || upper(k), 'email', k || '@example.org',
     'phone', '+359' || lpad((abs(hashtext(k)) % 1000000000)::text, 9, '0'), 'password', 'Str0ng!Passw0rd', 'parentEmail', 'parent-' || k || '@example.org',
     'consents', jsonb_build_object('privacy', true, 'terms', true, 'photo', true),
-    'consentVersions', jsonb_build_object('privacy', '2026-09', 'terms', '2026-09', 'photo', '2026-09')) || over
+    'consentVersions', jsonb_build_object('privacy', '2027-01', 'terms', '2027-01', 'photo', '2027-01')) || over
 $$;
 create function pg_temp.start_sql(pl jsonb, ip text) returns text language sql as $$
   select format('select public.signup_start(%L::jsonb, %L, %L::bytea, %L::bytea)', pl, ip, '\xe1', '\xb1')
@@ -32,9 +32,9 @@ $$;
 select is(pg_temp.err(pg_temp.start_sql(pg_temp.pl('twelve', '2014-12-22'), '10.6.0.1')), 'ok', 'a person who turns 12 today is accepted');
 select is(pg_temp.err(pg_temp.start_sql(pg_temp.pl('eleven', '2014-12-23'), '10.6.0.2')), 'PT422|signup.errors.tooYoung', 'a person who turns 12 tomorrow is refused');
 select is(pg_temp.err(pg_temp.start_sql(pg_temp.pl('self-adult', '2000-01-01', '{"parentEmail":null}'), '10.6.0.3')), 'ok', 'an adult self-signup needs no parent address');
-select is((select consents from public.signup_drafts where email = 'self-adult@example.org'), '{"privacy":"2026-09","terms":"2026-09","photo":"2026-09"}'::jsonb, 'a self-signup stores the single box (three consents)');
-select is(pg_temp.err(pg_temp.start_sql(pg_temp.pl('nobox', '2000-01-01', '{"consents":{"privacy":true,"terms":true}}'), '10.6.0.4')), 'PT422|signup.errors.consentRequired', 'a missing photo box is refused');
-select is(pg_temp.err(pg_temp.start_sql(pg_temp.pl('oldver', '2000-01-01', '{"consentVersions":{"privacy":"2020-01","terms":"2026-09","photo":"2026-09"}}'), '10.6.0.5')), 'PT422|signup.errors.consentRequired', 'a stale consent version is refused');
+select is((select consents from public.signup_drafts where email = 'self-adult@example.org'), '{"privacy":"2027-01","terms":"2027-01","photo":"2027-01"}'::jsonb, 'a self-signup stores the single box (three consents)');
+select is(pg_temp.err(pg_temp.start_sql(pg_temp.pl('nobox', '2000-01-01', '{"consents":{"privacy":true,"photo":true}}'), '10.6.0.4')), 'PT422|signup.errors.consentRequired', 'a missing terms box is refused');
+select is(pg_temp.err(pg_temp.start_sql(pg_temp.pl('oldver', '2000-01-01', '{"consentVersions":{"privacy":"2020-01","terms":"2027-01","photo":"2027-01"}}'), '10.6.0.5')), 'PT422|signup.errors.consentRequired', 'a stale consent version is refused');
 select is((select count(*)::int from public.signup_drafts where email in ('nobox@example.org', 'oldver@example.org', 'eleven@example.org')), 0, 'refusals write no draft');
 
 -- the age bands

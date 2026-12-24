@@ -26,19 +26,27 @@ function renderStep(lang: 'en' | 'bg' = 'en') {
 }
 
 describe('ParentConsentStep', () => {
-  it('lets a parent give the consent for a child under 14 with the single box', async () => {
+  it('lets a parent give the consent for a child under 14 with the two required boxes', async () => {
     const { childId, first } = await linkedChild('minor13');
     const { user } = renderStep();
     const section = await screen.findByRole('region', { name: `On behalf of ${first}` });
     expect(within(section).getByText(/on behalf of .*, who is under 14/)).toBeInTheDocument();
     // Not ticked: nothing is recorded.
     await user.click(within(section).getByRole('button', { name: 'Give consent' }));
-    expect(await within(section).findByText('Tick the box to give the consent.')).toBeVisible();
+    expect(await within(section).findByText('Accept the terms of use to continue.')).toBeVisible();
+    expect(
+      within(section).getByText(
+        'Accept the privacy notice and the data protection information to continue.',
+      ),
+    ).toBeVisible();
     expect(
       db.require('members', childId, 'member').private.consents.some((c) => c.givenByUserId),
     ).toBe(false);
 
-    await user.click(within(section).getByRole('checkbox'));
+    // Two required boxes; the photo choice is not offered to a parent here.
+    expect(within(section).getAllByRole('checkbox')).toHaveLength(2);
+    await user.click(within(section).getByRole('checkbox', { name: /terms of use/ }));
+    await user.click(within(section).getByRole('checkbox', { name: /privacy notice/ }));
     await user.click(within(section).getByRole('button', { name: 'Give consent' }));
     expect(await within(section).findByText('The consent is recorded.')).toBeVisible();
     const consents = db.require('members', childId, 'member').private.consents;

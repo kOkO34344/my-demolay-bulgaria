@@ -31,6 +31,7 @@ Phase 1 (identity and content). "Backend" is the repository layer: the mock in `
 | Signup, verification queue, consent capture | Done: email and phone codes (simulated in the demo, sent by the `signup` function with Supabase), consents with version and time, automatic checks, approve or reject with audit | Done: `/signup` and `/verification` |
 | Invitations by administrators and officers | Done: link instead of email code, pre-approved when the inviter may approve accounts; with Supabase the `invitation-email` function mails the link | Done: `/invitations` and `/invite/<token>` |
 | Onboarding questionnaire | Done: questions by member type, age band from date of birth, totals for planners | Done: `/onboarding` after first sign-in, Home reminder, audience panel on Events for planners |
+| Beta chapter questionnaire | Done: optional answers about the person's own chapter (details, planned events, events that look wrong, anything missing), one row per person per chapter, a switch that is off by default, audited writes; the administrator reads all answers, applies a value through the chapter update and marks a chapter reviewed | Done: a Home card and `/chapter/questionnaire`, and `/admin/chapter-questionnaire` (the switch, answers per chapter side by side with the chapter, Apply, reviewed mark) |
 | Helpdesk | Done: tickets with a thread, five open per person, audited staff reads, no ticket text in notifications or the audit log; database tables and RPCs in `supabase/` | Done: `/helpdesk` for everyone and `/helpdesk/queue` for the system administrators, the Executive Officer (EO) and the National Coordinator |
 | Officer workspace | n/a (built on the existing reads) | Done: `/workspace`, cards gated by permission (review, drafts, attendance to record, accounts, invitations, documents, helpdesk) |
 | Global search | n/a (composed from the existing reads) | Done: `/search` from the header and the More page: news, events, documents, and people (the roster for staff who may open it, otherwise the directory) |
@@ -82,6 +83,7 @@ Only `VITE_*` variables reach the browser, so never put secrets in them. See `ap
 | `VITE_CONTRACT_CHECK` | `true` in `npm run dev` and tests, `false` in production builds | Checks every database result against its contract in `supabase/contracts`; a mismatch is a console error. |
 | `VITE_FUNCTIONS_ENABLED` | `false` | Calls the edge functions (signup codes, invitation emails, downloads, profile pictures). Set it to `true` only where the functions are deployed; without it signup, invitation emails and downloads say "not connected yet". |
 | `VITE_MOCK_LATENCY_MS` | `250-450` | Simulated network latency for mock data, as a number or a range. `0` makes it instant. |
+| `VITE_LEGAL_PRIVACY_CONTACT` / `VITE_LEGAL_YOUTH_CONTACT` | example addresses in `.env.example` | The contact addresses shown in the privacy notice and the youth-protection policy (M2i). Set the real ones in the deployment; never commit them. The youth contact falls back to the privacy contact. |
 | `VITE_SENTRY_DSN` | empty | Optional Sentry DSN on an EU ingest host (`*.ingest.de.sentry.io`). Unset means no error reporting and no Sentry code loaded. Also `VITE_SENTRY_ENVIRONMENT` and `VITE_SENTRY_TRACES_SAMPLE_RATE`. |
 
 `vite build` fails on a malformed value of any of these, and on `VITE_DEMO_MODE=true` together with `VITE_DATA_SOURCE=supabase`. `npm run check:bundle -w @demolay-bg/member` builds with `VITE_DATA_SOURCE=supabase VITE_DEMO_MODE=false` and fails if demo credentials, seed data or mock code are in the output.
@@ -108,6 +110,7 @@ Root scripts run in every workspace that defines them (`apps/member` and `supaba
 | `npm run functions:integration` | Edge function tests against a local full Supabase stack |
 | `npm run staging:inbox -- <address or phone>` | Show the newest codes staging sent to that address |
 | `npm run e2e:install` | Install Chromium for Playwright, with its system libraries (`--with-deps`; needs sudo on Linux) |
+| `npm run check:legal` | Check the legal texts in `apps/member/src/content/legal` (both languages, same version, no drafting marker or raw HTML); added by M2i.3 |
 | `npm run check:bundle` | Build with demo mode off and fail if demo or mock code is in the output |
 
 ### Local Supabase stack

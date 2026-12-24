@@ -19,10 +19,10 @@ select is((select count(*)::int from public.audit_log where action = 'member.con
 create temp table base as select count(*)::int as n from public.member_consents where user_id = tests.uid('x-adult-member') and kind = 'photo';
 create temp table c1 as select pg_temp.call('x-adult-member', 'public.consent_set(''photo'', true)') as r;
 select is(tests.keys((select r from c1)), array['accepted', 'acceptedAt', 'kind', 'version'], 'consent_set returns the exact keys');
-select is((select r ->> 'version' from c1), '2026-09', 'the current document version is recorded');
+select is((select r ->> 'version' from c1), '2027-01', 'the current document version is recorded');
 select is((select granted from public.member_consents where user_id = tests.uid('x-adult-member') and kind = 'photo' order by accepted_at desc, created_at desc limit 1), true, 'a granted photo consent row is appended');
 select is((select count(*)::int from public.audit_log where action = 'member.consent_changed' and subject_user_id = tests.uid('x-adult-member')), 1, 'one audit row per call');
-select is((select metadata from public.audit_log where action = 'member.consent_changed' and subject_user_id = tests.uid('x-adult-member')), '{"kind": "photo", "version": "2026-09", "accepted": true}'::jsonb, 'the audit row holds the kind, version and decision only');
+select is((select metadata from public.audit_log where action = 'member.consent_changed' and subject_user_id = tests.uid('x-adult-member')), '{"kind": "photo", "version": "2027-01", "accepted": true}'::jsonb, 'the audit row holds the kind, version and decision only');
 select tests.set_now('2026-06-02T00:00:00Z');
 select is((pg_temp.call('x-adult-member', 'public.consent_set(''photo'', false)') ->> 'accepted')::boolean, false, 'a withdrawal is recorded');
 select is((select count(*)::int from public.member_consents where user_id = tests.uid('x-adult-member') and kind = 'photo'), (select n + 2 from base), 'consents are append-only: the earlier row stays');

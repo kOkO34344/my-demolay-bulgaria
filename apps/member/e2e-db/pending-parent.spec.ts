@@ -95,6 +95,7 @@ test.describe('a pending parent of a child waiting for consent', () => {
       await expect(page).toHaveURL(/\/welcome\?step=parent-consent$/);
     }
     await page.getByRole('checkbox', { name: /terms of use/ }).check();
+    await page.getByRole('checkbox', { name: /privacy notice/ }).check();
     await page.getByRole('button', { name: 'Give consent' }).click();
     await expect(
       page.getByRole('status').filter({ hasText: 'The consent is recorded.' }),

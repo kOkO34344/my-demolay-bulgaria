@@ -1,0 +1,12 @@
+{
+  "eventsOpenDb": {
+    "errors": {
+      "unavailable": "The event could not be saved. Try again.",
+      "dateWindow": "The event date must be within the next 18 months, and not earlier than yesterday.",
+      "dailyLimit": "You have added many events today. Try again tomorrow, or ask a chapter officer.",
+      "chapterFull": "The chapter calendar already holds many member-added events. Ask a chapter officer to help.",
+      "alreadyFilled": "Someone else already filled in this event.",
+      "changedMeanwhile": "This event was changed while you were editing it. Reload it and check again."
+    }
+  }
+}

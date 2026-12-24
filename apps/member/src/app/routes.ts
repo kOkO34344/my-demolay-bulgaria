@@ -148,6 +148,39 @@ export const APP_ROUTES: readonly AppRouteDefinition[] = [
     access: { routeId: 'eventCreate' },
   },
   {
+    id: 'eventAdd',
+    path: P.eventAdd,
+    titleKey: 'shell.routes.eventAdd',
+    section: 'events',
+    owner: 'events',
+    file: 'src/features/events/pages/EventAddPage.tsx',
+    load: () => import('@/features/events/pages/EventAddPage'),
+    skeleton: 'form',
+    access: { routeId: 'eventAdd' },
+  },
+  {
+    id: 'eventsFill',
+    path: P.eventsFill,
+    titleKey: 'shell.routes.eventsFill',
+    section: 'events',
+    owner: 'events',
+    file: 'src/features/events/pages/EventsFillPage.tsx',
+    load: () => import('@/features/events/pages/EventsFillPage'),
+    skeleton: 'form',
+    access: { routeId: 'eventsFill' },
+  },
+  {
+    id: 'acceptTerms',
+    path: P.acceptTerms,
+    titleKey: 'shell.routes.acceptTerms',
+    section: null,
+    owner: 'shell',
+    file: 'src/features/legal/pages/AcceptTermsPage.tsx',
+    load: () => import('@/features/legal/pages/AcceptTermsPage'),
+    skeleton: 'form',
+    access: { routeId: 'acceptTerms' },
+  },
+  {
     id: 'eventDetail',
     path: P.eventDetail,
     titleKey: 'shell.routes.eventDetail',
@@ -190,6 +223,17 @@ export const APP_ROUTES: readonly AppRouteDefinition[] = [
     load: () => import('@/features/chapter/pages/MyChapterPage'),
     skeleton: 'dashboard',
     access: { routeId: 'chapter' },
+  },
+  {
+    id: 'chapterQuestionnaire',
+    path: P.chapterQuestionnaire,
+    titleKey: 'chapterQuestionnaire.documentTitle',
+    section: 'chapter',
+    owner: 'chapter',
+    file: 'src/features/chapterQuestionnaire/pages/ChapterQuestionnairePage.tsx',
+    load: () => import('@/features/chapterQuestionnaire/pages/ChapterQuestionnairePage'),
+    skeleton: 'form',
+    access: { routeId: 'chapterQuestionnaire' },
   },
   {
     id: 'resources',
@@ -487,6 +531,14 @@ export const APP_ROUTES: readonly AppRouteDefinition[] = [
         'src/features/admin/waves/pages/WavesPage.tsx',
         () => import('@/features/admin/waves/pages/WavesPage'),
       ],
+      [
+        'adminChapterQuestionnaire',
+        P.adminChapterQuestionnaire,
+        'nav.admin.chapterQuestionnaire',
+        'admin',
+        'src/features/admin/chapterQuestionnaire/pages/ChapterQuestionnaireReviewPage.tsx',
+        () => import('@/features/admin/chapterQuestionnaire/pages/ChapterQuestionnaireReviewPage'),
+      ],
     ] as const
   ).map(([id, path, titleKey, owner, file, load]): AppRouteDefinition => ({
     id,
@@ -500,6 +552,36 @@ export const APP_ROUTES: readonly AppRouteDefinition[] = [
     access: { routeId: id },
     admin: true,
   })),
+];
+
+/**
+ * Routes that open for everyone, signed in or not (M2i legal pages). They are not wrapped in
+ * PublicOnlyRoute, so a signed-in person is not redirected away. M2i.3 points the loaders at
+ * src/features/legal/pages and chooses the layout.
+ */
+export const OPEN_ROUTES: readonly AppRouteDefinition[] = [
+  {
+    id: 'legalIndex',
+    path: P.legalIndex,
+    titleKey: 'legal.title',
+    section: null,
+    owner: 'shell',
+    // PLACEHOLDER: M2i.3 points this at src/features/legal/pages/LegalIndexPage.tsx.
+    file: 'src/features/shell/pages/ComingSoonPage.tsx',
+    load: () => import('@/features/shell/pages/ComingSoonPage'),
+    skeleton: 'detail',
+  },
+  {
+    id: 'legalDocument',
+    path: P.legalDocument,
+    titleKey: 'legal.title',
+    section: null,
+    owner: 'shell',
+    // PLACEHOLDER: M2i.3 points this at src/features/legal/pages/LegalDocumentPage.tsx.
+    file: 'src/features/shell/pages/ComingSoonPage.tsx',
+    load: () => import('@/features/shell/pages/ComingSoonPage'),
+    skeleton: 'detail',
+  },
 ];
 
 /** Public (signed-out) routes. Authenticated visitors are redirected home. */
@@ -559,6 +641,7 @@ export const NOT_FOUND_ROUTE: AppRouteDefinition = {
 
 const ALL_ROUTES: readonly AppRouteDefinition[] = [
   ...PUBLIC_ROUTES,
+  ...OPEN_ROUTES,
   ...APP_ROUTES,
   NOT_FOUND_ROUTE,
 ];

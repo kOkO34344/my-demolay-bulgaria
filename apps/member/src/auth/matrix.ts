@@ -49,8 +49,13 @@ export const MATRIX: MatrixRow[] = [
     cells: ['Y', 'Y', 'Y', 'Y', 'Y', 'Y', '', '', '', '', '', '', '', ''] },
   { capability: 'Publish chapter post', permissions: ['post.publish'], target: 'chapter',
     cells: ['Y', 'Y', 'Y', 'Y', 'Y', '', '', 'C', 'C', '', '', '', '', ''] },
+  // The 'C' cells of columns that carried no posting right in the imported matrix are the M2i.6 open
+  // feed (docs/DECISIONS.md, D1 of the M2i entries, 2026-12-22): every member type, a parent included,
+  // writes, edits and submits posts for the own chapter; approval and publishing are unchanged.
   { capability: 'Submit post for approval', permissions: ['post.submit'], target: 'chapter',
-    cells: ['Y', 'Y', 'Y', 'Y', 'Y', '', '', 'Y', 'Y', 'S', 'S', '', '', ''] },
+    cells: ['Y', 'Y', 'Y', 'Y', 'Y', 'C', 'C', 'Y', 'Y', 'S', 'S', 'C', 'C', 'C'] },
+  { capability: 'Write and edit a draft post (open feed, M2i.6)', permissions: ['post.create', 'post.update'], target: 'chapter',
+    cells: ['Y', 'Y', 'Y', 'Y', 'Y', 'C', 'C', 'Y', 'Y', 'Y', 'Y', 'C', 'C', 'C'] },
   { capability: 'Approve chapter post', permissions: ['post.approve'], target: 'chapter',
     cells: ['Y', 'Y', 'Y', 'Y', 'Y', '', '', 'C', '', '', '', '', '', ''] },
   { capability: 'Upload national document', permissions: ['resource.upload'], target: 'national',
@@ -82,6 +87,15 @@ export const MATRIX: MatrixRow[] = [
   // Deviation from the imported matrix (docs/DECISIONS.md, decision 22): exec_director and nat_coord answer too.
   { capability: 'Answer helpdesk tickets', permissions: ['helpdesk.answer'], target: 'chapter',
     cells: ['Y', 'Y', '', '', 'Y', '', '', '', '', '', '', '', '', ''] },
+  // M2i rows, outside the imported matrix (docs/DECISIONS.md, the M2i entries of 2026-12-22). Every
+  // column's subject carries a member type, and active members and advisors add events in the own
+  // chapter (memberTypes.ts), so every column except the parent holds event.add at 'C'.
+  { capability: 'Add an event to the own chapter calendar (no approval)', permissions: ['event.add'], target: 'chapter',
+    cells: ['Y', 'C', 'C', 'C', 'C', 'C', 'C', 'C', 'C', 'C', 'C', 'C', 'C', ''] },
+  { capability: 'Fill in a chapter placeholder event', permissions: ['event.details.fill'], target: 'chapter',
+    cells: ['Y', 'Y', '', 'Y', '', '', '', 'C', 'C', '', 'C', '', '', ''] },
+  { capability: 'Fill in a placeholder event with no chapter', permissions: ['event.details.fill'], target: 'national',
+    cells: ['Y', 'Y', '', 'Y', '', '', '', '', '', '', '', '', '', ''] },
 ];
 
 export const columnSubject = (column: Column): Subject =>

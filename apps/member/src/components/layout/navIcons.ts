@@ -38,6 +38,8 @@ export const NAV_ICONS: Record<NavSection, LucideIcon> = {
   invitations: MailPlusIcon,
   verification: UserRoundCheckIcon,
   helpdesk: LifeBuoyIcon,
+  dues: BanknoteIcon,
+  treasury: HandCoinsIcon,
   admin: Settings2Icon,
 };
 

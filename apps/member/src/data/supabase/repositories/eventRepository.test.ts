@@ -69,6 +69,9 @@ function eventFixture(overrides: Record<string, unknown> = {}) {
     chapterName: text('Chapter One', 'Първи'),
     myRsvp: null,
     totals,
+    needsDetails: false,
+    revision: 1,
+    addedByMember: false,
     ...overrides,
   });
 }
@@ -187,7 +190,7 @@ describe('events.list', () => {
     expect(last?.imageUrl).toMatch(
       /^https:\/\/fake\.test\/storage\/v1\/object\/sign\/event-images\//,
     );
-    expect(last?.organizer.avatarUrl).toMatch(/\/avatars\//);
+    expect(last?.organizer?.avatarUrl).toMatch(/\/avatars\//);
     expect(events[0]?.imageUrl).toBeNull();
   });
 
@@ -743,6 +746,89 @@ describe('events participants, attendance, notes, obligatory days', () => {
     expect(fake.rpcCalls('obligatory_day_events')[0]?.args).toEqual({ p_year: 2027 });
     await expect(repo.obligatoryDayEvents(1999)).rejects.toBeInstanceOf(ValidationError);
     await expect(repo.obligatoryDayEvents(2.5)).rejects.toBeInstanceOf(ValidationError);
+  });
+});
+
+describe('open events and placeholders (M2i)', () => {
+  it('addEvent calls add_event with a generated id and the request id last; the creator may be hidden (null)', async () => {
+    const fake = createFakeSupabase({
+      rpc: {
+        add_event: eventFixture({
+          addedByMember: true,
+          organizerId: null,
+          createdBy: null,
+          organizer: null,
+        }),
+      },
+    });
+    const view = await idempotent(() => createSupabaseEventRepository(fake.deps).addEvent(INPUT));
+    const [call] = fake.rpcCalls('add_event');
+    expect(Object.keys(call?.args ?? {})).toEqual(['p_input', 'p_event_id', 'p_request_id']);
+    expect(call?.args.p_input).toEqual(INPUT);
+    expect(view).toMatchObject({ addedByMember: true, organizer: null, createdBy: null });
+  });
+
+  it('fillEventDetails and dismissPlaceholder send the revision the person saw', async () => {
+    const fake = createFakeSupabase({
+      rpc: {
+        fill_event_details: eventFixture({ revision: 3 }),
+        dismiss_event_placeholder: eventFixture({ status: 'cancelled' }),
+      },
+    });
+    const repo = createSupabaseEventRepository(fake.deps);
+    await idempotent(() => repo.fillEventDetails(EVENT_ID, INPUT, 2));
+    await idempotent(() => repo.dismissPlaceholder(EVENT_ID, 'Not real', 2));
+    expect(fake.rpcCalls('fill_event_details')[0]?.args).toMatchObject({
+      p_event_id: EVENT_ID,
+      p_input: INPUT,
+      p_expected_revision: 2,
+    });
+    expect(fake.rpcCalls('dismiss_event_placeholder')[0]?.args).toMatchObject({
+      p_event_id: EVENT_ID,
+      p_reason: 'Not real',
+      p_expected_revision: 2,
+    });
+  });
+
+  it('a second save of a placeholder is a conflict that carries the time and no person', async () => {
+    const fake = createFakeSupabase({
+      rpc: {
+        fill_event_details: () =>
+          fail({
+            code: 'PT409',
+            message: 'eventsOpenDb.errors.alreadyFilled',
+            details: '{"filledAt":"2027-01-05T10:00:00.000Z"}',
+          }),
+      },
+    });
+    const error = await idempotent(() =>
+      createSupabaseEventRepository(fake.deps).fillEventDetails(EVENT_ID, INPUT, 1),
+    ).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ConflictError);
+    expect(error).toMatchObject({
+      reasonKey: 'eventsOpenDb.errors.alreadyFilled',
+      params: { filledAt: '2027-01-05T10:00:00.000Z' },
+    });
+  });
+
+  it('myEventPrompts reads my_event_prompts', async () => {
+    const list = {
+      total: 1,
+      items: [
+        {
+          eventId: EVENT_ID,
+          chapterId: CHAPTER_ID,
+          scope: 'chapter',
+          startsAt: '2027-03-10T15:00:00.000Z',
+          titleBg: 'Среща',
+          titleEn: null,
+          revision: 1,
+        },
+      ],
+    };
+    const fake = createFakeSupabase({ rpc: { my_event_prompts: list } });
+    expect(await createSupabaseEventRepository(fake.deps).myEventPrompts()).toEqual(list);
+    expect(fake.rpcCalls('my_event_prompts')[0]?.args).toEqual({});
   });
 });
 

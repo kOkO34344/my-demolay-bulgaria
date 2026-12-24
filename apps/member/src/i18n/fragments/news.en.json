@@ -7,6 +7,8 @@
     "photoCount_one": "{{count}} photo",
     "photoCount_other": "{{count}} photos",
     "feed": {
+      "write": "Write a post",
+      "myPosts": "My posts",
       "description": "Publications from your chapter, DeMolay Bulgaria and DeMolay Europe.",
       "feedLabel": "Show posts from",
       "feeds": {

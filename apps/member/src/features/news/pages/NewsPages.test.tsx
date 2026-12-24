@@ -51,6 +51,19 @@ describe('NewsFeedPage', () => {
     expect(await postTitles()).toContain('Installation of officers: save the date');
   });
 
+  it.each(['active_member', 'parent'] as const)(
+    'offers %s to write a post, and nothing to publish (M2i.6)',
+    async (persona) => {
+      renderWithProviders(<NewsFeedPage />, { route: '/news', path: '/news', persona });
+      expect(await screen.findByRole('link', { name: 'Write a post' })).toHaveAttribute(
+        'href',
+        '/content/new',
+      );
+      expect(screen.getByRole('link', { name: 'My posts' })).toHaveAttribute('href', '/content');
+      expect(screen.queryByRole('button', { name: /^publish$/i })).not.toBeInTheDocument();
+    },
+  );
+
   it('renders in Bulgarian', async () => {
     renderWithProviders(<NewsFeedPage />, { route: '/news', path: '/news', lang: 'bg' });
     expect(await screen.findByRole('heading', { level: 1, name: 'Новини' })).toBeInTheDocument();

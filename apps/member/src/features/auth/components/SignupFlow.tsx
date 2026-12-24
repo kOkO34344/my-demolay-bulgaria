@@ -63,7 +63,7 @@ import { paths } from '@/lib/routes';
 import { cn } from '@/lib/utils';
 
 import { ClaimIntro } from '@/features/claim/components/ClaimIntro';
-import { ConsentBox } from '@/features/claim/components/ConsentBox';
+import { ConsentBoxes } from '@/features/claim/components/ConsentBox';
 import { ParentEmailField } from '@/features/claim/components/ParentEmailField';
 import {
   PARENT_EMAIL_SAME_KEY,
@@ -121,7 +121,7 @@ const STEP_FIELDS: Record<SignupStep, Array<FieldPath<FlowValues>>> = {
     'parentEmail',
   ],
   account: ['email', 'phone', 'password', 'confirmPassword'],
-  consent: ['consents.privacy', 'consents.terms', 'consents.photo'],
+  consent: ['consents.terms', 'consents.privacy', 'consents.photo'],
 };
 
 const TOTAL_STEPS = SIGNUP_STEPS.length + 1;
@@ -480,21 +480,14 @@ function ConsentStep({
   /** Under 14: a parent gives the consents (decision 9). */
   parentConfirms: boolean;
 }) {
-  const { t } = useTranslation();
   const options = useSignupOptions();
   return (
     <div className="flex flex-col gap-5">
-      <InfoNotice tone="demo">{t('signup.consent.placeholderDocuments')}</InfoNotice>
-      <ConsentBox
+      <ConsentBoxes
         control={form.control}
-        name="consents.privacy"
+        names={{ terms: 'consents.terms', privacy: 'consents.privacy', photo: 'consents.photo' }}
         versions={options.data?.consentVersions}
         parentConfirms={parentConfirms}
-        onCheckedChange={(checked) => {
-          // One box, three consents: the form writes all of them from it.
-          form.setValue('consents.terms', checked);
-          form.setValue('consents.photo', checked);
-        }}
       />
     </div>
   );

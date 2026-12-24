@@ -147,7 +147,7 @@ const JOBS: JobSeed[] = [
         code: 'apply_failed',
         message: lt(
           'The import could not be applied and nothing was changed. Upload the file again.',
-          'Импортът не можа да бъде приложен и нищо не е променено. Качете файла отново.',
+          'Импортът не можа да бъде приложен и нищо не е променено. Качи файла отново.',
         ),
       },
     ],
@@ -302,7 +302,7 @@ export function seedSync(ctx: SeedContext): SyncSeed {
       externalRef: 'REG-10587',
       details: lt(
         'Registry records REG-10587 and REG-10588 have the same name and date of birth (Plovdiv). Check whether they are the same person before importing them.',
-        'Записите REG-10587 и REG-10588 в регистъра имат едно и също име и дата на раждане (Пловдив). Проверете дали става дума за един и същ човек, преди да ги импортирате.',
+        'Записите REG-10587 и REG-10588 в регистъра имат едно и също име и дата на раждане (Пловдив). Провери дали става дума за един и същ човек, преди да ги импортираш.',
       ),
       status: 'open',
       resolution: null,
@@ -328,7 +328,7 @@ export function seedSync(ctx: SeedContext): SyncSeed {
       externalRef: 'REG-10607',
       details: lt(
         'The home chapter of Denis Stanev differs: the registry says Burgas, the portal says Varna. Choose which value to keep.',
-        'Обителта на Денис Станев се различава: в регистъра е Бургас, а в портала – Варна. Изберете коя стойност да остане.',
+        'Обителта на Денис Станев се различава: в регистъра е Бургас, а в портала – Варна. Избери коя стойност да остане.',
       ),
       status: 'open',
       resolution: null,

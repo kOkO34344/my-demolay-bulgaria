@@ -38,6 +38,8 @@
       "downloads_other": "{{count}} downloads",
       "download": "Download",
       "downloadLabel": "Download {{title}}, {{fileName}}, {{size}}",
+      "read": "Read",
+      "readLabel": "Read {{title}} in the app",
       "edit": "Edit",
       "editLabel": "Edit {{title}}",
       "archive": "Archive",
@@ -97,6 +99,25 @@
     },
     "audit": {
       "downloaded": "Downloaded the ritual “{{title}}”"
+    },
+    "reader": {
+      "dialogTitle": "Reading {{title}}",
+      "dialogDescription": "Page {{page}} of {{count}}. Use the buttons to change page or zoom.",
+      "loadingDescription": "The document is opening.",
+      "loading": "Opening the document…",
+      "failed": "The document could not be opened here.",
+      "failedHint": "Try again, or download it instead.",
+      "toolbar": "Reader controls",
+      "pageField": "Page",
+      "pageOf": "of {{count}}",
+      "previous": "Previous page",
+      "next": "Next page",
+      "zoomOut": "Zoom out",
+      "zoomIn": "Zoom in",
+      "zoomLevel": "Zoom {{percent}}%",
+      "viewer": "Document pages",
+      "pageImage": "Page {{page}} of {{count}} of {{title}}",
+      "download": "Download"
     }
   }
 }

@@ -26,6 +26,7 @@ describe('claim signup with the SMS switch off', () => {
     await user.type(screen.getByLabelText('Confirm password'), PASSWORD);
     await user.click(screen.getByRole('button', { name: 'Continue' }));
     await user.click(await screen.findByRole('checkbox', { name: /terms of use/ }));
+    await user.click(screen.getByRole('checkbox', { name: /privacy notice/ }));
     await user.click(screen.getByRole('button', { name: 'Create account' }));
 
     expect(

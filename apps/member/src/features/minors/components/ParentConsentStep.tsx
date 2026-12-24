@@ -12,7 +12,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { errorMessageKey } from '@/data/errors';
 import { useCurrentMember, useGiveParentConsent } from '@/data/hooks';
 import { CONSENT_DOCUMENT_VERSIONS, type ID, type LocalizedText } from '@/domain';
-import { ConsentBox } from '@/features/claim/components/ConsentBox';
+import { ConsentBoxes } from '@/features/claim/components/ConsentBox';
 import { useLocalized } from '@/i18n/public';
 
 import { firstNameOf } from '../minorReview';
@@ -41,12 +41,15 @@ function ChildConsent({
   const { text } = useLocalized();
   const give = useGiveParentConsent();
   const [error, setError] = useState<unknown>(null);
-  const form = useForm<{ accepted: boolean }>({ defaultValues: { accepted: false } });
+  const form = useForm<{ terms: boolean; privacy: boolean }>({
+    defaultValues: { terms: false, privacy: false },
+  });
   const first = firstNameOf(text(name));
 
-  const submit = form.handleSubmit(async ({ accepted }) => {
-    if (!accepted) {
-      form.setError('accepted', { message: t('minors.parent.needsBox') });
+  const submit = form.handleSubmit(async ({ terms, privacy }) => {
+    if (!terms || !privacy) {
+      if (!terms) form.setError('terms', { message: 'legal.boxes.errors.terms' });
+      if (!privacy) form.setError('privacy', { message: 'legal.boxes.errors.privacy' });
       return;
     }
     setError(null);
@@ -86,10 +89,11 @@ function ChildConsent({
             <p className="text-sm text-muted-foreground">
               {t('minors.parent.onBehalf', { name: first })}
             </p>
-            <ConsentBox
+            {/* The photo choice is not offered here: `parent_consent_give` does not take one. */}
+            <ConsentBoxes
               control={form.control}
-              name="accepted"
-              onCheckedChange={() => form.clearErrors('accepted')}
+              names={{ terms: 'terms', privacy: 'privacy' }}
+              onCheckedChange={(kind) => form.clearErrors(kind === 'terms' ? 'terms' : 'privacy')}
               versions={CONSENT_DOCUMENT_VERSIONS}
             />
             {failure ? (

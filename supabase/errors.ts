@@ -137,6 +137,28 @@ export function fieldErrors(
   return out;
 }
 
+/**
+ * The scalar values of a conflict's JSON `detail` as message params (`{ filledAt }` of a placeholder that was filled in
+ * already, M2i). Anything that is not a flat JSON object of strings and numbers is dropped.
+ */
+export function conflictParams(
+  details: string | null | undefined,
+): Record<string, string | number> | undefined {
+  if (!details) return undefined;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(details);
+  } catch {
+    return undefined;
+  }
+  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return undefined;
+  const out: Record<string, string | number> = {};
+  for (const [key, value] of Object.entries(parsed)) {
+    if (typeof value === 'string' || typeof value === 'number') out[key] = value;
+  }
+  return Object.keys(out).length > 0 ? out : undefined;
+}
+
 /** Maps a database error to a typed app error, or null when it is not one of ours. */
 export function mapSqlError(
   error: SqlErrorLike,
@@ -151,7 +173,7 @@ export function mapSqlError(
       return new NotFoundError(entity.type, entity.id);
     case 'PT409':
     case '23505':
-      return new ConflictError(asI18nKey(error.message));
+      return new ConflictError(asI18nKey(error.message), conflictParams(error.details));
     case 'PT422':
     case '23514':
       return new ValidationError(

@@ -5,6 +5,7 @@ import { useLocation } from 'react-router';
 import { usePolicy } from '@/auth';
 import { ErrorState, FormSkeleton, InfoNotice, PageHeader, PageStack } from '@/components/common';
 import { useCurrentMember } from '@/data/hooks';
+import { ParentRenewCards } from '@/features/legal/components/ParentRenewCard';
 
 import { AccountInfoCard } from '../components/AccountInfoCard';
 import { ChangePasswordForm } from '../components/ChangePasswordForm';
@@ -39,6 +40,7 @@ export default function ProfilePage() {
   return (
     <PageStack>
       <PageHeader title={t('nav.profile')} description={t('profile.description')} />
+      <ParentRenewCards />
       {query.isPending ? (
         <FormSkeleton fields={6} />
       ) : query.isError || !member ? (

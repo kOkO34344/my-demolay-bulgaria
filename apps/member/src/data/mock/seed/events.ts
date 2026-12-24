@@ -50,6 +50,10 @@ interface EventSeed {
   notes?: Array<{ id: ID; authorId: ID; at: When; body: string }>;
   rsvps?: Array<[ID, RsvpStatus]>;
   attendance?: { by: ID; at: When; records: Array<[ID, AttendanceStatus]> };
+  /** A placeholder from the calendar import: an officer completes it (M2i). */
+  needsDetails?: boolean;
+  /** A member added it to the own chapter's calendar (M2i). */
+  addedByMember?: boolean;
 }
 
 const hall = (cityEn: string, cityBg: string): EventLocation => ({
@@ -117,9 +121,9 @@ Please arrive ten minutes early so we can start on time. If you cannot come, let
       title: 'Работна среща: говорене пред публика',
       summary:
         'Редовна работна среща: текущи въпроси, отчети на длъжностните лица и практическа сесия за говорене пред публика.',
-      description: `Редовната ни работна среща започва с текущите въпроси на обителта и отчетите на длъжностните лица. След кратка почивка Ораторът ще води практическа сесия за говорене пред група – елате готови да кажете няколко думи за себе си.
+      description: `Редовната ни работна среща започва с текущите въпроси на обителта и отчетите на длъжностните лица. След кратка почивка Ораторът ще води практическа сесия за говорене пред група – ела готов да кажеш няколко думи за себе си.
 
-Моля, елате десет минути по-рано, за да започнем навреме. Ако не можете да дойдете, уведомете предварително Секретаря.`,
+Моля, ела десет минути по-рано, за да започнем навреме. Ако не можеш да дойдеш, уведоми предварително Секретаря.`,
     },
   },
   {
@@ -176,7 +180,7 @@ The ceremony takes about an hour and is followed by a reception prepared by the 
         'Открита церемония по инсталиране на новите длъжностни лица на „Света София“, последвана от коктейл. Семействата и приятелите са добре дошли.',
       description: `Новите длъжностни лица на „Света София“ ще бъдат инсталирани на открита церемония. Родители, роднини, приятели и членове на другите обители са сърдечно поканени.
 
-Церемонията продължава около час, след което следва коктейл, подготвен от членовете. Длъжностните лица идват един час по-рано за последна репетиция. Моля, отговорете, за да знаем колко гости да очакваме.`,
+Церемонията продължава около час, след което следва коктейл, подготвен от членовете. Длъжностните лица идват един час по-рано за последна репетиция. Моля, отговори, за да знаем колко гости да очакваме.`,
     },
   },
   {
@@ -230,7 +234,7 @@ Two advisors come with the group. Please do not bring food — the home has aske
       summary: 'Следобед с живеещите в дом за възрастни хора: разговори, настолни игри и песни.',
       description: `За Деня на комфорта ще прекараме следобеда с живеещите в дом за възрастни хора. Ще си говорим, ще играем настолни игри и ще изпеем заедно няколко песни.
 
-С групата идват двама съветници. Моля, не носете храна – домът е помолил посетителите за това. Ръчно направените картички са добре дошли.`,
+С групата идват двама съветници. Моля, не носи храна – домът е помолил посетителите за това. Ръчно направените картички са добре дошли.`,
     },
   },
   {
@@ -268,7 +272,7 @@ The chapter covers the lane fee; drinks are paid individually. If you can't come
       summary: 'Спокойна вечер на боулинг за начало на срока. Осем места.',
       description: `Спокойна вечер на боулинг, в която да се опознаем с най-новите членове. Пистите са резервирани за два часа и половина.
 
-Обителта поема наема на пистите, а напитките се плащат индивидуално. Ако все пак не можете да дойдете, променете отговора си, за да може някой друг да заеме мястото ви.`,
+Обителта поема наема на пистите, а напитките се плащат индивидуално. Ако все пак не можеш да дойдеш, промени отговора си, за да може някой друг да заеме мястото ти.`,
     },
   },
   {
@@ -296,7 +300,7 @@ Registration closed early because the room is small. Advisors will be present th
     bg: {
       title: 'Учебна сесия преди изпитите',
       summary: 'Учим в малки групи с по-големите членове: математика, физика и английски.',
-      description: `По-големите членове помагат на по-малките да се подготвят за изпитите в малки групи: математика, физика и английски. Донесете записките си и темите, които ви затрудняват най-много.
+      description: `По-големите членове помагат на по-малките да се подготвят за изпитите в малки групи: математика, физика и английски. Донеси записките си и темите, които те затрудняват най-много.
 
 Регистрацията приключи по-рано, защото залата е малка. Съветниците ще присъстват през цялото време.`,
     },
@@ -477,7 +481,7 @@ You need a computer or phone with a camera and microphone. The meeting link is s
     bg: {
       title: 'Работилница по ораторско майсторство (онлайн)',
       summary: 'Практическа онлайн работилница: как да подредим кратка реч и да я изнесем уверено.',
-      description: `В тази онлайн работилница ще научите как да подредите кратка реч, как да я започнете и завършите и как да се справите с притеснението. Всеки участник изнася едноминутна реч и получава приятелска обратна връзка.
+      description: `В тази онлайн работилница ще научиш как да подредиш кратка реч, как да я започнеш и завършиш и как да се справиш с притеснението. Всеки участник изнася едноминутна реч и получава приятелска обратна връзка.
 
 Необходими са компютър или телефон с камера и микрофон. Връзката за срещата се изпраща на записаните участници предишния ден.`,
     },
@@ -520,7 +524,7 @@ The tournament ends with a short award ceremony and a picnic. Bring sports shoes
         'Футбол на малки вратички с отбори от няколко обители. Добре дошли са играчи и запалянковци.',
       description: `Пловдивската обител е домакин на турнир по футбол на малки вратички за отбори от няколко обители. Всяка обител може да запише до два отбора по шестима играчи, а запалянковците са също толкова добре дошли.
 
-Турнирът завършва с кратка церемония по награждаване и пикник. Носете спортни обувки, вода и духа на своята обител!`,
+Турнирът завършва с кратка церемония по награждаване и пикник. Носи спортни обувки, вода и духа на своята обител!`,
     },
   },
   {
@@ -554,11 +558,10 @@ Wear clothes you don't mind getting dirty and bring water. Members under 16 come
     },
     bg: {
       title: 'Почистване на брега',
-      summary:
-        'Помогнете да почистим плажа преди зимните бури. Ръкавиците и чувалите се осигуряват.',
+      summary: 'Помогни да почистим плажа преди зимните бури. Ръкавиците и чувалите се осигуряват.',
       description: `Събираме се на плажа за редовното ни почистване. Общината осигурява ръкавици и чували и след това извозва отпадъците.
 
-Облечете дрехи, които не ви е жал да изцапате, и носете вода. Членовете под 16 години идват с родител или с писмено разрешение от съветник.`,
+Облечи дрехи, които не ти е жал да изцапаш, и носи вода. Членовете под 16 години идват с родител или с писмено разрешение от съветник.`,
     },
   },
   {
@@ -594,7 +597,7 @@ The walk takes about two hours. Entrance tickets are covered by the chapter — 
       summary: 'Двучасова разходка из крепостта с кратки беседи, подготвени от членове.',
       description: `Трима членове са подготвили кратки беседи за Второто българско царство, крепостните стени и Патриаршеската църква. Срещата е пред главната порта.
 
-Разходката продължава около два часа. Входните билети се поемат от обителта – отговорете, за да знаем колко да купим.`,
+Разходката продължава около два часа. Входните билети се поемат от обителта – отговори, за да знаем колко да купим.`,
     },
   },
   {
@@ -742,7 +745,7 @@ Wear the chapter T-shirt and bring a warm jacket.`,
         'Събиране на храна и домашни потреби за семейства, подкрепяни от местна благотворителна организация.',
       description: `Членовете поемат два пункта за събиране пред квартални супермаркети. Всичко събрано се предава на местна благотворителна организация, която подкрепя нуждаещи се семейства.
 
-Облечете тениската на обителта и вземете топло яке.`,
+Облечи тениската на обителта и вземи топло яке.`,
     },
   },
   {
@@ -883,6 +886,119 @@ Formal dress.`,
 Официално облекло.`,
     },
   },
+  // ------------------------------------------------------------------ M2i: open events and placeholders
+  // Placeholders from the calendar import (an officer completes them): two in ch-1, one in ch-2 and one with no chapter.
+  {
+    id: 'ev-ch1-placeholder-spring',
+    status: 'published',
+    chapterId: 'ch-1',
+    category: 'social',
+    starts: [21, '18:00'],
+    ends: [21, '20:00'],
+    location: { ...SOFIA_HALL, name: lt('', ''), address: lt('', '') },
+    organizerId: 'u-officer',
+    capacity: null,
+    visibility: 'organizers',
+    created: [-3, '10:00'],
+    published: [-3, '10:00'],
+    needsDetails: true,
+    translationStatus: { en: 'missing' },
+    bg: {
+      title: 'Пролетна среща на обителта',
+      summary: '',
+      description: '',
+    },
+  },
+  {
+    id: 'ev-ch1-placeholder-service',
+    status: 'published',
+    chapterId: 'ch-1',
+    category: 'service',
+    starts: [35, '10:00'],
+    ends: [35, '13:00'],
+    location: { ...SOFIA_HALL, name: lt('', ''), address: lt('', '') },
+    organizerId: 'u-officer',
+    capacity: null,
+    visibility: 'organizers',
+    created: [-3, '10:05'],
+    published: [-3, '10:05'],
+    needsDetails: true,
+    translationStatus: { en: 'missing' },
+    bg: {
+      title: 'Благотворителна акция',
+      summary: '',
+      description: '',
+    },
+  },
+  {
+    id: 'ev-ch2-placeholder-meeting',
+    status: 'published',
+    chapterId: 'ch-2',
+    category: 'meeting',
+    starts: [26, '18:30'],
+    ends: [26, '20:30'],
+    location: { ...hall('Plovdiv', 'Пловдив'), name: lt('', ''), address: lt('', '') },
+    organizerId: 'u-national-officer',
+    capacity: null,
+    visibility: 'organizers',
+    created: [-3, '10:10'],
+    published: [-3, '10:10'],
+    needsDetails: true,
+    translationStatus: { en: 'missing' },
+    bg: {
+      title: 'Работна среща на обителта',
+      summary: '',
+      description: '',
+    },
+  },
+  {
+    id: 'ev-nat-placeholder-camp',
+    status: 'published',
+    chapterId: null,
+    category: 'conference',
+    starts: [60, '09:00'],
+    ends: [62, '16:00'],
+    location: { ...SOFIA_HALL, name: lt('', ''), address: lt('', '') },
+    organizerId: 'u-admin',
+    capacity: null,
+    visibility: 'organizers',
+    created: [-3, '10:15'],
+    published: [-3, '10:15'],
+    needsDetails: true,
+    translationStatus: { en: 'missing' },
+    bg: {
+      title: 'Национален лагер',
+      summary: '',
+      description: '',
+    },
+  },
+  // An event a minor member added to the own chapter's calendar (published at once, no approval).
+  {
+    id: 'ev-ch1-open-added',
+    status: 'published',
+    chapterId: 'ch-1',
+    category: 'sports',
+    starts: [9, '16:00'],
+    ends: [9, '18:00'],
+    location: {
+      name: lt('City park (demo venue)', 'Градски парк (демо място)'),
+      address: lt('Main entrance (fictional)', 'Главен вход (измислен)'),
+      online: false,
+      url: null,
+    },
+    organizerId: 'u-member',
+    capacity: null,
+    visibility: 'organizers',
+    created: [-1, '17:00'],
+    published: [-1, '17:00'],
+    addedByMember: true,
+    translationStatus: { en: 'needs_review' },
+    en: {
+      title: 'Friendly football game',
+      summary: '',
+      description: 'A relaxed game in the park, all levels welcome. Bring water.',
+    },
+  },
 ];
 
 export interface EventsSeed {
@@ -937,6 +1053,9 @@ export function seedEvents(ctx: SeedContext): EventsSeed {
       createdBy: s.organizerId,
       createdAt,
       updatedAt: cancelledAt ?? notes.at(-1)?.createdAt ?? publishedAt ?? createdAt,
+      needsDetails: s.needsDetails ?? false,
+      revision: 1,
+      addedByMember: s.addedByMember ?? false,
     });
 
     // Replies are spread deterministically between publication and the earlier of the deadline /

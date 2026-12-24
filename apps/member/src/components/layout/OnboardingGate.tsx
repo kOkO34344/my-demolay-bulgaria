@@ -20,8 +20,9 @@ export function OnboardingGate({ children }: { children: ReactNode }) {
   const here = `${location.pathname}${location.search}`;
   const onWelcome = location.pathname === ROUTE_PATTERNS.welcome;
   const onQuestionnaire = location.pathname === ROUTE_PATTERNS.onboarding;
-  // The wizard decides for itself where its member goes next.
-  if (onWelcome) return children;
+  // The wizard decides for itself where its member goes next. The accept-again page comes first
+  // (RequireCurrentConsent sits outside this gate), so it is never sent on to the wizard.
+  if (onWelcome || location.pathname === ROUTE_PATTERNS.acceptTerms) return children;
   if (
     person &&
     (person.claimState === 'claimed' || person.claimState === 'minor_waiting') &&

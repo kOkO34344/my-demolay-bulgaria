@@ -7,6 +7,7 @@ import type {
   EventInput,
   EventListQuery,
   EventNote,
+  EventPromptList,
   EventView,
   ID,
   Participant,
@@ -34,12 +35,36 @@ export interface EventRepository {
   create(input: EventCreateInput): Promise<EventView>;
 
   /**
-   * PUT /api/v1/events/{event_id} (RPC `update_event`). Check order: unreadable 404, permission
+   * PUT /api/v1/events/{event_id} (RPC `update_event`). Also open to the creator of a member-added
+   * event (M2i), who cannot move it or change who sees the participant list. Check order: unreadable 404, permission
    * 403, wrong state 409 `eventsDb.errors.invalidTransition` (cancelled), validation 422, moving
    * an event that has notes or attendance 409 `eventsDb.errors.moveBlocked`. Notifies going and
    * maybe repliers only on a material change. `obligatoryDay` omitted keeps the stored value.
    */
   update(eventId: ID, input: EventInput): Promise<EventView>;
+
+  /**
+   * RPC `add_event` (M2i): a member adds an event to the own chapter's calendar, published at once with no approval.
+   * Check order: validation (a title in one language is enough), `event.add` in the chapter (403, nothing else is
+   * allowed: no national event, no other chapter), the date window (422 `eventsOpenDb.errors.dateWindow`), the limits
+   * (the hourly one is 409 `accounts.errors.rateLimited`, then `eventsOpenDb.errors.dailyLimit` and `chapterFull`).
+   * No image, the participant list stays with the organizers; the chapter's Master Councillor, Chairman and Secretary
+   * are told (ids only, never the creator). The creator's name is visible only to the creator and the managers.
+   */
+  addEvent(input: EventInput): Promise<EventView>;
+
+  /**
+   * RPC `fill_event_details` (M2i): an officer completes a placeholder. 403 without `event.details.fill`; 409
+   * `eventsOpenDb.errors.alreadyFilled` (params `{ filledAt }`, never a person) when it was filled already; 409
+   * `eventsOpenDb.errors.changedMeanwhile` when `expectedRevision` is stale. The first save wins; nobody is notified.
+   */
+  fillEventDetails(eventId: ID, input: EventInput, expectedRevision: number): Promise<EventView>;
+
+  /** RPC `dismiss_event_placeholder` (M2i): "this event does not exist"; cancels it with a reason, same conflicts. */
+  dismissPlaceholder(eventId: ID, reason: string, expectedRevision: number): Promise<EventView>;
+
+  /** RPC `my_event_prompts` (M2i): the placeholders the caller may fill in (empty for everyone else, never an error). */
+  myEventPrompts(): Promise<EventPromptList>;
 
   /** POST /api/v1/events/{event_id}/publish — draft → published; 409 invalidTransition otherwise. */
   publish(eventId: ID): Promise<EventView>;

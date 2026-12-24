@@ -310,3 +310,69 @@ describe('resources.download', () => {
     ).rejects.toBeInstanceOf(ApiUnavailableError);
   });
 });
+
+describe('resources.readFile', () => {
+  const answer = {
+    url: 'https://files.example/resources/_watermarked/reader/x.pdf?token=t',
+    fileName: 'rota.pdf',
+    contentType: 'application/pdf',
+    fileSize: 8,
+    requestedAt: NOW_ISO,
+    watermarkedFor: null,
+  };
+
+  function fakeWithFunction() {
+    return createFakeSupabase({
+      env: { functionsEnabled: true },
+      functions: { 'resource-download': () => answer },
+    });
+  }
+
+  it('asks the download function, then fetches only the URL it answered, without credentials', async () => {
+    const bytes = new TextEncoder().encode('%PDF-1.4').buffer;
+    const fetchMock = vi.fn(() => Promise.resolve(new Response(bytes)));
+    vi.stubGlobal('fetch', fetchMock);
+    const fake = fakeWithFunction();
+    const file = await createSupabaseResourceRepository(fake.deps).readFile(RESOURCE_ID);
+    expect(fake.calls.filter((c) => c.kind === 'function')).toEqual([
+      { kind: 'function', name: 'resource-download', body: { resourceId: RESOURCE_ID } },
+    ]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledWith(
+      answer.url,
+      expect.objectContaining({ credentials: 'omit' }),
+    );
+    expect(file.ticket.url).toBe(answer.url);
+    expect(new Uint8Array(file.bytes)).toEqual(new Uint8Array(bytes));
+    vi.unstubAllGlobals();
+  });
+
+  it('fetches nothing when the download is refused or unavailable', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    const off = createFakeSupabase({ env: { functionsEnabled: false } });
+    await expect(
+      createSupabaseResourceRepository(off.deps).readFile(RESOURCE_ID),
+    ).rejects.toBeInstanceOf(ApiUnavailableError);
+    expect(fetchMock).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
+  });
+
+  it('reports a failed file fetch as an error', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(new Response('no', { status: 403 }))),
+    );
+    await expect(
+      createSupabaseResourceRepository(fakeWithFunction().deps).readFile(RESOURCE_ID),
+    ).rejects.toMatchObject({ code: 'service_failed' });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.reject(new TypeError('offline'))),
+    );
+    await expect(
+      createSupabaseResourceRepository(fakeWithFunction().deps).readFile(RESOURCE_ID),
+    ).rejects.toMatchObject({ code: 'network' });
+    vi.unstubAllGlobals();
+  });
+});

@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 
 import { usePolicy } from '@/auth';
 import { Button } from '@/components/ui/button';
+import type { Permission } from '@/domain';
 import { paths, type RouteId } from '@/lib/routes';
 
 interface QuickAction {
@@ -10,11 +11,17 @@ interface QuickAction {
   labelKey: string;
   to: () => string;
   /** Extra permission on top of the route's own rule. */
-  needs?: 'resource.upload';
+  needs?: Permission;
 }
 
 const QUICK_ACTIONS: readonly QuickAction[] = [
-  { route: 'contentCreate', labelKey: 'officer.quick.newPost', to: paths.contentCreate },
+  {
+    route: 'contentCreate',
+    labelKey: 'officer.quick.newPost',
+    to: paths.contentCreate,
+    // Every member type may write a post since M2i.6; the shortcut is for offices (OFFICE_PERMISSION).
+    needs: 'translation.create',
+  },
   { route: 'eventCreate', labelKey: 'officer.quick.newEvent', to: () => paths.eventCreate() },
   {
     route: 'resources',

@@ -63,7 +63,7 @@ describe('PermissionsPage', () => {
     expect(screen.getAllByRole('img', { name: /^System/ }).length).toBeGreaterThan(0);
   });
 
-  it('renders the matrix with a column per role plus the merged member column and the parent column', async () => {
+  it('renders the matrix with a column per role plus the member, senior and parent columns', async () => {
     const { user } = renderPage();
     await screen.findByRole('combobox', { name: 'Role' });
     await user.click(screen.getByRole('radio', { name: 'Matrix' }));
@@ -71,10 +71,11 @@ describe('PermissionsPage', () => {
     expect(region).toHaveAttribute('tabindex', '0');
     const table = within(region).getByRole('table');
     const headers = within(table).getAllByRole('columnheader');
-    expect(headers).toHaveLength(1 + ROLES.length + 2);
+    expect(headers).toHaveLength(1 + ROLES.length + 3);
     expect(
-      within(table).getByRole('columnheader', { name: 'Active, senior and advisor members' }),
+      within(table).getByRole('columnheader', { name: 'Active members and advisors' }),
     ).toBeVisible();
+    expect(within(table).getByRole('columnheader', { name: 'Senior members' })).toBeVisible();
     expect(within(table).getByRole('columnheader', { name: 'Parent' })).toBeVisible();
     expect(
       within(table)

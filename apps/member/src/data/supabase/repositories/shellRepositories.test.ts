@@ -62,7 +62,7 @@ describe('all 21 repositories', () => {
       (n, repo) => n + Object.keys(repo).length,
       0,
     );
-    expect(count).toBe(160);
+    expect(count).toBe(168);
   });
 
   const implemented = new Set([
@@ -117,6 +117,7 @@ describe('all 21 repositories', () => {
     'resources.archive',
     'resources.restore',
     'resources.download',
+    'resources.readFile',
     'notifications.unreadCount',
     'notifications.list',
     'notifications.markRead',
@@ -169,6 +170,11 @@ describe('all 21 repositories', () => {
     'events.cancel',
     'events.setImage',
     'events.obligatoryDayEvents',
+    // M2i.5: open events and placeholders
+    'events.addEvent',
+    'events.fillEventDetails',
+    'events.dismissPlaceholder',
+    'events.myEventPrompts',
     'events.setParticipantVisibility',
     'events.setCapacity',
     'events.rsvp',
@@ -235,6 +241,10 @@ describe('all 21 repositories', () => {
     'minors.decide',
     'minors.linkParent',
     'minors.giveParentConsent',
+    // M2i.4: accept the current legal documents again
+    'legal.consentStatus',
+    'legal.acceptCurrent',
+    'legal.parentRenew',
   ]);
 
   it('rejects every other method with NotImplementedError, which withTypedErrors turns into an AppError', async () => {

@@ -488,6 +488,43 @@ export type Database = {
           },
         ];
       };
+      event_fills: {
+        Row: {
+          event_id: string;
+          filled_at: string;
+          filled_by: string;
+          kind: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          event_id: string;
+          filled_at: string;
+          filled_by: string;
+          kind: string;
+        };
+        Update: {
+          event_id?: string;
+          filled_at?: string;
+          filled_by?: string;
+          kind?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'event_fills_event_id_fkey';
+            columns: ['event_id'];
+            isOneToOne: true;
+            referencedRelation: 'events';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'event_fills_filled_by_fkey';
+            columns: ['filled_by'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
       event_notes: {
         Row: {
           author_id: string;
@@ -594,12 +631,15 @@ export type Database = {
           location_name_bg: string;
           location_name_en: string;
           location_url: string | null;
+          needs_details: boolean;
           obligatory_day: string | null;
           online: boolean;
+          open_added: boolean;
           organizer_id: string;
           participant_visibility: string;
           published_at: string | null;
           registration_deadline: string | null;
+          revision: number;
           scope: string;
           starts_at: string;
           status: string;
@@ -632,12 +672,15 @@ export type Database = {
           location_name_bg?: string;
           location_name_en?: string;
           location_url?: string | null;
+          needs_details?: boolean;
           obligatory_day?: string | null;
           online?: boolean;
+          open_added?: boolean;
           organizer_id: string;
           participant_visibility?: string;
           published_at?: string | null;
           registration_deadline?: string | null;
+          revision?: number;
           scope: string;
           starts_at: string;
           status?: string;
@@ -669,12 +712,15 @@ export type Database = {
           location_name_bg?: string;
           location_name_en?: string;
           location_url?: string | null;
+          needs_details?: boolean;
           obligatory_day?: string | null;
           online?: boolean;
+          open_added?: boolean;
           organizer_id?: string;
           participant_visibility?: string;
           published_at?: string | null;
           registration_deadline?: string | null;
+          revision?: number;
           scope?: string;
           starts_at?: string;
           status?: string;
@@ -3698,6 +3744,10 @@ export type Database = {
       };
     };
     Functions: {
+      add_event: {
+        Args: { p_event_id?: string; p_input: Json; p_request_id?: string };
+        Returns: Json;
+      };
       add_event_note: {
         Args: { p_body: string; p_event_id: string; p_request_id?: string };
         Returns: Json;
@@ -3765,10 +3815,15 @@ export type Database = {
       claim_mine: { Args: Record<PropertyKey, never>; Returns: Json };
       claim_set_step: { Args: { p_step: string }; Returns: Json };
       close_ticket: { Args: { p_request_id?: string; p_ticket_id: string }; Returns: Json };
+      consent_accept_current: {
+        Args: { p_kinds: string[]; p_photo?: boolean; p_request_id?: string };
+        Returns: Json;
+      };
       consent_set: {
         Args: { p_accepted: boolean; p_kind: string; p_request_id?: string };
         Returns: Json;
       };
+      consent_status: { Args: Record<PropertyKey, never>; Returns: Json };
       create_chapter: { Args: { p_input: Json; p_request_id?: string }; Returns: Json };
       create_event: {
         Args: { p_event_id?: string; p_input: Json; p_publish?: boolean; p_request_id?: string };
@@ -3797,6 +3852,15 @@ export type Database = {
       custom_access_token_hook: { Args: { event: Json }; Returns: Json };
       delete_position_mapping: { Args: { p_id: string; p_request_id?: string }; Returns: Json };
       directory: { Args: { p_chapter_id: string }; Returns: Json };
+      dismiss_event_placeholder: {
+        Args: {
+          p_event_id: string;
+          p_expected_revision: number;
+          p_reason: string;
+          p_request_id?: string;
+        };
+        Returns: Json;
+      };
       end_role: {
         Args: { p_assignment_id: string; p_reason: string; p_request_id?: string };
         Returns: Json;
@@ -3807,6 +3871,15 @@ export type Database = {
       enrichment_submit: { Args: { p: Json }; Returns: Json };
       event_attendance_sheet: { Args: { p_event_id: string }; Returns: Json[] };
       event_participants: { Args: { p_event_id: string }; Returns: Json[] };
+      fill_event_details: {
+        Args: {
+          p_event_id: string;
+          p_expected_revision: number;
+          p_input: Json;
+          p_request_id?: string;
+        };
+        Returns: Json;
+      };
       get_event: { Args: { p_event_id: string }; Returns: Json };
       get_me: { Args: Record<PropertyKey, never>; Returns: Json };
       get_member: { Args: { p_user_id: string }; Returns: Json };
@@ -3878,6 +3951,7 @@ export type Database = {
         Returns: Json;
       };
       minor_review_list: { Args: Record<PropertyKey, never>; Returns: Json };
+      my_event_prompts: { Args: Record<PropertyKey, never>; Returns: Json };
       my_linked_children: { Args: Record<PropertyKey, never>; Returns: Json };
       my_parent_children: { Args: Record<PropertyKey, never>; Returns: Json };
       my_subject: { Args: Record<PropertyKey, never>; Returns: Json };
@@ -3949,6 +4023,10 @@ export type Database = {
         Returns: number;
       };
       parent_consent_give: { Args: { p_child_id: string; p_request_id?: string }; Returns: Json };
+      parent_consent_renew: {
+        Args: { p_child_id: string; p_photo?: boolean; p_request_id?: string };
+        Returns: Json;
+      };
       parent_link_add: {
         Args: { p_child_id: string; p_parent_id: string; p_request_id?: string };
         Returns: Json;

@@ -38,6 +38,8 @@
       "downloads_other": "{{count}} изтегляния",
       "download": "Изтегли",
       "downloadLabel": "Изтегли {{title}}, {{fileName}}, {{size}}",
+      "read": "Прочети",
+      "readLabel": "Прочети {{title}} в приложението",
       "edit": "Редактирай",
       "editLabel": "Редактирай {{title}}",
       "archive": "Архивирай",
@@ -97,6 +99,25 @@
     },
     "audit": {
       "downloaded": "Изтегли ритуала „{{title}}“"
+    },
+    "reader": {
+      "dialogTitle": "Четеш {{title}}",
+      "dialogDescription": "Страница {{page}} от {{count}}. Използвай бутоните, за да сменяш страницата или мащаба.",
+      "loadingDescription": "Документът се отваря.",
+      "loading": "Документът се отваря…",
+      "failed": "Документът не можа да се отвори тук.",
+      "failedHint": "Опитай отново или го изтегли.",
+      "toolbar": "Управление на четеца",
+      "pageField": "Страница",
+      "pageOf": "от {{count}}",
+      "previous": "Предишна страница",
+      "next": "Следваща страница",
+      "zoomOut": "Намали",
+      "zoomIn": "Увеличи",
+      "zoomLevel": "Мащаб {{percent}}%",
+      "viewer": "Страници на документа",
+      "pageImage": "Страница {{page}} от {{count}} на {{title}}",
+      "download": "Изтегли"
     }
   }
 }

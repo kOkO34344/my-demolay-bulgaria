@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@/data/errors';
 import { db } from '@/data/store';
-import type { AnnouncementInput } from '@/domain';
+import type { AnnouncementInput, Audience } from '@/domain';
 
 import { SEED_IDS } from '../seed';
-import { auditEntries, notificationsOf, signInAs } from '../testing';
+import { auditEntries, notificationsOf, signInAs, signInAsCustom } from '../testing';
 
 import { createMockPostRepository } from './postRepository';
 
@@ -158,9 +158,15 @@ describe('post repository — workflow and side effects', () => {
     ).rejects.toMatchObject({ reason: 'permission_denied', permission: 'post.create' });
   });
 
-  it('members cannot create announcements', async () => {
+  it('members cannot create national announcements (M2i.6: the own chapter only)', async () => {
     signInAs('active_member');
-    await expect(posts.create(chapterInput())).rejects.toBeInstanceOf(ForbiddenError);
+    await expect(
+      posts.create(
+        chapterInput({
+          audience: { scope: 'national', chapterIds: [], visibility: 'all_members' },
+        }),
+      ),
+    ).rejects.toBeInstanceOf(ForbiddenError);
   });
 
   it('advisor publishes a submission → audience and author notified, audited', async () => {
@@ -314,5 +320,81 @@ describe('post repository — alignment with SQL (P1, P2)', () => {
     await posts.markRead(P.officerDraft);
     expect(db.get('announcementReads', `${P.officerDraft}:u-officer`)).toBeUndefined();
     expect((await posts.get(P.officerDraft)).isRead).toBe(false);
+  });
+});
+
+describe('post repository — the open feed (M2i.6)', () => {
+  const AUTHORS = [
+    ['an active member', { base: 'active_member', memberType: 'active' }],
+    ['an advisor', { base: 'active_member', memberType: 'advisor' }],
+    ['a senior', { base: 'active_member', memberType: 'senior' }],
+    ['a parent', { base: 'parent', memberType: 'parent' }],
+  ] as const;
+
+  it.each(AUTHORS)(
+    '%s writes, edits and submits a post for the own chapter',
+    async (_label, who) => {
+      signInAsCustom({ ...who, roles: [] });
+      const created = await posts.create(chapterInput());
+      expect(created.status).toBe('draft');
+      const edited = await posts.update(
+        created.id,
+        chapterInput({
+          translations: {
+            ...COMPLETE,
+            en: { title: 'Edited title', summary: 'Short.', body: 'Body.' },
+          },
+        }),
+      );
+      expect(edited.translations.en?.title).toBe('Edited title');
+      const submitted = await posts.submit(created.id);
+      expect(submitted.status).toBe('submitted');
+      // Waiting for approval: the author cannot publish, edit or return it.
+      await expect(posts.publish(created.id)).rejects.toBeInstanceOf(ForbiddenError);
+      await expect(posts.update(created.id, chapterInput())).rejects.toBeInstanceOf(ForbiddenError);
+    },
+  );
+
+  it.each(AUTHORS)(
+    '%s cannot pin, go national, go to another chapter or edit others',
+    async (_label, who) => {
+      signInAsCustom({ ...who, roles: [] });
+      await expect(posts.create(chapterInput({ pinned: true }))).rejects.toBeInstanceOf(
+        ForbiddenError,
+      );
+      const national: Audience = { scope: 'national', chapterIds: [], visibility: 'all_members' };
+      await expect(posts.create(chapterInput({ audience: national }))).rejects.toBeInstanceOf(
+        ForbiddenError,
+      );
+      const elsewhere: Audience = {
+        scope: 'chapter',
+        chapterIds: ['ch-2'],
+        visibility: 'all_members',
+      };
+      await expect(posts.create(chapterInput({ audience: elsewhere }))).rejects.toBeInstanceOf(
+        ForbiddenError,
+      );
+      // Somebody else's draft is neither visible nor editable nor submittable.
+      await expect(posts.get(P.officerDraft)).rejects.toBeInstanceOf(NotFoundError);
+      await expect(posts.update(P.officerDraft, chapterInput())).rejects.toBeInstanceOf(
+        NotFoundError,
+      );
+      await expect(posts.submit(P.officerDraft)).rejects.toBeInstanceOf(NotFoundError);
+      // Nothing in the review queue or the leadership feed.
+      const ids = (await posts.list()).map((post) => post.id);
+      expect(ids).not.toContain(P.chapterLeadership);
+      expect(ids).not.toContain(P.officerDraft);
+    },
+  );
+
+  it('the Chairman is notified of the submission and publishes it; the author never can', async () => {
+    signInAsCustom({ base: 'parent', memberType: 'parent', roles: [] });
+    const created = await posts.create(chapterInput());
+    await posts.submit(created.id);
+    expect(notificationsOf('u-advisor').some((n) => n.link?.entityId === created.id)).toBe(true);
+    signInAs('chapter_chairman');
+    expect((await posts.publish(created.id)).status).toBe('published');
+    signInAs('active_member');
+    expect((await posts.list()).map((post) => post.id)).toContain(created.id);
   });
 });

@@ -55,6 +55,18 @@
         "title": "Changes requested: {{title}}",
         "body": "{{reviewer}}: {{note}}"
       },
+      "eventAdded": {
+        "title": "New event in your chapter",
+        "body": "A new event was added to your chapter's calendar. Open it to take a look."
+      },
+      "eventAddedParent": {
+        "title": "New event in your child's chapter",
+        "body": "A new event was added to the calendar of your child's chapter. Open it to see the details."
+      },
+      "eventAddedAdmin": {
+        "title": "New event in a chapter",
+        "body": "A new event was added to a chapter's calendar. Open it to take a look."
+      },
       "eventPublished": {
         "title": "New event: {{title}}",
         "body": "{{date}}. {{summary}}"
@@ -219,6 +231,10 @@
       "postRestored": "Restored “{{title}}” as a draft",
       "postPublicApproved": "Approved “{{title}}” for the public site",
       "eventCreated": "Created the event “{{title}}”",
+      "eventAdded": "Added an event to the chapter calendar",
+      "eventDetailsFilled": "Filled in a placeholder event",
+      "eventPlaceholderDismissed": "Dismissed a placeholder event",
+      "consentsReaccepted": "Accepted the current legal documents",
       "eventUpdated": "Edited the event “{{title}}”",
       "eventPublished": "Published the event “{{title}}”",
       "eventCancelled": "Cancelled the event “{{title}}”: {{reason}}",

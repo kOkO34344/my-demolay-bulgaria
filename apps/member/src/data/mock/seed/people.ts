@@ -4,26 +4,28 @@ import {
   positionAssignmentId,
   resolveMemberRole,
 } from '@/domain/rules/mappings';
-import type {
-  AccountStatus,
-  ConsentKind,
-  ConsentRecord,
-  MemberType,
-  ID,
-  ImportedPosition,
-  LocalizedText,
-  NotificationPreferences,
-  PositionRoleMapping,
-  PrivacySettings,
-  Role,
-  RoleAssignment,
-  Scope,
-  User,
+import {
+  CONSENT_DOCUMENT_VERSIONS,
+  type AccountStatus,
+  type ConsentKind,
+  type ConsentRecord,
+  type MemberType,
+  type ID,
+  type ImportedPosition,
+  type LocalizedText,
+  type NotificationPreferences,
+  type PositionRoleMapping,
+  type PrivacySettings,
+  type Role,
+  type RoleAssignment,
+  type Scope,
+  type User,
 } from '@/domain';
 import type { CredentialRecord, MemberRecord } from '@/data/store/schema';
 
 import { ago, birthDate, dateAgo, lt, type SeedContext } from './context';
 import { POSITION_SOURCE, defaultNotificationPreferences } from './demoAccounts';
+import { seededConsentVersion } from './legal';
 import { POSITIONS, type PositionCode } from './positions';
 
 /**
@@ -555,6 +557,8 @@ export const MANUAL_OVERRIDES: ManualOverride[] = [
 export const NON_DEMO_CREDENTIALS: Array<{ userId: ID; username: string; password: string }> = [
   { userId: 'u-s10', username: 'simeon.atanasov', password: 'Demo!Suspended2026' },
   { userId: 'u-s11', username: 'lyubomir.nedelchev', password: 'Demo!Pending2026' },
+  // Accepted an older version of the legal documents: the accept-again gate (M2i.4).
+  { userId: 'u-s04', username: 'yordan.hristov', password: 'Demo!Accept2026' },
 ];
 
 function preferencesFor(profile: PreferenceProfile = 'default'): NotificationPreferences {
@@ -587,10 +591,14 @@ function demIdOf(p: PersonSeed, memberType: MemberType): string | null {
   return `DEM-BG-${digits}`;
 }
 
-/** Privacy notice, terms and photo consent signed at signup (version 2026-09). */
-export function signupConsents(acceptedAt: string, photo = true): ConsentRecord[] {
+/** Privacy notice, terms and photo consent signed at signup (the version the seed gives that account). */
+export function signupConsents(
+  acceptedAt: string,
+  photo = true,
+  version: string = CONSENT_DOCUMENT_VERSIONS.privacy,
+): ConsentRecord[] {
   const kinds: ConsentKind[] = photo ? ['privacy', 'terms', 'photo'] : ['privacy', 'terms'];
-  return kinds.map((kind) => ({ kind, version: '2026-09', acceptedAt }));
+  return kinds.map((kind) => ({ kind, version, acceptedAt }));
 }
 
 const usernameOf = (p: PersonSeed): string =>
@@ -684,7 +692,11 @@ export function seedPeople(
         birthDate: birthDate(ctx, person.age, (person.joinedDaysAgo % 200) + 11),
         address: person.address,
         // Two minors signed without photo consent: their photos never appear anywhere public.
-        consents: signupConsents(createdAt, !['u-s08', 'u-t03'].includes(person.id)),
+        consents: signupConsents(
+          createdAt,
+          !['u-s08', 'u-t03'].includes(person.id),
+          seededConsentVersion(person.id),
+        ),
       },
     });
 

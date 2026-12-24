@@ -9,6 +9,7 @@ import { createSupabaseEventRepository } from './repositories/eventRepository';
 import { createSupabaseClaimRepository } from './repositories/claimRepository';
 import { createSupabaseHelpdeskRepository } from './repositories/helpdeskRepository';
 import { createSupabaseInvitationRepository } from './repositories/invitationRepository';
+import { createSupabaseLegalRepository } from './repositories/legalRepository';
 import { createSupabaseMemberRepository } from './repositories/memberRepository';
 import { createSupabaseMinorRepository } from './repositories/minorRepository';
 import { createSupabaseNotificationRepository } from './repositories/notificationRepository';
@@ -65,5 +66,6 @@ export function createSupabaseRepositories(deps: SupabaseDeps = createDeps()): R
     waves: createSupabaseWaveRepository(deps),
     claims: createSupabaseClaimRepository(deps),
     minors: createSupabaseMinorRepository(deps),
+    legal: createSupabaseLegalRepository(deps),
   };
 }

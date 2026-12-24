@@ -78,43 +78,48 @@ describe('SignupPage', () => {
     expect(screen.getByRole('combobox', { name: "Your child's chapter" })).toBeInTheDocument();
   });
 
-  it('requires the single consent box and moves focus to it', async () => {
+  it('shows three separate boxes: terms and privacy required, photo optional and unticked', async () => {
     const { user } = renderSignup();
     await fillDetails(user);
     await user.click(screen.getByRole('button', { name: 'Continue' }));
     await fillAccount(user);
     await user.click(screen.getByRole('button', { name: 'Continue' }));
     expect(await screen.findByRole('heading', { level: 2, name: 'Consent' })).toBeInTheDocument();
-    const box = screen.getByRole('checkbox', { name: /terms of use/ });
-    expect(box).not.toBeChecked();
-    // One box, no separate photo choice.
-    expect(screen.getAllByRole('checkbox')).toHaveLength(1);
+    const boxes = screen.getAllByRole('checkbox');
+    expect(boxes).toHaveLength(3);
+    for (const box of boxes) expect(box).not.toBeChecked();
+    const photo = screen.getByRole('checkbox', { name: /Photos of me/ });
+    expect(photo).toHaveAttribute('aria-required', 'false');
+    // Each box shows its own version.
+    expect(screen.getAllByText(/Version 2027-01/)).toHaveLength(3);
     await user.click(screen.getByRole('button', { name: 'Create account' }));
+    expect(await screen.findByText('Accept the terms of use to continue.')).toBeInTheDocument();
     expect(
-      await screen.findByText('You need to accept this to create an account.'),
+      screen.getByText(
+        'Accept the privacy notice and the data protection information to continue.',
+      ),
     ).toBeInTheDocument();
-    expect(box).toHaveFocus();
+    expect(screen.getByRole('checkbox', { name: /terms of use/ })).toHaveFocus();
+    expect(photo).not.toHaveAccessibleErrorMessage();
   });
 
-  it('opens each document in a dialog with its version', async () => {
+  it('links the documents of each box, opening in a new tab so the form is kept', async () => {
     const { user } = renderSignup();
     await fillDetails(user);
     await user.click(screen.getByRole('button', { name: 'Continue' }));
     await fillAccount(user);
     await user.click(screen.getByRole('button', { name: 'Continue' }));
-    for (const name of [
-      'terms of use',
-      'privacy notice',
-      'data-protection information',
-      'use of my photographs in the member area',
-    ]) {
-      const link = await screen.findByRole('button', { name });
-      await user.click(link);
-      const dialog = await screen.findByRole('dialog');
-      expect(within(dialog).getByText('Version 2026-09.')).toBeInTheDocument();
-      await user.click(within(dialog).getAllByRole('button', { name: 'Close' })[0] as HTMLElement);
-      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-      expect(link).toHaveFocus();
+    const expected: Array<[RegExp, string]> = [
+      [/^terms of use/, '/legal/terms'],
+      [/youth protection policy/, '/legal/youth'],
+      [/parent consent/, '/legal/parent'],
+      [/privacy notice/, '/legal/privacy'],
+      [/photo and video consent/, '/legal/photo'],
+    ];
+    for (const [name, href] of expected) {
+      const link = await screen.findByRole('link', { name });
+      expect(link).toHaveAttribute('href', href);
+      expect(link).toHaveAttribute('target', '_blank');
     }
     expect(screen.getByRole('checkbox', { name: /terms of use/ })).not.toBeChecked();
   });
@@ -126,6 +131,7 @@ describe('SignupPage', () => {
     await fillAccount(user);
     await user.click(screen.getByRole('button', { name: 'Continue' }));
     await user.click(await screen.findByRole('checkbox', { name: /terms of use/ }));
+    await user.click(screen.getByRole('checkbox', { name: /privacy notice/ }));
     await user.click(screen.getByRole('button', { name: 'Create account' }));
 
     const notice = await screen.findByText('Simulated codes');
@@ -156,6 +162,7 @@ describe('SignupPage', () => {
     await fillAccount(user);
     await user.click(screen.getByRole('button', { name: 'Continue' }));
     await user.click(await screen.findByRole('checkbox', { name: /terms of use/ }));
+    await user.click(screen.getByRole('checkbox', { name: /privacy notice/ }));
     await user.click(screen.getByRole('button', { name: 'Create account' }));
     expect(
       await screen.findByText('Signup is not connected yet. Please try again later.'),
@@ -175,6 +182,7 @@ describe('SignupPage', () => {
     await fillAccount(user);
     await user.click(screen.getByRole('button', { name: 'Continue' }));
     await user.click(await screen.findByRole('checkbox', { name: /terms of use/ }));
+    await user.click(screen.getByRole('checkbox', { name: /privacy notice/ }));
     // The form is filled in English; the answer is read in the language chosen when it arrives.
     await act(() => i18n.changeLanguage(lang));
     await user.click(screen.getByRole('button', { name: i18n.t('signup.createAccount') }));
@@ -189,6 +197,7 @@ describe('SignupPage', () => {
     await fillAccount(user);
     await user.click(screen.getByRole('button', { name: 'Continue' }));
     await user.click(await screen.findByRole('checkbox', { name: /terms of use/ }));
+    await user.click(screen.getByRole('checkbox', { name: /privacy notice/ }));
     await user.click(screen.getByRole('button', { name: 'Create account' }));
     await waitFor(() => expect(start).toHaveBeenCalled());
     expect(start.mock.calls[0]?.[0]).toMatchObject({ language: 'en', invitationToken: null });
@@ -209,6 +218,7 @@ describe('SignupPage', () => {
     await fillAccount(user);
     await user.click(screen.getByRole('button', { name: 'Continue' }));
     await user.click(await screen.findByRole('checkbox', { name: /terms of use/ }));
+    await user.click(screen.getByRole('checkbox', { name: /privacy notice/ }));
     await user.click(screen.getByRole('button', { name: 'Create account' }));
     expect(await screen.findByText('Codes sent')).toBeInTheDocument();
     expect(screen.queryByText('Simulated codes')).not.toBeInTheDocument();

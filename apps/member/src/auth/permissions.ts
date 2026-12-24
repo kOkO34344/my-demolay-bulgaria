@@ -72,6 +72,8 @@ export const PERMISSION_CATALOGUE: Record<Permission, PermissionMeta> = {
   'post.archive': meta('post.archive', 'posts', CONTENT_SCOPES),
   'event.read': meta('event.read', 'events', CONTENT_SCOPES),
   'event.create': meta('event.create', 'events', CONTENT_SCOPES),
+  'event.add': meta('event.add', 'events', CONTENT_SCOPES),
+  'event.details.fill': meta('event.details.fill', 'events', CONTENT_SCOPES),
   'event.update': meta('event.update', 'events', CONTENT_SCOPES),
   'event.approve': meta('event.approve', 'events', CONTENT_SCOPES),
   'event.cancel': meta('event.cancel', 'events', CONTENT_SCOPES),

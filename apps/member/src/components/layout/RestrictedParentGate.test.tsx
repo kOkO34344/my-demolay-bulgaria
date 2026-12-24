@@ -60,7 +60,11 @@ describe('RestrictedParentGate', () => {
     const { container } = renderApp('/welcome?step=parent-consent');
     expect(await screen.findByRole('button', { name: 'Give consent' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
-    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    // Only the legal documents, in a new tab; no navigation.
+    for (const link of screen.getAllByRole('link')) {
+      expect(link.getAttribute('href')).toMatch(/^\/legal\//);
+      expect(link).toHaveAttribute('target', '_blank');
+    }
     expect(await axeViolations(container)).toEqual([]);
   });
 });

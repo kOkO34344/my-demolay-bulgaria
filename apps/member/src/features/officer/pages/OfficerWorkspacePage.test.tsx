@@ -193,7 +193,7 @@ describe('OfficerWorkspacePage: a single permission', () => {
   });
 
   it.each<[Permission, string[]]>([
-    ['post.create', ['My posts', 'At a glance']],
+    ['translation.create', ['My posts', 'At a glance']],
     ['resource.upload', ['Documents needing review', 'At a glance']],
     ['event.create', ['At a glance']],
   ])('shows a coherent page for only %s', async (permission, expected) => {

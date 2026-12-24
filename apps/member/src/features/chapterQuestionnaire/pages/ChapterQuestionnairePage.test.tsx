@@ -64,7 +64,10 @@ describe('chapter questionnaire', () => {
     await user.click(screen.getByRole('radio', { name: 'No' }));
     await user.click(screen.getByRole('button', { name: 'Save my answers' }));
 
-    await screen.findByRole('heading', { level: 1, name: /Good morning, Martin/ });
+    await screen.findByRole('heading', {
+      level: 1,
+      name: /Good (morning|afternoon|evening), Martin/,
+    });
     expect(db.get('questionnaireResponses', 'u-member:ch-1')?.input).toMatchObject({
       meetingPlace: 'Fictional hall',
       meetingDay: 'tuesday',

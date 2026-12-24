@@ -24,6 +24,8 @@ const NAMESPACES = [
   'helpdeskDb',
   'peopleDb',
   'chapterQuestionnaire',
+  'legalDb',
+  'eventsOpenDb',
   'messages',
   'events',
   'signup',

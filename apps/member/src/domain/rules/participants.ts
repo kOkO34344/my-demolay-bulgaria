@@ -1,5 +1,5 @@
 import { can, canViewEvent, canViewParticipants, eventTarget } from '@/auth/policy';
-import type { Event, RsvpStatus, Subject } from '@/domain';
+import type { Event, ID, RsvpStatus, Subject } from '@/domain';
 
 /**
  * Participant visibility (event setting `participantVisibility`):
@@ -12,10 +12,9 @@ import type { Event, RsvpStatus, Subject } from '@/domain';
 
 export type ParticipantAccess = 'list' | 'totals_only' | 'none';
 
-type EventLike = Pick<
-  Event,
-  'status' | 'scope' | 'chapterId' | 'participantVisibility' | 'organizerId'
->;
+type EventLike = Pick<Event, 'status' | 'scope' | 'chapterId' | 'participantVisibility'> & {
+  organizerId: ID | null;
+};
 
 export function participantAccess(
   subject: Subject | null | undefined,

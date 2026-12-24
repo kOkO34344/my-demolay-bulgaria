@@ -38,13 +38,18 @@ export const ROUTE_ACCESS: Record<RouteId, RouteAccessRule> = {
   forgotPassword: { public: true },
   signup: { public: true },
   invite: { public: true },
+  legalIndex: { public: true },
+  legalDocument: { public: true },
   home: AUTHENTICATED,
   news: { allOf: ['feed.read'] },
   newsDetail: { allOf: ['feed.read'] },
   events: { allOf: ['event.read'] },
   eventCreate: { allOf: ['event.create'] },
+  eventAdd: { allOf: ['event.add'] },
+  eventsFill: { allOf: ['event.details.fill'] },
   eventDetail: { allOf: ['event.read'] },
-  eventEdit: { allOf: ['event.update'] },
+  /** The creator of a member-added event edits it too (the page checks the event itself). */
+  eventEdit: { anyOf: ['event.update', 'event.add'] },
   eventAttendance: { anyOf: ['attendance.read', 'attendance.manage'] },
   chapter: { allOf: ['chapter.read'] },
   /** Open to every signed-in person; the page asks the database whether the beta switch is on. */
@@ -53,13 +58,16 @@ export const ROUTE_ACCESS: Record<RouteId, RouteAccessRule> = {
   notifications: { allOf: ['notification.read'] },
   profile: AUTHENTICATED,
   onboarding: AUTHENTICATED,
+  acceptTerms: AUTHENTICATED,
   welcome: AUTHENTICATED,
   more: AUTHENTICATED,
   helpdesk: { allOf: ['helpdesk.create'] },
   helpdeskQueue: { allOf: ['helpdesk.answer'] },
   search: AUTHENTICATED,
+  // 'translation.create' stands for "holds an office that writes posts" (policy.ts OFFICE_PERMISSION):
+  // every member type holds post.create since M2i.6, but the workspace is for officers.
   officerWorkspace: {
-    anyOf: ['post.create', 'event.create', 'attendance.manage', 'resource.upload'],
+    anyOf: ['translation.create', 'event.create', 'attendance.manage', 'resource.upload'],
   },
   /** Everyone who writes posts finds their drafts here; approvers also get the review queue. */
   content: { anyOf: ['post.create', 'post.approve', 'post.publish'] },
@@ -133,6 +141,12 @@ export interface NavItem {
   shortLabelKey?: string;
   group: NavGroup;
   placements: NavPlacement[];
+  /**
+   * The sidebar link shows only to holders of one of these (the route itself stays open to every
+   * author). Content Management is for officers; members, advisors, seniors and parents write
+   * posts from the News page (M2i.6).
+   */
+  navAnyOf?: Permission[];
 }
 
 /** Ordered navigation model (icons are chosen by the shell per `id`). */
@@ -193,6 +207,7 @@ export const NAV_ITEMS: NavItem[] = [
     labelKey: 'nav.contentManagement',
     group: 'workspace',
     placements: ['sidebar', 'mobileMore'],
+    navAnyOf: ['translation.create', 'post.approve', 'post.publish'],
   },
   {
     id: 'members',
@@ -260,7 +275,10 @@ export function visibleNavItems(
 ): NavItem[] {
   return NAV_ITEMS.filter(
     (item) =>
-      (!placement || item.placements.includes(placement)) && canAccessRoute(subject, item.id, now),
+      (!placement || item.placements.includes(placement)) &&
+      canAccessRoute(subject, item.id, now) &&
+      (!item.navAnyOf ||
+        item.navAnyOf.some((permission) => can(subject, permission, undefined, now))),
   );
 }
 

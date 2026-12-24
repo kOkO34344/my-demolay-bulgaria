@@ -175,23 +175,25 @@ test.describe('writes', () => {
 
   test('an export of payments is audited', async ({ page }) => {
     const problems = collectConsoleProblems(page);
-    const since = new Date(Date.now() - 1000).toISOString();
+    const admin = await apiAs('u-admin');
+    const exports = async () => {
+      const { data, error } = await call(admin, 'audit_list', {
+        p_query: { action: 'dues.exported', actorId: persona('u-treasurer').id, pageSize: 1 },
+      });
+      expect(error).toBeNull();
+      return (data as { total: number }).total;
+    };
+    const before = await exports();
+
     await signInAs(page, 'u-treasurer');
     await page.goto('/treasury?tab=payments');
     await page.getByRole('button', { name: 'Payments (CSV)' }).click();
     const confirm = page.getByRole('alertdialog', { name: 'Export payments?' });
+    await expect(confirm.getByText('The export is recorded in the audit log.')).toBeVisible();
     const download = page.waitForEvent('download');
     await confirm.getByRole('button', { name: 'Export' }).click();
     expect((await download).suggestedFilename()).toMatch(/^dues-payments-\d{4}-\d{2}-\d{2}\.csv$/);
-
-    const { data, error } = await adminClient()
-      .from('audit_log')
-      .select('action, actor_id')
-      .eq('action', 'dues.exported')
-      .eq('actor_id', persona('u-treasurer').id)
-      .gte('at', since);
-    expect(error).toBeNull();
-    expect(data?.length).toBe(1);
+    expect(await exports()).toBe(before + 1);
     expect(problems).toEqual([]);
   });
 });
@@ -199,15 +201,15 @@ test.describe('writes', () => {
 test('a chapter Treasurer is refused the rows of another chapter', async ({ page }) => {
   const problems = collectConsoleProblems(page);
   const treasurer = await apiAs('u-treasurer');
-  // RLS: the payments table shows no row of chapter 2 (the admin sees the seeded one).
-  const { data: own } = await treasurer.from('dues_payments').select('id').eq('person_id', NAYDEN);
-  expect(own ?? []).toEqual([]);
-  const { data: all } = await adminClient()
+  // The tables are closed to the API (no grant): the rows are read through the dues functions only.
+  const { data: rows, error: closed } = await treasurer
     .from('dues_payments')
     .select('id')
     .eq('person_id', NAYDEN);
-  expect(all?.length).toBeGreaterThan(0);
-  // The functions answer "not found" and the journal holds no row of that chapter.
+  expect(closed !== null || (rows ?? []).length === 0).toBe(true);
+  // The sysadmin reads that person; the chapter Treasurer gets "not found" and no journal row of that chapter.
+  const admin = await ledgerOf(await apiAs('u-admin'), 'dues_person_ledger', NAYDEN);
+  expect(admin.payments.length).toBeGreaterThan(0);
   const { error } = await call(treasurer, 'dues_person_ledger', { p_person: NAYDEN });
   expect(error?.code).toBe('PT404');
   const { data: journal } = await call(treasurer, 'dues_payments_list');

@@ -172,7 +172,7 @@ describe.skipIf(!running)('dues card payments through the sink', () => {
       headers: { origin: appOrigins[0] ?? '' },
       body: { sessionId: prepared.sessionId, amountCents: 1 },
     });
-    expect(priced.status).toBe(400);
+    expect(priced.status).toBe(422);
     expect((await sessionState(prepared.sessionId))?.provider_session_id).toBeNull();
   });
 

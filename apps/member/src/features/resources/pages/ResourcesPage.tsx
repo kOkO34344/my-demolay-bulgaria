@@ -1,5 +1,5 @@
 import { FileTextIcon, PlusIcon, SearchXIcon } from 'lucide-react';
-import { useCallback, useState } from 'react';
+import { lazy, Suspense, useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router';
 import { toast } from 'sonner';
@@ -62,6 +62,9 @@ function startBrowserDownload(url: string, fileName: string): void {
   anchor.remove();
 }
 
+/** The reader and pdf.js load only when a document is opened. */
+const PdfReaderDialog = lazy(() => import('../reader/PdfReaderDialog'));
+
 type Editor = { resource: ResourceView | null } | null;
 
 /**
@@ -120,6 +123,10 @@ export default function ResourcesPage() {
   const archive = useArchiveResource();
   const restore = useRestoreResource();
   const [editor, setEditor] = useState<Editor>(null);
+  const [reading, setReading] = useState<{
+    resource: ResourceView;
+    opener: HTMLElement | null;
+  } | null>(null);
   const [archiving, setArchiving] = useState<ResourceView | null>(null);
   const [restoring, setRestoring] = useState<ResourceView | null>(null);
 
@@ -234,6 +241,15 @@ export default function ResourcesPage() {
                       resource={resource}
                       downloading={download.isPending && download.variables === resource.id}
                       onDownload={(r) => void onDownload(r)}
+                      onRead={(r) =>
+                        setReading({
+                          resource: r,
+                          opener:
+                            document.activeElement instanceof HTMLElement
+                              ? document.activeElement
+                              : null,
+                        })
+                      }
                       onEdit={(r) => setEditor({ resource: r })}
                       onArchive={setArchiving}
                       onRestore={setRestoring}
@@ -245,6 +261,20 @@ export default function ResourcesPage() {
           ))
         )}
       </PageStack>
+
+      {reading ? (
+        <Suspense fallback={null}>
+          <PdfReaderDialog
+            key={reading.resource.id}
+            resourceId={reading.resource.id}
+            title={titleOf(reading.resource)}
+            canDownload={reading.resource.status !== 'archived'}
+            onDownload={() => void onDownload(reading.resource)}
+            returnFocusTo={reading.opener}
+            onClose={() => setReading(null)}
+          />
+        </Suspense>
+      ) : null}
 
       <ResourceFormDialog
         open={editor !== null}

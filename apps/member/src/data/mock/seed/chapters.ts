@@ -39,7 +39,7 @@ function placeholder(
     city: lt('Bulgaria', 'България'),
     description: lt(
       'A hidden national grouping for people who belong to no local chapter.',
-      'Скрита национална група за хора без местен чапътър.',
+      'Скрита национална група за хора без местна обител.',
     ),
     foundedAt: null,
     meeting: null,

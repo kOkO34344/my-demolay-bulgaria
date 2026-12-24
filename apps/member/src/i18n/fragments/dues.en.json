@@ -95,7 +95,8 @@
       "no_account": "No account",
       "birth_date_missing": "Birth date missing",
       "no_dem_id": "No DeM ID",
-      "owes": "Owes dues"
+      "owes": "Owes dues",
+      "legacy": "Has old debts"
     },
     "accountState": {
       "account": "Has an account",

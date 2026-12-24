@@ -26,8 +26,8 @@ const BY_DESIGN = [
   'members.markMessageRead',
 ];
 
-/** Adapters still a stub on purpose; M2f.7 fills the dues one and empties this list. */
-const PENDING_STUBS = ['duesRepository.ts'];
+/** Adapters still a stub on purpose (none since M2f.7 filled the dues one). */
+const PENDING_STUBS: string[] = [];
 
 const sources = readdirSync(REPOSITORIES)
   .filter((name) => /Repository\.ts$/.test(name))

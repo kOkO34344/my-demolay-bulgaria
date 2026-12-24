@@ -7,6 +7,7 @@ import { addDays, bankReference, rateFor, typeOwes } from '@/domain/rules/dues';
 import {
   adjustSchema,
   duesMembersQuerySchema,
+  paymentsJournalQuerySchema,
   planSchema,
   ratesSchema,
   recordPaymentSchema,
@@ -21,6 +22,8 @@ import type {
   DuesOverview,
   MemberDuesRow,
   MyDues,
+  PaymentJournalRow,
+  PaymentsJournal,
   PersonLedger,
   Receipt,
   RecordPaymentInput,
@@ -319,6 +322,8 @@ export function createMockDuesRepository(): DuesRepository {
                 return row.owes && s.demId === null;
               case 'owes':
                 return row.owes;
+              case 'legacy':
+                return hasLegacy(state, s.id);
             }
           })
           .sort((a, b) => {
@@ -337,6 +342,83 @@ export function createMockDuesRepository(): DuesRepository {
           return rest;
         });
         return { items, total: rows.length };
+      }),
+
+    listPayments: (query = {}) =>
+      mockCall((): PaymentsJournal => {
+        const subject = requireSubject();
+        const scope = readerScope(subject);
+        const parsed = paymentsJournalQuerySchema.safeParse(query);
+        if (!parsed.success) {
+          const beforeFrom = parsed.error.issues.some((i) => i.message === 'beforeFrom');
+          throw beforeFrom ? invalid('to', 'beforeFrom') : invalid('filter', 'invalid');
+        }
+        if (query.chapterId && !inScope(scope, query.chapterId)) throw notFound(query.chapterId);
+        const state = loadState();
+        const limit = Math.min(Math.max(query.limit ?? 50, 1), DB_LIMITS.DUES_PAGE_MAX);
+        const offset = Math.max(query.offset ?? 0, 0);
+        const subjects = new Map(
+          allSubjects(state)
+            .filter(
+              (s) =>
+                inScope(scope, s.chapterId) &&
+                (!query.chapterId || s.chapterId === query.chapterId),
+            )
+            .map((s) => [s.id, s]),
+        );
+        const rows = state.payments
+          .filter(
+            (p) =>
+              subjects.has(p.subjectId) &&
+              (!query.from || p.receivedOn >= query.from) &&
+              (!query.to || p.receivedOn <= query.to) &&
+              (!query.method || p.method === query.method) &&
+              (!query.state || p.state === query.state) &&
+              (!query.ledger || p.ledger === query.ledger),
+          )
+          .sort((a, b) =>
+            a.receivedOn !== b.receivedOn
+              ? a.receivedOn < b.receivedOn
+                ? 1
+                : -1
+              : a.createdAt !== b.createdAt
+                ? a.createdAt < b.createdAt
+                  ? 1
+                  : -1
+                : a.id < b.id
+                  ? -1
+                  : 1,
+          );
+        const valid = (ledger: 'current' | 'legacy') =>
+          rows
+            .filter((p) => p.state === 'valid' && p.ledger === ledger)
+            .reduce((sum, p) => sum + p.amountCents, 0);
+        const items = rows.slice(offset, offset + limit).map((p): PaymentJournalRow => {
+          const s = subjects.get(p.subjectId) as LedgerSubject;
+          const receipt = state.receipts.find((r) => r.paymentId === p.id);
+          return {
+            id: p.id,
+            personId: s.id,
+            displayName: { en: s.nameEn, bg: s.nameBg },
+            demId: s.demId,
+            chapterId: s.chapterId,
+            chapterName: db.get('chapters', s.chapterId)?.name ?? { en: '', bg: '' },
+            ledger: p.ledger,
+            method: p.method,
+            amountCents: p.amountCents,
+            receivedOn: p.receivedOn,
+            reference: p.reference,
+            state: p.state,
+            receiptNumber: receipt?.number ?? null,
+            receiptState: receipt?.state ?? null,
+            recordedAt: p.createdAt,
+          };
+        });
+        return {
+          items,
+          total: rows.length,
+          validCents: { current: valid('current'), legacy: valid('legacy') },
+        };
       }),
 
     personLedger: (person) =>

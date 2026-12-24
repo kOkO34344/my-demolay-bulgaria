@@ -10,6 +10,7 @@ import type {
   DuesMembersQuery,
   DuesOverviewQuery,
   Ledger,
+  PaymentsJournalQuery,
   RatesInput,
   RecordPaymentInput,
   SettingsInput,
@@ -65,6 +66,18 @@ export function useDuesMembers(
   return useQuery({
     queryKey: queryKeys.dues.members(query),
     queryFn: () => repositories.dues.members(query),
+    ...options,
+  });
+}
+
+/** The payments journal of the reader's scope. Key: dues.payments(query) */
+export function usePaymentsJournal(
+  query?: PaymentsJournalQuery,
+  options?: QueryOptions<Awaited<ReturnType<typeof repositories.dues.listPayments>>>,
+) {
+  return useQuery({
+    queryKey: queryKeys.dues.payments(query),
+    queryFn: () => repositories.dues.listPayments(query),
     ...options,
   });
 }

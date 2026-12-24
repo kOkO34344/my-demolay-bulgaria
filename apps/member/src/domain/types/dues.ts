@@ -267,9 +267,19 @@ export interface CheckoutPrepared {
   aheadMonths: number;
 }
 
-/** The filters of the member table (`dues_members`): `owes` is everyone who owes dues now, `credit` a negative balance. */
+/**
+ * The filters of the member table (`dues_members`): `owes` is everyone who owes dues now, `credit` a negative balance,
+ * `legacy` everyone with an old-debts ledger (the Old debts tab).
+ */
 export type MemberDuesState =
-  'paid_up' | 'arrears' | 'credit' | 'no_account' | 'birth_date_missing' | 'no_dem_id' | 'owes';
+  | 'paid_up'
+  | 'arrears'
+  | 'credit'
+  | 'no_account'
+  | 'birth_date_missing'
+  | 'no_dem_id'
+  | 'owes'
+  | 'legacy';
 export const MEMBER_DUES_STATES: readonly MemberDuesState[] = [
   'paid_up',
   'arrears',
@@ -278,6 +288,7 @@ export const MEMBER_DUES_STATES: readonly MemberDuesState[] = [
   'birth_date_missing',
   'no_dem_id',
   'owes',
+  'legacy',
 ];
 
 export interface DuesOverviewQuery {
@@ -326,4 +337,43 @@ export type DuesExportRow = Record<string, string | number | null>;
 export interface DuesExport {
   kind: DuesExportKind;
   rows: DuesExportRow[];
+}
+
+/** One row of the payments journal (`dues_payments_list`): a payment of a person in the reader's scope. */
+export interface PaymentJournalRow {
+  id: ID;
+  /** The ledger subject: opens the person's ledger on /treasury. */
+  personId: ID;
+  displayName: LocalizedText;
+  demId: string | null;
+  chapterId: ID;
+  chapterName: LocalizedText;
+  ledger: Ledger;
+  method: PaymentMethod;
+  amountCents: Cents;
+  receivedOn: ISODate;
+  reference: string | null;
+  state: PaymentState;
+  receiptNumber: string | null;
+  receiptState: ReceiptState | null;
+  recordedAt: ISODateTime;
+}
+
+/** The filters of the payments journal; `from` and `to` are dates received. */
+export interface PaymentsJournalQuery {
+  chapterId?: ID;
+  from?: ISODate;
+  to?: ISODate;
+  method?: PaymentMethod;
+  state?: PaymentState;
+  ledger?: Ledger;
+  limit?: number;
+  offset?: number;
+}
+
+export interface PaymentsJournal {
+  items: PaymentJournalRow[];
+  total: number;
+  /** The valid payments of the filter, per ledger (never added together). */
+  validCents: { current: Cents; legacy: Cents };
 }

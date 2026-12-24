@@ -95,7 +95,8 @@
       "no_account": "Без профил",
       "birth_date_missing": "Липсва дата на раждане",
       "no_dem_id": "Без DeM номер",
-      "owes": "Дължат вноски"
+      "owes": "Дължат вноски",
+      "legacy": "Със стари задължения"
     },
     "accountState": {
       "account": "Има профил",

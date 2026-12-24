@@ -62,7 +62,7 @@ describe('all 22 repositories', () => {
       (n, repo) => n + Object.keys(repo).length,
       0,
     );
-    expect(count).toBe(176);
+    expect(count).toBe(177);
   });
 
   const implemented = new Set([
@@ -238,6 +238,22 @@ describe('all 22 repositories', () => {
     'legal.consentStatus',
     'legal.acceptCurrent',
     'legal.parentRenew',
+    // M2f.7: the dues repository on band 95 and the payment-checkout function
+    'dues.myOverview',
+    'dues.setPlan',
+    'dues.overview',
+    'dues.members',
+    'dues.listPayments',
+    'dues.personLedger',
+    'dues.recordPayment',
+    'dues.voidPayment',
+    'dues.adjust',
+    'dues.setRates',
+    'dues.setSettings',
+    'dues.exportRows',
+    'dues.checkoutPrepare',
+    'dues.receipt',
+    'dues.startCheckout',
   ]);
 
   it('rejects every other method with NotImplementedError, which withTypedErrors turns into an AppError', async () => {

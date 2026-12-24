@@ -138,6 +138,21 @@ export const duesMembersQuerySchema = z.object({
   offset: z.number().int().min(0).optional(),
 });
 
+/** The filters of the payments journal, as `dues_payments_list` validates them. */
+export const paymentsJournalQuerySchema = z
+  .object({
+    chapterId: idSchema.optional(),
+    from: isoDateSchema.optional(),
+    to: isoDateSchema.optional(),
+    method: z.enum(['bank_transfer', 'cash', 'stripe']).optional(),
+    state: z.enum(['valid', 'void']).optional(),
+    ledger: z.enum(['current', 'legacy']).optional(),
+    /** Clamped to `DUES_PAGE_MAX` by the repository, as the database does. */
+    limit: z.number().int().min(1).optional(),
+    offset: z.number().int().min(0).optional(),
+  })
+  .refine((q) => !q.from || !q.to || q.to >= q.from, { path: ['to'], message: 'beforeFrom' });
+
 export const duesExportKindSchema = z.enum(['balances', 'payments']);
 
 export const voidReasonSchema = z

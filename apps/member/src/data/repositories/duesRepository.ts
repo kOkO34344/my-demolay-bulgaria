@@ -16,6 +16,8 @@ import type {
   Ledger,
   MembersPage,
   MyDues,
+  PaymentsJournal,
+  PaymentsJournalQuery,
   PersonLedger,
   RatesInput,
   Receipt,
@@ -38,6 +40,8 @@ export interface DuesRepository {
   overview(query?: DuesOverviewQuery): Promise<DuesOverview>;
   /** `dues_members`. At most `DUES_PAGE_MAX` rows per page. */
   members(query?: DuesMembersQuery): Promise<MembersPage>;
+  /** `dues_payments_list`: the payments journal of the reader's scope, newest first; at most `DUES_PAGE_MAX` rows. */
+  listPayments(query?: PaymentsJournalQuery): Promise<PaymentsJournal>;
   /** `dues_person_ledger`. */
   personLedger(person: ID): Promise<PersonLedger>;
   /** `dues_record_payment` (payment.record in scope). Also issues the numbered receipt. */

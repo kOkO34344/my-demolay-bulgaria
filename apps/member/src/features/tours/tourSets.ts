@@ -109,13 +109,9 @@ const ATTENDANCE = card({
 });
 const PEOPLE = card({ id: 'people', route: 'adminPeople', to: () => paths.people() });
 
-/** Dues arrive with M2f: until then one informing card, linked to the chapter page. */
-const DUES_COMING = card({ id: 'duesComing', route: 'chapter', to: () => paths.chapter() });
-const DUES_COMING_NATIONAL = card({
-  id: 'duesComingNational',
-  route: 'chapter',
-  to: () => paths.chapter(),
-});
+/** Dues arrive with M2f (a new page in the menu): until then one informing card, with no link. */
+const DUES_COMING = card({ id: 'duesComing' });
+const DUES_COMING_NATIONAL = card({ id: 'duesComingNational' });
 
 export const TOUR_SET_CARDS: Record<TourKey, readonly TourCard[]> = {
   member: [NEWS, EVENTS, EVENTS_ADD, RESOURCES, CHAPTER, SEARCH, HELPDESK, PROFILE],

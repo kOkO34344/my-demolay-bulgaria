@@ -94,7 +94,14 @@ export function TourProvider({ children }: { children: ReactNode }) {
   return (
     <TourContext.Provider value={value}>
       {children}
-      {open && plan ? <TourDialog cards={plan.cards} onFinish={finish} onDismiss={close} /> : null}
+      {open && plan ? (
+        <TourDialog
+          cards={plan.cards}
+          formal={subject?.memberType === 'parent'}
+          onFinish={finish}
+          onDismiss={close}
+        />
+      ) : null}
     </TourContext.Provider>
   );
 }

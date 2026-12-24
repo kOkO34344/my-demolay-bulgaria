@@ -64,6 +64,9 @@ describe('card text', () => {
         'tours.cards.install.ios',
         'tours.cards.install.android',
         'tours.cards.install.desktop',
+        'tours.cards.install.iosFormal',
+        'tours.cards.install.androidFormal',
+        'tours.cards.install.desktopFormal',
         'tours.dialog.progress',
         'tours.dialog.skip',
         'tours.dialog.open',
@@ -183,6 +186,7 @@ describe('what each person sees', () => {
   it('the Treasurer gets a "coming" dues card and no dues screen is linked', () => {
     const list = ids(personaSubject('chapter_treasurer'));
     expect(list).toEqual(['news', 'eventsAdd', 'duesComing']);
+    expect(TOUR_SET_CARDS.ch_treas[0]?.to).toBeUndefined();
   });
 
   it('a national officer gets the national set', () => {

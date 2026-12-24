@@ -10,6 +10,8 @@ import { cardTitleKey, type TourCard as TourCardDefinition } from '../tourSets';
 import { TourCardBody } from './TourCard';
 
 export interface TourDialogProps {
+  /** Address the reader formally (parents). */
+  formal?: boolean;
   cards: ReadonlyArray<{ set: TourKey; card: TourCardDefinition }>;
   /** Skip, Done or Open: the shown sets are marked seen by the caller. */
   onFinish: (action: 'skip' | 'done' | 'open', card: TourCardDefinition) => void;
@@ -21,7 +23,7 @@ export interface TourDialogProps {
  * The role tour: a progress line ("2 / 5"), one card at a time, Back and Next, Done on the last card,
  * "Skip" and "Open" (the card's screen). Closing any other way marks nothing.
  */
-export function TourDialog({ cards, onFinish, onDismiss }: TourDialogProps) {
+export function TourDialog({ cards, formal, onFinish, onDismiss }: TourDialogProps) {
   const { t } = useTranslation();
   const pwa = usePwaInstall();
   const [index, setIndex] = useState(0);
@@ -75,7 +77,7 @@ export function TourDialog({ cards, onFinish, onDismiss }: TourDialogProps) {
         </>
       }
     >
-      <TourCardBody card={card} pwa={pwa} />
+      <TourCardBody card={card} pwa={pwa} formal={formal} />
     </ResponsiveDialog>
   );
 }

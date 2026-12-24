@@ -32,8 +32,8 @@
       },
       "chapter": {
         "title": "Your chapter",
-        "line1": "The officers and the brothers of your chapter.",
-        "line2": "Find a brother and his details in the directory."
+        "line1": "See who is in your chapter and who leads it.",
+        "line2": "Search the directory to find a brother."
       },
       "search": {
         "title": "Search",
@@ -122,13 +122,13 @@
       },
       "duesComing": {
         "title": "Dues are coming",
-        "line1": "Your chapter's dues and payments will arrive in the app soon.",
-        "line2": "Until then nothing changes; we will tell you when it is ready."
+        "line1": "A new page in the menu will show your chapter's dues and let you record payments.",
+        "line2": "Until it arrives nothing changes; we will tell you when it is ready."
       },
       "duesComingNational": {
         "title": "Dues are coming",
-        "line1": "Balances and arrears of all chapters will arrive in the app soon.",
-        "line2": "Until then nothing changes; we will tell you when it is ready."
+        "line1": "A new page in the menu will show the balances and arrears of all chapters.",
+        "line2": "Until it arrives nothing changes; we will tell you when it is ready."
       },
       "nationalEvents": {
         "title": "National events",
@@ -177,7 +177,7 @@
       },
       "twoStep": {
         "title": "Two-step sign-in",
-        "line1": "Admin accounts confirm each sign-in with a code from an authenticator app.",
+        "line1": "When the app asks, set up an authenticator app: each sign-in is then confirmed with a code.",
         "line2": "Keep that app safe: a lost phone needs a reset by another administrator."
       },
       "waves": {
@@ -195,7 +195,10 @@
         "ios": "Open My DeMolay in Safari, tap Share, then “Add to Home Screen”, then “Add”.",
         "android": "In Chrome, open the menu (⋮) and tap “Install app” or “Add to home screen”.",
         "desktop": "In Chrome or Edge, click the install icon in the address bar.",
-        "now": "Install now"
+        "now": "Install now",
+        "iosFormal": "Open My DeMolay in Safari, tap Share, then “Add to Home Screen”, then “Add”.",
+        "androidFormal": "In Chrome, open the menu (⋮) and tap “Install app” or “Add to home screen”.",
+        "desktopFormal": "In Chrome or Edge, click the install icon in the address bar."
       }
     }
   }

@@ -9,15 +9,18 @@ import type { TourCard as TourCardDefinition } from '../tourSets';
 export function TourCardBody({
   card,
   pwa,
+  formal = false,
 }: {
   card: TourCardDefinition;
+  /** Parents are addressed with вие in Bulgarian. */
+  formal?: boolean;
   pwa: Pick<PwaInstallState, 'platform' | 'canPrompt' | 'promptInstall'>;
 }) {
   const { t } = useTranslation();
   if (card.id === 'install') {
     return (
       <div className="flex flex-col gap-3">
-        <p>{t(`tours.cards.install.${pwa.platform}`)}</p>
+        <p>{t(`tours.cards.install.${pwa.platform}${formal ? 'Formal' : ''}`)}</p>
         {pwa.canPrompt ? (
           <Button
             type="button"

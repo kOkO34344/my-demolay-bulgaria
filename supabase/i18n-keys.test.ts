@@ -26,6 +26,10 @@ const NAMESPACES = [
   'chapterQuestionnaire',
   'legalDb',
   'eventsOpenDb',
+  // the dues band's own keys; its audit action codes (dues.payment_recorded) are not translation keys
+  'dues\\.errors',
+  'dues\\.audit',
+  'dues\\.notifications',
   'toursDb',
   'messages',
   'events',

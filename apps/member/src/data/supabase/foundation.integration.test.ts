@@ -172,7 +172,9 @@ describe('sign-in refusals', () => {
   });
 
   it('a member suspended after sign-in gets account_inactive from the next RPC', async () => {
-    const member = await signIn('u-treasurer');
+    // A member with no role and no other use on the stack: a suspension ends the member's roles, and reinstating does not
+    // give them back, so a role holder (the Treasurer of the dues tests) would come back without them.
+    const member = await signIn('u-s09');
     const admin = await signIn('u-admin');
     const status = (to: 'suspended' | 'active') =>
       callRpc(

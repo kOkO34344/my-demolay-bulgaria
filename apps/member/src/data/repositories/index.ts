@@ -1,6 +1,7 @@
 import type { AuditRepository } from './auditRepository';
 import type { AuthRepository } from './authRepository';
 import type { ChapterRepository } from './chapterRepository';
+import type { DuesRepository } from './duesRepository';
 import type { EventRepository } from './eventRepository';
 import type { HelpdeskRepository } from './helpdeskRepository';
 import type { InvitationRepository } from './invitationRepository';
@@ -28,6 +29,7 @@ export type {
   ChapterQuestionnaireRepository,
   ChapterRepository,
   ClaimRepository,
+  DuesRepository,
   EventRepository,
   HelpdeskRepository,
   InvitationRepository,
@@ -74,6 +76,8 @@ export interface Repositories {
   minors: MinorRepository;
   /** Accepting the current legal documents again (M2i). */
   legal: LegalRepository;
+  /** Dues, payments, receipts and old debts (M2f). */
+  dues: DuesRepository;
   /** Role tips after the first sign-in (M2g.10). */
   tours: TourRepository;
 }

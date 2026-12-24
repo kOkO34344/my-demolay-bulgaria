@@ -100,7 +100,8 @@
       "parent": "All: Parents",
       "minor": "All: Minors",
       "enrichment": "All: Enrichment answers",
-      "demo": "All: Demo data"
+      "demo": "All: Demo data",
+      "dues": "Dues and payments"
     },
     "metadata": {
       "role": "Role",

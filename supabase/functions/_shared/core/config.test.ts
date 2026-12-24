@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { assertProductionSafe, parseConfig } from './config.ts';
+import { assertProductionSafe, missingPaymentSecrets, parseConfig } from './config.ts';
 
 const base = { APP_ORIGINS: 'https://app.example.org, http://localhost:5173' };
 
@@ -39,6 +39,7 @@ describe('parseConfig', () => {
       SMS_CODE_MINUTES: 30,
       OUTBOX_BATCH: 20,
       STAGING_MAIL_ALLOWLIST: [],
+      PAYMENTS_PROVIDER: 'disabled',
       appBaseUrl: 'https://app.example.org',
     });
     expect(config.EMAIL_SYSTEM_RESERVE).toBeLessThan(config.EMAIL_DAILY_MAX);
@@ -70,6 +71,7 @@ describe('parseConfig', () => {
     ['EMAIL_PROVIDER', { EMAIL_PROVIDER: 'smtp' }],
     ['SMS_DAILY_MAX_SIGNUP', { SMS_DAILY_MAX_SIGNUP: '-1' }],
     ['EMAIL_SYSTEM_RESERVE', { EMAIL_SYSTEM_RESERVE: '90' }],
+    ['PAYMENTS_PROVIDER', { PAYMENTS_PROVIDER: 'paypal' }],
   ])('names %s when it is wrong', (name, override) => {
     expect(() => parseConfig({ ...base, DM_ENV: 'local', ...override })).toThrow(name);
   });
@@ -105,6 +107,38 @@ describe('assertProductionSafe', () => {
     ['an unknown environment with sinks', { DM_ENV: 'qa', EMAIL_PROVIDER: 'sink' }],
   ])('refuses %s', (_, override) => {
     expect(check({ ...production, ...override })).toThrow('unsafe production configuration');
+  });
+
+  it('accepts production with payments disabled, the default, and with a complete Stripe configuration', () => {
+    expect(check({ ...production, PAYMENTS_PROVIDER: 'disabled' })).not.toThrow();
+    expect(
+      check({
+        ...production,
+        PAYMENTS_PROVIDER: 'stripe',
+        STRIPE_SECRET_KEY: 'fake',
+        STRIPE_WEBHOOK_SECRET: 'fake',
+      }),
+    ).not.toThrow();
+  });
+
+  it.each([
+    ['a sink payments provider', { PAYMENTS_PROVIDER: 'sink', STRIPE_WEBHOOK_SECRET: 'fake' }],
+    ['Stripe without its key', { PAYMENTS_PROVIDER: 'stripe', STRIPE_WEBHOOK_SECRET: 'fake' }],
+    ['Stripe without its webhook secret', { PAYMENTS_PROVIDER: 'stripe', STRIPE_SECRET_KEY: 'k' }],
+  ])('refuses %s', (_, override) => {
+    expect(check({ ...production, ...override })).toThrow('unsafe production configuration');
+  });
+
+  it('names the missing payment secrets, and none while payments are disabled', () => {
+    const local = { ...base, DM_ENV: 'local' };
+    expect(missingPaymentSecrets(parseConfig(local))).toEqual([]);
+    expect(missingPaymentSecrets(parseConfig({ ...local, PAYMENTS_PROVIDER: 'sink' }))).toEqual([
+      'STRIPE_WEBHOOK_SECRET',
+    ]);
+    expect(missingPaymentSecrets(parseConfig({ ...local, PAYMENTS_PROVIDER: 'stripe' }))).toEqual([
+      'STRIPE_SECRET_KEY',
+      'STRIPE_WEBHOOK_SECRET',
+    ]);
   });
 
   it('never repeats a value in its message', () => {

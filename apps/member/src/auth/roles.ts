@@ -173,6 +173,8 @@ const NAT_SEC = compose(
   grants(['integration.read', 'integration.manage'], 'national'),
   [grant('person.read', 'national')],
   grants(FILL_EVENT_DETAILS, 'national'),
+  // An admin reads the dues oversight page and records nothing (M2f).
+  [grant('payment.read.all', 'national')],
 );
 
 /** National Coordinator: national documents only — chapter minutes stay with the chapter. */

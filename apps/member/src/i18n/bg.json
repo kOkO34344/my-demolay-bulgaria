@@ -321,7 +321,7 @@
       },
       "chapter_treasurer": {
         "name": "Ковчежник на обителта",
-        "description": "Вижда членския внос на обителта и отбелязва плащания (плащанията идват във Фаза 2)."
+        "description": "Вижда вноските на обителта и отбелязва банковите преводи."
       },
       "national_coordinator": {
         "name": "Национален координатор",
@@ -374,7 +374,9 @@
       "chapterQuestionnaire": "Въпросник за обителите"
     },
     "verification": "Проверка на профили",
-    "invitations": "Покани"
+    "invitations": "Покани",
+    "dues": "Вноски",
+    "treasury": "Каса"
   },
   "chapterTerm": {
     "singular": "Обител",
@@ -934,6 +936,11 @@
     "verification": "Потвърждаване",
     "person": "Запис за човек",
     "wave": "Вълна на пускане",
+    "payment": "Плащане",
+    "dues_charge": "Задължение за вноска",
+    "dues_plan": "План за вноски",
+    "dues_setting": "Настройка за вноските",
+    "dues_receipt": "Разписка",
     "setting": "Настройка"
   },
   "auditActions": {
@@ -1084,6 +1091,21 @@
     },
     "enrichment": {
       "viewed": "Прегледа отговорите на въпросите"
+    },
+    "dues": {
+      "plan_set": "Избра план за плащане",
+      "rate_set": "Зададе размера на вноските",
+      "settings_set": "Промени настройките за вноските",
+      "run_completed": "Изпълни дневната задача за вноските",
+      "payment_recorded": "Отбеляза плащане",
+      "payment_voided": "Анулира плащане",
+      "charge_adjusted": "Коригира салдо",
+      "legacy_imported": "Внесе стари задължения",
+      "receipt_issued": "Издаде разписка",
+      "checkout_started": "Започна плащане с карта",
+      "provider_event_applied": "Отчете плащане с карта",
+      "provider_event_rejected": "Отхвърли събитие за плащане с карта",
+      "exported": "Изнесе данни за вноските"
     }
   },
   "languages": {

@@ -26,6 +26,9 @@ const BY_DESIGN = [
   'members.markMessageRead',
 ];
 
+/** Adapters still a stub on purpose (none since M2f.7 filled the dues one). */
+const PENDING_STUBS: string[] = [];
+
 const sources = readdirSync(REPOSITORIES)
   .filter((name) => /Repository\.ts$/.test(name))
   .map((name) => ({ name, text: readFileSync(path.join(REPOSITORIES, name), 'utf8') }));
@@ -49,6 +52,7 @@ describe('adapter implementation sweep', () => {
 
   it('leaves no NotImplementedError stub behind', () => {
     const stubs = sources
+      .filter(({ name }) => !PENDING_STUBS.includes(name))
       .filter(({ text }) => /new NotImplementedError\(/.test(text))
       .map(({ name }) => name);
     expect(stubs).toEqual([]);

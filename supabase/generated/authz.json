@@ -1,8 +1,9 @@
 {
-  "grantsSha256": "725d23e9ec3552a4253462ebb6936c72167ce16e9fd822f6bae29ccb9b4dcc94",
+  "grantsSha256": "f2264c889a321da1eab4c151afc4119568bcd160a17ae6c36cc66fd3c0c83819",
   "limits": {
     "ADULT_AGE": 18,
     "BROADCAST_PER_HOUR": 5,
+    "DUES_PAGE_MAX": 50,
     "EVENT_ADD_MAX_DAYS_AHEAD": 548,
     "EVENT_ADD_MAX_DAYS_BACK": 1,
     "EVENT_ADD_PER_DAY": 15,
@@ -658,7 +659,7 @@
     {
       "code": "payment.pay",
       "grp": "payments",
-      "plannedPhase": 2,
+      "plannedPhase": null,
       "scopeLevels": [
         "self"
       ]
@@ -666,7 +667,7 @@
     {
       "code": "payment.read.all",
       "grp": "payments",
-      "plannedPhase": 2,
+      "plannedPhase": null,
       "scopeLevels": [
         "national",
         "system"
@@ -675,7 +676,7 @@
     {
       "code": "payment.read.chapter",
       "grp": "payments",
-      "plannedPhase": 2,
+      "plannedPhase": null,
       "scopeLevels": [
         "chapter",
         "multi_chapter",
@@ -686,7 +687,7 @@
     {
       "code": "payment.record",
       "grp": "payments",
-      "plannedPhase": 2,
+      "plannedPhase": null,
       "scopeLevels": [
         "chapter",
         "multi_chapter",
@@ -2469,6 +2470,13 @@
       "linked": false,
       "nationalOnly": false,
       "permission": "notification.send.national",
+      "role": "nat_sec",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "payment.read.all",
       "role": "nat_sec",
       "scopeLevel": "national"
     },

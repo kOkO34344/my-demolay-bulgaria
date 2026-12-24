@@ -10,7 +10,7 @@
 // restarts the edge runtime; a first import of another file outside functions/ needs `down` and `up`).
 // --stack full (or DM_STACK=full) adds the e2e overrides: site_url and redirect URLs on http://localhost:<5000+N>,
 // every auth.rate_limit key at 1000, the test-OTP numbers of supabase/fixtures/e2e-credentials.json, and the function
-// environment of supabase/functions/.env.example (fake values) with this slot's APP_ORIGINS.
+// environment of supabase/functions/.env.example (fake values) with this slot's APP_ORIGINS and PAYMENTS_PROVIDER=sink.
 import {
   cpSync,
   existsSync,
@@ -134,6 +134,9 @@ export function renderConfig(root, slot, options = {}) {
     config.auth.rate_limit = Object.fromEntries(RATE_LIMIT_KEYS.map((key) => [key, 1000]));
     config.auth.sms = { ...(config.auth.sms ?? {}), test_otp: credentials.testOtp };
     const secrets = functionEnv(root, slot);
+    // The local test stack takes card payments through the sink (the app's own return page and webhooks signed with
+    // the fake STRIPE_WEBHOOK_SECRET); .env.example keeps `disabled`, the default everywhere else (M2f.7).
+    if (secrets) secrets.PAYMENTS_PROVIDER = 'sink';
     if (secrets) config.edge_runtime = { ...(config.edge_runtime ?? {}), secrets };
   }
   return config;

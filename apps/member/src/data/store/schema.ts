@@ -8,6 +8,7 @@ import type {
   ID,
   InAppMessage,
   Invitation,
+  ISODate,
   ISODateTime,
   MemberPrivateFields,
   MemberProfile,
@@ -43,12 +44,24 @@ import type {
   RolloutWave,
   WaveNumber,
 } from '@/domain/types/people';
+import type {
+  AdjustmentKind,
+  Cadence,
+  Cents,
+  DuesRates,
+  DuesSettings,
+  Ledger,
+  LegacyCurrency,
+  LegacyKind,
+  PaymentMethod,
+  ReceiptState,
+} from '@/domain/types/dues';
 
 /**
  * Bump whenever the seed data or record shapes change: stale sessionStorage snapshots with a
  * different version are discarded and re-seeded on next load.
  */
-export const SCHEMA_VERSION = 14;
+export const SCHEMA_VERSION = 15;
 
 /** The role tours one person has seen (M2g.10); `id` = userId. */
 export interface TourSeenRecord {
@@ -220,6 +233,123 @@ export interface PersonRecordRow {
   updatedAt: ISODateTime;
 }
 
+// ---------------------------------------------------------------------------------------------
+// Dues (M2f). One record holds the whole ledger: the engine in `data/mock/services/dues.ts` is a set of pure functions over
+// it, the way the SQL band is a set of functions over its tables.
+// ---------------------------------------------------------------------------------------------
+
+/** A registry person of the dues ledger (the mock's `person_records`). A subject is a person or a self-signup member. */
+export interface DuesPersonRow {
+  id: ID;
+  demId: string | null;
+  chapterId: ID;
+  nameEn: string;
+  nameBg: string;
+  memberType: 'active' | 'senior' | 'advisor' | 'parent';
+  status: 'pending' | 'active' | 'suspended' | 'expelled';
+  birthDate: ISODate | null;
+  /** The account that claimed the person, if any. */
+  claimedUserId: ID | null;
+}
+export interface DuesPlanRow {
+  id: ID;
+  subjectId: ID;
+  cadence: Cadence;
+  effectiveFrom: ISODate;
+  chosenBy: ID | null;
+}
+export interface DuesChargeRow {
+  id: ID;
+  subjectId: ID;
+  cadence: Cadence;
+  periodStart: ISODate;
+  periodEnd: ISODate;
+  dueDate: ISODate;
+  monthsCharged: number;
+  amountCents: Cents;
+  state: 'open' | 'void';
+  voidReason: string | null;
+}
+export interface DuesPaymentRow {
+  id: ID;
+  subjectId: ID;
+  ledger: Ledger;
+  method: PaymentMethod;
+  amountCents: Cents;
+  receivedOn: ISODate;
+  reference: string | null;
+  note: string | null;
+  state: 'valid' | 'void';
+  voidReason: string | null;
+  recordedBy: ID | null;
+  createdAt: ISODateTime;
+}
+export interface DuesAdjustmentRow {
+  id: ID;
+  subjectId: ID;
+  ledger: Ledger;
+  kind: AdjustmentKind;
+  deltaCents: Cents;
+  reasonCode: string;
+  note: string | null;
+  createdBy: ID;
+  createdAt: ISODateTime;
+}
+export interface DuesLegacyRow {
+  id: ID;
+  subjectId: ID;
+  year: number | null;
+  kind: LegacyKind;
+  amountCents: Cents;
+  originalMinor: number;
+  originalCurrency: LegacyCurrency;
+  note: string | null;
+}
+export interface DuesReceiptRow {
+  id: ID;
+  paymentId: ID;
+  number: string;
+  issuedAt: ISODateTime;
+  purpose: 'dues' | 'old_debts';
+  periodFrom: ISODate | null;
+  periodTo: ISODate | null;
+  state: ReceiptState;
+  cancelledAt: ISODateTime | null;
+}
+export interface DuesSessionRow {
+  id: ID;
+  subjectId: ID;
+  ledger: Ledger;
+  amountCents: Cents;
+  reference: string;
+  aheadMonths: number;
+  state: 'pending' | 'paid' | 'expired' | 'rejected';
+  createdBy: ID;
+}
+export interface DuesState {
+  settings: DuesSettings;
+  rates: DuesRates[];
+  people: DuesPersonRow[];
+  plans: DuesPlanRow[];
+  charges: DuesChargeRow[];
+  payments: DuesPaymentRow[];
+  adjustments: DuesAdjustmentRow[];
+  legacy: DuesLegacyRow[];
+  receipts: DuesReceiptRow[];
+  /** Last receipt number per year. */
+  receiptCounters: Record<string, number>;
+  /** `<chargeId>:<stage>` of the reminders sent. */
+  reminders: string[];
+  sessions: DuesSessionRow[];
+  /** The dates the daily run has run for. */
+  runs: ISODate[];
+}
+/** The one record of the `duesLedger` collection (`id` = 'ledger'). */
+export interface DuesLedgerRow {
+  id: ID;
+  state: DuesState;
+}
+
 /** The restricted record, 1:1 with a person (`id` = the person id). Read only through audited calls. */
 export interface PersonRestrictedRow extends PersonRestricted {
   id: ID;
@@ -297,6 +427,7 @@ export interface DatabaseCollections {
   rolloutWaves: Record<ID, RolloutWaveRow>;
   memberEnrichment: Record<ID, EnrichmentRecord>;
   mailOutbox: Record<ID, MailOutboxRecord>;
+  duesLedger: Record<ID, DuesLedgerRow>;
 }
 
 export type CollectionName = keyof DatabaseCollections;
@@ -338,6 +469,7 @@ export const COLLECTION_NAMES: CollectionName[] = [
   'rolloutWaves',
   'memberEnrichment',
   'mailOutbox',
+  'duesLedger',
 ];
 
 export interface SessionRecord {
@@ -446,6 +578,7 @@ export function emptyCollections(): DatabaseCollections {
     rolloutWaves: {},
     memberEnrichment: {},
     mailOutbox: {},
+    duesLedger: {},
   };
 }
 

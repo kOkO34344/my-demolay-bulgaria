@@ -1,0 +1,288 @@
+{
+  "balances": {
+    "990101": {
+      "charges": [
+        {
+          "status": "paid",
+          "cadence": "monthly",
+          "dueDate": "2027-01-01",
+          "paidCents": 800,
+          "periodEnd": "2027-01-31",
+          "amountCents": 800,
+          "periodStart": "2027-01-01",
+          "monthsCharged": 1,
+          "outstandingCents": 0
+        }
+      ],
+      "balances": {
+        "legacy": {
+          "paidCents": 511,
+          "balanceCents": 1023,
+          "chargedCents": 1534,
+          "adjustedCents": 0
+        },
+        "current": {
+          "paidCents": 800,
+          "arrearsCents": 0,
+          "balanceCents": 0,
+          "chargedCents": 800,
+          "adjustedCents": 0,
+          "overdueCharges": 0
+        }
+      }
+    },
+    "990102": {
+      "charges": [
+        {
+          "status": "partial",
+          "cadence": "monthly",
+          "dueDate": "2027-01-01",
+          "paidCents": 400,
+          "periodEnd": "2027-01-31",
+          "amountCents": 800,
+          "periodStart": "2027-01-01",
+          "monthsCharged": 1,
+          "outstandingCents": 400
+        }
+      ],
+      "balances": {
+        "legacy": null,
+        "current": {
+          "paidCents": 400,
+          "arrearsCents": 0,
+          "balanceCents": 400,
+          "chargedCents": 800,
+          "adjustedCents": 0,
+          "overdueCharges": 0
+        }
+      }
+    },
+    "990103": {
+      "charges": [
+        {
+          "status": "unpaid",
+          "cadence": "quarterly",
+          "dueDate": "2027-01-01",
+          "paidCents": 0,
+          "periodEnd": "2027-03-31",
+          "amountCents": 800,
+          "periodStart": "2027-01-01",
+          "monthsCharged": 1,
+          "outstandingCents": 800
+        }
+      ],
+      "balances": {
+        "legacy": null,
+        "current": {
+          "paidCents": 0,
+          "arrearsCents": 0,
+          "balanceCents": 800,
+          "chargedCents": 800,
+          "adjustedCents": 0,
+          "overdueCharges": 0
+        }
+      }
+    },
+    "990104": {
+      "charges": [
+        {
+          "status": "unpaid",
+          "cadence": "yearly",
+          "dueDate": "2027-01-01",
+          "paidCents": 0,
+          "periodEnd": "2027-12-31",
+          "amountCents": 9600,
+          "periodStart": "2027-01-01",
+          "monthsCharged": 12,
+          "outstandingCents": 9600
+        }
+      ],
+      "balances": {
+        "legacy": null,
+        "current": {
+          "paidCents": 0,
+          "arrearsCents": 0,
+          "balanceCents": 9600,
+          "chargedCents": 9600,
+          "adjustedCents": 0,
+          "overdueCharges": 0
+        }
+      }
+    },
+    "990105": {
+      "charges": [
+        {
+          "status": "unpaid",
+          "cadence": "monthly",
+          "dueDate": "2027-01-01",
+          "paidCents": 0,
+          "periodEnd": "2027-01-31",
+          "amountCents": 800,
+          "periodStart": "2027-01-01",
+          "monthsCharged": 1,
+          "outstandingCents": 800
+        }
+      ],
+      "balances": {
+        "legacy": null,
+        "current": {
+          "paidCents": 0,
+          "arrearsCents": 0,
+          "balanceCents": 800,
+          "chargedCents": 800,
+          "adjustedCents": 0,
+          "overdueCharges": 0
+        }
+      }
+    },
+    "990107": {
+      "charges": null,
+      "balances": {
+        "legacy": {
+          "paidCents": 2523,
+          "balanceCents": 6879,
+          "chargedCents": 9402,
+          "adjustedCents": 0
+        },
+        "current": {
+          "paidCents": 0,
+          "arrearsCents": 0,
+          "balanceCents": 0,
+          "chargedCents": 0,
+          "adjustedCents": 0,
+          "overdueCharges": 0
+        }
+      }
+    },
+    "990109": {
+      "charges": [
+        {
+          "status": "paid",
+          "cadence": "quarterly",
+          "dueDate": "2027-01-01",
+          "paidCents": 2400,
+          "periodEnd": "2027-03-31",
+          "amountCents": 2400,
+          "periodStart": "2027-01-01",
+          "monthsCharged": 3,
+          "outstandingCents": 0
+        }
+      ],
+      "balances": {
+        "legacy": null,
+        "current": {
+          "paidCents": 5000,
+          "arrearsCents": 0,
+          "balanceCents": -2600,
+          "chargedCents": 2400,
+          "adjustedCents": 0,
+          "overdueCharges": 0
+        }
+      }
+    },
+    "990110": {
+      "charges": null,
+      "balances": {
+        "legacy": {
+          "paidCents": 3068,
+          "balanceCents": 767,
+          "chargedCents": 3835,
+          "adjustedCents": 0
+        },
+        "current": {
+          "paidCents": 0,
+          "arrearsCents": 0,
+          "balanceCents": 0,
+          "chargedCents": 0,
+          "adjustedCents": 0,
+          "overdueCharges": 0
+        }
+      }
+    },
+    "990111": {
+      "charges": null,
+      "balances": {
+        "legacy": {
+          "paidCents": 4800,
+          "balanceCents": 0,
+          "chargedCents": 4800,
+          "adjustedCents": 0
+        },
+        "current": {
+          "paidCents": 0,
+          "arrearsCents": 0,
+          "balanceCents": 0,
+          "chargedCents": 0,
+          "adjustedCents": 0,
+          "overdueCharges": 0
+        }
+      }
+    },
+    "990120": {
+      "charges": [
+        {
+          "status": "paid",
+          "cadence": "monthly",
+          "dueDate": "2027-01-01",
+          "paidCents": 800,
+          "periodEnd": "2027-01-31",
+          "amountCents": 800,
+          "periodStart": "2027-01-01",
+          "monthsCharged": 1,
+          "outstandingCents": 0
+        }
+      ],
+      "balances": {
+        "legacy": null,
+        "current": {
+          "paidCents": 800,
+          "arrearsCents": 0,
+          "balanceCents": 0,
+          "chargedCents": 800,
+          "adjustedCents": 0,
+          "overdueCharges": 0
+        }
+      }
+    }
+  },
+  "overview": {
+    "to": "2027-01-10",
+    "asOf": "2027-01-10",
+    "from": "2027-01-01",
+    "rates": [
+      {
+        "yearlyCents": 9600,
+        "monthlyCents": 800,
+        "effectiveFrom": "2027-01-01",
+        "quarterlyCents": 2400
+      }
+    ],
+    "counts": {
+      "paidUp": 4,
+      "noDemId": 1,
+      "inArrears": 0,
+      "noAccount": 9,
+      "birthDateMissing": 1
+    },
+    "legacy": {
+      "people": 4,
+      "paidCents": 10902,
+      "balanceCents": 8669,
+      "chargedCents": 19571
+    },
+    "settings": {
+      "startMonth": "2027-01-01",
+      "remindersFrom": "2027-02-01",
+      "reminderOffsets": [-7, 3, 17, 31],
+      "confirmQ21Receipt": false,
+      "generateAheadDays": 14,
+      "confirmQ18Retention": false
+    },
+    "startMonth": "2027-01-01",
+    "arrearsCents": 0,
+    "chargedCents": 29600,
+    "remindersFrom": "2027-02-01",
+    "collectedCents": 7000,
+    "toCollectCents": 25200
+  }
+}

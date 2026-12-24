@@ -36,6 +36,8 @@ function fakeClient() {
   const client: ServiceClient = {
     resolveActor: () => Promise.resolve('00000000-0000-4000-8000-000000000001'),
     rpc: (fn, args) => {
+      // The old-debts step (M2f.6, only with --confirm-legacy-totals) is tested in legacy-dues.test.ts.
+      if (fn === 'service_dues_import_legacy') return Promise.resolve({ loaded: 0, unmatched: 0 });
       const people = (args.p as { people: { core: { importKey: string }; sourceHash: string }[] })
         .people;
       calls.push({ fn, size: people.length });

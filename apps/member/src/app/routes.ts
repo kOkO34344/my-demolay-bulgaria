@@ -38,6 +38,8 @@ export type NavSection =
   | 'invitations'
   | 'verification'
   | 'helpdesk'
+  | 'dues'
+  | 'treasury'
   | 'abroad'
   | 'admin';
 
@@ -61,7 +63,10 @@ export type FeatureOwner =
   | 'search'
   | 'admin'
   | 'access'
-  | 'sync';
+  | 'sync'
+  | 'dues'
+  | 'treasury'
+  | 'receipts';
 
 type PageModule = { default: ComponentType };
 
@@ -421,6 +426,50 @@ export const APP_ROUTES: readonly AppRouteDefinition[] = [
     load: () => import('@/features/search/pages/SearchPage'),
     skeleton: 'list',
     access: { routeId: 'search' },
+  },
+  {
+    id: 'dues',
+    path: P.dues,
+    titleKey: 'nav.dues',
+    section: 'dues',
+    owner: 'dues',
+    file: 'src/features/dues/pages/DuesPage.tsx',
+    load: () => import('@/features/dues/pages/DuesPage'),
+    skeleton: 'detail',
+    access: { routeId: 'dues' },
+  },
+  {
+    id: 'duesOld',
+    path: P.duesOld,
+    titleKey: 'duesPage.old.title',
+    section: 'dues',
+    owner: 'dues',
+    file: 'src/features/dues/pages/OldDebtsPage.tsx',
+    load: () => import('@/features/dues/pages/OldDebtsPage'),
+    skeleton: 'detail',
+    access: { routeId: 'duesOld' },
+  },
+  {
+    id: 'duesReceipt',
+    path: P.duesReceipt,
+    titleKey: 'receipts.title',
+    section: 'dues',
+    owner: 'receipts',
+    file: 'src/features/receipts/pages/ReceiptPage.tsx',
+    load: () => import('@/features/receipts/pages/ReceiptPage'),
+    skeleton: 'detail',
+    access: { routeId: 'duesReceipt' },
+  },
+  {
+    id: 'treasury',
+    path: P.treasury,
+    titleKey: 'nav.treasury',
+    section: 'treasury',
+    owner: 'treasury',
+    file: 'src/features/treasury/pages/TreasuryPage.tsx',
+    load: () => import('@/features/treasury/pages/TreasuryPage'),
+    skeleton: 'table',
+    access: { routeId: 'treasury' },
   },
   {
     id: 'admin',

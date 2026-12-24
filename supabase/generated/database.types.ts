@@ -422,6 +422,668 @@ export type Database = {
         };
         Relationships: [];
       };
+      dues_adjustments: {
+        Row: {
+          created_at: string;
+          created_by: string;
+          delta_cents: number;
+          id: string;
+          kind: string;
+          ledger: string;
+          note: string | null;
+          person_id: string | null;
+          reason_code: string;
+          subject_key: string | null;
+          user_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by: string;
+          delta_cents: number;
+          id?: string;
+          kind: string;
+          ledger: string;
+          note?: string | null;
+          person_id?: string | null;
+          reason_code: string;
+          subject_key?: never;
+          user_id?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string;
+          delta_cents?: number;
+          id?: string;
+          kind?: string;
+          ledger?: string;
+          note?: string | null;
+          person_id?: string | null;
+          reason_code?: string;
+          subject_key?: never;
+          user_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'dues_adjustments_person_id_fkey';
+            columns: ['person_id'];
+            isOneToOne: false;
+            referencedRelation: 'person_records';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'dues_adjustments_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
+      dues_charges: {
+        Row: {
+          amount_cents: number;
+          cadence: string;
+          created_at: string;
+          due_date: string;
+          id: string;
+          last_run_id: string;
+          months_charged: number;
+          period_end: string;
+          period_start: string;
+          person_id: string | null;
+          rate_id: string;
+          run_id: string;
+          state: string;
+          subject_key: string | null;
+          user_id: string | null;
+          void_reason: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_cents: number;
+          cadence: string;
+          created_at?: string;
+          due_date: string;
+          id?: string;
+          last_run_id: string;
+          months_charged: number;
+          period_end: string;
+          period_start: string;
+          person_id?: string | null;
+          rate_id: string;
+          run_id: string;
+          state?: string;
+          subject_key?: never;
+          user_id?: string | null;
+          void_reason?: string | null;
+        };
+        Update: {
+          amount_cents?: number;
+          cadence?: string;
+          created_at?: string;
+          due_date?: string;
+          id?: string;
+          last_run_id?: string;
+          months_charged?: number;
+          period_end?: string;
+          period_start?: string;
+          person_id?: string | null;
+          rate_id?: string;
+          run_id?: string;
+          state?: string;
+          subject_key?: never;
+          user_id?: string | null;
+          void_reason?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'dues_charges_last_run_id_fkey';
+            columns: ['last_run_id'];
+            isOneToOne: false;
+            referencedRelation: 'dues_runs';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'dues_charges_person_id_fkey';
+            columns: ['person_id'];
+            isOneToOne: false;
+            referencedRelation: 'person_records';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'dues_charges_rate_id_fkey';
+            columns: ['rate_id'];
+            isOneToOne: false;
+            referencedRelation: 'dues_rates';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'dues_charges_run_id_fkey';
+            columns: ['run_id'];
+            isOneToOne: false;
+            referencedRelation: 'dues_runs';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'dues_charges_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
+      dues_legacy_entries: {
+        Row: {
+          amount_cents: number;
+          created_at: string;
+          id: string;
+          import_batch: string;
+          kind: string;
+          original_currency: string;
+          original_minor: number;
+          person_id: string;
+          source_note: string | null;
+          year: number | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_cents: number;
+          created_at?: string;
+          id?: string;
+          import_batch: string;
+          kind: string;
+          original_currency: string;
+          original_minor: number;
+          person_id: string;
+          source_note?: string | null;
+          year?: number | null;
+        };
+        Update: {
+          amount_cents?: number;
+          created_at?: string;
+          id?: string;
+          import_batch?: string;
+          kind?: string;
+          original_currency?: string;
+          original_minor?: number;
+          person_id?: string;
+          source_note?: string | null;
+          year?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'dues_legacy_entries_person_id_fkey';
+            columns: ['person_id'];
+            isOneToOne: false;
+            referencedRelation: 'person_records';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      dues_legacy_unmatched: {
+        Row: {
+          created_at: string;
+          id: string;
+          import_batch: string;
+          reason: string;
+          row: NonNullable<Json>;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          import_batch: string;
+          reason: string;
+          row: NonNullable<Json>;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          import_batch?: string;
+          reason?: string;
+          row?: NonNullable<Json>;
+        };
+        Relationships: [];
+      };
+      dues_payments: {
+        Row: {
+          amount_cents: number;
+          created_at: string;
+          id: string;
+          ledger: string;
+          method: string;
+          note: string | null;
+          paid_by: string | null;
+          person_id: string | null;
+          provider_ref: string | null;
+          received_on: string;
+          recorded_by: string | null;
+          reference: string | null;
+          session_id: string | null;
+          state: string;
+          subject_key: string | null;
+          user_id: string | null;
+          void_reason: string | null;
+          voided_at: string | null;
+          voided_by: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_cents: number;
+          created_at?: string;
+          id?: string;
+          ledger: string;
+          method: string;
+          note?: string | null;
+          paid_by?: string | null;
+          person_id?: string | null;
+          provider_ref?: string | null;
+          received_on: string;
+          recorded_by?: string | null;
+          reference?: string | null;
+          session_id?: string | null;
+          state?: string;
+          subject_key?: never;
+          user_id?: string | null;
+          void_reason?: string | null;
+          voided_at?: string | null;
+          voided_by?: string | null;
+        };
+        Update: {
+          amount_cents?: number;
+          created_at?: string;
+          id?: string;
+          ledger?: string;
+          method?: string;
+          note?: string | null;
+          paid_by?: string | null;
+          person_id?: string | null;
+          provider_ref?: string | null;
+          received_on?: string;
+          recorded_by?: string | null;
+          reference?: string | null;
+          session_id?: string | null;
+          state?: string;
+          subject_key?: never;
+          user_id?: string | null;
+          void_reason?: string | null;
+          voided_at?: string | null;
+          voided_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'dues_payments_person_id_fkey';
+            columns: ['person_id'];
+            isOneToOne: false;
+            referencedRelation: 'person_records';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'dues_payments_session_id_fkey';
+            columns: ['session_id'];
+            isOneToOne: false;
+            referencedRelation: 'dues_provider_sessions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'dues_payments_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
+      dues_plans: {
+        Row: {
+          cadence: string;
+          chosen_by: string | null;
+          created_at: string;
+          effective_from: string;
+          id: string;
+          person_id: string | null;
+          subject_key: string | null;
+          user_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          cadence: string;
+          chosen_by?: string | null;
+          created_at?: string;
+          effective_from: string;
+          id?: string;
+          person_id?: string | null;
+          subject_key?: never;
+          user_id?: string | null;
+        };
+        Update: {
+          cadence?: string;
+          chosen_by?: string | null;
+          created_at?: string;
+          effective_from?: string;
+          id?: string;
+          person_id?: string | null;
+          subject_key?: never;
+          user_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'dues_plans_person_id_fkey';
+            columns: ['person_id'];
+            isOneToOne: false;
+            referencedRelation: 'person_records';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'dues_plans_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
+      dues_provider_events: {
+        Row: {
+          amount_cents: number | null;
+          created_at: string;
+          id: string;
+          provider_event_id: string;
+          reason: string | null;
+          session_id: string | null;
+          state: string;
+          type: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_cents?: number | null;
+          created_at?: string;
+          id?: string;
+          provider_event_id: string;
+          reason?: string | null;
+          session_id?: string | null;
+          state: string;
+          type: string;
+        };
+        Update: {
+          amount_cents?: number | null;
+          created_at?: string;
+          id?: string;
+          provider_event_id?: string;
+          reason?: string | null;
+          session_id?: string | null;
+          state?: string;
+          type?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'dues_provider_events_session_id_fkey';
+            columns: ['session_id'];
+            isOneToOne: false;
+            referencedRelation: 'dues_provider_sessions';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      dues_provider_sessions: {
+        Row: {
+          amount_cents: number;
+          created_at: string;
+          created_by: string;
+          currency: string;
+          expires_at: string;
+          id: string;
+          ledger: string;
+          person_id: string | null;
+          provider: string;
+          provider_session_id: string | null;
+          reference: string;
+          state: string;
+          subject_key: string | null;
+          user_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_cents: number;
+          created_at?: string;
+          created_by: string;
+          currency?: string;
+          expires_at: string;
+          id?: string;
+          ledger: string;
+          person_id?: string | null;
+          provider?: string;
+          provider_session_id?: string | null;
+          reference: string;
+          state?: string;
+          subject_key?: never;
+          user_id?: string | null;
+        };
+        Update: {
+          amount_cents?: number;
+          created_at?: string;
+          created_by?: string;
+          currency?: string;
+          expires_at?: string;
+          id?: string;
+          ledger?: string;
+          person_id?: string | null;
+          provider?: string;
+          provider_session_id?: string | null;
+          reference?: string;
+          state?: string;
+          subject_key?: never;
+          user_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'dues_provider_sessions_person_id_fkey';
+            columns: ['person_id'];
+            isOneToOne: false;
+            referencedRelation: 'person_records';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'dues_provider_sessions_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
+      dues_rates: {
+        Row: {
+          created_at: string;
+          created_by: string | null;
+          effective_from: string;
+          id: string;
+          monthly_cents: number;
+          quarterly_cents: number;
+          yearly_cents: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          created_by?: string | null;
+          effective_from: string;
+          id?: string;
+          monthly_cents: number;
+          quarterly_cents: number;
+          yearly_cents: number;
+        };
+        Update: {
+          created_at?: string;
+          created_by?: string | null;
+          effective_from?: string;
+          id?: string;
+          monthly_cents?: number;
+          quarterly_cents?: number;
+          yearly_cents?: number;
+        };
+        Relationships: [];
+      };
+      dues_receipt_counters: {
+        Row: {
+          last_no: number;
+          year: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          last_no: number;
+          year: number;
+        };
+        Update: {
+          last_no?: number;
+          year?: number;
+        };
+        Relationships: [];
+      };
+      dues_receipts: {
+        Row: {
+          cancelled_at: string | null;
+          id: string;
+          issued_at: string;
+          number: string;
+          payment_id: string;
+          period_from: string | null;
+          period_to: string | null;
+          purpose: string;
+          state: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          cancelled_at?: string | null;
+          id?: string;
+          issued_at?: string;
+          number: string;
+          payment_id: string;
+          period_from?: string | null;
+          period_to?: string | null;
+          purpose: string;
+          state?: string;
+        };
+        Update: {
+          cancelled_at?: string | null;
+          id?: string;
+          issued_at?: string;
+          number?: string;
+          payment_id?: string;
+          period_from?: string | null;
+          period_to?: string | null;
+          purpose?: string;
+          state?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'dues_receipts_payment_id_fkey';
+            columns: ['payment_id'];
+            isOneToOne: true;
+            referencedRelation: 'dues_payments';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      dues_reminders: {
+        Row: {
+          charge_id: string;
+          sent_at: string;
+          stage: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          charge_id: string;
+          sent_at?: string;
+          stage: number;
+        };
+        Update: {
+          charge_id?: string;
+          sent_at?: string;
+          stage?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'dues_reminders_charge_id_fkey';
+            columns: ['charge_id'];
+            isOneToOne: false;
+            referencedRelation: 'dues_charges';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      dues_runs: {
+        Row: {
+          charges_created: number;
+          charges_voided: number;
+          created_at: string;
+          id: string;
+          reminders_sent: number;
+          run_date: string;
+          skipped_no_account: number;
+          skipped_no_dem_id: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          charges_created?: number;
+          charges_voided?: number;
+          created_at?: string;
+          id?: string;
+          reminders_sent?: number;
+          run_date: string;
+          skipped_no_account?: number;
+          skipped_no_dem_id?: number;
+        };
+        Update: {
+          charges_created?: number;
+          charges_voided?: number;
+          created_at?: string;
+          id?: string;
+          reminders_sent?: number;
+          run_date?: string;
+          skipped_no_account?: number;
+          skipped_no_dem_id?: number;
+        };
+        Relationships: [];
+      };
+      dues_settings: {
+        Row: {
+          confirm_q18_retention: boolean;
+          confirm_q21_receipt: boolean;
+          generate_ahead_days: number;
+          id: boolean;
+          reminder_offsets: number[];
+          reminders_from: string | null;
+          start_month: string;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          confirm_q18_retention?: boolean;
+          confirm_q21_receipt?: boolean;
+          generate_ahead_days?: number;
+          id?: boolean;
+          reminder_offsets?: number[];
+          reminders_from?: string | null;
+          start_month?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Update: {
+          confirm_q18_retention?: boolean;
+          confirm_q21_receipt?: boolean;
+          generate_ahead_days?: number;
+          id?: boolean;
+          reminder_offsets?: number[];
+          reminders_from?: string | null;
+          start_month?: string;
+          updated_at?: string;
+          updated_by?: string | null;
+        };
+        Relationships: [];
+      };
       email_outbox: {
         Row: {
           attempts: number;
@@ -3888,6 +4550,77 @@ export type Database = {
         };
         Returns: Json;
       };
+      dues_adjust: {
+        Args: {
+          p_delta_cents: number;
+          p_kind: string;
+          p_ledger: string;
+          p_note?: string;
+          p_person: string;
+          p_reason_code: string;
+          p_request_id?: string;
+        };
+        Returns: Json;
+      };
+      dues_checkout_prepare: {
+        Args: {
+          p_ahead_months?: number;
+          p_ledger: string;
+          p_person: string;
+          p_request_id?: string;
+        };
+        Returns: Json;
+      };
+      dues_checkout_session: { Args: { p_session: string }; Returns: Json };
+      dues_export: { Args: { p_filter?: Json; p_kind: string }; Returns: Json };
+      dues_members: {
+        Args: { p_filter?: Json; p_limit?: number; p_offset?: number };
+        Returns: Json;
+      };
+      dues_my_overview: { Args: { p_person?: string }; Returns: Json };
+      dues_overview: {
+        Args: { p_chapter?: string; p_from?: string; p_to?: string };
+        Returns: Json;
+      };
+      dues_payments_list: {
+        Args: { p_filter?: Json; p_limit?: number; p_offset?: number };
+        Returns: Json;
+      };
+      dues_person_ledger: { Args: { p_person: string }; Returns: Json };
+      dues_receipt_get: { Args: { p_payment: string }; Returns: Json };
+      dues_record_payment: {
+        Args: {
+          p_amount_cents: number;
+          p_confirm_duplicate?: boolean;
+          p_ledger: string;
+          p_method: string;
+          p_note?: string;
+          p_person: string;
+          p_received_on: string;
+          p_reference?: string;
+          p_request_id?: string;
+        };
+        Returns: Json;
+      };
+      dues_set_plan: {
+        Args: { p_cadence: string; p_person: string; p_request_id?: string };
+        Returns: Json;
+      };
+      dues_set_rates: {
+        Args: {
+          p_effective_from: string;
+          p_monthly_cents: number;
+          p_quarterly_cents: number;
+          p_request_id?: string;
+          p_yearly_cents: number;
+        };
+        Returns: Json;
+      };
+      dues_set_settings: { Args: { p_request_id?: string; p_settings: Json }; Returns: Json };
+      dues_void_payment: {
+        Args: { p_payment: string; p_reason: string; p_request_id?: string };
+        Returns: Json;
+      };
       end_role: {
         Args: { p_assignment_id: string; p_reason: string; p_request_id?: string };
         Returns: Json;
@@ -4155,6 +4888,26 @@ export type Database = {
       };
       service_counter_take: {
         Args: { p_kind: string; p_max: number; p_subject: string; p_unit?: string };
+        Returns: Json;
+      };
+      service_dues_import_legacy: {
+        Args: { p_actor: string; p_batch: Json; p_request_id?: string };
+        Returns: Json;
+      };
+      service_dues_provider_event: {
+        Args: {
+          p_amount_cents: number;
+          p_currency: string;
+          p_event_id: string;
+          p_provider_ref?: string;
+          p_provider_session_id: string;
+          p_type: string;
+        };
+        Returns: Json;
+      };
+      service_dues_run_daily: { Args: { p_as_of?: string }; Returns: Json };
+      service_dues_session_attach: {
+        Args: { p_provider_session_id: string; p_session: string };
         Returns: Json;
       };
       service_event_import: {

@@ -729,8 +729,11 @@ describe('navigation visibility per persona', () => {
   const BASE = ['home', 'news', 'events', 'chapter', 'resources', 'notifications'];
 
   it.each<[DemoPersonaId, string[]]>([
-    ['active_member', [...BASE, 'abroad', 'helpdesk', 'profile']],
-    ['parent', ['home', 'news', 'events', 'resources', 'notifications', 'helpdesk', 'profile']],
+    ['active_member', [...BASE, 'dues', 'abroad', 'helpdesk', 'profile']],
+    [
+      'parent',
+      ['home', 'news', 'events', 'resources', 'notifications', 'dues', 'helpdesk', 'profile'],
+    ],
     [
       'chapter_secretary',
       [
@@ -739,6 +742,7 @@ describe('navigation visibility per persona', () => {
         'content',
         'members',
         'invitations',
+        'dues',
         'abroad',
         'helpdesk',
         'profile',
@@ -753,12 +757,14 @@ describe('navigation visibility per persona', () => {
         'members',
         'invitations',
         'admin',
+        'treasury',
+        'dues',
         'abroad',
         'helpdesk',
         'profile',
       ],
     ],
-    ['chapter_treasurer', [...BASE, 'abroad', 'helpdesk', 'profile']],
+    ['chapter_treasurer', [...BASE, 'treasury', 'dues', 'abroad', 'helpdesk', 'profile']],
     [
       'national_coordinator',
       [
@@ -769,6 +775,7 @@ describe('navigation visibility per persona', () => {
         'verification',
         'helpdeskQueue',
         'admin',
+        'dues',
         'abroad',
         'helpdesk',
         'profile',
@@ -785,6 +792,8 @@ describe('navigation visibility per persona', () => {
         'verification',
         'helpdeskQueue',
         'admin',
+        'treasury',
+        'dues',
         'abroad',
         'helpdesk',
         'profile',
@@ -970,6 +979,36 @@ describe('integration.* holders', () => {
       );
       expect([...holders].sort()).toEqual(['exec_director', 'nat_sec', 'sysadmin']);
     }
+  });
+});
+
+describe('payment holders (dues, M2f; owner answers of 2026-12-22)', () => {
+  const holdersAt = (permission: (typeof PERMISSIONS)[number], levels: string[]) =>
+    ROLES.filter((role) =>
+      effectivePermissions(
+        buildSubject('advisor', [{ role, scope: defaultScope(role) }]),
+        NOW,
+      ).some((g) => g.permission === permission && levels.includes(g.scope.level)),
+    ).sort();
+
+  it('the admins and the National Treasurer read all payments; only the Treasurers record', () => {
+    expect(holdersAt('payment.read.all', ['national', 'system'])).toEqual([
+      'exec_director',
+      'nat_rep',
+      'nat_sec',
+      'nat_treas',
+      'sysadmin',
+    ]);
+    expect(holdersAt('payment.record', ['national', 'system'])).toEqual(['nat_treas', 'sysadmin']);
+    expect(holdersAt('payment.record', ['chapter'])).toEqual(['ch_treas']);
+    expect(holdersAt('payment.read.chapter', ['chapter'])).toEqual(['ch_chairman', 'ch_treas']);
+  });
+
+  it('the National Secretary reads the oversight page and records nothing', () => {
+    const nationalSecretary = roleSubject('nat_sec');
+    expect(can(nationalSecretary, 'payment.read.all', NATIONAL, NOW)).toBe(true);
+    expect(can(nationalSecretary, 'payment.record', NATIONAL, NOW)).toBe(false);
+    expect(can(nationalSecretary, 'payment.record', IN_CH1, NOW)).toBe(false);
   });
 });
 

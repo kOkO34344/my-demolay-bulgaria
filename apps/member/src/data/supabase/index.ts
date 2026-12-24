@@ -5,6 +5,7 @@ import { createSupabaseClient, createSwitchableStorage } from './client';
 import { createSupabaseAuditRepository } from './repositories/auditRepository';
 import { createSupabaseAuthRepository } from './repositories/authRepository';
 import { createSupabaseChapterRepository } from './repositories/chapterRepository';
+import { createSupabaseDuesRepository } from './repositories/duesRepository';
 import { createSupabaseEventRepository } from './repositories/eventRepository';
 import { createSupabaseClaimRepository } from './repositories/claimRepository';
 import { createSupabaseHelpdeskRepository } from './repositories/helpdeskRepository';
@@ -43,7 +44,7 @@ export function createDeps(): SupabaseDeps {
   };
 }
 
-/** All 22 repositories on one set of dependencies. */
+/** All 24 repositories on one set of dependencies. */
 export function createSupabaseRepositories(deps: SupabaseDeps = createDeps()): Repositories {
   return {
     auth: createSupabaseAuthRepository(deps),
@@ -68,6 +69,7 @@ export function createSupabaseRepositories(deps: SupabaseDeps = createDeps()): R
     claims: createSupabaseClaimRepository(deps),
     minors: createSupabaseMinorRepository(deps),
     legal: createSupabaseLegalRepository(deps),
+    dues: createSupabaseDuesRepository(deps),
     tours: createSupabaseTourRepository(deps),
   };
 }

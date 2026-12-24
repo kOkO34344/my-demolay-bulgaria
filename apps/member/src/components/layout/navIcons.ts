@@ -1,10 +1,12 @@
 import {
+  BanknoteIcon,
   BellIcon,
   CalendarDaysIcon,
   ClipboardListIcon,
   EllipsisIcon,
   FileTextIcon,
   FolderOpenIcon,
+  HandCoinsIcon,
   GlobeIcon,
   HeadsetIcon,
   HouseIcon,
@@ -37,13 +39,17 @@ export const NAV_ICONS: Record<NavSection, LucideIcon> = {
   invitations: MailPlusIcon,
   verification: UserRoundCheckIcon,
   helpdesk: LifeBuoyIcon,
+  dues: BanknoteIcon,
+  treasury: HandCoinsIcon,
   abroad: GlobeIcon,
   admin: Settings2Icon,
 };
 
 /** Nav items whose id is not a NavSection but that need their own icon. */
-export const NAV_ITEM_ICONS: Partial<Record<'helpdeskQueue', LucideIcon>> = {
+export const NAV_ITEM_ICONS: Partial<Record<'helpdeskQueue' | 'dues' | 'treasury', LucideIcon>> = {
   helpdeskQueue: HeadsetIcon,
+  dues: BanknoteIcon,
+  treasury: HandCoinsIcon,
 };
 
 export function navIconFor(id: string): LucideIcon {

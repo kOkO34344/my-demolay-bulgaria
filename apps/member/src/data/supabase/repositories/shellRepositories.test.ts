@@ -43,7 +43,7 @@ const accountInactive = () =>
     hint: 'account_inactive',
   });
 
-describe('all 22 repositories', () => {
+describe('all 24 repositories', () => {
   const fake = createFakeSupabase();
   const supabase = createSupabaseRepositories(fake.deps);
   const mock = createMockRepositories();
@@ -62,7 +62,7 @@ describe('all 22 repositories', () => {
       (n, repo) => n + Object.keys(repo).length,
       0,
     );
-    expect(count).toBe(172);
+    expect(count).toBe(187);
   });
 
   const implemented = new Set([
@@ -247,6 +247,22 @@ describe('all 22 repositories', () => {
     'legal.consentStatus',
     'legal.acceptCurrent',
     'legal.parentRenew',
+    // M2f.7: the dues repository on band 95 and the payment-checkout function
+    'dues.myOverview',
+    'dues.setPlan',
+    'dues.overview',
+    'dues.members',
+    'dues.listPayments',
+    'dues.personLedger',
+    'dues.recordPayment',
+    'dues.voidPayment',
+    'dues.adjust',
+    'dues.setRates',
+    'dues.setSettings',
+    'dues.exportRows',
+    'dues.checkoutPrepare',
+    'dues.receipt',
+    'dues.startCheckout',
     // M2g.10: role tours seen
     'tours.seen',
     'tours.markSeen',

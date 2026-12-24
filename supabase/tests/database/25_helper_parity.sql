@@ -1669,7 +1669,7 @@ insert into helper_expect values
   ('x-nat-officer', 'notification.send.chapter', array['c0a00000-0000-4000-8000-000000000001', 'c0a00000-0000-4000-8000-000000000002', 'c0a00000-0000-4000-8000-000000000003', 'c0a00000-0000-4000-8000-000000000004', 'c0a00000-0000-4000-8000-000000000005']::uuid[], true, true, true),
   ('x-nat-officer', 'notification.send.national', array['c0a00000-0000-4000-8000-000000000001', 'c0a00000-0000-4000-8000-000000000002', 'c0a00000-0000-4000-8000-000000000003', 'c0a00000-0000-4000-8000-000000000004', 'c0a00000-0000-4000-8000-000000000005']::uuid[], true, true, true),
   ('x-nat-officer', 'email.send.mass', array['c0a00000-0000-4000-8000-000000000001', 'c0a00000-0000-4000-8000-000000000002', 'c0a00000-0000-4000-8000-000000000003', 'c0a00000-0000-4000-8000-000000000004', 'c0a00000-0000-4000-8000-000000000005']::uuid[], true, true, true),
-  ('x-nat-officer', 'payment.read.all', array[]::uuid[], false, false, false),
+  ('x-nat-officer', 'payment.read.all', array['c0a00000-0000-4000-8000-000000000001', 'c0a00000-0000-4000-8000-000000000002', 'c0a00000-0000-4000-8000-000000000003', 'c0a00000-0000-4000-8000-000000000004', 'c0a00000-0000-4000-8000-000000000005']::uuid[], true, true, true),
   ('x-nat-officer', 'payment.read.chapter', array[]::uuid[], false, false, false),
   ('x-nat-officer', 'payment.record', array[]::uuid[], false, false, false),
   ('x-nat-officer', 'payment.pay', array[]::uuid[], false, false, true),
@@ -2299,13 +2299,13 @@ select is_empty($$ select e.subject, e.permission, e.scope from addressed_expect
 select is_empty($$ select e.subject, e.scope from addressed_expect e join addressed_actual a using (subject, permission, scope, ids)
   where e.leadership is distinct from a.leadership $$, 'is_leadership_for() equals TS');
 -- Reference data parity (supabase/generated/authz.json).
-select is((select value from app.authz_meta where key = 'grants_sha256'), '725d23e9ec3552a4253462ebb6936c72167ce16e9fd822f6bae29ccb9b4dcc94', 'authz_meta.grants_sha256 equals the committed hash');
+select is((select value from app.authz_meta where key = 'grants_sha256'), 'f2264c889a321da1eab4c151afc4119568bcd160a17ae6c36cc66fd3c0c83819', 'authz_meta.grants_sha256 equals the committed hash');
 select is((select count(*)::int from app.permissions), 56, 'app.permissions holds 56 rows');
 select is((select count(*)::int from app.roles), 14, 'app.roles holds 14 rows');
-select is((select count(*)::int from app.role_grants), 301, 'app.role_grants holds 301 rows');
+select is((select count(*)::int from app.role_grants), 302, 'app.role_grants holds 302 rows');
 select is((select count(*)::int from app.member_type_grants), 56, 'app.member_type_grants holds 56 rows');
 select is((select array_agg(permission order by permission) from app.special_assignable_permissions), array['attendance.manage', 'attendance.read', 'event.create', 'event.participants.read', 'event.update', 'post.create', 'post.submit', 'post.update', 'resource.upload', 'translation.create']::text[], 'app.special_assignable_permissions equals SPECIAL_ASSIGNABLE_PERMISSIONS');
-select is((select jsonb_object_agg(key, value) from app.limits), '{"MIN_REASON_LENGTH":5,"MIN_AGE":12,"PARENT_CONSENT_AGE":14,"ADULT_AGE":18,"SENIOR_AGE":21,"SPECIAL_MAX_DAYS":180,"INSIGHTS_MIN_GROUP":5,"BROADCAST_PER_HOUR":5,"LIMIT_TITLE":160,"LIMIT_NOTE":1000,"EVENT_NOTE_MAX":2000,"EVENT_ADD_PER_HOUR":5,"EVENT_ADD_PER_DAY":15,"EVENT_OPEN_UPCOMING_PER_CHAPTER":100,"EVENT_ADD_MAX_DAYS_AHEAD":548,"EVENT_ADD_MAX_DAYS_BACK":1}'::jsonb, 'app.limits equals DB_LIMITS');
+select is((select jsonb_object_agg(key, value) from app.limits), '{"MIN_REASON_LENGTH":5,"MIN_AGE":12,"PARENT_CONSENT_AGE":14,"ADULT_AGE":18,"SENIOR_AGE":21,"SPECIAL_MAX_DAYS":180,"INSIGHTS_MIN_GROUP":5,"BROADCAST_PER_HOUR":5,"LIMIT_TITLE":160,"LIMIT_NOTE":1000,"EVENT_NOTE_MAX":2000,"EVENT_ADD_PER_HOUR":5,"EVENT_ADD_PER_DAY":15,"EVENT_OPEN_UPCOMING_PER_CHAPTER":100,"EVENT_ADD_MAX_DAYS_AHEAD":548,"EVENT_ADD_MAX_DAYS_BACK":1,"DUES_PAGE_MAX":50}'::jsonb, 'app.limits equals DB_LIMITS');
 -- Shape parity: exact key sets of the foundation RPC outputs (supabase/generated/shapes.json).
 select set_config('request.jwt.claim.sub', tests.uid('u-officer')::text, true);
 select is(tests.keys(internal.person_ref(tests.uid('u-s03'))), array['avatarUrl', 'displayName', 'id']::text[], 'person_ref keys equal PERSON_REF_FIELDS');

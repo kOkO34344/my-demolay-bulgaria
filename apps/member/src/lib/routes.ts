@@ -75,6 +75,14 @@ export const ROUTE_PATTERNS = {
   adminSync: '/admin/sync',
   adminPeople: '/admin/people',
   adminWaves: '/admin/waves',
+  /** What a member (or the parent of a minor) owes and how to pay (M2f). */
+  dues: '/dues',
+  /** The old debts of 2022 to 2026, kept apart from the dues (M2f). */
+  duesOld: '/dues/old',
+  /** The treasurer's oversight pages (M2f). */
+  treasury: '/treasury',
+  /** One numbered payment receipt (M2f). */
+  duesReceipt: '/dues/receipt/:paymentId',
   adminChapterQuestionnaire: '/admin/chapter-questionnaire',
 } as const;
 
@@ -145,6 +153,15 @@ export const paths = {
   /** People registry with the person drawer open (M2d.6). */
   people: (query?: { person?: string; q?: string }) => withQuery(ROUTE_PATTERNS.adminPeople, query),
   invitations: () => ROUTE_PATTERNS.invitations,
+  /** The payer page; `person` is the child a parent pays for. */
+  dues: (query?: { person?: string }) => withQuery(ROUTE_PATTERNS.dues, query),
+  duesOld: (query?: { person?: string }) => withQuery(ROUTE_PATTERNS.duesOld, query),
+  duesReceipt: (paymentId: string) => `/dues/receipt/${enc(paymentId)}`,
+  treasury: (query?: {
+    tab?: 'overview' | 'members' | 'payments' | 'old' | 'settings';
+    chapter?: string;
+    person?: string;
+  }) => withQuery(ROUTE_PATTERNS.treasury, query),
   admin: () => ROUTE_PATTERNS.admin,
   adminSection: (section: AdminSection) => `/admin/${section}`,
 } as const;

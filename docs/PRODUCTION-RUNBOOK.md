@@ -398,6 +398,20 @@ Turn the database step and the app step on together: a signup started while the 
 off would ask for a code the form does not show. Numbers saved unverified stay unverified; the member confirms
 them with the next phone change. To go back, set the row's value to `off` (or delete it) and unset the app variable.
 
+## The beta chapter questionnaire (switch)
+
+During the beta every signed-in person who belongs to a chapter can be offered a short questionnaire about their chapter (details, events, anything missing). It is **off** after the migrations (`20260101930500` and `20260101930510`): the row `chapter_questionnaire` in `internal.settings` reads `off`, and a missing row also means off. Nobody sees the Home card and `chapter_questionnaire_save` refuses answers until it is on.
+
+Turn it on (SQL editor, one statement; no migration needed):
+
+```sql
+insert into internal.settings (key, value) values ('chapter_questionnaire', 'on') on conflict (key) do update set value = excluded.value;
+```
+
+Turn it off again with the same statement and `'off'`. The system administrator can also use the switch on Administration > Chapter questionnaire (the audited function `chapter_questionnaire_set_enabled`), which writes the same row.
+
+The administrator reads every answer there, compares them with the chapter as it is, copies a chosen value through the audited chapter update ("Apply") and marks the chapter reviewed. Proposed events are created by hand in the event editor. Answers hold free text from members: the audit log records only which questions were answered, never the text.
+
 ## Turnstile (the human check of sign-up)
 
 Cloudflare Turnstile keeps automatic sign-ups out. It is free and needs a Cloudflare account, not a Cloudflare

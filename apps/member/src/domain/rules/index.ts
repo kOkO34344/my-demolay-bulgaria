@@ -14,6 +14,7 @@ export * from './chapters';
 export * from './resources';
 export * from './members';
 export * from './onboarding';
+export * from './chapterQuestionnaire';
 export * from './memberStatus';
 export * from './helpdesk';
 export * from './attendance';

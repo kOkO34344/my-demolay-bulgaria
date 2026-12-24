@@ -5,6 +5,8 @@ import { repositories } from '@/data/registry';
 import { DEMO_USER_IDS } from '@/data/mock/seed/demoAccounts';
 import { setMockConsentVersions } from '@/data/mock/services/consents';
 import { db } from '@/data/store';
+import { OnboardingGate } from '@/components/layout/OnboardingGate';
+import { bindPerson } from '@/features/welcome/welcomeTesting';
 import { renderWithProviders, screen } from '@/test';
 
 import { RequireCurrentConsent } from './RequireCurrentConsent';
@@ -90,5 +92,24 @@ describe('RequireCurrentConsent', () => {
     renderGate('/events');
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(screen.getByText('at /events')).toBeInTheDocument();
+  });
+
+  it('settles on the accept page next to the onboarding gate: consent first, the wizard second', async () => {
+    setMockConsentVersions({ terms: '2027-03' });
+    bindPerson(DEMO_USER_IDS.chapter_secretary);
+    db.remove('onboarding', DEMO_USER_IDS.chapter_secretary);
+    renderWithProviders(
+      <RequireCurrentConsent>
+        <OnboardingGate>
+          <Routes>
+            <Route path="*" element={<Where />} />
+          </Routes>
+        </OnboardingGate>
+      </RequireCurrentConsent>,
+      { route: '/events', persona: 'chapter_secretary' },
+    );
+    expect(await screen.findByText('at /accept-terms?next=%2Fevents')).toBeInTheDocument();
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(screen.getByText('at /accept-terms?next=%2Fevents')).toBeInTheDocument();
   });
 });

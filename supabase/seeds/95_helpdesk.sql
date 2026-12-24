@@ -28,7 +28,7 @@ select * from (values
   ('tk-parent-link', 1, 'requester', 'u-parent', 'I cannot see my son''s events. Please check the link between our profiles. / Не виждам събитията на сина ми. Проверете връзката между профилите ни.', 120),
   ('tk-treasurer-event', 1, 'requester', 'u-treasurer', 'The date of our fundraiser looks one day off. / Датата на нашата кампания изглежда с един ден разлика.', 30),
   ('tk-officer-export', 1, 'requester', 'u-officer', 'The roster export button does nothing. / Бутонът за експорт на списъка не работи.', 240),
-  ('tk-officer-export', 2, 'staff', 'u-admin', 'We fixed it; please try again. / Поправихме го; опитайте отново.', 220),
+  ('tk-officer-export', 2, 'staff', 'u-admin', 'We fixed it; please try again. / Поправихме го; опитай отново.', 220),
   ('tk-officer-export', 3, 'requester', 'u-officer', 'Works now, thank you. / Работи, благодаря.', 200)
 ) as m (ticket, n, side, author, body, hours);
 

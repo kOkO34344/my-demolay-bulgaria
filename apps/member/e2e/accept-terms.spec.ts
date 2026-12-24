@@ -88,7 +88,8 @@ test('the gate cannot be skipped by URL, and keeps where the member was going', 
   await page.getByRole('checkbox', { name: /terms of use/ }).check();
   await page.getByRole('checkbox', { name: /privacy notice/ }).check();
   await page.getByRole('button', { name: 'Accept and continue' }).click();
-  await expect(page).toHaveURL(/\/events$/);
+  // Still on the way to /events: straight there, or through the first sign-in wizard, which keeps it.
+  await expect(page).toHaveURL(/\/events$|\/welcome\?redirect=%2Fevents$/);
 });
 
 test('after accepting, the profile no longer offers a newer version', async ({ page }) => {

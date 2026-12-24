@@ -131,6 +131,7 @@ test('a new member signs up, is verified by a coordinator and signs in', async (
   await page.getByRole('button', { name: 'Continue' }).click();
 
   await page.getByRole('checkbox', { name: /terms of use/ }).click();
+  await page.getByRole('checkbox', { name: /privacy notice/ }).check();
   await page.getByRole('button', { name: 'Create account' }).click();
 
   const notice = page.getByText('Simulated codes').locator('..').locator('..');

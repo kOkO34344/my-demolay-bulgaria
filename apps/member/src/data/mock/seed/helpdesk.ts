@@ -95,7 +95,7 @@ const TICKETS: TicketSeed[] = [
       {
         side: 'staff',
         authorId: ADMIN,
-        body: 'We fixed it; please try again. / Поправихме го; опитайте отново.',
+        body: 'We fixed it; please try again. / Поправихме го; опитай отново.',
         hoursAgo: 220,
       },
       {

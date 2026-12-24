@@ -76,7 +76,7 @@ function world(options: Options = {}) {
           email: addressOf(n),
           invitedBy: ADMIN,
           chapterId: 'c0a00000-0000-4000-8000-000000000001',
-          chapterName: { en: 'Sofia Chapter', bg: 'Капитул София' },
+          chapterName: { en: 'Sofia Chapter', bg: 'Обител София' },
           inviterName: { en: 'Ivan Petrov', bg: 'Иван Петров' },
           status: 'pending',
           expiresAt: '2027-02-04T10:00:00Z',
@@ -166,7 +166,7 @@ Deno.test(
     assertEquals(mail!.to, addressOf(1));
     assert(mail!.text.includes(`http://localhost:5010/invite/${tokenOf(1)}`));
     // Bulgarian first, English after it, 30 days.
-    const bg = mail!.text.indexOf('Капитул София');
+    const bg = mail!.text.indexOf('Обител София');
     const en = mail!.text.indexOf('Ivan Petrov invites you to join Sofia Chapter');
     assert(bg >= 0 && en > bg);
     assert(mail!.text.includes('30'));

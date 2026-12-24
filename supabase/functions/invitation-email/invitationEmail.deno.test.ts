@@ -22,7 +22,7 @@ const invitation = {
   email: 'invitee@example.org',
   invitedBy: INVITER,
   chapterId: 'c0a00000-0000-4000-8000-000000000001',
-  chapterName: { en: 'Sofia Chapter', bg: 'Капитул София' },
+  chapterName: { en: 'Sofia Chapter', bg: 'Обител София' },
   inviterName: { en: 'Ivan Petrov', bg: 'Иван Петров' },
   status: 'pending',
   expiresAt: '2027-01-19T10:00:00Z',
@@ -142,7 +142,7 @@ Deno.test('mails the invitation’s own address a link built from APP_ORIGINS', 
   assertEquals(mail!.to, 'invitee@example.org');
   assert(mail!.text.includes(`http://localhost:5010/invite/${TOKEN}`));
   // Bulgarian first, English after it, with the names in each language.
-  const bg = mail!.text.indexOf('Капитул София');
+  const bg = mail!.text.indexOf('Обител София');
   const en = mail!.text.indexOf('Ivan Petrov invites you to join Sofia Chapter');
   assert(bg >= 0 && en > bg);
   assert(mail!.text.includes('14'));

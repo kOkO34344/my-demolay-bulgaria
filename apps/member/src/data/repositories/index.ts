@@ -6,6 +6,7 @@ import type { HelpdeskRepository } from './helpdeskRepository';
 import type { InvitationRepository } from './invitationRepository';
 import type { MemberRepository } from './memberRepository';
 import type { NotificationRepository } from './notificationRepository';
+import type { ChapterQuestionnaireRepository } from './chapterQuestionnaireRepository';
 import type { OnboardingRepository } from './onboardingRepository';
 import type { ClaimRepository } from './claimRepository';
 import type { MinorRepository } from './minorRepository';
@@ -22,6 +23,7 @@ import type { WaveRepository } from './waveRepository';
 export type {
   AuditRepository,
   AuthRepository,
+  ChapterQuestionnaireRepository,
   ChapterRepository,
   ClaimRepository,
   EventRepository,
@@ -59,6 +61,7 @@ export interface Repositories {
   verifications: VerificationRepository;
   invitations: InvitationRepository;
   onboarding: OnboardingRepository;
+  chapterQuestionnaire: ChapterQuestionnaireRepository;
   helpdesk: HelpdeskRepository;
   /** The registry of people (M2d). */
   people: PersonRepository;

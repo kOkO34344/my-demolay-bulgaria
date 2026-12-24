@@ -43,7 +43,7 @@ const accountInactive = () =>
     hint: 'account_inactive',
   });
 
-describe('all 20 repositories', () => {
+describe('all 21 repositories', () => {
   const fake = createFakeSupabase();
   const supabase = createSupabaseRepositories(fake.deps);
   const mock = createMockRepositories();
@@ -62,7 +62,7 @@ describe('all 20 repositories', () => {
       (n, repo) => n + Object.keys(repo).length,
       0,
     );
-    expect(count).toBe(154);
+    expect(count).toBe(160);
   });
 
   const implemented = new Set([
@@ -134,6 +134,13 @@ describe('all 20 repositories', () => {
     'onboarding.submit',
     'onboarding.skip',
     'onboarding.insights',
+    // The beta chapter questionnaire
+    'chapterQuestionnaire.mine',
+    'chapterQuestionnaire.save',
+    'chapterQuestionnaire.overview',
+    'chapterQuestionnaire.review',
+    'chapterQuestionnaire.markReviewed',
+    'chapterQuestionnaire.setEnabled',
     'signup.options',
     'signup.start',
     'signup.resend',

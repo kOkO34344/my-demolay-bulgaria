@@ -8,6 +8,7 @@ import { createMockHelpdeskRepository } from './repositories/helpdeskRepository'
 import { createMockInvitationRepository } from './repositories/invitationRepository';
 import { createMockMemberRepository } from './repositories/memberRepository';
 import { createMockNotificationRepository } from './repositories/notificationRepository';
+import { createMockChapterQuestionnaireRepository } from './repositories/chapterQuestionnaireRepository';
 import { createMockOnboardingRepository } from './repositories/onboardingRepository';
 import { createMockClaimRepository } from './repositories/claimRepository';
 import { createMockMinorRepository } from './repositories/minorRepository';
@@ -39,6 +40,7 @@ export function createMockRepositories(): Repositories {
     verifications: createMockVerificationRepository(),
     invitations: createMockInvitationRepository(),
     onboarding: createMockOnboardingRepository(),
+    chapterQuestionnaire: createMockChapterQuestionnaireRepository(),
     helpdesk: createMockHelpdeskRepository(),
     people: createMockPersonRepository(),
     waves: createMockWaveRepository(),

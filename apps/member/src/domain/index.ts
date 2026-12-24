@@ -18,5 +18,6 @@ export * from './types/auth';
 export * from './types/signup';
 export * from './types/invitations';
 export * from './types/onboarding';
+export * from './types/chapterQuestionnaire';
 export * from './types/helpdesk';
 export * from './rules/obligatoryDays';

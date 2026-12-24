@@ -12,6 +12,7 @@ import { createSupabaseInvitationRepository } from './repositories/invitationRep
 import { createSupabaseMemberRepository } from './repositories/memberRepository';
 import { createSupabaseMinorRepository } from './repositories/minorRepository';
 import { createSupabaseNotificationRepository } from './repositories/notificationRepository';
+import { createSupabaseChapterQuestionnaireRepository } from './repositories/chapterQuestionnaireRepository';
 import { createSupabaseOnboardingRepository } from './repositories/onboardingRepository';
 import { createSupabasePersonRepository } from './repositories/personRepository';
 import { createSupabasePostRepository } from './repositories/postRepository';
@@ -40,7 +41,7 @@ export function createDeps(): SupabaseDeps {
   };
 }
 
-/** All 20 repositories on one set of dependencies. */
+/** All 21 repositories on one set of dependencies. */
 export function createSupabaseRepositories(deps: SupabaseDeps = createDeps()): Repositories {
   return {
     auth: createSupabaseAuthRepository(deps),
@@ -58,6 +59,7 @@ export function createSupabaseRepositories(deps: SupabaseDeps = createDeps()): R
     verifications: createSupabaseVerificationRepository(deps),
     invitations: createSupabaseInvitationRepository(deps),
     onboarding: createSupabaseOnboardingRepository(deps),
+    chapterQuestionnaire: createSupabaseChapterQuestionnaireRepository(deps),
     helpdesk: createSupabaseHelpdeskRepository(deps),
     people: createSupabasePersonRepository(deps),
     waves: createSupabaseWaveRepository(deps),

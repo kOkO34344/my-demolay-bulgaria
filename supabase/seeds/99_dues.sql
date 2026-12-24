@@ -4,7 +4,9 @@
 -- Everything is generated with the real functions at fixed dates (tests never use the real clock): the January 2027 charges at
 -- 5 January 2027, receipts for every payment, the old debts through service_dues_import_legacy. Reminders are not sent here.
 set local dm.seeding = 'on';
-select tests.set_now('2027-01-10 09:00:00+00');
+-- The seed's own clock is a fixed date in the past (the charge run names its date): the audit rows it writes (the run and the
+-- old-debts import) must not be dated after the rows the tests write on the wall clock, which list the newest first.
+select tests.set_now('2026-12-01 09:00:00+00');
 
 -- The people. None is claimed by a fixture account: other bands count the audit rows and notifications of those accounts.
 insert into public.person_records (id, dem_id, import_key, first_name_en, last_name_en, first_name_bg, last_name_bg, member_type,

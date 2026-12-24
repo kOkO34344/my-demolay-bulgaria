@@ -36,7 +36,8 @@
       "untitled": "Untitled post",
       "returnedBy": "Changes requested by {{name}}",
       "review": "Review",
-      "open": "Open"
+      "open": "Open",
+      "waitingApproval": "Waiting for approval"
     },
     "public": {
       "awaiting_adult": "Public site: waiting for an adult",

@@ -2,6 +2,7 @@ import { GlobeIcon, HourglassIcon, ImageIcon, MessageSquareWarningIcon } from 'l
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 
+import { useSubject } from '@/auth';
 import { AudienceBadge, StatusBadge } from '@/components/common/Badges';
 import { DateTime } from '@/components/common/DateDisplay';
 import { Badge } from '@/components/ui/badge';
@@ -15,6 +16,7 @@ import { paths } from '@/lib/routes';
  */
 export function ManagedPostCard({ post }: { post: AnnouncementView }) {
   const { t } = useTranslation();
+  const subject = useSubject();
   const { pick, text } = useLocalized();
   const content = pick(post.translations);
   const title = content.value?.title || t('content.card.untitled');
@@ -24,6 +26,12 @@ export function ManagedPostCard({ post }: { post: AnnouncementView }) {
     <article className="relative flex flex-col gap-2.5 rounded-lg border bg-card p-4 shadow-xs transition-colors focus-within:ring-2 focus-within:ring-ring hover:border-primary/40 sm:p-5">
       <div className="flex flex-wrap items-center gap-2">
         <StatusBadge kind="content" status={post.status} />
+        {post.status === 'submitted' && post.authorId === subject?.userId ? (
+          <Badge variant="outline">
+            <HourglassIcon aria-hidden="true" />
+            {t('content.card.waitingApproval')}
+          </Badge>
+        ) : null}
         {post.publicState === 'awaiting_adult' && post.status === 'published' ? (
           <Badge variant="warning">
             <HourglassIcon aria-hidden="true" />

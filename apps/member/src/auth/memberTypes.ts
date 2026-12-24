@@ -28,7 +28,7 @@ const MEMBER_BASE: PermissionGrant[] = [
 
 /**
  * Parents: feed, calendar, documents, rituals and library; payments for their linked children.
- * Never the directory, never posting.
+ * Never the directory. Posting only through submit-for-approval (M2i.6, `FEED_POST_GRANTS`).
  */
 const PARENT_BASE: PermissionGrant[] = [
   ...READ.map((permission): PermissionGrant => ({ permission, scope: 'chapter' })),
@@ -42,11 +42,20 @@ const PARENT_BASE: PermissionGrant[] = [
  */
 const ADD_EVENT_GRANT: PermissionGrant = { permission: 'event.add', scope: 'chapter' };
 
+/**
+ * Open feed (M2i.6, owner 2026-12-22, Q15): every member type may write a post for the own chapter
+ * (a parent's chapter is the linked child's). Never publish or approve: the post goes through
+ * submit-for-approval like any other non-publisher's (DECISIONS D1).
+ */
+const FEED_POST_GRANTS: PermissionGrant[] = (
+  ['post.create', 'post.update', 'post.submit'] as const
+).map((permission): PermissionGrant => ({ permission, scope: 'chapter' }));
+
 export const MEMBER_TYPE_GRANTS: Record<MemberType, PermissionGrant[]> = {
-  active: [...MEMBER_BASE, ADD_EVENT_GRANT],
-  senior: MEMBER_BASE,
-  advisor: [...MEMBER_BASE, ADD_EVENT_GRANT],
-  parent: PARENT_BASE,
+  active: [...MEMBER_BASE, ADD_EVENT_GRANT, ...FEED_POST_GRANTS],
+  senior: [...MEMBER_BASE, ...FEED_POST_GRANTS],
+  advisor: [...MEMBER_BASE, ADD_EVENT_GRANT, ...FEED_POST_GRANTS],
+  parent: [...PARENT_BASE, ...FEED_POST_GRANTS],
 };
 
 export function isMemberType(value: unknown): value is MemberType {

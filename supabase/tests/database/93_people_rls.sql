@@ -173,12 +173,12 @@ select tests.uid('x-national-member'), 'x-national-member', 'Test', 'Тест', 
   from public.chapters c where c.slug = 'bulgaria-chapter-at-large';
 select is(internal.can_for(tests.uid('x-national-member'), 'chapter.read', jsonb_build_object('chapterId', (select id from public.chapters where slug = 'bulgaria-chapter-at-large')), internal.now()),
   true, 'a national member reads the placeholder chapter as a member does');
-select is_empty($$ select p from unnest(array['account.verify', 'post.create', 'event.create', 'event.approve', 'attendance.manage', 'member.access.manage',
+select is_empty($$ select p from unnest(array['account.verify', 'translation.create', 'event.create', 'event.approve', 'attendance.manage', 'member.access.manage',
      'person.chapter.read', 'person.read', 'chapter.update', 'email.send.mass']) p
    where internal.can_for(tests.uid('x-national-member'), p, jsonb_build_object('chapterId', (select id from public.chapters where slug = 'bulgaria-chapter-at-large')), internal.now()) $$,
   'and no chapter-scoped role grant: can() at the placeholder gives member-type grants only');
 select is((select count(*)::int from internal.effective_grants_for(tests.uid('x-national-member'), internal.now()) g
-            where g.scope_level in ('chapter', 'multi_chapter') and g.permission not in ('chapter.read', 'event.read', 'feed.read', 'resource.read', 'ritual.read', 'event.add')), 0,
+            where g.scope_level in ('chapter', 'multi_chapter') and g.permission not in ('chapter.read', 'event.read', 'feed.read', 'resource.read', 'ritual.read', 'event.add', 'post.create', 'post.update', 'post.submit')), 0,
   'no chapter-scoped grant beyond the member-type set');
 
 select * from finish();

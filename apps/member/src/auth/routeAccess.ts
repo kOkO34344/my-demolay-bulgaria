@@ -62,8 +62,10 @@ export const ROUTE_ACCESS: Record<RouteId, RouteAccessRule> = {
   helpdesk: { allOf: ['helpdesk.create'] },
   helpdeskQueue: { allOf: ['helpdesk.answer'] },
   search: AUTHENTICATED,
+  // 'translation.create' stands for "holds an office that writes posts" (policy.ts OFFICE_PERMISSION):
+  // every member type holds post.create since M2i.6, but the workspace is for officers.
   officerWorkspace: {
-    anyOf: ['post.create', 'event.create', 'attendance.manage', 'resource.upload'],
+    anyOf: ['translation.create', 'event.create', 'attendance.manage', 'resource.upload'],
   },
   /** Everyone who writes posts finds their drafts here; approvers also get the review queue. */
   content: { anyOf: ['post.create', 'post.approve', 'post.publish'] },
@@ -135,6 +137,12 @@ export interface NavItem {
   shortLabelKey?: string;
   group: NavGroup;
   placements: NavPlacement[];
+  /**
+   * The sidebar link shows only to holders of one of these (the route itself stays open to every
+   * author). Content Management is for officers; members, advisors, seniors and parents write
+   * posts from the News page (M2i.6).
+   */
+  navAnyOf?: Permission[];
 }
 
 /** Ordered navigation model (icons are chosen by the shell per `id`). */
@@ -195,6 +203,7 @@ export const NAV_ITEMS: NavItem[] = [
     labelKey: 'nav.contentManagement',
     group: 'workspace',
     placements: ['sidebar', 'mobileMore'],
+    navAnyOf: ['translation.create', 'post.approve', 'post.publish'],
   },
   {
     id: 'members',
@@ -262,7 +271,10 @@ export function visibleNavItems(
 ): NavItem[] {
   return NAV_ITEMS.filter(
     (item) =>
-      (!placement || item.placements.includes(placement)) && canAccessRoute(subject, item.id, now),
+      (!placement || item.placements.includes(placement)) &&
+      canAccessRoute(subject, item.id, now) &&
+      (!item.navAnyOf ||
+        item.navAnyOf.some((permission) => can(subject, permission, undefined, now))),
   );
 }
 

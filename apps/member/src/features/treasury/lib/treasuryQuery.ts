@@ -1,6 +1,12 @@
 import type { ID } from '@/domain';
 import { parseBankReference } from '@/domain/rules/dues';
-import { MEMBER_DUES_STATES, type MemberDuesState } from '@/domain/types/dues';
+import {
+  MEMBER_DUES_STATES,
+  type Ledger,
+  type MemberDuesState,
+  type PaymentMethod,
+  type PaymentState,
+} from '@/domain/types/dues';
 
 export const TREASURY_TABS = ['overview', 'members', 'payments', 'old', 'settings'] as const;
 export type TreasuryTab = (typeof TREASURY_TABS)[number];
@@ -14,11 +20,23 @@ export interface TreasuryUrlState {
   to: string | null;
   person: ID | null;
   page: number;
+  /** The payments journal: method, payment state and ledger. */
+  method: PaymentMethod | null;
+  payment: PaymentState | null;
+  ledger: Ledger | null;
+}
+
+const METHODS: readonly PaymentMethod[] = ['bank_transfer', 'cash', 'stripe'];
+const PAYMENT_STATES: readonly PaymentState[] = ['valid', 'void'];
+const LEDGERS: readonly Ledger[] = ['current', 'legacy'];
+
+function oneOf<T extends string>(values: readonly T[], value: string | null): T | null {
+  return (values as readonly string[]).includes(value ?? '') ? (value as T) : null;
 }
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-/** Reads `/treasury?tab=&chapter=&state=&q=&from=&to=&person=&page=`, dropping anything malformed. */
+/** Reads `/treasury?tab=&chapter=&state=&q=&from=&to=&person=&page=&method=&payment=&ledger=`, dropping anything malformed. */
 export function parseTreasuryQuery(params: URLSearchParams): TreasuryUrlState {
   const tab = params.get('tab');
   const state = params.get('state');
@@ -38,6 +56,9 @@ export function parseTreasuryQuery(params: URLSearchParams): TreasuryUrlState {
     to: to && DATE.test(to) ? to : null,
     person: params.get('person') || null,
     page: Number.isInteger(page) && page > 0 ? page : 1,
+    method: oneOf(METHODS, params.get('method')),
+    payment: oneOf(PAYMENT_STATES, params.get('payment')),
+    ledger: oneOf(LEDGERS, params.get('ledger')),
   };
 }
 
@@ -51,6 +72,9 @@ export function serializeTreasuryQuery(state: TreasuryUrlState): URLSearchParams
   if (state.to) params.set('to', state.to);
   if (state.person) params.set('person', state.person);
   if (state.page > 1) params.set('page', String(state.page));
+  if (state.method) params.set('method', state.method);
+  if (state.payment) params.set('payment', state.payment);
+  if (state.ledger) params.set('ledger', state.ledger);
   return params;
 }
 

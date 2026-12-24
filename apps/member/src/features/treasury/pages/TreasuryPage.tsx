@@ -54,9 +54,10 @@ export default function TreasuryPage() {
       label: t('treasury.tabs.payments'),
       content: (
         <PaymentsTab
+          state={state}
+          readsAll={readsAll}
           recordsAny={recordsAny}
-          chapter={state.chapter}
-          onOpenMembers={() => update({ tab: 'members', page: 1 })}
+          onChange={(p) => update(p)}
         />
       ),
     },
@@ -89,7 +90,9 @@ export default function TreasuryPage() {
         <ResponsiveTabs
           tabs={tabs}
           value={state.tab}
-          onValueChange={(tab) => update({ tab, page: 1, state: null, q: '' })}
+          onValueChange={(tab) =>
+            update({ tab, page: 1, state: null, q: '', method: null, payment: null, ledger: null })
+          }
           label={t('treasury.tabs.label')}
         />
       </PageStack>

@@ -46,13 +46,20 @@
     "old": {
       "caption": "Members with old debts",
       "apart": "The old debts of 2022–2026 with the ledger's actual numbers, kept apart from the dues that start in 2027. Open a person to record a payment on the old debts.",
-      "empty": "No old debts on this page."
+      "empty": "No one with old debts matches."
     },
     "payments": {
       "howRecord": "Record each bank transfer or cash payment once you see it in the bank. Paste the payment reference to find the person.",
       "readOnly": "You can see payments but not record them.",
-      "perPerson": "Each person's payments, with their receipts, are in their ledger.",
-      "openMembers": "Open the members list"
+      "caption": "Payments journal",
+      "ledger": "Ledger",
+      "allMethods": "All methods",
+      "allStates": "All states",
+      "allLedgers": "Both ledgers",
+      "openLedger": "Open the ledger of {{name}}",
+      "totals_one": "{{count}} payment. Valid: current dues {{current}}; old debts {{legacy}} (kept apart).",
+      "totals_other": "{{count}} payments. Valid: current dues {{current}}; old debts {{legacy}} (kept apart).",
+      "empty": "No payments match these filters."
     },
     "drawer": {
       "loading": "Loading…",

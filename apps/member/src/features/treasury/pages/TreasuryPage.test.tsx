@@ -213,12 +213,78 @@ describe('TreasuryPage, payments', () => {
   });
 });
 
+describe('TreasuryPage, payments journal', () => {
+  it('lists the payments of the own chapter with links to the ledger and the receipt', async () => {
+    const { container, user } = renderTreasury('/treasury?tab=payments', {
+      persona: 'chapter_treasurer',
+    });
+    const table = await screen.findByRole('table', { name: 'Payments journal' });
+    const ledgerLink = within(table).getByRole('link', {
+      name: 'Open the ledger of Kalin Lazarov',
+    });
+    expect(ledgerLink).toHaveAttribute(
+      'href',
+      expect.stringContaining(`person=${goldenId('990109')}`),
+    );
+    expect(
+      within(table).getAllByRole('link', { name: /^Receipt DM-R-2027-\d{6}$/ }).length,
+    ).toBeGreaterThan(0);
+    expect(within(table).queryByText('Nayden Ozhekov')).not.toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent(/old debts €\d+\.\d{2} \(kept apart\)/);
+    expect(summarizeViolations(await axeViolations(container))).toEqual([]);
+
+    await user.click(ledgerLink);
+    expect(await screen.findByRole('dialog', { name: 'Kalin Lazarov' })).toBeInTheDocument();
+  });
+
+  it('filters by method and by ledger on the server', async () => {
+    const { user } = renderTreasury('/treasury?tab=payments');
+    await screen.findByRole('table', { name: 'Payments journal' });
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Ledger' }), 'legacy');
+    const legacy = await screen.findByRole('table', { name: 'Payments journal' });
+    expect(await within(legacy).findByText('Zhelyo', { exact: false })).toBeInTheDocument();
+    await waitFor(() =>
+      expect(
+        within(screen.getByRole('table', { name: 'Payments journal' })).queryByText(
+          'Kalin Lazarov',
+        ),
+      ).not.toBeInTheDocument(),
+    );
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Ledger' }), '');
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Method' }), 'cash');
+    const cash = await screen.findByRole('table', { name: 'Payments journal' });
+    expect(await within(cash).findByText('Kalin Lazarov')).toBeInTheDocument();
+    await waitFor(() =>
+      expect(
+        within(screen.getByRole('table', { name: 'Payments journal' })).queryByText('Zhelyo', {
+          exact: false,
+        }),
+      ).not.toBeInTheDocument(),
+    );
+  });
+
+  it('is accessible in Bulgarian', async () => {
+    const { container } = renderTreasury('/treasury?tab=payments', { lang: 'bg' });
+    expect(await screen.findByRole('table', { name: 'Дневник на плащанията' })).toBeInTheDocument();
+    expect(summarizeViolations(await axeViolations(container))).toEqual([]);
+  });
+});
+
 describe('TreasuryPage, old debts and settings', () => {
   it('lists only the people with old debts', async () => {
     renderTreasury('/treasury?tab=old');
     const table = await screen.findByRole('table', { name: 'Members with old debts' });
     expect(within(table).getByText('Zhelyo', { exact: false })).toBeInTheDocument();
     expect(within(table).queryByText('Boyan Penchev')).not.toBeInTheDocument();
+  });
+
+  it('asks the server for the people with old debts, so the pages count them alone', async () => {
+    goldenLedger();
+    signInAs('sysadmin');
+    const old = await createMockDuesRepository().members({ state: 'legacy' });
+    expect(old.items.length).toBeGreaterThan(0);
+    expect(old.items.every((row) => row.legacyBalanceCents !== null)).toBe(true);
+    expect(old.total).toBe(old.items.length);
   });
 
   it('lets the sysadmin edit the settings and add rates', async () => {

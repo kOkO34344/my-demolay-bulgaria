@@ -20,7 +20,7 @@ const PAGE_SIZE = DB_LIMITS.DUES_PAGE_MAX;
 
 /**
  * The members of the reader's scope with their balance, arrears and, in a column of its own, the old debts (never added
- * to the balance). In `old` mode the table keeps the people with old debts. A row opens the person's ledger.
+ * to the balance). In `old` mode the server filters the people with old debts. A row opens the person's ledger.
  */
 export function MembersTab({
   state,
@@ -40,15 +40,13 @@ export function MembersTab({
   const stateId = useId();
   const members = useDuesMembers({
     ...(state.chapter ? { chapterId: state.chapter } : {}),
-    ...(state.state && mode === 'all' ? { state: state.state } : {}),
+    ...(mode === 'old' ? { state: 'legacy' as const } : state.state ? { state: state.state } : {}),
     ...(state.q ? { q: state.q } : {}),
     limit: PAGE_SIZE,
     offset: (state.page - 1) * PAGE_SIZE,
   });
-  const rows =
-    mode === 'old'
-      ? members.data?.items.filter((r) => r.legacyBalanceCents !== null)
-      : members.data?.items;
+  // In `old` mode the server keeps the people with old debts (state `legacy`), so the pages count them alone.
+  const rows = members.data?.items;
 
   const columns: DataTableColumn<MemberDuesRow>[] = [
     {

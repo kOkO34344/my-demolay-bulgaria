@@ -22,6 +22,19 @@ describe('treasury URL state', () => {
     );
   });
 
+  it('reads and writes the filters of the payments journal', () => {
+    const state = parseTreasuryQuery(
+      new URLSearchParams('tab=payments&method=cash&payment=void&ledger=legacy&to=2027-01-31'),
+    );
+    expect(state).toMatchObject({ method: 'cash', payment: 'void', ledger: 'legacy' });
+    expect(serializeTreasuryQuery(state).toString()).toBe(
+      'tab=payments&to=2027-01-31&method=cash&payment=void&ledger=legacy',
+    );
+    expect(
+      parseTreasuryQuery(new URLSearchParams('method=card&payment=x&ledger=both')),
+    ).toMatchObject({ method: null, payment: null, ledger: null });
+  });
+
   it('drops what is malformed', () => {
     expect(parseTreasuryQuery(new URLSearchParams('tab=x&state=y&page=-1&to=soon'))).toMatchObject({
       tab: 'overview',

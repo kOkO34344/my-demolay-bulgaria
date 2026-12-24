@@ -101,7 +101,13 @@
       "minor": "All: Minors",
       "enrichment": "All: Enrichment answers",
       "demo": "All: Demo data",
-      "dues": "Dues and payments"
+      "dues": "Dues and payments",
+      "chat": "All: Messages",
+      "comment": "All: Comments",
+      "faq": "All: Help center",
+      "setting": "All: Settings",
+      "application": "All: Applications",
+      "calendar": "All: Calendar import"
     },
     "metadata": {
       "role": "Role",

@@ -10,7 +10,9 @@
       "eventEdit": "Редактиране на събитие",
       "eventAttendance": "Присъствие",
       "contentCreate": "Нова публикация",
-      "contentEdit": "Редактиране на публикация"
+      "contentEdit": "Редактиране на публикация",
+      "apply": "Кандидатствай за членство",
+      "applicationDetail": "Кандидатура"
     },
     "nav": {
       "profileAndSettings": "Профил и настройки",

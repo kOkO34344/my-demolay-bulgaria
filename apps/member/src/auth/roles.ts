@@ -206,6 +206,8 @@ const SELF_ONLY_PERMISSIONS: readonly Permission[] = [
   'notification.read',
   'helpdesk.create',
   'payment.pay',
+  'chat.use',
+  'comment.create',
 ];
 const SYSADMIN: PermissionGrant[] = PERMISSIONS.map((permission) =>
   grant(permission, SELF_ONLY_PERMISSIONS.includes(permission) ? 'self' : 'system'),
@@ -227,6 +229,9 @@ const CH_CHAIRMAN = compose(
   grants(DOCUMENTS, 'chapter'),
   grants(ROSTER, 'chapter'),
   [grant('payment.read.chapter', 'chapter'), grant('person.chapter.read', 'chapter')],
+  // M2h (docs/DECISIONS.md, 2026-12-24 M2h): the Chairman moderates the own chapter's group chat
+  // and reviews the chapter's membership applications.
+  grants(['chat.moderate', 'application.review'], 'chapter'),
 );
 
 /** Chapter Master Councillor: publishes chapter posts and creates events; approvals stay with the Chairman. */

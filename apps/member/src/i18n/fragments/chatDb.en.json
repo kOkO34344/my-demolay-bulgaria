@@ -1,0 +1,41 @@
+{
+  "chatDb": {
+    "errors": {
+      "cannotStart": "You can't start a conversation with this person.",
+      "cannotSend": "This message could not be sent.",
+      "noticeNeeded": "Read and accept the safe messaging notice first.",
+      "muted": "A moderator has muted you in this group until {{until}}.",
+      "directNotModerated": "Private conversations are not moderated; report them instead.",
+      "tooManyReports": "You already have three open reports. Wait until one is handled.",
+      "invalidBody": "A message is 1 to 2000 characters of plain text.",
+      "invalidInput": "Check the highlighted fields.",
+      "rateLimited": "You are sending too fast. Wait a moment and try again.",
+      "forbidden": "You can't do this here.",
+      "notFound": "This conversation does not exist or you can't open it.",
+      "reportClosedTooLong": "This report was closed more than 30 days ago and can no longer be read.",
+      "reportNotOpen": "This report is already closed."
+    },
+    "notifications": {
+      "newMessage": {
+        "title": "New message",
+        "body": "You have a new message. Open Messages to read it."
+      },
+      "reportOpened": {
+        "title": "A conversation was reported",
+        "body": "A conversation was reported. Open the reports queue to look into it."
+      },
+      "reportClosed": {
+        "title": "Your report was handled",
+        "body": "Thank you. The system administrators have looked into your report."
+      },
+      "messageHidden": {
+        "title": "A moderator hid your message",
+        "body": "One of your messages in a group was hidden by a moderator."
+      },
+      "muted": {
+        "title": "You are muted in a group",
+        "body": "A moderator muted you in a group until {{until}}."
+      }
+    }
+  }
+}

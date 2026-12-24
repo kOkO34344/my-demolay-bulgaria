@@ -593,7 +593,7 @@ A special thank you goes to our Almoner, who coordinated the collection points, 
 Photos from the drive are available to members on request. We will plan the next initiative together at the coming working meeting.`,
     },
     bg: {
-      title: 'Благодарим ти: резултати от зимната кампания за храна',
+      title: 'Благодарности: резултати от зимната кампания за храна',
       summary:
         'Заедно събрахме 214 кг храна и домашни потреби за семейства, подкрепяни от местна благотворителна организация.',
       body: `Благодарим на всички, които се включиха в зимната ни кампания за събиране на храна! В рамките на две съботи членове, родители и приятели събраха 214 кг храна и домашни потреби.

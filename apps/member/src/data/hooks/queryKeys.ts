@@ -16,6 +16,7 @@ import type {
   TicketListQuery,
   TranslationTaskQuery,
 } from '@/domain';
+import type { DuesMembersQuery, DuesOverviewQuery } from '@/domain/types/dues';
 import type { PersonQuery, WaveFilter, WaveNumber } from '@/domain/types/people';
 
 /**
@@ -140,6 +141,14 @@ export const queryKeys = {
     enrichment: (query: PageQuery) => [...root, 'people', 'enrichment', query] as const,
     chapter: (chapterId: ID, query: PageQuery) =>
       [...root, 'people', 'chapter', chapterId, query] as const,
+  },
+  dues: {
+    all: [...root, 'dues'] as const,
+    my: (person?: ID) => [...root, 'dues', 'my', person ?? 'self'] as const,
+    overview: (query?: DuesOverviewQuery) => [...root, 'dues', 'overview', query ?? {}] as const,
+    members: (query?: DuesMembersQuery) => [...root, 'dues', 'members', query ?? {}] as const,
+    ledger: (person: ID) => [...root, 'dues', 'ledger', person] as const,
+    receipt: (paymentId: ID) => [...root, 'dues', 'receipt', paymentId] as const,
   },
   waves: {
     all: [...root, 'waves'] as const,

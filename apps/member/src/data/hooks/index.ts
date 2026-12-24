@@ -24,6 +24,7 @@ export * from './onboarding';
 export * from './helpdesk';
 export * from './people';
 export * from './waves';
+export * from './dues';
 export * from './claims';
 export * from './minors';
 export * from './legal';

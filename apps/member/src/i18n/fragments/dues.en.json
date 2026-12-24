@@ -14,7 +14,8 @@
       "aheadInvalid": "You can pay ahead only up to the month before the 21st birthday, and at most twelve months.",
       "noDemId": "This person has no DeM ID yet, so a payment reference cannot be made.",
       "nothingToPay": "There is nothing to pay.",
-      "sessionState": "This card payment is no longer waiting."
+      "sessionState": "This card payment is no longer waiting.",
+      "providerDisabled": "Card payment is not available yet."
     },
     "audit": {
       "runCompleted": "The daily dues run finished.",
@@ -48,6 +49,61 @@
         "title": "Dues settings need your confirmation",
         "body": "Confirm the data retention and receipt wording in the dues settings before real payments start."
       }
+    },
+    "bank": {
+      "unicredit": "UniCredit Bulbank"
+    },
+    "cadence": {
+      "monthly": "Monthly",
+      "quarterly": "Quarterly",
+      "yearly": "Yearly"
+    },
+    "method": {
+      "bank_transfer": "Bank transfer",
+      "cash": "Cash",
+      "stripe": "Card"
+    },
+    "ledger": {
+      "current": "Current dues",
+      "legacy": "Old debts (2022–2026)"
+    },
+    "status": {
+      "paid": "Paid",
+      "partial": "Partly paid",
+      "unpaid": "Unpaid",
+      "overdue": "Overdue",
+      "void": "Cancelled"
+    },
+    "paymentState": {
+      "valid": "Valid",
+      "void": "Voided"
+    },
+    "receiptState": {
+      "valid": "Valid",
+      "cancelled": "Cancelled"
+    },
+    "adjustKind": {
+      "waiver": "Waiver",
+      "correction": "Correction",
+      "write_off": "Write-off",
+      "refund": "Refund"
+    },
+    "memberState": {
+      "paid_up": "Paid up",
+      "arrears": "In arrears",
+      "credit": "Has credit",
+      "no_account": "No account",
+      "birth_date_missing": "Birth date missing",
+      "no_dem_id": "No DeM ID",
+      "owes": "Owes dues"
+    },
+    "accountState": {
+      "account": "Has an account",
+      "none": "No account yet"
+    },
+    "exportKind": {
+      "balances": "Balances",
+      "payments": "Payments"
     }
   }
 }

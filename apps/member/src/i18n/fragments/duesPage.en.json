@@ -113,9 +113,10 @@
       }
     },
     "checkout": {
-      "confirming": "We are confirming your payment…",
+      "confirming": "Payment received. We are confirming it with the bank…",
       "received": "Payment received. Thank you.",
-      "stillWaiting": "The payment is not confirmed yet. It will appear here once the bank confirms it."
+      "stillWaiting": "The payment is not confirmed yet. It will appear here once the bank confirms it.",
+      "cancelled": "Card payment cancelled. Nothing was charged."
     },
     "child": {
       "label": "Child",

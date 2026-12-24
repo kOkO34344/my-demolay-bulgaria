@@ -27,6 +27,7 @@ import { ChildSelect } from '../components/ChildSelect';
 import { HowToPay } from '../components/HowToPay';
 import { PaymentHistory } from '../components/PaymentHistory';
 import { PlanForm } from '../components/PlanForm';
+import { useCheckoutReturn } from '../lib/checkoutReturn';
 import { usePayerTarget, voiceOf } from '../lib/payer';
 
 /**
@@ -55,6 +56,7 @@ export default function DuesPage() {
   const [params, setParams] = useSearchParams();
   const { person, children } = usePayerTarget();
   const dues = useMyDues(person);
+  const checkout = useCheckoutReturn();
   const refetch = dues.refetch;
   const poll = useCallback(() => void refetch(), [refetch]);
 
@@ -110,14 +112,12 @@ export default function DuesPage() {
             onChange={(id) => {
               const next = new URLSearchParams(params);
               next.set('person', id);
-              next.delete('payment');
-              next.delete('session');
               setParams(next);
             }}
           />
         )}
-        {params.get('payment') === 'return' && (
-          <CheckoutReturn payments={data.payments} today={today} onPoll={poll} />
+        {checkout && (
+          <CheckoutReturn outcome={checkout} payments={data.payments} today={today} onPoll={poll} />
         )}
         {!data.owesDues ? (
           <>

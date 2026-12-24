@@ -11,12 +11,15 @@ import {
   SectionCard,
 } from '@/components/common';
 import { useMyDues } from '@/data/hooks';
-import { useFormatters } from '@/i18n/public';
+import { toSofiaDateKey, useFormatters } from '@/i18n/public';
+import { clock } from '@/lib/clock';
 import { paths } from '@/lib/routes';
 
+import { CheckoutReturn } from '../components/CheckoutReturn';
 import { HowToPay } from '../components/HowToPay';
 import { LegacyLedger } from '../components/LegacyLedger';
 import { PaymentHistory } from '../components/PaymentHistory';
+import { useCheckoutReturn } from '../lib/checkoutReturn';
 import { useMoney } from '../lib/money';
 import { usePayerTarget, voiceOf } from '../lib/payer';
 
@@ -30,6 +33,8 @@ export default function OldDebtsPage() {
   const fmt = useFormatters();
   const { person } = usePayerTarget();
   const dues = useMyDues(person);
+  const checkout = useCheckoutReturn();
+  const today = toSofiaDateKey(clock.now());
   const back = {
     to: paths.dues(person && dues.data?.payerIs === 'parent' ? { person } : undefined),
     label: t('duesPage.old.back'),
@@ -74,6 +79,14 @@ export default function OldDebtsPage() {
     <>
       {header}
       <PageStack>
+        {checkout && (
+          <CheckoutReturn
+            outcome={checkout}
+            payments={data.payments}
+            today={today}
+            onPoll={() => void dues.refetch()}
+          />
+        )}
         <InfoNotice tone="neutral">{t('duesPage.old.apart')}</InfoNotice>
         <SectionCard title={t('duesPage.old.balanceTitle')}>
           <KeyValueList

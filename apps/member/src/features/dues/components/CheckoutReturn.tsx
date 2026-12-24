@@ -9,15 +9,17 @@ export const CHECKOUT_POLL_MS = 60_000;
 export const CHECKOUT_POLL_INTERVAL_MS = 3_000;
 
 /**
- * Shown after the return from the hosted card page (`?payment=return&session=<id>`, the return address the mock and M2f.5 use): "We are confirming your payment" until a card
+ * Shown after the return from the hosted card page (see `useCheckoutReturn`): "We are confirming your payment" until a card
  * payment received today is in the history (the provider's webhook arrived), then "Payment received". The page polls for
  * at most a minute; the message lives in a status region.
  */
 export function CheckoutReturn({
+  outcome,
   payments,
   today,
   onPoll,
 }: {
+  outcome: 'success' | 'cancelled';
   payments: DuesPayment[];
   today: string;
   onPoll: () => void;
@@ -29,15 +31,21 @@ export function CheckoutReturn({
   const [expired, setExpired] = useState(false);
 
   useEffect(() => {
-    if (received || expired) return;
+    if (outcome !== 'success' || received || expired) return;
     const interval = window.setInterval(onPoll, CHECKOUT_POLL_INTERVAL_MS);
     const stop = window.setTimeout(() => setExpired(true), CHECKOUT_POLL_MS);
     return () => {
       window.clearInterval(interval);
       window.clearTimeout(stop);
     };
-  }, [received, expired, onPoll]);
+  }, [outcome, received, expired, onPoll]);
 
+  if (outcome === 'cancelled')
+    return (
+      <InfoNotice role="status" tone="neutral">
+        {t('duesPage.checkout.cancelled')}
+      </InfoNotice>
+    );
   return (
     <InfoNotice role="status" tone={received ? 'success' : 'info'}>
       {received

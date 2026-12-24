@@ -1,3 +1,4 @@
+import { useLocation } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { FOUNDATION_PAYMENT_DETAILS } from '@/config/foundation';
@@ -19,14 +20,25 @@ import { checkoutNavigation } from '../lib/checkout';
 import { claimGolden, goldenLedger, JAN_2027, linkChild } from '../lib/duesTesting';
 import DuesPage from './DuesPage';
 
+function LocationProbe() {
+  const location = useLocation();
+  return <p data-testid="location">{`${location.pathname}${location.search}`}</p>;
+}
+
 function renderDues(options: RenderWithProvidersOptions = {}) {
   const { route = '/dues', ...rest } = options;
-  return renderWithProviders(<DuesPage />, {
-    route,
-    path: '/dues',
-    routes: [{ path: '/dues/old', element: <p>Old debts page</p> }],
-    ...rest,
-  });
+  return renderWithProviders(
+    <>
+      <DuesPage />
+      <LocationProbe />
+    </>,
+    {
+      route,
+      path: '/dues',
+      routes: [{ path: '/dues/old', element: <p>Old debts page</p> }],
+      ...rest,
+    },
+  );
 }
 
 const memberDemId = () => db.get('members', 'u-member')?.demId as string;
@@ -96,10 +108,33 @@ describe('DuesPage, a member', () => {
     expect(auditEntries('dues.checkout_started')).toHaveLength(1);
   });
 
-  it('confirms a card payment after the return from the payment page', async () => {
+  it('confirms a card payment after the return from the payment page and clears the address', async () => {
+    setClock(JAN_2027);
+    renderDues({
+      route: '/dues?person=u-member&checkout=success&session=s1',
+    });
+    expect(
+      await screen.findByText('Payment received. We are confirming it with the bank…'),
+    ).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByTestId('location')).toHaveTextContent('/dues?person=u-member'),
+    );
+  });
+
+  it('reads the return of the demo mock as a success', async () => {
     setClock(JAN_2027);
     renderDues({ route: '/dues?payment=return&session=s1' });
-    expect(await screen.findByText('We are confirming your payment…')).toBeInTheDocument();
+    expect(
+      await screen.findByText('Payment received. We are confirming it with the bank…'),
+    ).toBeInTheDocument();
+  });
+
+  it('says nothing was charged after a cancelled card payment', async () => {
+    setClock(JAN_2027);
+    renderDues({ route: '/dues?checkout=cancelled&session=s1' });
+    expect(
+      await screen.findByText('Card payment cancelled. Nothing was charged.'),
+    ).toBeInTheDocument();
   });
 
   it('says when dues start, before January 2027, and shows no balance', async () => {

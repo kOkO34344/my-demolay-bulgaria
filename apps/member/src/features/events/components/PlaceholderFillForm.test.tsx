@@ -87,10 +87,12 @@ describe('PlaceholderFillForm: the three outcomes', () => {
     await user.click(screen.getByRole('button', { name: 'Save details' }));
     await waitFor(() => expect(db.require('events', SPRING, 'event').needsDetails).toBe(false));
     expect(db.require('events', SPRING, 'event').translations.en?.title).toBe('Spring gathering');
-    // the next one is open
-    expect(
-      await screen.findByRole('button', { name: 'Save details' }, { timeout: 5000 }),
-    ).toBeInTheDocument();
+    // the next one is open (its own title: the saved form also has a "Save details" button until it is replaced)
+    await waitFor(
+      () => expect(screen.getByLabelText(/^Title/)).toHaveValue('Благотворителна акция'),
+      { timeout: 5000 },
+    );
+    expect(screen.getByRole('button', { name: 'Save details' })).toBeInTheDocument();
     expect(db.require('events', SERVICE, 'event').needsDetails).toBe(true);
   });
 

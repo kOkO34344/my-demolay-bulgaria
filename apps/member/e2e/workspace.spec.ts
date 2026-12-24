@@ -84,7 +84,8 @@ test('the Secretary records attendance from the card and the card empties', asyn
   await page.goBack();
   await expect(page).toHaveURL(/\/workspace$/);
   await expect(card(page, 'Attendance to record').getByText('Nothing waiting')).toBeVisible();
-  await expect(page.getByRole('link', { name: /Parents/ })).toHaveCount(0);
+  // Only the page: the navigation has a "Parents" entry of its own.
+  await expect(page.getByRole('main').getByRole('link', { name: /Parents/ })).toHaveCount(0);
   expect(problems).toEqual([]);
 });
 

@@ -5,6 +5,7 @@ import {
   EllipsisIcon,
   FileTextIcon,
   FolderOpenIcon,
+  GlobeIcon,
   HeadsetIcon,
   HouseIcon,
   LandmarkIcon,
@@ -36,6 +37,7 @@ export const NAV_ICONS: Record<NavSection, LucideIcon> = {
   invitations: MailPlusIcon,
   verification: UserRoundCheckIcon,
   helpdesk: LifeBuoyIcon,
+  abroad: GlobeIcon,
   admin: Settings2Icon,
 };
 

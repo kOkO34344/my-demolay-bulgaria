@@ -22,6 +22,8 @@ const SYNONYMS: Partial<Record<RouteId, string>> = {
   notifications: 'известия нотификации уведомления alerts notifications bell inbox',
   profile: 'профил акаунт настройки моят профил account settings my profile password парола',
   helpdesk: 'помощ поддръжка въпроси проблем заявка help support contact ticket question',
+  abroad:
+    'дьо моле по света чужбина в чужбина юрисдикции европа регион карта координатор abroad world international jurisdictions europe region map coordinator',
   helpdeskQueue: 'заявки за помощ опашка helpdesk queue tickets support queue',
   officerWorkspace: 'работно място длъжностно лице офицери задачи workspace officer tasks to do',
   content:

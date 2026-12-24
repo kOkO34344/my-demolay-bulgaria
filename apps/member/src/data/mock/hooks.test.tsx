@@ -7,6 +7,7 @@ import { ConflictError } from '@/data/errors';
 import {
   useAuditLog,
   useCreateImport,
+  useEuropeCoordinatorEmail,
   useEvent,
   useEvents,
   useIntegrationStatus,
@@ -20,7 +21,7 @@ import {
 import { createTestQueryClient } from '@/test/render';
 
 import { SEED_IDS } from './seed';
-import { signInAs } from './testing';
+import { setMockEuropeCoordinatorEmail, signInAs } from './testing';
 
 /**
  * Hook-level integration: TanStack Query hooks → registry → mock repositories → session store.
@@ -141,5 +142,14 @@ describe('data hooks with the mock backend', () => {
     await waitFor(() => expect(result.current.status.data?.lastImportStatus).toBe('staging'));
     // The audit list is a page of 25 and already full, so the newest entry shows the refresh.
     await waitFor(() => expect(result.current.audit.data?.items[0]?.action).toBe('sync.started'));
+  });
+  it('the Europe coordinator setting reads as an address, or null while it is empty (M2g.6)', async () => {
+    signInAs('active_member');
+    const first = renderHook(() => useEuropeCoordinatorEmail(), { wrapper: setup().wrapper });
+    await waitFor(() => expect(first.result.current.data).toBe('europe.coordinator@example.org'));
+    setMockEuropeCoordinatorEmail('  ');
+    const second = renderHook(() => useEuropeCoordinatorEmail(), { wrapper: setup().wrapper });
+    await waitFor(() => expect(second.result.current.isSuccess).toBe(true));
+    expect(second.result.current.data).toBeNull();
   });
 });

@@ -110,3 +110,5 @@ export function auditEntries(action: AuditAction, entityId?: ID) {
 export function advanceSeniorTransition(now: Date) {
   return runSeniorTransition(now);
 }
+
+export { setMockEuropeCoordinatorEmail } from './services/settings';

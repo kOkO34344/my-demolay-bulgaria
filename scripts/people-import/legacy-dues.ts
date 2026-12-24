@@ -13,8 +13,9 @@
  * by SQL and never stored.
  *
  * The loader never reads a file, never logs a name (a DeM ID or `ledger-row-<n>` and sums only),
- * sends at most 200 rows per call and gives each call its own request id derived from the batch id,
- * so the same run sent again with the same batch id changes nothing.
+ * sends at most 200 rows per call and gives each call its own request id derived from the content
+ * of the load, so running the same import again (with a new run id, as the script does) changes
+ * nothing. A corrected ledger is a different load: applying it over an earlier one adds rows.
  */
 import { createHash } from 'node:crypto';
 
@@ -212,12 +213,25 @@ function sendable(entry: LegacyDuesEntry): boolean {
 }
 
 /**
- * The request id of one call: a UUID derived from the batch id and the call's position. Each call
- * is its own `import_batch` in SQL (one id for every call would make the second a replay of the
- * first), and the same run sent again with the same batch id is recognised and changes nothing.
+ * A key of the whole load: the hash of the sendable entries in their stable order. The script
+ * passes a new run id every time, so the run id cannot make a repeated import idempotent; the
+ * content can.
  */
-export function chunkRequestId(batchId: string, index: number): string {
-  const hex = createHash('sha256').update(`dues-legacy:${batchId}:${index}`).digest('hex');
+export function legacyLoadKey(entries: LegacyDuesEntry[]): string {
+  const rows = entries
+    .filter(sendable)
+    .sort(compareEntries)
+    .map((e) => [e.personKey, e.year, e.kind, e.amountMinor, e.currency, e.note]);
+  return createHash('sha256').update(JSON.stringify(rows)).digest('hex');
+}
+
+/**
+ * The request id of one call: a UUID derived from the load key and the call's position. Each call
+ * is its own `import_batch` in SQL (one id for every call would make the second a replay of the
+ * first), and the same load sent again gets the same ids, which SQL recognises.
+ */
+export function chunkRequestId(loadKey: string, index: number): string {
+  const hex = createHash('sha256').update(`dues-legacy:${loadKey}:${index}`).digest('hex');
   const variant = ((parseInt(hex.charAt(16), 16) & 0x3) | 0x8).toString(16);
   return [
     hex.slice(0, 8),
@@ -296,6 +310,7 @@ export interface LoadLegacyDuesResult {
 /** Sends the entries to `service_dues_import_legacy`, keyed by `personKey`, at most 200 per call. */
 export async function loadLegacyDues(args: {
   entries: LegacyDuesEntry[];
+  /** The script's run id: printed with the counts; the database ids come from the content. */
   batchId: string;
   /** The administrator the audit rows are written for (`p_actor`). */
   actor: string;
@@ -329,6 +344,7 @@ export async function loadLegacyDues(args: {
     return result;
   }
 
+  const loadKey = legacyLoadKey(ok);
   for (let i = 0; i < ok.length; i += LEGACY_BATCH_SIZE) {
     const chunk = ok.slice(i, i + LEGACY_BATCH_SIZE);
     const answer = await args.send('service_dues_import_legacy', {
@@ -341,7 +357,7 @@ export async function loadLegacyDues(args: {
         note: e.note,
       })),
       p_actor: args.actor,
-      p_request_id: chunkRequestId(args.batchId, i / LEGACY_BATCH_SIZE),
+      p_request_id: chunkRequestId(loadKey, i / LEGACY_BATCH_SIZE),
     });
     result.sent += chunk.length;
     result.loaded += count(answer, 'loaded');
@@ -349,7 +365,7 @@ export async function loadLegacyDues(args: {
     result.unmatched += count(answer, 'unmatched');
   }
   log(
-    `Old debts: ${result.sent} entries sent (${result.loaded} loaded, ${result.duplicates} already there, ` +
+    `Old debts (run ${args.batchId}): ${result.sent} entries sent (${result.loaded} loaded, ${result.duplicates} already there, ` +
       `${result.unmatched} with an unknown key), ${skipped} not loadable.`,
   );
   return result;

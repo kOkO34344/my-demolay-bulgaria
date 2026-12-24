@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   chunkRequestId,
+  legacyLoadKey,
   deriveLegacyEntries,
   LEGACY_BATCH_SIZE,
   legacyDuesIssues,
@@ -294,13 +295,13 @@ describe('loadLegacyDues', () => {
     expect(lines.join('\n')).not.toMatch(/Тестово|@/);
   });
 
-  it('a repeated batch writes nothing new', async () => {
+  it('a repeated import writes nothing new, although the script gives every run a new id', async () => {
     const db = fakeDatabase(known);
     await loadLegacyDues({ entries, batchId: BATCH, actor: ACTOR, send: db.send, log: () => {} });
     const before = db.rows.size;
     const again = await loadLegacyDues({
       entries: [...entries].reverse(),
-      batchId: BATCH,
+      batchId: '22222222-2222-4222-8222-222222222222',
       actor: ACTOR,
       send: db.send,
       log: () => {},
@@ -308,6 +309,15 @@ describe('loadLegacyDues', () => {
     expect(db.rows.size).toBe(before);
     expect(again.loaded).toBe(0);
     expect(again.duplicates).toBe(entries.length);
+    expect(db.calls[1]?.args.p_request_id).toBe(db.calls[0]?.args.p_request_id);
+  });
+
+  it('a corrected ledger is a different load, with other request ids', () => {
+    const corrected = entries.map((e, i) =>
+      i === 0 ? { ...e, amountMinor: e.amountMinor + 1 } : e,
+    );
+    expect(legacyLoadKey(corrected)).not.toBe(legacyLoadKey(entries));
+    expect(legacyLoadKey([...entries].reverse())).toBe(legacyLoadKey(entries));
   });
 
   it('sends at most 200 rows per call, each call with its own request id', async () => {
@@ -334,8 +344,8 @@ describe('loadLegacyDues', () => {
     ]);
     expect(new Set(db.calls.map((c) => c.args.p_request_id)).size).toBe(3);
     expect(result).toMatchObject({ sent: 450, loaded: 450, duplicates: 0 });
-    expect(chunkRequestId(BATCH, 1)).toBe(db.calls[1]?.args.p_request_id);
-    expect(chunkRequestId('another-batch', 1)).not.toBe(chunkRequestId(BATCH, 1));
+    expect(chunkRequestId(legacyLoadKey(many), 1)).toBe(db.calls[1]?.args.p_request_id);
+    expect(chunkRequestId('another-load', 1)).not.toBe(chunkRequestId(legacyLoadKey(many), 1));
   });
 
   it('never sends a row the database would refuse, and no empty call', async () => {

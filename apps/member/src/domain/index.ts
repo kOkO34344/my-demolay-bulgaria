@@ -19,5 +19,6 @@ export * from './types/signup';
 export * from './types/legal';
 export * from './types/invitations';
 export * from './types/onboarding';
+export * from './types/tours';
 export * from './types/helpdesk';
 export * from './rules/obligatoryDays';

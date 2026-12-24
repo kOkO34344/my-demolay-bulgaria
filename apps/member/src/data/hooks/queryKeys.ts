@@ -161,6 +161,10 @@ export const queryKeys = {
     all: [...root, 'legal'] as const,
     status: () => [...root, 'legal', 'status'] as const,
   },
+  tours: {
+    all: [...root, 'tours'] as const,
+    seen: () => [...root, 'tours', 'seen'] as const,
+  },
 } as const;
 
 export type QueryDomain = Exclude<keyof typeof queryKeys, 'all'>;

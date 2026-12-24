@@ -13,6 +13,7 @@ import type {
   MemberProfile,
   Notification,
   OnboardingRecord,
+  TourKey,
   PositionRoleMapping,
   Resource,
   RoleAssignment,
@@ -46,7 +47,15 @@ import type {
  * Bump whenever the seed data or record shapes change: stale sessionStorage snapshots with a
  * different version are discarded and re-seeded on next load.
  */
-export const SCHEMA_VERSION = 12;
+export const SCHEMA_VERSION = 13;
+
+/** The role tours one person has seen (M2g.10); `id` = userId. */
+export interface TourSeenRecord {
+  id: ID;
+  userId: ID;
+  keys: TourKey[];
+  updatedAt: ISODateTime;
+}
 
 /** Server-side member record (public profile + restricted fields). Never returned to the UI as-is. */
 export interface MemberRecord extends MemberProfile {
@@ -276,6 +285,8 @@ export interface DatabaseCollections {
   signupRequests: Record<ID, SignupRequest>;
   invitations: Record<ID, Invitation>;
   onboarding: Record<ID, OnboardingRecord>;
+  /** Role tours seen, one record per person (M2g.10). */
+  toursSeen: Record<ID, TourSeenRecord>;
   tickets: Record<ID, TicketRecord>;
   ticketMessages: Record<ID, TicketMessage>;
   personRecords: Record<ID, PersonRecordRow>;
@@ -314,6 +325,7 @@ export const COLLECTION_NAMES: CollectionName[] = [
   'signupRequests',
   'invitations',
   'onboarding',
+  'toursSeen',
   'tickets',
   'ticketMessages',
   'personRecords',
@@ -401,6 +413,7 @@ export function emptyCollections(): DatabaseCollections {
     signupRequests: {},
     invitations: {},
     onboarding: {},
+    toursSeen: {},
     tickets: {},
     ticketMessages: {},
     personRecords: {},

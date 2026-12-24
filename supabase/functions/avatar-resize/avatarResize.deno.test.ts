@@ -5,6 +5,7 @@ import { jsquashCodecs, type Codecs } from './codecs.ts';
 import { halves, jpeg, withExif } from './fixtures/generate.ts';
 import { avatarResizeHandler, type BucketApi } from './flow.ts';
 import { imageSize, jpegOrientation, sniff, squareThumbnail, upright } from './image.ts';
+import { fitThumbnail, uprightAny } from './photo.ts';
 
 const ENV = {
   DM_ENV: 'local',
@@ -70,12 +71,12 @@ function world(options: Options) {
     verify: () => Promise.resolve({ sub: USER, role: 'authenticated' }),
     write: (line) => lines.push(line),
   });
-  const call = async (path = PATH) => {
+  const call = async (path = PATH, bucket?: string) => {
     const response = await handler(
       new Request('http://localhost/avatar-resize', {
         method: 'POST',
         headers: { authorization: 'Bearer secret-jwt' },
-        body: JSON.stringify({ path }),
+        body: JSON.stringify(bucket ? { path, bucket } : { path }),
       }),
     );
     return { status: response.status, body: await response.json() };
@@ -240,3 +241,115 @@ Deno.test('a 16 megapixel JPEG of 2 MiB is resized within the CPU budget', async
   assertEquals(status, 200);
   assert(took < 1500, `${Math.round(took)} ms`);
 });
+
+// ---- event and post photos -------------------------------------------------------------------
+
+const EVENT = '66666666-6666-4666-8666-666666666666';
+const EVENT_PATH = `events/${EVENT}/77777777-7777-4777-8777-777777777777.jpg`;
+const POST_PATH = `${EVENT}/77777777-7777-4777-8777-777777777777.jpg`;
+
+for (const [bucket, path, folder] of [
+  ['event-images', EVENT_PATH, `events/${EVENT}/`],
+  ['post-photos', POST_PATH, `${EVENT}/`],
+] as const) {
+  Deno.test(
+    `${bucket}: a copy without EXIF, written and removed with the caller's rights`,
+    async () => {
+      const file = await fixture('photo-gps.jpg');
+      assert(contains(file, 'Exif'));
+      const w = world({ file });
+      const { status, body } = await w.call(path, bucket);
+      assertEquals(status, 200, JSON.stringify(body));
+      const answer = avatarResizeResponseSchema.parse(body);
+      assert(answer.path.startsWith(folder) && answer.path.endsWith('.webp'));
+      assert(answer.path !== path);
+      const copy = w.uploads.get(answer.path)!;
+      assertEquals([copy.contentType, sniff(copy.bytes)], ['image/webp', 'webp']);
+      assert(!contains(copy.bytes, 'Exif') && !contains(copy.bytes, 'EXIF'));
+      // The service key touches no object: the bucket's own policies decide.
+      assertEquals(w.order, [
+        `download:user:${path}`,
+        `upload:user:${answer.path}`,
+        `remove:user:${path}`,
+      ]);
+      assertEquals([w.takes[0]!.p_kind, w.takes[0]!.p_unit], ['photo', 'hour']);
+    },
+  );
+
+  Deno.test(`${bucket}: a path of another shape is refused before anything is read`, async () => {
+    const w = world({ file: await fixture('photo-gps.jpg') });
+    for (const bad of [
+      PATH,
+      `${folder}../x.jpg`,
+      `${folder}a/b.jpg`,
+      `${folder}not-a-uuid.jpg`,
+      `${folder}77777777-7777-4777-8777-777777777777.gif`,
+    ]) {
+      const { status } = await w.call(bad, bucket);
+      assertEquals(status, 403, bad);
+    }
+    assertEquals(w.order, []);
+  });
+}
+
+Deno.test(
+  'a photo keeps its whole picture, never enlarged, and is cut to 1600 pixels',
+  async () => {
+    const small = world({ file: await jpeg(halves(120, 80)) });
+    const a = await small.call(EVENT_PATH, 'event-images');
+    assertEquals([a.body.width, a.body.height], [120, 80]);
+    const big = world({ file: await jpeg(halves(3200, 1600)) });
+    const b = await big.call(EVENT_PATH, 'event-images');
+    assertEquals([b.body.width, b.body.height], [1600, 800]);
+  },
+);
+
+Deno.test('a turned phone photo comes out upright and not square', async () => {
+  const file = withExif(await jpeg(halves(96, 64), 95), 6);
+  const w = world({ file });
+  const { body } = await w.call(POST_PATH, 'post-photos');
+  assertEquals([body.width, body.height], [64, 96]);
+});
+
+Deno.test('every orientation of a non-square raster', () => {
+  // 3x2: 0 1 2 / 3 4 5
+  const raster = {
+    width: 3,
+    height: 2,
+    data: Uint8Array.from([0, 1, 2, 3, 4, 5].flatMap((v) => [v, v, v, 255])),
+  };
+  const out = (orientation: number) => {
+    const r = uprightAny(raster, orientation);
+    return [
+      r.width,
+      r.height,
+      ...Array.from({ length: r.width * r.height }, (_, i) => r.data[i * 4]),
+    ];
+  };
+  assertEquals(out(1), [3, 2, 0, 1, 2, 3, 4, 5]);
+  assertEquals(out(3), [3, 2, 5, 4, 3, 2, 1, 0]);
+  assertEquals(out(6), [2, 3, 3, 0, 4, 1, 5, 2]);
+  assertEquals(out(8), [2, 3, 2, 5, 1, 4, 0, 3]);
+});
+
+Deno.test('fitThumbnail averages and does nothing to a picture already small enough', () => {
+  const source = { width: 2, height: 1, data: Uint8Array.from([100, 0, 0, 255, 200, 0, 0, 255]) };
+  assertEquals(fitThumbnail(source, 5), source);
+  assertEquals([...fitThumbnail(source, 1).data], [150, 0, 0, 255]);
+});
+
+Deno.test('a photo over its bucket limit is refused', async () => {
+  const w = world({ file: new Uint8Array(2 * 1024 * 1024 + 1) });
+  const { status } = await w.call(EVENT_PATH, 'event-images');
+  assertEquals(status, 413);
+});
+
+Deno.test(
+  'a photo the caller may not write is not kept: the failed upload leaves the original',
+  async () => {
+    const w = world({ file: await fixture('photo-gps.jpg'), uploadFails: true });
+    const { status } = await w.call(EVENT_PATH, 'event-images');
+    assertEquals(status, 500);
+    assert(!w.order.some((line) => line.startsWith('remove')));
+  },
+);

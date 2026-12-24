@@ -12,7 +12,8 @@
       },
       "account": {
         "title": "Your account",
-        "description": "Your email address becomes your username. We confirm both your email and your phone."
+        "description": "Your email address becomes your username. We confirm both your email and your phone.",
+        "descriptionEmail": "Your email address becomes your username. We confirm your email; your phone number is saved without a code."
       },
       "consent": {
         "title": "Consent",
@@ -20,7 +21,9 @@
       },
       "verify": {
         "title": "Confirm your email and phone",
-        "description": "Enter the code sent to each."
+        "description": "Enter the code sent to each.",
+        "titleEmail": "Confirm your email",
+        "descriptionEmail": "Enter the code we sent to your email."
       },
       "done": {
         "title": "Almost there",
@@ -28,14 +31,14 @@
       }
     },
     "memberTypes": {
-      "active": "Aged 14 to 21, with a DeM ID.",
+      "active": "Aged 12 to 21, with a DeM ID.",
       "senior": "21 or over, a former active member, with a DeM ID.",
       "advisor": "An adult who advises a chapter, with a DeM ID.",
       "parent": "The parent of a member. You will need your child's DeM ID."
     },
     "fields": {
       "memberType": "I am joining as",
-      "birthDateHint": "Members must be at least 14.",
+      "birthDateHint": "Members must be at least 12.",
       "chapter": "Chapter",
       "childChapter": "Your child's chapter",
       "chapterPlaceholder": "Choose a chapter",
@@ -57,6 +60,10 @@
       "photoHint": "Optional: you can join without it. Photos of members never appear on public pages.",
       "version": "Version {{version}}."
     },
+    "humanCheck": {
+      "label": "Security check",
+      "hint": "Complete the security check to continue. It keeps automatic sign-ups out."
+    },
     "verify": {
       "simulatedTitle": "Simulated codes",
       "simulatedBody": "In production the first code would arrive by email and the second by SMS. This prototype shows them here.",
@@ -69,16 +76,19 @@
       "resend": "Send new codes",
       "startAgain": "Start again",
       "sentTitle": "Codes sent",
-      "sentBody": "We sent one code by email and one by SMS. Enter both below."
+      "sentBody": "We sent one code by email and one by SMS. Enter both below.",
+      "sentBodyEmail": "We sent a code by email. Enter it below.",
+      "simulatedBodyEmail": "In production the code would arrive by email. This prototype shows it here."
     },
     "done": {
       "confirmation": "Your account is waiting for verification",
       "next": "An administrator will check your details against the DeMolay International member list and we will email you when your account is ready. Until then you cannot sign in.",
+      "nextParent": "We will email you when an administrator has checked your account. Until then you can sign in with your email address and password to give the consent that your child's account needs. Nothing else is open before approval.",
       "username": "Your username will be {{username}}.",
       "signInWithEmail": "You sign in with your email address."
     },
     "errors": {
-      "tooYoung": "Members must be at least 14 years old.",
+      "tooYoung": "Members must be at least 12 years old.",
       "adultRequired": "Advisors and parents must be at least 18.",
       "demIdRequired": "Enter your DeM ID.",
       "childDemIdRequired": "Enter your child's DeM ID.",

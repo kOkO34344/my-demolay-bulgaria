@@ -19,6 +19,12 @@ export interface ConsentRecord {
   /** Version of the signed document, e.g. "2026-09". */
   version: string;
   acceptedAt: ISODateTime;
+  /** The three consents of one box share a batch id (M2d). Absent on older rows. */
+  batchId?: string;
+  /** The parent who gave the consent for a child under 14; absent when the member gave it. */
+  givenByUserId?: ID | null;
+  /** `false` for a declined choice (the photo box left unticked); absent means granted. */
+  granted?: boolean;
 }
 
 /** Login account (credentials are never exposed to the client). */
@@ -52,7 +58,7 @@ export interface MemberPrivateFields {
    * through a change count as verified at `joinedAt`.
    */
   phoneVerifiedAt: ISODateTime | null;
-  /** Mandatory for active members (minimum age 14; senior transition at 21). */
+  /** Mandatory for active members (minimum age 12; senior transition at 21). */
   birthDate: ISODate | null;
   address: string | null;
   consents: ConsentRecord[];
@@ -77,6 +83,8 @@ export interface MemberProfile {
   /** Imported organizational position (demo data) — not editable by the member. */
   importedPosition: ImportedPosition | null;
   joinedAt: ISODate;
+  /** The day the automatic move to senior at 21 happened (M2d); absent for everyone else. */
+  seniorSince?: ISODate | null;
   bio: string | null;
   notificationPreferences: NotificationPreferences;
   privacy: PrivacySettings;
@@ -106,7 +114,22 @@ export interface CurrentMember extends MemberProfile {
   /** A requested phone change that is not confirmed yet (the stored number stays unchanged). */
   pendingPhone: PendingPhoneChange | null;
   /** Parents: the linked members by name only (no contact data, no photo). Empty for others. */
-  linkedMembers: Array<Pick<PersonRef, 'id' | 'displayName'>>;
+  linkedMembers: Array<
+    Pick<PersonRef, 'id' | 'displayName'> & {
+      /**
+       * A child under 14 needs a parent's consent (`needed` until a parent gives it, then `given`);
+       * for a child of 14 or more the child consents and the parent sees the status only.
+       * Absent reads as `not_needed`. A flag, never a birth date (M2d.8).
+       */
+      parentConsent?: 'needed' | 'given' | 'not_needed';
+      /**
+       * Demo backend only (M2i.4): a child under 14 whose accepted versions are older than the
+       * current ones. The database has no such field yet; absent means unknown, and the parent's
+       * renewal card then offers the button and treats `nothingToRenew` as done.
+       */
+      consentStale?: boolean;
+    }
+  >;
 }
 
 /**
@@ -139,7 +162,8 @@ export interface PhoneChangeTicket {
   /** Null when the provider does not count attempts. */
   attemptsLeft: number | null;
   simulatedCode?: string;
-  delivery: 'sms' | 'simulated';
+  /** `saved`: no code was needed (email code only); the number is stored, unverified. */
+  delivery: 'sms' | 'simulated' | 'saved';
 }
 
 /**

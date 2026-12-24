@@ -13,15 +13,20 @@ export { ROLES, type Role };
 
 /**
  * Role grants — docs/ROLES-AND-PERMISSIONS.md §4, cell for cell, with two deviations (owner answer,
- * docs/DECISIONS.md decision 22): the Executive Director and the National Coordinator also hold
+ * docs/DECISIONS.md decision 22): the Executive Officer (EO) and the National Coordinator also hold
  * helpdesk.answer at national scope. Matrix legend → grant scope:
  *   Y (national role) → 'national' (or 'system' for sysadmin); C → 'chapter'; S → post.submit only.
  * Reading (feed, calendar, documents, rituals, directory) comes from the member type
  * (src/auth/memberTypes.ts); national roles widen it to every chapter.
  * Permissions outside the matrix (attendance, translations, notifications, role.read) follow the
  * nearest matrix row and are noted inline. integration.read and integration.manage (registry
- * imports) are outside the matrix too: the Executive Director and the National Secretary hold them
- * at national scope (owner answer Q3, docs/DECISIONS.md decision 26); the sysadmin keeps them. src/auth/policy.test.ts pins every cell.
+ * imports) are outside the matrix too: the Executive Officer (EO) and the National Secretary hold them
+ * at national scope (owner answer Q3, docs/DECISIONS.md decision 26); the sysadmin keeps them.
+ * The people registry (person.*, wave.manage) is outside the matrix too (owner answers of
+ * 2026-12-22): the Executive Officer (EO) reads, edits and reads restricted data, the National
+ * Representative reads and reads restricted data, the National Secretary reads, only the sysadmin
+ * opens waves, and the Chairman, Master Councillor and Secretary read their own chapter's people
+ * who have not signed up (person.chapter.read). src/auth/policy.test.ts pins every cell.
  */
 
 const grant = (
@@ -85,6 +90,15 @@ const CREATE_EVENTS: Permission[] = [
   'attendance.manage',
 ];
 
+/**
+ * "Add a chapter event" (M2i): every chapter role may add to the own chapter's calendar, with no
+ * approval step. It implies neither event.update nor the participant list.
+ */
+const ADD_EVENT: Permission[] = ['event.add'];
+
+/** "Fill in placeholder events" (M2i): the first of the chapter's officers to save wins. */
+const FILL_EVENT_DETAILS: Permission[] = ['event.details.fill'];
+
 /** "Approve chapter event" (publishing and cancelling). */
 const APPROVE_EVENTS: Permission[] = ['event.approve', 'event.cancel'];
 
@@ -111,7 +125,7 @@ const ALL_PAYMENTS: Permission[] = ['payment.read.all', 'payment.read.chapter'];
 // National roles
 // ---------------------------------------------------------------------------------------------
 
-/** Executive Director and National Representative: identical columns in the matrix. */
+/** Executive Officer (EO) and National Representative: identical columns in the matrix. */
 const NATIONAL_LEAD = compose(
   grants(READ_EVERYWHERE, 'national'),
   grants(PUBLISH, 'national'),
@@ -126,13 +140,24 @@ const NATIONAL_LEAD = compose(
 );
 
 /**
- * Executive Director: the national lead set plus answering helpdesk tickets (docs/DECISIONS.md,
+ * Executive Officer (EO): the national lead set plus answering helpdesk tickets (docs/DECISIONS.md,
  * decision 22) and viewing and applying registry imports (integration.*, decision 26).
  */
 const EXEC_DIRECTOR = compose(
   NATIONAL_LEAD,
+  grants(FILL_EVENT_DETAILS, 'national'),
   [grant('helpdesk.answer', 'national')],
   grants(['integration.read', 'integration.manage'], 'national'),
+  grants(['person.read', 'person.restricted.read', 'person.manage'], 'national'),
+);
+
+/**
+ * National Representative: the national lead set plus reading the people registry, restricted
+ * data included (owner answer 2026-12-22; outside the matrix, see docs/DECISIONS.md).
+ */
+const NAT_REP = compose(
+  NATIONAL_LEAD,
+  grants(['person.read', 'person.restricted.read'], 'national'),
 );
 
 const NAT_SEC = compose(
@@ -146,6 +171,10 @@ const NAT_SEC = compose(
   grants(MASS_EMAIL, 'national'),
   grants(ROSTER, 'national'),
   grants(['integration.read', 'integration.manage'], 'national'),
+  [grant('person.read', 'national')],
+  grants(FILL_EVENT_DETAILS, 'national'),
+  // An admin reads the dues oversight page and records nothing (M2f).
+  [grant('payment.read.all', 'national')],
 );
 
 /** National Coordinator: national documents only — chapter minutes stay with the chapter. */
@@ -193,36 +222,44 @@ const CH_CHAIRMAN = compose(
   grants(APPROVE_POSTS, 'chapter'),
   grants(CREATE_EVENTS, 'chapter'),
   grants(APPROVE_EVENTS, 'chapter'),
+  grants(ADD_EVENT, 'chapter'),
+  grants(FILL_EVENT_DETAILS, 'chapter'),
   grants(DOCUMENTS, 'chapter'),
   grants(ROSTER, 'chapter'),
-  [grant('payment.read.chapter', 'chapter')],
+  [grant('payment.read.chapter', 'chapter'), grant('person.chapter.read', 'chapter')],
 );
 
 /** Chapter Master Councillor: publishes chapter posts and creates events; approvals stay with the Chairman. */
 const CH_MC = compose(
-  [grant('chapter.directory.read', 'chapter')],
+  [grant('chapter.directory.read', 'chapter'), grant('person.chapter.read', 'chapter')],
   grants(PUBLISH, 'chapter'),
   grants(CREATE_EVENTS, 'chapter'),
+  grants(ADD_EVENT, 'chapter'),
+  grants(FILL_EVENT_DETAILS, 'chapter'),
 );
 
 /** Senior / Junior Councillor: submit posts for approval. */
 const CH_COUNCILLOR = compose(
   [grant('chapter.directory.read', 'chapter')],
   grants(SUBMIT, 'chapter'),
+  grants(ADD_EVENT, 'chapter'),
 );
 
 /** Chapter Secretary: submits posts, uploads minutes, manages the roster and keeps attendance. */
 const CH_SEC = compose(
-  [grant('chapter.directory.read', 'chapter')],
+  [grant('chapter.directory.read', 'chapter'), grant('person.chapter.read', 'chapter')],
   grants(SUBMIT, 'chapter'),
   grants(DOCUMENTS, 'chapter'),
   grants(['member.access.manage', 'member.profile.read'], 'chapter'),
   grants(['event.participants.read', 'attendance.read', 'attendance.manage'], 'chapter'),
+  grants(ADD_EVENT, 'chapter'),
+  grants(FILL_EVENT_DETAILS, 'chapter'),
 );
 
 const CH_TREAS = compose(
   [grant('chapter.directory.read', 'chapter')],
   grants(['payment.read.chapter', 'payment.record'], 'chapter'),
+  grants(ADD_EVENT, 'chapter'),
 );
 
 function definition(
@@ -248,7 +285,7 @@ function definition(
 export const ROLE_DEFINITIONS: Record<Role, RoleDefinition> = {
   sysadmin: definition('sysadmin', 'national', 10, ['system'], SYSADMIN),
   exec_director: definition('exec_director', 'national', 9, ['national'], EXEC_DIRECTOR),
-  nat_rep: definition('nat_rep', 'national', 9, ['national'], NATIONAL_LEAD),
+  nat_rep: definition('nat_rep', 'national', 9, ['national'], NAT_REP),
   nat_sec: definition('nat_sec', 'national', 8, ['national'], NAT_SEC),
   nat_coord: definition('nat_coord', 'national', 7, ['national'], NAT_COORD),
   nat_mc: definition('nat_mc', 'national', 6, ['national'], NAT_MC),

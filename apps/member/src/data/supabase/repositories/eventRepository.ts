@@ -5,12 +5,13 @@ import {
   eventListSchema,
   eventNoteSchema,
   eventParticipantSchema,
+  eventPromptListSchema,
   eventViewSchema,
   obligatoryDayEventListSchema,
   rsvpResultSchema,
 } from '@db/contracts/events';
 
-import { ConflictError, NotFoundError, ValidationError } from '@/data/errors';
+import { ApiUnavailableError, ConflictError, NotFoundError, ValidationError } from '@/data/errors';
 import type { EventRepository } from '@/data/repositories';
 import { deriveRequestId, currentRequestId, newRequestId, withRequestId } from '@/data/requestId';
 import type { AttendanceEntry, EventListQuery, EventView, ID, Participant, RSVP } from '@/domain';
@@ -22,6 +23,7 @@ import { isUuid, toIsoDateTime } from '../dto';
 import { toSupabaseError } from '../errors';
 import { fetchAllPages, unwrapItems } from '../paging';
 import { callRpc, type SupabaseDeps } from '../rpc';
+import { cleanPhoto } from '../functions';
 import { dataUrlToBlob, removeObjects, uploadObject } from '../storage';
 
 /** `list_events` returns at most 100 a page; the screens get every page up to 1000 rows. */
@@ -64,6 +66,21 @@ function listArguments(query: EventListQuery): Record<string, unknown> {
  * and the re-reads that turn `{ status, totals }` and similar results into an `EventView`.
  */
 export function createSupabaseEventRepository(deps: SupabaseDeps): EventRepository {
+  /**
+   * The copy `avatar-resize` makes of an upload (no EXIF or GPS data, at most 1600 pixels). Without the
+   * function (switched off or not deployed) the upload itself is kept: the browser has already re-encoded it.
+   * Any other refusal removes the upload and is shown.
+   */
+  async function cleaned(path: string): Promise<string> {
+    try {
+      return (await cleanPhoto(deps, 'event-images', path)).path;
+    } catch (error) {
+      if (error instanceof ApiUnavailableError) return path;
+      await removeObjects(deps.client, 'event-images', [path]).catch(() => undefined);
+      throw error;
+    }
+  }
+
   /** The event as the database returns it (image and avatar are still storage paths). */
   async function rawEvent(eventId: ID): Promise<EventDto> {
     if (!isUuid(eventId)) throw new NotFoundError('event', eventId);
@@ -75,10 +92,13 @@ export function createSupabaseEventRepository(deps: SupabaseDeps): EventReposito
     );
   }
 
-  /** Signs the images and the organizers' avatars of a batch of events (one call per bucket). */
+  /** Signs the images, the gallery photos and the organizers' avatars of a batch of events (one call per bucket). */
   async function toViews(dtos: EventDto[]): Promise<EventView[]> {
     if (dtos.length === 0) return [];
-    const imagePaths = dtos.flatMap((dto) => (dto.imageUrl ? [dto.imageUrl] : []));
+    const imagePaths = dtos.flatMap((dto) => [
+      ...(dto.imageUrl ? [dto.imageUrl] : []),
+      ...dto.photos.map((photo) => photo.path),
+    ]);
     const [images, organizers] = await Promise.all([
       deps.signer.signMany('event-images', imagePaths),
       deps.signer.signPersonRefs(dtos.map((dto) => dto.organizer)),
@@ -86,6 +106,11 @@ export function createSupabaseEventRepository(deps: SupabaseDeps): EventReposito
     return dtos.map((dto, index) => ({
       ...dto,
       imageUrl: dto.imageUrl ? (images.get(dto.imageUrl) ?? null) : null,
+      // A photo whose file cannot be signed is left out rather than shown broken.
+      photos: dto.photos.flatMap((photo) => {
+        const url = images.get(photo.path);
+        return url ? [{ id: photo.id, url, position: photo.position, caption: photo.caption }] : [];
+      }),
       organizer: organizers[index] ?? dto.organizer,
     }));
   }
@@ -178,6 +203,32 @@ export function createSupabaseEventRepository(deps: SupabaseDeps): EventReposito
       return toView(dto);
     },
 
+    async addEvent(input) {
+      const dto = await callRpc(
+        deps,
+        'add_event',
+        // The id is generated here, as for `create_event`, so a retried call writes once.
+        { p_input: input, p_event_id: newRequestId() },
+        { audited: true, contract: eventViewSchema },
+      );
+      return toView(dto);
+    },
+
+    fillEventDetails: (eventId, input, expectedRevision) =>
+      command('fill_event_details', eventId, {
+        p_input: input,
+        p_expected_revision: expectedRevision,
+      }),
+
+    dismissPlaceholder: (eventId, reason, expectedRevision) =>
+      command('dismiss_event_placeholder', eventId, {
+        p_reason: reason,
+        p_expected_revision: expectedRevision,
+      }),
+
+    myEventPrompts: () =>
+      callRpc(deps, 'my_event_prompts', {}, { contract: eventPromptListSchema }),
+
     publish: (eventId) => command('publish_event', eventId),
 
     cancel: (eventId, reason) => command('cancel_event', eventId, { p_reason: reason }),
@@ -206,6 +257,7 @@ export function createSupabaseEventRepository(deps: SupabaseDeps): EventReposito
         if (!extension) throw new ValidationError({ file: 'validation.invalid' });
         path = `events/${eventId}/${newRequestId()}.${extension}`;
         await uploadObject(deps.client, 'event-images', path, blob);
+        path = await cleaned(path);
       }
 
       let dto: EventDto;
@@ -223,7 +275,9 @@ export function createSupabaseEventRepository(deps: SupabaseDeps): EventReposito
         if (path) await removeObjects(deps.client, 'event-images', [path]).catch(() => undefined);
         throw error;
       }
-      if (previous && previous !== path) {
+      // An imported event's cover is its first gallery photo: that file stays, the gallery still lists it.
+      const inGallery = current.photos.some((photo) => photo.path === previous);
+      if (previous && previous !== path && !inGallery) {
         await removeObjects(deps.client, 'event-images', [previous]).catch(() => undefined);
       }
       return toView(dto);

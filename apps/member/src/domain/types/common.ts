@@ -90,6 +90,14 @@ export const ENTITY_TYPES = [
   'ticket',
   'audit',
   'verification',
+  'person',
+  'wave',
+  'payment',
+  'dues_charge',
+  'dues_plan',
+  'dues_setting',
+  'dues_receipt',
+  'setting',
 ] as const;
 export type EntityType = (typeof ENTITY_TYPES)[number];
 

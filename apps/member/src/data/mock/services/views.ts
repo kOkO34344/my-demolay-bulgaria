@@ -8,6 +8,8 @@ import {
   eventTarget,
 } from '@/auth/policy';
 import { assignmentsFor, db, type MemberRecord } from '@/data/store';
+import { hasPhotoConsent } from '@/domain/rules/consents';
+import { needsParentConsent } from '@/domain/rules/people';
 import { isOnPublicSite, publicMirrorState } from '@/domain/rules/announcements';
 import { computeParticipantTotals } from '@/domain/rules/events';
 import { isListedInDirectory, toDirectoryEntry } from '@/domain/rules/directory';
@@ -33,6 +35,7 @@ import { clock } from '@/lib/clock';
 import { chapterName, personRef } from '../helpers';
 
 import { isAdultUser } from './ages';
+import { consentStatusFor } from './consents';
 import { isLeaderFor } from './subjects';
 
 /** DTO projections shared by the mock repositories (the "response models" of the API). */
@@ -103,13 +106,20 @@ function mayReadEventUrl(event: Event, subject: Subject, myRsvp: EventView['myRs
 
 export function toEventView(event: Event, subject: Subject, now: Date = clock.now()): EventView {
   const myRsvp = db.get('rsvps', `${event.id}:${subject.userId}`)?.status ?? null;
+  // A member-added event shows its creator (the organizer) only to that creator and to the managers (M2i).
+  const hidden =
+    event.addedByMember &&
+    event.createdBy !== subject.userId &&
+    !can(subject, 'event.update', eventTarget(event), now);
   return {
     ...event,
+    organizerId: hidden ? null : event.organizerId,
+    createdBy: hidden ? null : event.createdBy,
     location: mayReadEventUrl(event, subject, myRsvp)
       ? event.location
       : { ...event.location, url: null },
     notes: canViewEventNotes(subject, event, now) ? event.notes : [],
-    organizer: personRef(event.organizerId),
+    organizer: hidden ? null : personRef(event.organizerId),
     chapterName: chapterName(event.chapterId),
     myRsvp,
     totals: totalsForEvent(event),
@@ -151,18 +161,53 @@ export function toCurrentMember(record: MemberRecord): CurrentMember {
     account: db.require('users', record.userId, 'user'),
     private: privateFieldsOf(record),
     pendingPhone: pendingPhoneView(record),
-    linkedMembers: record.linkedMemberIds.map((id) => {
+    linkedMembers: linkedChildIds(record).map((id) => {
       const { displayName } = personRef(id);
-      return { id, displayName };
+      const child = db.get('members', id);
+      const parentConsent: 'needed' | 'given' | 'not_needed' =
+        !child || !needsParentConsent(child.private.birthDate, clock.now())
+          ? 'not_needed'
+          : child.private.consents.some((c) => !!c.givenByUserId)
+            ? 'given'
+            : 'needed';
+      const consentStale =
+        child && parentConsent === 'given' ? consentStatusFor(child).stale.length > 0 : undefined;
+      return {
+        id,
+        displayName,
+        parentConsent,
+        ...(consentStale === undefined ? {} : { consentStale }),
+      };
     }),
   };
+}
+
+/**
+ * The children a parent is linked to. A parent whose account still waits for approval has no
+ * `linkedMemberIds` yet: the child whose parent link they accepted counts, so they can give an
+ * under-14's consent before the review (M2d.8).
+ */
+function linkedChildIds(record: MemberRecord): string[] {
+  if (record.memberType !== 'parent') return record.linkedMemberIds;
+  const accepted = db
+    .find(
+      'invitations',
+      (i) =>
+        i.kind === 'minor_claim' && i.status === 'accepted' && i.acceptedUserId === record.userId,
+    )
+    .map((i) => i.childUserId)
+    .filter((id): id is string => !!id && !!db.get('members', id));
+  return [...new Set([...record.linkedMemberIds, ...accepted])];
 }
 
 /** Restricted fields as the contract returns them (a record without a change counts as verified). */
 function privateFieldsOf(record: MemberRecord): MemberPrivateFields {
   return {
     ...record.private,
-    phoneVerifiedAt: record.phoneVerifiedAt ?? `${record.joinedAt}T00:00:00.000Z`,
+    phoneVerifiedAt:
+      record.phoneVerifiedAt === undefined
+        ? `${record.joinedAt}T00:00:00.000Z`
+        : record.phoneVerifiedAt,
   };
 }
 
@@ -175,7 +220,7 @@ function pendingPhoneView(record: MemberRecord): CurrentMember['pendingPhone'] {
 
 /** A photo is shown to others only when the member gave photo consent (decision 12). */
 export function sharedAvatarUrl(record: MemberRecord): string | null {
-  return record.private.consents.some((c) => c.kind === 'photo') ? record.avatarUrl : null;
+  return hasPhotoConsent(record.private.consents) ? record.avatarUrl : null;
 }
 
 /** Staff roster row: no contact data and no username (the login name is an email address). */

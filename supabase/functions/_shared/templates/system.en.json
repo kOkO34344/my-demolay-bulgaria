@@ -77,6 +77,7 @@
   "notification.wrapper": {
     "subjectPrefix": "My DeMolay: ",
     "button": "Open My DeMolay",
+    "buttonEvent": "Open the event",
     "footer": "My DeMolay Bulgaria",
     "settingsLink": "Change which emails you get"
   },

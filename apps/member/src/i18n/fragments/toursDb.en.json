@@ -1,0 +1,8 @@
+{
+  "toursDb": {
+    "errors": {
+      "unknownKey": "That tour is not known.",
+      "keyCount": "Send between 1 and 20 tours."
+    }
+  }
+}

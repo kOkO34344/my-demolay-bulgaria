@@ -14,6 +14,7 @@ import {
   ValidationError,
 } from '@/data/errors';
 import type { AuthRepository } from '@/data/repositories';
+import { pendingParentAwaitsConsent } from '../services/minors';
 import type { SessionRecord } from '@/data/store/schema';
 import {
   appendAudit,
@@ -154,7 +155,9 @@ export function createMockAuthRepository(): AuthRepository {
       const userId = credential.id;
       const user = db.require('users', userId, 'user');
       if (user.status === 'suspended') throw new ForbiddenError('account_suspended');
-      if (user.status === 'pending') throw new ForbiddenError('account_pending');
+      if (user.status === 'pending' && !pendingParentAwaitsConsent(userId)) {
+        throw new ForbiddenError('account_pending');
+      }
       if (user.status === 'expelled') throw new ForbiddenError('account_expelled');
 
       const now = clock.nowIso();
@@ -195,7 +198,8 @@ export function createMockAuthRepository(): AuthRepository {
       const record = getSessionRecord();
       if (!record) return null;
       const user = db.get('users', record.userId);
-      if (!user || user.status !== 'active' || !db.get('members', record.userId)) {
+      const restricted = !!user && pendingParentAwaitsConsent(record.userId);
+      if (!user || (user.status !== 'active' && !restricted) || !db.get('members', record.userId)) {
         db.setMeta('session', null);
         return null;
       }
@@ -282,6 +286,19 @@ export function createMockAuthRepository(): AuthRepository {
         summary: { kind: 'key', key: 'auditActions.auth.password_reset' },
       });
     },
+
+    // The demo backend has no second step: nobody is required to use one.
+    getMfaState() {
+      return Promise.resolve({
+        required: false,
+        enforced: false,
+        enrolled: false,
+        level: 'aal1' as const,
+      });
+    },
+    startMfaEnrolment: () => Promise.reject(new ForbiddenError('demo_mode_disabled')),
+    verifyMfaEnrolment: () => Promise.reject(new ForbiddenError('demo_mode_disabled')),
+    challengeMfa: () => Promise.reject(new ForbiddenError('demo_mode_disabled')),
 
     async switchDemoRole(persona) {
       await simulateLatency();

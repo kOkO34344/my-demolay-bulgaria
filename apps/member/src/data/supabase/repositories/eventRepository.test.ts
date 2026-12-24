@@ -15,7 +15,7 @@ import type { EventCreateInput, EventInput } from '@/domain';
 import { buildCalendar } from '@/domain/rules/calendar';
 import { clock } from '@/lib/clock';
 
-import { createFakeSupabase, fail } from '../testing/fakeClient';
+import { createFakeSupabase, fail, functionHttpError } from '../testing/fakeClient';
 import { CHAPTER_ID, NOW_ISO, USER_ID, contractFixture, uuid } from '../testing/fixtures';
 import { createSupabaseEventRepository } from './eventRepository';
 
@@ -59,6 +59,9 @@ function eventFixture(overrides: Record<string, unknown> = {}) {
     cancelledAt: null,
     publishedAt: NOW_ISO,
     imageUrl: null,
+    datePrecision: 'exact',
+    photoCount: 0,
+    photos: [],
     createdBy: USER_ID,
     createdAt: NOW_ISO,
     updatedAt: NOW_ISO,
@@ -66,6 +69,9 @@ function eventFixture(overrides: Record<string, unknown> = {}) {
     chapterName: text('Chapter One', 'Първи'),
     myRsvp: null,
     totals,
+    needsDetails: false,
+    revision: 1,
+    addedByMember: false,
     ...overrides,
   });
 }
@@ -184,8 +190,42 @@ describe('events.list', () => {
     expect(last?.imageUrl).toMatch(
       /^https:\/\/fake\.test\/storage\/v1\/object\/sign\/event-images\//,
     );
-    expect(last?.organizer.avatarUrl).toMatch(/\/avatars\//);
+    expect(last?.organizer?.avatarUrl).toMatch(/\/avatars\//);
     expect(events[0]?.imageUrl).toBeNull();
+  });
+
+  it('signs the gallery photos, keeps their order and drops one that cannot be signed', async () => {
+    const photo = (n: number) => ({
+      id: uuid(3000 + n),
+      path: `events/${EVENT_ID}/${n}.jpg`,
+      position: n,
+      caption: text(`Caption ${n}`, `Надпис ${n}`),
+    });
+    const dto = eventFixture({
+      datePrecision: 'month',
+      photoCount: 3,
+      photos: [photo(1), photo(2), photo(3)],
+    });
+    const fake = createFakeSupabase({
+      rpc: { get_event: dto },
+      storage: {
+        signedUrl: (_bucket: string, path: string) =>
+          path.endsWith('/2.jpg')
+            ? null
+            : `https://fake.test/storage/v1/object/sign/event-images/${path}`,
+      },
+    });
+    const event = await createSupabaseEventRepository(fake.deps).get(EVENT_ID);
+    expect(event.datePrecision).toBe('month');
+    expect(event.photoCount).toBe(3);
+    expect(event.photos.map((p) => p.position)).toEqual([1, 3]);
+    expect(event.photos[0]).toEqual({
+      id: uuid(3001),
+      url: `https://fake.test/storage/v1/object/sign/event-images/events/${EVENT_ID}/1.jpg`,
+      position: 1,
+      caption: text('Caption 1', 'Надпис 1'),
+    });
+    expect(JSON.stringify(event)).not.toContain('"path"');
   });
 
   it('shows no image when the path cannot be signed', async () => {
@@ -350,6 +390,74 @@ describe('events.setImage', () => {
     );
     expect(order).toEqual(['get_event', 'upload', 'set_event_image', 'remove']);
     expect(String(rpc?.args.p_request_id)).toMatch(/^[0-9a-f-]{36}$/);
+  });
+
+  describe('the clean copy (avatar-resize with a bucket)', () => {
+    const build = (answer: () => unknown) =>
+      createFakeSupabase({
+        env: { functionsEnabled: true },
+        rpc: {
+          get_event: eventFixture({ imageUrl: null }),
+          set_event_image: (args: Record<string, unknown>) =>
+            eventFixture({ imageUrl: args.p_path as string }),
+        },
+        functions: { 'avatar-resize': answer },
+      });
+    const copyPath = `events/${EVENT_ID}/copy.webp`;
+    const uploaded = (fake: ReturnType<typeof build>) => {
+      const upload = fake.calls.find((c) => c.kind === 'storage' && c.method === 'upload');
+      return upload?.kind === 'storage' ? (upload.args[0] as string) : '';
+    };
+
+    it('saves the path of the copy the function made', async () => {
+      const fake = build(() => ({ path: copyPath, width: 800, height: 600, bytes: 100 }));
+      await createSupabaseEventRepository(fake.deps).setImage(EVENT_ID, { src: DATA_URL });
+      const call = fake.calls.find((c) => c.kind === 'function');
+      expect(call).toMatchObject({
+        name: 'avatar-resize',
+        body: { path: uploaded(fake), bucket: 'event-images' },
+      });
+      expect(fake.rpcCalls('set_event_image')[0]?.args.p_path).toBe(copyPath);
+    });
+
+    it('keeps the upload when the function is not deployed', async () => {
+      const fake = build(() => functionHttpError(404, { message: 'Function not found' }));
+      await createSupabaseEventRepository(fake.deps).setImage(EVENT_ID, { src: DATA_URL });
+      expect(fake.rpcCalls('set_event_image')[0]?.args.p_path).toBe(uploaded(fake));
+    });
+
+    it('removes the upload and saves nothing when the function refuses the picture', async () => {
+      const fake = build(() =>
+        functionHttpError(422, {
+          error: { status: 422, key: 'edgeErrors.errors.imageUnreadable' },
+        }),
+      );
+      await expect(
+        createSupabaseEventRepository(fake.deps).setImage(EVENT_ID, { src: DATA_URL }),
+      ).rejects.toBeInstanceOf(ValidationError);
+      expect(fake.rpcCalls('set_event_image')).toEqual([]);
+      const removed = fake.calls.find((c) => c.kind === 'storage' && c.method === 'remove');
+      expect(removed).toMatchObject({ args: [[uploaded(fake)]] });
+    });
+  });
+
+  it('keeps the file of an imported cover: it is also the first gallery photo', async () => {
+    const cover = `events/${EVENT_ID}/1.jpg`;
+    const fake = createFakeSupabase({
+      rpc: {
+        get_event: eventFixture({
+          imageUrl: cover,
+          photoCount: 1,
+          photos: [{ id: uuid(3001), path: cover, position: 1, caption: text('', '') }],
+        }),
+        set_event_image: eventFixture(),
+      },
+    });
+    await idempotent(() => createSupabaseEventRepository(fake.deps).setImage(EVENT_ID, null));
+    const methods = fake.calls.flatMap((c) =>
+      c.kind === 'storage' && c.method !== 'createSignedUrls' ? [c.method] : [],
+    );
+    expect(methods).toEqual([]);
   });
 
   it('derives its id from the action id, so the same action replays and others differ', async () => {
@@ -638,6 +746,89 @@ describe('events participants, attendance, notes, obligatory days', () => {
     expect(fake.rpcCalls('obligatory_day_events')[0]?.args).toEqual({ p_year: 2027 });
     await expect(repo.obligatoryDayEvents(1999)).rejects.toBeInstanceOf(ValidationError);
     await expect(repo.obligatoryDayEvents(2.5)).rejects.toBeInstanceOf(ValidationError);
+  });
+});
+
+describe('open events and placeholders (M2i)', () => {
+  it('addEvent calls add_event with a generated id and the request id last; the creator may be hidden (null)', async () => {
+    const fake = createFakeSupabase({
+      rpc: {
+        add_event: eventFixture({
+          addedByMember: true,
+          organizerId: null,
+          createdBy: null,
+          organizer: null,
+        }),
+      },
+    });
+    const view = await idempotent(() => createSupabaseEventRepository(fake.deps).addEvent(INPUT));
+    const [call] = fake.rpcCalls('add_event');
+    expect(Object.keys(call?.args ?? {})).toEqual(['p_input', 'p_event_id', 'p_request_id']);
+    expect(call?.args.p_input).toEqual(INPUT);
+    expect(view).toMatchObject({ addedByMember: true, organizer: null, createdBy: null });
+  });
+
+  it('fillEventDetails and dismissPlaceholder send the revision the person saw', async () => {
+    const fake = createFakeSupabase({
+      rpc: {
+        fill_event_details: eventFixture({ revision: 3 }),
+        dismiss_event_placeholder: eventFixture({ status: 'cancelled' }),
+      },
+    });
+    const repo = createSupabaseEventRepository(fake.deps);
+    await idempotent(() => repo.fillEventDetails(EVENT_ID, INPUT, 2));
+    await idempotent(() => repo.dismissPlaceholder(EVENT_ID, 'Not real', 2));
+    expect(fake.rpcCalls('fill_event_details')[0]?.args).toMatchObject({
+      p_event_id: EVENT_ID,
+      p_input: INPUT,
+      p_expected_revision: 2,
+    });
+    expect(fake.rpcCalls('dismiss_event_placeholder')[0]?.args).toMatchObject({
+      p_event_id: EVENT_ID,
+      p_reason: 'Not real',
+      p_expected_revision: 2,
+    });
+  });
+
+  it('a second save of a placeholder is a conflict that carries the time and no person', async () => {
+    const fake = createFakeSupabase({
+      rpc: {
+        fill_event_details: () =>
+          fail({
+            code: 'PT409',
+            message: 'eventsOpenDb.errors.alreadyFilled',
+            details: '{"filledAt":"2027-01-05T10:00:00.000Z"}',
+          }),
+      },
+    });
+    const error = await idempotent(() =>
+      createSupabaseEventRepository(fake.deps).fillEventDetails(EVENT_ID, INPUT, 1),
+    ).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ConflictError);
+    expect(error).toMatchObject({
+      reasonKey: 'eventsOpenDb.errors.alreadyFilled',
+      params: { filledAt: '2027-01-05T10:00:00.000Z' },
+    });
+  });
+
+  it('myEventPrompts reads my_event_prompts', async () => {
+    const list = {
+      total: 1,
+      items: [
+        {
+          eventId: EVENT_ID,
+          chapterId: CHAPTER_ID,
+          scope: 'chapter',
+          startsAt: '2027-03-10T15:00:00.000Z',
+          titleBg: 'Среща',
+          titleEn: null,
+          revision: 1,
+        },
+      ],
+    };
+    const fake = createFakeSupabase({ rpc: { my_event_prompts: list } });
+    expect(await createSupabaseEventRepository(fake.deps).myEventPrompts()).toEqual(list);
+    expect(fake.rpcCalls('my_event_prompts')[0]?.args).toEqual({});
   });
 });
 

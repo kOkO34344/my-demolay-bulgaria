@@ -1,4 +1,5 @@
 import type * as React from 'react';
+import { useEscapeLayer } from '@/components/ui/layerStack';
 import { cn } from '@/lib/utils';
 import { AlertDialog as AlertDialogPrimitive } from 'radix-ui';
 
@@ -37,14 +38,17 @@ function AlertDialogOverlay({
 function AlertDialogContent({
   className,
   size = 'default',
+  onEscapeKeyDown,
   ...props
 }: React.ComponentProps<typeof AlertDialogPrimitive.Content> & {
   size?: 'default' | 'sm';
 }) {
+  const escapeLayer = useEscapeLayer(onEscapeKeyDown);
   return (
     <AlertDialogPortal>
       <AlertDialogOverlay />
       <AlertDialogPrimitive.Content
+        onEscapeKeyDown={escapeLayer}
         data-slot="alert-dialog-content"
         data-size={size}
         className={cn(

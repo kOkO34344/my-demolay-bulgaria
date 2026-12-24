@@ -1,11 +1,21 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { imageUrlSchema } from '@/domain/schemas';
+import { containsMetadata } from '@/lib/imageScrub.sniff';
+import {
+  FICTIONAL_CAMERA_MAKE,
+  blobBytes,
+  dataUrlBytes,
+  includesText,
+} from '@/test/fixtures/binary';
+import { installBitmapShim, installCanvasShim } from '@/test/fixtures/canvasShim';
+import { jpegFile } from '@/test/fixtures/jpegWithExif';
 
 import {
   AVATAR_MAX_BYTES,
   AVATAR_SIZE,
   AvatarError,
+  browserAvatarDeps,
   checkAvatarFile,
   prepareAvatar,
   squareCrop,
@@ -72,4 +82,21 @@ describe('avatar preparation', () => {
       problem: 'tooLarge',
     });
   });
+
+  it('drops the EXIF block, with its GPS position and camera, through the canvas', async () => {
+    const file = jpegFile({ width: 800, height: 600 });
+    expect(containsMetadata(await blobBytes(file))).toEqual({ exif: true, gps: true, xmp: true });
+    installBitmapShim({ width: 800, height: 600 });
+    const context = installCanvasShim();
+    const url = await prepareAvatar(file, browserAvatarDeps);
+    expect(imageUrlSchema.safeParse(url).success).toBe(true);
+    expect(context.drawImage).toHaveBeenCalled();
+    const bytes = dataUrlBytes(url);
+    expect(containsMetadata(bytes)).toEqual({ exif: false, gps: false, xmp: false });
+    expect(includesText(bytes, FICTIONAL_CAMERA_MAKE)).toBe(false);
+  });
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
 });

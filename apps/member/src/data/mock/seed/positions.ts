@@ -48,7 +48,7 @@ export const POSITIONS = {
   CH_ADVISOR: p('CH_ADVISOR', 'Advisor', 'Съветник', 'chapter'),
   NAT_EXECUTIVE_DIRECTOR: p(
     'NAT_EXECUTIVE_DIRECTOR',
-    'Executive Director',
+    'Executive Officer (EO)',
     'Изпълнителен директор',
     'national',
   ),

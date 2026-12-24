@@ -57,6 +57,11 @@ describe.skipIf(!running)('invitation-email on a full stack', () => {
     expect(answer.body).toEqual({ queued: true });
     const [mail] = await sink(person.email);
     expect(mail?.text).toContain(`${appOrigins[0]}/invite/${created.token}`);
+
+    // A replay answers the same and mails nothing more.
+    const again = await send(officer, { invitationId: created.id, token: created.token });
+    expect(again.body).toEqual({ queued: true });
+    expect(await sink(person.email)).toHaveLength(1);
   });
 
   it('mails nothing for a foreign token, a link, a stranger or no session', async () => {

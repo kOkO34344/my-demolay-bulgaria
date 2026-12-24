@@ -7,7 +7,7 @@
  */
 import { afterAll, describe, expect, it } from 'vitest';
 
-import { ForbiddenError } from '@/data/errors';
+import { ConflictError, ForbiddenError } from '@/data/errors';
 import type { Repositories } from '@/data/repositories';
 import { idempotent } from '@/data/requestId';
 import { e2eCredentials, personaTable, stackEnv } from '@/test/stack/env';
@@ -75,6 +75,21 @@ describe('who may see and decide the verification queue', () => {
       // The queue shows what a verifier needs, and the child check only exists for parents.
       expect(pending).toMatchObject({ memberType: 'active', checks: { child: null } });
     }
+  });
+
+  it('keeps a pending minor in the queue but refuses to approve them: the review of minors does', async () => {
+    const admin = await signIn('u-admin');
+    const userId = personaTable()['u-s11']?.id ?? '';
+    expect(
+      (await admin.verifications.list()).find((row) => row.userId === userId)?.checks.age,
+    ).toBe(14);
+    await expect(
+      idempotent(() => admin.verifications.decide({ userId, decision: 'approve', reason: '' })),
+    ).rejects.toMatchObject({
+      constructor: ConflictError,
+      reasonKey: 'peopleDb.errors.minorNeedsReview',
+    });
+    expect((await admin.verifications.list()).some((row) => row.userId === userId)).toBe(true);
   });
 
   it('audits every read of the queue, because it shows email, phone and birth date', async () => {

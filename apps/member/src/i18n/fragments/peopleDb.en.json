@@ -1,0 +1,67 @@
+{
+  "peopleDb": {
+    "errors": {
+      "atLargeAdvisorsOnly": "Only advisors can be at large. Choose a chapter for this person.",
+      "birthDateNeedsAdmin": "This date would make you a minor. Ask your chapter's officers to correct it.",
+      "birthDateOnFile": "A birth date is already on file. Ask your chapter's officers to correct it.",
+      "childGivesOwnConsent": "This member is 14 or older and gives their own consent.",
+      "childNotMinor": "This member is not a minor.",
+      "claimedContact": "This person has signed in. They change their contact details on their own profile.",
+      "demIdMissing": "This person has no DeMolay ID yet, so the link cannot be used. Ask the national office.",
+      "demIdSet": "A DeMolay ID is already set for this person.",
+      "demIdSysadminOnly": "Only a system administrator can set a DeMolay ID.",
+      "demIdTaken": "This DeMolay ID belongs to another person.",
+      "enrichmentEmpty": "Answer at least one question, or skip this step.",
+      "enrichmentLength": "Each answer must be between 50 and 500 characters.",
+      "invalidImport": "The import file is not valid.",
+      "minorNeedsReview": "This member is under 18, so a parent must be linked. Approve them in the review of minors.",
+      "nothingToConfirm": "There is nothing left to confirm.",
+      "parentChildMismatch": "These two accounts cannot be linked.",
+      "parentConsentMissing": "A parent must give consent first for a member under 14.",
+      "parentEmailRequired": "A parent's e-mail address is required for a member under 18. It must differ from your own.",
+      "parentEmailSame": "A parent's e-mail address must differ from your own.",
+      "parentMissing": "The parent has not signed up yet.",
+      "phoneNeedsVerification": "Confirm the new phone number with the code first.",
+      "reminderLimit": "Three reminders have already been sent to this person.",
+      "reminderTooSoon": "A reminder was sent less than 7 days ago.",
+      "restrictedForbidden": "You may not read the restricted details of a person.",
+      "socialMedia": "Add at most 6 social media accounts, each up to 120 characters.",
+      "unknownChapterCode": "The import names a chapter code that is not set up.",
+      "waveClosed": "This wave is closed.",
+      "waveNotOpen": "This wave is not open yet.",
+      "phoneInUse": "This phone number cannot be used."
+    },
+    "audit": {
+      "birthDateConfirmed": "A person confirmed their birth date at first sign-in.",
+      "birthDateSupplied": "A person supplied their birth date.",
+      "chapterListed": "A chapter's people list was read.",
+      "chapterPicked": "A person picked their chapter at first sign-in.",
+      "claimed": "A person claimed their record and created an account.",
+      "enrichmentViewed": "Onboarding answers were read.",
+      "imported": "People were imported into the registry.",
+      "minorApproved": "A minor and a parent were approved together.",
+      "minorRejected": "A minor and a parent were rejected together.",
+      "parentConsentGiven": "A parent gave consent for a child under 14.",
+      "parentInvited": "A parent was invited.",
+      "parentLinked": "A parent was linked to a child.",
+      "promotedSenior": "A member became a Senior DeMolay.",
+      "restrictedViewed": "A person's restricted details were read.",
+      "updated": "A person's registry record was changed.",
+      "viewed": "A person's registry record was read.",
+      "waveAssigned": "People were assigned to a rollout wave.",
+      "waveClosed": "A rollout wave was closed.",
+      "waveOpened": "A rollout wave was opened and links were sent.",
+      "waveReminded": "Reminders were sent in a rollout wave."
+    },
+    "notifications": {
+      "parentInvite": {
+        "title": "{{childFirstName}} asks you to join My DeMolay Bulgaria as a parent",
+        "body": "Open the link to create your parent account. The link works once and expires in 30 days."
+      },
+      "seniorCongrats": {
+        "title": "Thank you for your service, {{firstName}}",
+        "body": "You are now a Senior DeMolay. Thank you for your service and good luck on the road ahead. Consider becoming an advisor: open the link to tell us."
+      }
+    }
+  }
+}

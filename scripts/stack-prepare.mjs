@@ -34,6 +34,39 @@ async function main() {
   const pool = Object.keys(credentials.testOtp).map(phoneDigits);
 
   psql(slot, NORMALISE_TOKENS_SQL);
+  // The fixtures accepted the earlier legal versions (the pgTAP legal tests rely on that). The
+  // browser suites walk the app as members who are up to date, so each kind a fixture account has
+  // granted is accepted again at its current version; otherwise every sign-in stops at /accept-terms.
+  psql(
+    slot,
+    // Seeding mode (test databases only, internal.is_seeding) lets these rows in without an audit entry.
+    `begin;
+     set local dm.seeding = 'on';
+     insert into public.member_consents (user_id, kind, version, granted, accepted_at)
+     select distinct mc.user_id, d.kind, d.version, true, now()
+       from public.member_consents mc
+       join public.consent_documents d on d.kind = mc.kind and d.is_current
+      where mc.granted
+        and not exists (
+          select 1 from public.member_consents cur
+           where cur.user_id = mc.user_id and cur.kind = d.kind and cur.version = d.version
+        );
+     commit;`,
+  );
+  // The full-stack suites walk the SMS code steps, so the local stack runs with SMS verification on
+  // (the production default is off; DECISIONS 2026-12-23). The Playwright config sets the matching UI flag.
+  psql(
+    slot,
+    `insert into internal.settings (key, value) values ('phone_verification', 'on')
+     on conflict (key) do update set value = excluded.value;`,
+  );
+  // The local stack's functions take card payments through the sink (render-slot-config.mjs), so the payer page shows
+  // the card button there; production and staging set this flag only when the owner has set up Stripe (M2f.7).
+  psql(
+    slot,
+    `insert into internal.settings (key, value) values ('payments_provider', 'ready')
+     on conflict (key) do update set value = excluded.value;`,
+  );
   psql(
     slot,
     `update auth.users set

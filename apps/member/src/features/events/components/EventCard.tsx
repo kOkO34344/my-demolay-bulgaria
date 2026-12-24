@@ -1,7 +1,9 @@
 import {
   AlarmClockIcon,
+  CalendarRangeIcon,
   ClockIcon,
   GlobeIcon,
+  ImageIcon,
   LandmarkIcon,
   MapPinIcon,
   MonitorIcon,
@@ -20,6 +22,9 @@ import { clock } from '@/lib/clock';
 import { paths } from '@/lib/routes';
 import { cn } from '@/lib/utils';
 
+import { eventCover } from '../eventPhotos';
+import { AddedByMemberBadge } from './AddedByMemberBadge';
+import { DetailsToConfirmBadge } from './DetailsToConfirmBadge';
 import { eventUrgency, type EventUrgency } from '../eventUrgency';
 
 const BORDER: Record<EventUrgency, string> = {
@@ -48,7 +53,7 @@ export function EventCard({
 }) {
   const { t } = useTranslation();
   const { pick, text } = useLocalized();
-  const { time, dateRange, relative } = useFormatters();
+  const { time, dateRange, relative, monthYear } = useFormatters();
   const content = pick(event.translations);
   const urgency = eventUrgency(event);
   const muted = urgency === 'cancelled' || urgency === 'past';
@@ -56,6 +61,8 @@ export function EventCard({
   const Heading = headingLevel === 2 ? 'h2' : 'h3';
   const multiDay = toSofiaDateKey(event.endsAt) !== toSofiaDateKey(event.startsAt);
   const LocationIcon = event.location.online ? MonitorIcon : MapPinIcon;
+  const approximate = event.datePrecision === 'month';
+  const cover = eventCover(event);
 
   return (
     <article
@@ -64,13 +71,15 @@ export function EventCard({
         BORDER[urgency],
       )}
     >
-      <DateBlock date={event.startsAt} muted={muted} />
+      <DateBlock date={event.startsAt} muted={muted} monthOnly={approximate} />
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
           <span className="font-bold tracking-[0.08em] text-muted-foreground uppercase">
             {t(labelKeys.eventCategory(event.category))}
           </span>
           {event.status !== 'published' ? <StatusBadge kind="event" status={event.status} /> : null}
+          {event.needsDetails && event.status !== 'cancelled' ? <DetailsToConfirmBadge /> : null}
+          {event.addedByMember ? <AddedByMemberBadge /> : null}
           {urgency === 'startingSoon' ? (
             <span className="inline-flex items-center gap-1 font-bold text-destructive">
               <AlarmClockIcon aria-hidden="true" className="size-3.5" />
@@ -92,12 +101,23 @@ export function EventCard({
         </Heading>
 
         <ul className="flex flex-col gap-1 text-sm text-muted-foreground sm:flex-row sm:flex-wrap sm:gap-x-4">
-          <li className="inline-flex items-center gap-1.5">
-            <ClockIcon aria-hidden="true" className="size-4 shrink-0" />
-            {multiDay
-              ? dateRange(event.startsAt, event.endsAt, { style: 'medium' })
-              : `${time(event.startsAt)} – ${time(event.endsAt)}`}
-          </li>
+          {approximate ? (
+            <li className="inline-flex items-center gap-1.5">
+              <CalendarRangeIcon aria-hidden="true" className="size-4 shrink-0" />
+              <span>
+                {monthYear(event.startsAt)}
+                {' · '}
+                {t('eventPhotos.approximateDate')}
+              </span>
+            </li>
+          ) : (
+            <li className="inline-flex items-center gap-1.5">
+              <ClockIcon aria-hidden="true" className="size-4 shrink-0" />
+              {multiDay
+                ? dateRange(event.startsAt, event.endsAt, { style: 'medium' })
+                : `${time(event.startsAt)} – ${time(event.endsAt)}`}
+            </li>
+          )}
           <li className="inline-flex min-w-0 items-center gap-1.5">
             <LocationIcon aria-hidden="true" className="size-4 shrink-0" />
             <span className="truncate">
@@ -112,6 +132,12 @@ export function EventCard({
                 <GlobeIcon aria-hidden="true" className="size-4 shrink-0" />
               )}
               {event.chapterName ? text(event.chapterName) : t('audience.scope.national')}
+            </li>
+          ) : null}
+          {event.photoCount > 0 ? (
+            <li className="inline-flex items-center gap-1.5">
+              <ImageIcon aria-hidden="true" className="size-4 shrink-0" />
+              {t('eventPhotos.gallery.count', { count: event.photoCount })}
             </li>
           ) : null}
         </ul>
@@ -140,6 +166,14 @@ export function EventCard({
           </div>
         )}
       </div>
+      {cover ? (
+        <img
+          src={cover}
+          alt=""
+          loading="lazy"
+          className="size-16 shrink-0 self-start rounded-md bg-muted object-cover sm:size-24"
+        />
+      ) : null}
     </article>
   );
 }

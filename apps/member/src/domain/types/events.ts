@@ -64,6 +64,17 @@ export interface EventNote {
   createdAt: ISODateTime;
 }
 
+/** One photo of an event's gallery. `url` is a signed (or demo) address the browser can load. */
+export interface EventPhoto {
+  id: ID;
+  url: string;
+  position: number;
+  caption: LocalizedText;
+}
+
+/** exact: the date and time are real. month: the day is assumed, so screens show month and year only. */
+export type EventDatePrecision = 'exact' | 'month';
+
 /**
  * An organizational event. Named `Event` per the spec; when a file also needs the DOM `Event`
  * type, import as `import type { Event as OrgEvent } from '@/domain'`.
@@ -93,9 +104,21 @@ export interface Event {
   cancelledAt: ISODateTime | null;
   publishedAt: ISODateTime | null;
   imageUrl: string | null;
+  /** 'month' for events of the old app whose day is assumed (screens show month and year and an approximate-date note). */
+  datePrecision: EventDatePrecision;
+  /** Photos in the gallery. A list item carries the cover only; the detail read carries all of them. */
+  photos: EventPhoto[];
+  /** How many photos the event has in all (`photos` may hold fewer in a list). */
+  photoCount: number;
   createdBy: ID;
   createdAt: ISODateTime;
   updatedAt: ISODateTime;
+  /** A placeholder from the calendar import: an officer still has to fill in the details (M2i). */
+  needsDetails: boolean;
+  /** Counts content changes; a placeholder save sends the value it saw (the first save wins). */
+  revision: number;
+  /** A member added this event to the own chapter's calendar, with no approval (M2i). */
+  addedByMember: boolean;
 }
 export type OrgEvent = Event;
 
@@ -110,8 +133,14 @@ export interface ParticipantTotals {
 }
 
 /** Event as returned to the UI. `notes` is [] unless the viewer can manage the event. */
-export interface EventView extends Event {
-  organizer: PersonRef;
+export interface EventView extends Omit<Event, 'organizerId' | 'createdBy'> {
+  /**
+   * `null` for an event a member added, except for its creator and the managers (the database
+   * hides the person: a creator can be a minor).
+   */
+  organizerId: ID | null;
+  createdBy: ID | null;
+  organizer: PersonRef | null;
   chapterName: LocalizedText | null;
   myRsvp: RsvpStatus | null;
   totals: ParticipantTotals;
@@ -216,4 +245,21 @@ export interface CalendarExport {
   fileName: string;
   mimeType: 'text/calendar';
   content: string;
+}
+
+/** One placeholder event an officer is asked to complete (`my_event_prompts`). */
+export interface EventPrompt {
+  eventId: ID;
+  chapterId: ID | null;
+  scope: EventScope;
+  startsAt: ISODateTime;
+  titleBg: string | null;
+  titleEn: string | null;
+  revision: number;
+}
+
+/** The home card's data: the next placeholders and the true count. */
+export interface EventPromptList {
+  total: number;
+  items: EventPrompt[];
 }

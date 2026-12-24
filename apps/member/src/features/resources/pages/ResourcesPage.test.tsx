@@ -17,6 +17,18 @@ import {
 
 import ResourcesPage from './ResourcesPage';
 
+// jsdom has no canvas: the reader's pdf.js engine is replaced by a fake two-page document.
+vi.mock('../reader/pdfEngine', () => ({
+  openPdf: vi.fn(() =>
+    Promise.resolve({
+      pageCount: 2,
+      pageSize: () => Promise.resolve({ width: 400, height: 600 }),
+      render: () => ({ promise: Promise.resolve(), cancel: () => {} }),
+      destroy: () => Promise.resolve(),
+    }),
+  ),
+}));
+
 const build = vi.hoisted(() => ({ functionsEnabled: false }));
 vi.mock('@/lib/env', async (importOriginal) => {
   const actual = await importOriginal<typeof EnvModule>();
@@ -281,6 +293,36 @@ describe('ResourcesPage download', () => {
   });
 });
 
+describe('ResourcesPage reader', () => {
+  it('offers Read on PDFs only, and opens the document in a dialog that closes again', async () => {
+    const { user } = renderResources('active_member');
+    expect(
+      await screen.findByRole('button', { name: /^Read New member welcome guide/ }),
+    ).toBeInTheDocument();
+    // The logo pack is a zip: Download only.
+    expect(screen.getByRole('button', { name: /^Download Logo pack, / })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Read Logo pack/ })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /^Read New member welcome guide/ }));
+    const dialog = await screen.findByRole('dialog', { name: /^Reading New member welcome guide/ });
+    expect(await within(dialog).findByRole('img', { name: /^Page 1 of 2/ })).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Next page' }));
+    expect(await within(dialog).findByRole('img', { name: /^Page 2 of 2/ })).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it('reading a ritual counts and audits like a download (same repository path)', async () => {
+    const before = db.require('resources', 'res-ritual-initiatory').downloadCount;
+    const { user } = renderResources('active_member', '/resources?category=rituals');
+    await user.click(await screen.findByRole('button', { name: /^Read Initiatory Degree/ }));
+    await screen.findByRole('dialog');
+    await waitFor(() =>
+      expect(db.require('resources', 'res-ritual-initiatory').downloadCount).toBe(before + 1),
+    );
+  });
+});
+
 describe('ResourcesPage managing', () => {
   it('offers the Secretary only their chapter in the form', async () => {
     const { user } = renderResources('chapter_secretary');
@@ -477,7 +519,7 @@ describe('ResourcesPage language and accessibility', () => {
 describe('ResourcesPage in a build with the functions', () => {
   it.each([
     ['en', /Every ritual you download carries your name on each page/],
-    ['bg', /носи името ви на всяка страница/],
+    ['bg', /носи името ти на всяка страница/],
   ] as const)(
     'says every ritual download is marked (%s), with no axe violations',
     async (lang, note) => {

@@ -17,12 +17,7 @@ import {
   type SignupStep,
   type SignupVerifyFormValues,
 } from '@/auth';
-import {
-  CheckboxField,
-  PasswordField,
-  SelectField,
-  TextField,
-} from '@/components/common/FormFields';
+import { PasswordField, SelectField, TextField } from '@/components/common/FormFields';
 import { InfoNotice } from '@/components/common/InfoNotice';
 import { KeyValueList } from '@/components/common/KeyValueList';
 import { SuccessCheck } from '@/components/common/SuccessCheck';
@@ -42,6 +37,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Spinner } from '@/components/ui/spinner';
 import { ApiUnavailableError, errorMessageKey, isNotFound, isValidationError } from '@/data/errors';
 import {
+  useLogin,
   useResendSignupCodes,
   useSignupOptions,
   useStartSignup,
@@ -54,16 +50,36 @@ import {
   type SignupResult,
   type SignupTicket,
 } from '@/domain';
+import { needsParentConsent } from '@/domain/rules/people';
 import { labelKeys } from '@/i18n/labels';
+import { phoneVerificationOn } from '@/lib/phoneVerification';
+
+import { humanCheckEnabled } from '@/lib/humanCheck';
+
+import { HumanCheck } from './HumanCheck';
 import { toSofiaDateKey, useFormatters, useLocalized } from '@/i18n/public';
 import { clock } from '@/lib/clock';
 import { paths } from '@/lib/routes';
 import { cn } from '@/lib/utils';
 
+import { ClaimIntro } from '@/features/claim/components/ClaimIntro';
+import { ConsentBoxes } from '@/features/claim/components/ConsentBox';
+import { ParentEmailField } from '@/features/claim/components/ParentEmailField';
+import {
+  PARENT_EMAIL_SAME_KEY,
+  claimDetailsProblems,
+  claimNeedsParentEmail,
+  claimUnderParentConsentAge,
+  parentEmailDomain,
+} from '@/features/claim/claimForm';
+
 import { AuthLayout } from './AuthLayout';
 import { PasswordRules } from './PasswordRules';
 
 type Stage = SignupStep | 'verify' | 'done';
+
+/** The form's values: the signup fields and, for a minor's claim, the parent's email. */
+type FlowValues = SignupFormValues & { parentEmail: string };
 
 /**
  * From an invitation the server decides the email, member type and chapter. The preview does not
@@ -81,16 +97,36 @@ const verifySchema = signupVerifySchema.extend({
     .regex(/^\d{6}$/, { error: 'validation.invalidCode' }),
 });
 
+/** The phone code is asked for only when the ticket says a text was sent. */
+const verifySchemaFor = (phoneCode: boolean) =>
+  phoneCode
+    ? verifySchema.extend({
+        phoneCode: z
+          .string()
+          .trim()
+          .regex(/^\d{6}$/, { error: 'validation.invalidCode' }),
+      })
+    : verifySchema;
+
 /** Fields on each form step (server errors jump back to the step that holds the field). */
-const STEP_FIELDS: Record<SignupStep, Array<FieldPath<SignupFormValues>>> = {
-  details: ['memberType', 'firstName', 'lastName', 'birthDate', 'chapterId', 'demId', 'childDemId'],
+const STEP_FIELDS: Record<SignupStep, Array<FieldPath<FlowValues>>> = {
+  details: [
+    'memberType',
+    'firstName',
+    'lastName',
+    'birthDate',
+    'chapterId',
+    'demId',
+    'childDemId',
+    'parentEmail',
+  ],
   account: ['email', 'phone', 'password', 'confirmPassword'],
-  consent: ['consents.privacy', 'consents.terms', 'consents.photo'],
+  consent: ['consents.terms', 'consents.privacy', 'consents.photo'],
 };
 
 const TOTAL_STEPS = SIGNUP_STEPS.length + 1;
 
-const EMPTY: SignupFormValues = {
+const EMPTY: FlowValues = {
   memberType: '',
   firstName: '',
   lastName: '',
@@ -98,6 +134,7 @@ const EMPTY: SignupFormValues = {
   chapterId: '',
   demId: '',
   childDemId: '',
+  parentEmail: '',
   email: '',
   phone: '',
   password: '',
@@ -113,12 +150,35 @@ function stepOfField(path: string): SignupStep {
 }
 
 function toInput(
-  values: SignupFormValues,
+  values: FlowValues,
   invitation: InvitationPreview | null,
   invitationToken: string | null,
   language: 'bg' | 'en',
 ): SignupInput {
   const isParent = values.memberType === 'parent';
+  if (invitation?.kind === 'claim') {
+    // A claim link: the names, type, chapter, DeM ID and email come from the person record at the
+    // server. Only what the person typed goes along: the birth date the record lacks, the parent.
+    const parentEmail = claimNeedsParentEmail(invitation, values.birthDate, clock.now())
+      ? values.parentEmail.trim()
+      : null;
+    return {
+      invitationToken,
+      language,
+      memberType: invitation.memberType,
+      firstName: invitation.firstName ?? '',
+      lastName: '',
+      email: '',
+      phone: values.phone,
+      birthDate: invitation.needsBirthDate ? values.birthDate : '',
+      chapterId: '',
+      demId: null,
+      childDemId: null,
+      password: values.password,
+      consents: values.consents,
+      parentEmail,
+    };
+  }
   return {
     invitationToken: invitation ? invitationToken : null,
     language,
@@ -137,7 +197,7 @@ function toInput(
   };
 }
 
-function valuesFor(invitation: InvitationPreview | null): SignupFormValues {
+function valuesFor(invitation: InvitationPreview | null): FlowValues {
   if (!invitation) return EMPTY;
   return {
     ...EMPTY,
@@ -148,21 +208,33 @@ function valuesFor(invitation: InvitationPreview | null): SignupFormValues {
   };
 }
 
+/** The claim's details step: only the birth date the record lacks and the parent's email. */
+function validateClaimDetails(form: UseFormReturn<FlowValues>, claim: InvitationPreview): boolean {
+  for (const field of STEP_FIELDS.details) form.clearErrors(field);
+  const values = form.getValues();
+  const problems = claimDetailsProblems(claim, values, clock.now());
+  const entries = Object.entries(problems) as Array<['birthDate' | 'parentEmail', string]>;
+  for (const [path, message] of entries) form.setError(path, { type: 'validate', message });
+  const first = entries[0]?.[0];
+  if (first) form.setFocus(first);
+  return entries.length === 0;
+}
+
 /** Validates one step with its own schema and shows its errors (focusing the first one). */
-function validateStep(form: UseFormReturn<SignupFormValues>, step: SignupStep): boolean {
+function validateStep(form: UseFormReturn<FlowValues>, step: SignupStep): boolean {
   for (const field of STEP_FIELDS[step]) form.clearErrors(field);
   const result = signupStepSchemas[step].safeParse(form.getValues());
   if (result.success) return true;
   const errors = Object.entries(zodFieldErrors(result.error));
   for (const [path, message] of errors) {
-    form.setError(path as FieldPath<SignupFormValues>, { type: 'validate', message });
+    form.setError(path as FieldPath<FlowValues>, { type: 'validate', message });
   }
   const first = STEP_FIELDS[step].find((field) => errors.some(([path]) => path === field));
   if (first) form.setFocus(first);
   return false;
 }
 
-function MemberTypeField({ form }: { form: UseFormReturn<SignupFormValues> }) {
+function MemberTypeField({ form }: { form: UseFormReturn<FlowValues> }) {
   const { t } = useTranslation();
   return (
     <FormField
@@ -233,11 +305,41 @@ function InvitedFacts({ invitation }: { invitation: InvitationPreview }) {
   );
 }
 
+/** The claim variant of the first step: the preview, then only what the record is missing. */
+function ClaimDetailsStep({
+  form,
+  invitation,
+}: {
+  form: UseFormReturn<FlowValues>;
+  invitation: InvitationPreview;
+}) {
+  const { t } = useTranslation();
+  const birthDate = useWatch({ control: form.control, name: 'birthDate' });
+  const parentEmailNeeded = claimNeedsParentEmail(invitation, birthDate, clock.now());
+  const minor = invitation.needsBirthDate ? parentEmailNeeded : invitation.isMinor;
+  return (
+    <div className="flex flex-col gap-5">
+      <ClaimIntro preview={invitation} minor={minor} />
+      {invitation.needsBirthDate ? (
+        <TextField
+          control={form.control}
+          name="birthDate"
+          label={t('common.labels.birthDate')}
+          description={t('claim.birthDate.hint')}
+          required
+          inputProps={{ type: 'date', autoComplete: 'bday', max: toSofiaDateKey(clock.now()) }}
+        />
+      ) : null}
+      {parentEmailNeeded ? <ParentEmailField control={form.control} name="parentEmail" /> : null}
+    </div>
+  );
+}
+
 function DetailsStep({
   form,
   invitation,
 }: {
-  form: UseFormReturn<SignupFormValues>;
+  form: UseFormReturn<FlowValues>;
   invitation: InvitationPreview | null;
 }) {
   const { t } = useTranslation();
@@ -295,7 +397,7 @@ function DetailsStep({
           label={t('signup.fields.childDemId')}
           description={t('signup.fields.childDemIdHint')}
           required
-          inputProps={{ autoCapitalize: 'characters', spellCheck: false }}
+          inputProps={{ autoCapitalize: 'characters', autoComplete: 'off', spellCheck: false }}
         />
       ) : (
         <TextField
@@ -305,7 +407,7 @@ function DetailsStep({
           label={t('signup.fields.demId')}
           description={t('signup.fields.demIdHint')}
           required
-          inputProps={{ autoCapitalize: 'characters', spellCheck: false }}
+          inputProps={{ autoCapitalize: 'characters', autoComplete: 'off', spellCheck: false }}
         />
       )}
     </div>
@@ -316,7 +418,7 @@ function AccountStep({
   form,
   invitation,
 }: {
-  form: UseFormReturn<SignupFormValues>;
+  form: UseFormReturn<FlowValues>;
   invitation: InvitationPreview | null;
 }) {
   const { t } = useTranslation();
@@ -370,31 +472,22 @@ function AccountStep({
   );
 }
 
-function ConsentStep({ form }: { form: UseFormReturn<SignupFormValues> }) {
-  const { t } = useTranslation();
+function ConsentStep({
+  form,
+  parentConfirms,
+}: {
+  form: UseFormReturn<FlowValues>;
+  /** Under 14: a parent gives the consents (decision 9). */
+  parentConfirms: boolean;
+}) {
   const options = useSignupOptions();
-  const version = (kind: 'privacy' | 'terms' | 'photo') =>
-    t('signup.consent.version', { version: options.data?.consentVersions[kind] ?? '…' });
   return (
     <div className="flex flex-col gap-5">
-      <InfoNotice tone="demo">{t('signup.consent.placeholderDocuments')}</InfoNotice>
-      <CheckboxField
+      <ConsentBoxes
         control={form.control}
-        name="consents.privacy"
-        label={t('signup.consent.privacy')}
-        description={`${t('signup.consent.privacyHint')} ${version('privacy')}`}
-      />
-      <CheckboxField
-        control={form.control}
-        name="consents.terms"
-        label={t('signup.consent.terms')}
-        description={`${t('signup.consent.termsHint')} ${version('terms')}`}
-      />
-      <CheckboxField
-        control={form.control}
-        name="consents.photo"
-        label={t('signup.consent.photo')}
-        description={`${t('signup.consent.photoHint')} ${version('photo')}`}
+        names={{ terms: 'consents.terms', privacy: 'consents.privacy', photo: 'consents.photo' }}
+        versions={options.data?.consentVersions}
+        parentConfirms={parentConfirms}
       />
     </div>
   );
@@ -466,8 +559,10 @@ function VerifyStep({
   const resend = useResendSignupCodes();
   const [error, setError] = useState<string | null>(null);
   const [mustRestart, setMustRestart] = useState(false);
+  const [humanToken, setHumanToken] = useState<string | null>(null);
+  const [humanReset, setHumanReset] = useState(0);
   const form = useForm<SignupVerifyFormValues>({
-    resolver: zodResolver(verifySchema),
+    resolver: zodResolver(verifySchemaFor(ticket.phoneCode)),
     defaultValues: { signupId: ticket.signupId, emailCode: '', phoneCode: '' },
   });
 
@@ -501,7 +596,10 @@ function VerifyStep({
   const reissue = async () => {
     setError(null);
     try {
-      const next = await resend.mutateAsync(ticket.signupId);
+      const next = await resend.mutateAsync({
+        signupId: ticket.signupId,
+        humanToken: humanToken ?? undefined,
+      });
       form.reset({ signupId: next.signupId, emailCode: '', phoneCode: '' });
       onReissue(next);
     } catch (caught) {
@@ -512,6 +610,9 @@ function VerifyStep({
       }
       const { key, params } = errorMessageKey(caught);
       setError(t(key, params));
+    } finally {
+      // A token works once.
+      setHumanReset((n) => n + 1);
     }
   };
 
@@ -520,7 +621,13 @@ function VerifyStep({
       <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="flex flex-col gap-5">
         {ticket.delivery === 'simulated' ? (
           <InfoNotice tone="demo" icon={MailIcon} title={t('signup.verify.simulatedTitle')}>
-            <p>{t('signup.verify.simulatedBody')}</p>
+            <p>
+              {t(
+                ticket.phoneCode
+                  ? 'signup.verify.simulatedBody'
+                  : 'signup.verify.simulatedBodyEmail',
+              )}
+            </p>
             <p className="mt-2 flex items-center gap-2 text-foreground">
               <MailIcon aria-hidden="true" className="size-4" />
               {t('signup.verify.emailCode')}:{' '}
@@ -528,20 +635,22 @@ function VerifyStep({
                 {ticket.simulatedEmailCode}
               </strong>
             </p>
-            <p className="mt-1 flex items-center gap-2 text-foreground">
-              <SmartphoneIcon aria-hidden="true" className="size-4" />
-              {t('signup.verify.phoneCode')}:{' '}
-              <strong className="text-lg tracking-[0.2em] tabular-nums-lining">
-                {ticket.simulatedPhoneCode}
-              </strong>
-            </p>
+            {ticket.phoneCode ? (
+              <p className="mt-1 flex items-center gap-2 text-foreground">
+                <SmartphoneIcon aria-hidden="true" className="size-4" />
+                {t('signup.verify.phoneCode')}:{' '}
+                <strong className="text-lg tracking-[0.2em] tabular-nums-lining">
+                  {ticket.simulatedPhoneCode}
+                </strong>
+              </p>
+            ) : null}
             <p className="mt-2 text-muted-foreground">
               {t('signup.verify.codesExpire', { time: time(ticket.expiresAt) })}
             </p>
           </InfoNotice>
         ) : (
           <InfoNotice icon={MailIcon} title={t('signup.verify.sentTitle')}>
-            <p>{t('signup.verify.sentBody')}</p>
+            <p>{t(ticket.phoneCode ? 'signup.verify.sentBody' : 'signup.verify.sentBodyEmail')}</p>
             <p className="mt-2 text-muted-foreground">
               {t('signup.verify.codesExpire', { time: time(ticket.expiresAt) })}
             </p>
@@ -558,11 +667,13 @@ function VerifyStep({
           name="emailCode"
           label={t('signup.verify.emailCodeLabel', { email: emailLabel })}
         />
-        <CodeField
-          form={form}
-          name="phoneCode"
-          label={t('signup.verify.phoneCodeLabel', { phone: ticket.phone })}
-        />
+        {ticket.phoneCode ? (
+          <CodeField
+            form={form}
+            name="phoneCode"
+            label={t('signup.verify.phoneCodeLabel', { phone: ticket.phone })}
+          />
+        ) : null}
         {mustRestart ? (
           <Button type="button" size="lg" className="w-full" onClick={onRestart}>
             {t('signup.verify.startAgain')}
@@ -583,10 +694,11 @@ function VerifyStep({
               variant="link"
               className="self-start"
               onClick={() => void reissue()}
-              disabled={resend.isPending}
+              disabled={resend.isPending || (humanCheckEnabled() && !humanToken)}
             >
               {t('signup.verify.resend')}
             </Button>
+            <HumanCheck onToken={setHumanToken} resetSignal={humanReset} />
           </>
         )}
       </form>
@@ -615,11 +727,18 @@ export function SignupFlow({
   const [ticket, setTicket] = useState<SignupTicket | null>(null);
   const [result, setResult] = useState<SignupResult | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
+  const [signedIn, setSignedIn] = useState(false);
+  const claim = invitation?.kind === 'claim' ? invitation : null;
   const byEmail = useLoginIdentifierKind() === 'email';
+  /** The wording key for the email-code-only variant (DECISIONS 2026-12-23). */
+  const variant = (key: string) => (phoneVerificationOn() ? key : `${key}Email`);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const isFirstStage = useRef(true);
   const start = useStartSignup();
-  const form = useForm<SignupFormValues>({ defaultValues: valuesFor(invitation) });
+  const [humanToken, setHumanToken] = useState<string | null>(null);
+  const [humanReset, setHumanReset] = useState(0);
+  const login = useLogin();
+  const form = useForm<FlowValues>({ defaultValues: valuesFor(invitation) });
 
   useDocumentTitleOverride(invitation ? t('invitations.accept.title') : t('signup.title'));
 
@@ -629,7 +748,7 @@ export function SignupFlow({
       form.subscribe({
         formState: { values: true },
         callback: ({ name }) => {
-          const field = name as FieldPath<SignupFormValues> | undefined;
+          const field = name as FieldPath<FlowValues> | undefined;
           if (field && form.getFieldState(field).error) form.clearErrors(field);
         },
       }),
@@ -648,8 +767,35 @@ export function SignupFlow({
     stage === 'verify' || stage === 'done' ? TOTAL_STEPS : SIGNUP_STEPS.indexOf(stage) + 1;
 
   const next = () => {
-    if (stage === 'details' && validateStep(form, 'details')) setStage('account');
-    else if (stage === 'account' && validateStep(form, 'account')) setStage('consent');
+    if (stage === 'details') {
+      const valid = claim ? validateClaimDetails(form, claim) : validateStep(form, 'details');
+      if (valid) setStage('account');
+    } else if (stage === 'account' && validateStep(form, 'account')) setStage('consent');
+  };
+
+  // The claimant's own age, from the record or the date they typed: a minor is not opened by the link.
+  const birthDate = useWatch({ control: form.control, name: 'birthDate' });
+  const claimParentEmail = claim ? claimNeedsParentEmail(claim, birthDate, clock.now()) : false;
+  const parentConfirms = claim
+    ? claimUnderParentConsentAge(claim, birthDate, clock.now())
+    : needsParentConsent(birthDate.trim() === '' ? null : birthDate, clock.now());
+
+  /** A claim that opened the account at once signs in with the password just chosen. */
+  const finish = async (verified: SignupResult) => {
+    setResult(verified);
+    setStage('done');
+    if (claim && verified.status === 'active' && verified.username) {
+      try {
+        await login.mutateAsync({
+          username: verified.username,
+          password: form.getValues('password'),
+          remember: false,
+        });
+        setSignedIn(true);
+      } catch {
+        // The sign-in link on the last page still works.
+      }
+    }
   };
 
   const back = () => {
@@ -663,7 +809,10 @@ export function SignupFlow({
     try {
       const language = i18n.language.startsWith('bg') ? 'bg' : 'en';
       setTicket(
-        await start.mutateAsync(toInput(form.getValues(), invitation, invitationToken, language)),
+        await start.mutateAsync({
+          input: toInput(form.getValues(), invitation, invitationToken, language),
+          humanToken: humanToken ?? undefined,
+        }),
       );
       setStage('verify');
     } catch (caught) {
@@ -678,13 +827,19 @@ export function SignupFlow({
       if (isValidationError(caught) && Object.keys(caught.fieldErrors).length > 0) {
         const entries = Object.entries(caught.fieldErrors);
         for (const [path, message] of entries) {
-          form.setError(path as FieldPath<SignupFormValues>, { type: 'server', message });
+          form.setError(path as FieldPath<FlowValues>, {
+            type: 'server',
+            message: message === PARENT_EMAIL_SAME_KEY ? 'claim.errors.parentEmailSame' : message,
+          });
         }
         setStage(stepOfField(entries[0]?.[0] ?? ''));
         return;
       }
       const { key, params } = errorMessageKey(caught);
       setFormError(t(key, params));
+    } finally {
+      // A token works once: a refused or successful start needs a new check for the next try.
+      setHumanReset((n) => n + 1);
     }
   };
 
@@ -698,15 +853,19 @@ export function SignupFlow({
       <div className="mb-6 flex flex-col gap-2">
         <Link
           to={paths.login()}
-          className="inline-flex items-center gap-1.5 rounded-sm text-sm font-medium text-primary underline decoration-primary/40 underline-offset-4 focus-ring hover:decoration-primary"
+          className="touch-hitbox inline-flex items-center gap-1.5 rounded-sm text-sm font-medium text-primary underline decoration-primary/40 underline-offset-4 focus-ring hover:decoration-primary"
         >
           <ArrowLeftIcon aria-hidden="true" className="size-4" />
           {t('signup.backToSignIn')}
         </Link>
         <h1 className="mt-3 text-3xl" data-page-heading="" tabIndex={-1}>
-          {invitation ? t('invitations.accept.title') : t('signup.title')}
+          {claim
+            ? t('claim.title')
+            : invitation
+              ? t('invitations.accept.title')
+              : t('signup.title')}
         </h1>
-        {invitation && stage !== 'done' ? (
+        {invitation && !claim && stage !== 'done' ? (
           <>
             <p className="rounded-lg border-l-4 border-l-primary bg-card p-3 text-sm">
               {t('invitations.accept.banner', {
@@ -718,6 +877,9 @@ export function SignupFlow({
             <p className="text-sm text-muted-foreground">{t('invitations.accept.reloadNote')}</p>
           </>
         ) : null}
+        {claim && stage !== 'done' ? (
+          <p className="text-sm text-muted-foreground">{t('invitations.accept.reloadNote')}</p>
+        ) : null}
         {stage !== 'done' ? (
           <p className="text-sm text-muted-foreground">
             {t('auth.forgot.stepOf', { step: stepIndex, total: TOTAL_STEPS })}
@@ -725,13 +887,17 @@ export function SignupFlow({
         ) : null}
       </div>
       <h2 ref={headingRef} tabIndex={-1} className="mb-1 text-xl outline-none">
-        {t(`signup.stages.${stage}.title`)}
+        {t(
+          `${claim ? 'claim' : 'signup'}.stages.${stage}.${stage === 'verify' ? variant('title') : 'title'}`,
+        )}
       </h2>
       <p className="mb-6 text-muted-foreground">
         {t(
-          stage === 'account' && byEmail
-            ? 'authSupabase.signup.accountDescription'
-            : `signup.stages.${stage}.description`,
+          claim
+            ? `claim.stages.${stage}.${stage === 'verify' ? variant('description') : 'description'}`
+            : stage === 'account' && byEmail
+              ? `authSupabase.signup.${variant('accountDescription')}`
+              : `signup.stages.${stage}.${stage === 'verify' || stage === 'account' ? variant('description') : 'description'}`,
         )}
       </p>
 
@@ -752,9 +918,19 @@ export function SignupFlow({
                 <AlertDescription>{formError}</AlertDescription>
               </Alert>
             ) : null}
-            {stage === 'details' ? <DetailsStep form={form} invitation={invitation} /> : null}
+            {stage === 'details' && claim ? (
+              <ClaimDetailsStep form={form} invitation={claim} />
+            ) : null}
+            {stage === 'details' && !claim ? (
+              <DetailsStep form={form} invitation={invitation} />
+            ) : null}
             {stage === 'account' ? <AccountStep form={form} invitation={invitation} /> : null}
-            {stage === 'consent' ? <ConsentStep form={form} /> : null}
+            {stage === 'consent' ? (
+              <ConsentStep form={form} parentConfirms={parentConfirms} />
+            ) : null}
+            {stage === 'consent' ? (
+              <HumanCheck onToken={setHumanToken} resetSignal={humanReset} />
+            ) : null}
             <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
               {stage !== 'details' ? (
                 <Button type="button" variant="outline" size="lg" onClick={back}>
@@ -763,7 +939,13 @@ export function SignupFlow({
               ) : (
                 <span />
               )}
-              <Button type="submit" size="lg" disabled={start.isPending}>
+              <Button
+                type="submit"
+                size="lg"
+                disabled={
+                  start.isPending || (stage === 'consent' && humanCheckEnabled() && !humanToken)
+                }
+              >
                 {start.isPending ? <Spinner aria-hidden="true" /> : null}
                 {stage === 'consent' ? t('signup.createAccount') : t('common.actions.continue')}
               </Button>
@@ -778,19 +960,30 @@ export function SignupFlow({
           emailLabel={invitation ? invitation.emailHint : ticket.email}
           onReissue={setTicket}
           onRestart={restart}
-          onVerified={(verified) => {
-            setResult(verified);
-            setStage('done');
-          }}
+          onVerified={(verified) => void finish(verified)}
         />
       ) : null}
 
       {stage === 'done' ? (
         <div className="flex flex-col gap-5">
-          {result?.status === 'active' ? (
+          {claim && claimParentEmail ? (
+            <>
+              <SuccessCheck size="md">{t('claim.done.waitingTitle')}</SuccessCheck>
+              <p>
+                {t('claim.done.waitingBody', {
+                  domain: parentEmailDomain(form.getValues('parentEmail')) ?? '…',
+                })}
+              </p>
+            </>
+          ) : result?.status === 'active' ? (
             <>
               <SuccessCheck size="md">{t('invitations.accept.readyTitle')}</SuccessCheck>
               <p>{t('invitations.accept.readyBody')}</p>
+            </>
+          ) : invitation?.kind === 'minor_claim' ? (
+            <>
+              <SuccessCheck size="md">{t('signup.done.confirmation')}</SuccessCheck>
+              <p>{t('signup.done.nextParent')}</p>
             </>
           ) : (
             <>
@@ -798,13 +991,18 @@ export function SignupFlow({
               <p>{t('signup.done.next')}</p>
             </>
           )}
-          <p className="text-sm text-muted-foreground">
-            {result?.username
-              ? t('signup.done.username', { username: result.username })
-              : t('signup.done.signInWithEmail')}
-          </p>
-          <Link to={paths.login()} className={cn(buttonVariants({ size: 'lg' }), 'w-full')}>
-            {t('auth.forgot.goToSignIn')}
+          {signedIn ? null : (
+            <p className="text-sm text-muted-foreground">
+              {result?.username
+                ? t('signup.done.username', { username: result.username })
+                : t('signup.done.signInWithEmail')}
+            </p>
+          )}
+          <Link
+            to={signedIn ? paths.home() : paths.login()}
+            className={cn(buttonVariants({ size: 'lg' }), 'w-full')}
+          >
+            {signedIn ? t('claim.done.openApp') : t('auth.forgot.goToSignIn')}
           </Link>
         </div>
       ) : null}

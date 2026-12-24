@@ -54,7 +54,11 @@ describe('signup options', () => {
 
 describe('signup start', () => {
   it('invokes the signup function with the contract body and answers a ticket without codes', async () => {
-    const handler = vi.fn((_body: unknown) => ({ signupId: uuid(900), expiresAt }));
+    const handler = vi.fn((_body: unknown) => ({
+      signupId: uuid(900),
+      expiresAt,
+      phoneCode: true,
+    }));
     const fake = createFakeSupabase({
       rpc: { signup_options: OPTIONS },
       functions: { signup: handler },
@@ -71,14 +75,42 @@ describe('signup start', () => {
       email: 'kalin.petrov@example.org',
       phone: '+359888123456',
       delivery: 'email_sms',
+      phoneCode: true,
       expiresAt,
     });
     expect(ticket).not.toHaveProperty('simulatedEmailCode');
     expect(ticket).not.toHaveProperty('simulatedPhoneCode');
   });
 
+  it("passes a minor's parent email to the function and leaves it out otherwise", async () => {
+    const handler = vi.fn((_body: unknown) => ({
+      signupId: uuid(900),
+      expiresAt,
+      phoneCode: true,
+    }));
+    const fake = createFakeSupabase({
+      rpc: { signup_options: OPTIONS },
+      functions: { signup: handler },
+    });
+    const repo = createSupabaseSignupRepository(fake.deps);
+    await repo.start({ ...input, parentEmail: ' Parent@Example.org ' });
+    await repo.start({ ...input, parentEmail: '  ' });
+    await repo.start(input);
+    const sent = handler.mock.calls.map(
+      ([body]) => (body as { input: Record<string, unknown> }).input,
+    );
+    expect(sent[0]).toMatchObject({ parentEmail: 'Parent@Example.org' });
+    expect(sent[1]).not.toHaveProperty('parentEmail');
+    expect(sent[2]).not.toHaveProperty('parentEmail');
+    expect(signupRequestSchema.safeParse({ action: 'start', input: sent[0] }).success).toBe(true);
+  });
+
   it('sends the consent versions the form was shown, not the ones that are current now', async () => {
-    const handler = vi.fn((_body: unknown) => ({ signupId: uuid(900), expiresAt }));
+    const handler = vi.fn((_body: unknown) => ({
+      signupId: uuid(900),
+      expiresAt,
+      phoneCode: true,
+    }));
     const shown = { privacy: '2026-09', terms: '2026-09', photo: '2026-09' };
     let current = { ...OPTIONS, consentVersions: shown };
     const fake = createFakeSupabase({
@@ -98,7 +130,11 @@ describe('signup start', () => {
   });
 
   it('sends the invitation token and no email or chapter of the invitee', async () => {
-    const handler = vi.fn((_body: unknown) => ({ signupId: uuid(900), expiresAt }));
+    const handler = vi.fn((_body: unknown) => ({
+      signupId: uuid(900),
+      expiresAt,
+      phoneCode: true,
+    }));
     const fake = createFakeSupabase({
       rpc: { signup_options: OPTIONS },
       functions: { signup: handler },
@@ -147,9 +183,35 @@ describe('signup start', () => {
   });
 });
 
+describe('the human check token', () => {
+  it('goes to the function with start and resend, and is left out without one', async () => {
+    const handler = vi.fn((body: unknown) =>
+      (body as { action: string }).action === 'resend'
+        ? { expiresAt, phoneCode: true }
+        : { signupId: uuid(900), expiresAt, phoneCode: true },
+    );
+    const fake = createFakeSupabase({
+      rpc: { signup_options: OPTIONS },
+      functions: { signup: handler },
+    });
+    const repo = createSupabaseSignupRepository(fake.deps);
+    await repo.start(input, 'token-1');
+    await repo.resend(uuid(900), 'token-2');
+    await repo.start(input);
+    const bodies = handler.mock.calls.map(([body]) => body as Record<string, unknown>);
+    expect(bodies[0]).toMatchObject({ action: 'start', turnstileToken: 'token-1' });
+    expect(bodies[1]).toEqual({ action: 'resend', signupId: uuid(900), turnstileToken: 'token-2' });
+    expect(bodies[2]).not.toHaveProperty('turnstileToken');
+    for (const body of bodies) expect(signupRequestSchema.safeParse(body).success).toBe(true);
+  });
+});
+
 describe('signup resend and verify', () => {
   it('resend returns a ticket for the address the codes went to and maps the cooldown', async () => {
-    const answers: unknown[] = [{ signupId: uuid(900), expiresAt }, { expiresAt }];
+    const answers: unknown[] = [
+      { signupId: uuid(900), expiresAt, phoneCode: true },
+      { expiresAt, phoneCode: true },
+    ];
     const handler = vi.fn((_body: unknown) => answers.shift());
     const fake = createFakeSupabase({
       rpc: { signup_options: OPTIONS },

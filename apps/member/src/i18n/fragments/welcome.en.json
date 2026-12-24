@@ -1,0 +1,120 @@
+{
+  "welcome": {
+    "title": "Welcome",
+    "description": "A few quick steps to finish setting up your account. Each step is saved, so you can come back later.",
+    "minorNotice": "Your account is waiting for an administrator to check you and your parent. You can already fill in your details.",
+    "progress": {
+      "label": "Setup steps"
+    },
+    "actions": {
+      "continue": "Continue",
+      "later": "Skip for now"
+    },
+    "steps": {
+      "confirm": {
+        "title": "Is your data correct?",
+        "short": "Your data"
+      },
+      "missing": {
+        "title": "What is still missing",
+        "short": "Missing details"
+      },
+      "photo": {
+        "title": "Add a profile photo",
+        "short": "Photo"
+      },
+      "enrichment": {
+        "title": "Tell us about yourself",
+        "short": "About you"
+      },
+      "chapter": {
+        "title": "Your chapter",
+        "short": "Chapter"
+      },
+      "questionnaire": {
+        "title": "A few questions",
+        "short": "Questions"
+      },
+      "parent-consent": {
+        "title": "Parent's confirmation",
+        "placeholder": "This step is being prepared. An administrator will contact you."
+      },
+      "waiting": {
+        "title": "Thank you",
+        "short": "Thank you"
+      },
+      "birthcheck": {
+        "title": "Check your date of birth",
+        "short": "Birth date"
+      }
+    },
+    "confirm": {
+      "intro": "This is what your chapter or the national office has on file for you.",
+      "nameBg": "Name (Bulgarian)",
+      "nameEn": "Name (Latin)",
+      "demId": "DeMolay ID",
+      "chapter": "Chapter",
+      "national": "National member",
+      "memberType": "Member type",
+      "address": "Address",
+      "phone": "Phone",
+      "birthDate": "Date of birth",
+      "fixed": "Your email address and DeMolay ID cannot be changed here. If a name, your chapter or your DeMolay ID is wrong, tell us in a short note. An administrator reads it; nothing changes by itself.",
+      "yes": "Yes, this is correct",
+      "no": "Something is wrong",
+      "noteLabel": "What should be corrected?",
+      "noteHint": "Up to 500 characters. Only administrators see this note.",
+      "sendNote": "Send the note and continue",
+      "noteSent": "Your note:"
+    },
+    "missing": {
+      "intro": "We only ask for what is not on file yet.",
+      "birthDate": "Date of birth",
+      "birthDateHint": "Members must be at least 12. We note that you gave this date yourself.",
+      "minorNotice": "You are under 18, so a parent will get an email from us and an administrator will check both accounts.",
+      "phone": "Phone number",
+      "addressLine": "Street address",
+      "city": "City or town",
+      "postalCode": "Postal code"
+    },
+    "photo": {
+      "intro": "A photo helps other members recognise you. It is optional, and you can add or change it later in your profile.",
+      "save": "Save photo and continue"
+    },
+    "enrichment": {
+      "intro": "Answer any of these in your own words ({{min}} to {{max}} characters each). Answer at least one to save, or skip for now.",
+      "questions": {
+        "interestsText": "What are your main interests and hobbies?",
+        "studyWorkField": "What field do you study or work in?",
+        "skillsToDevelop": "Which skills would you like to develop?",
+        "preferredEventType": "Which kind of event do you like most?"
+      },
+      "social": {
+        "title": "Social media accounts (optional)",
+        "adminsOnly": "Only administrators see this.",
+        "network": "Network",
+        "handle": "Account or handle",
+        "add": "Add an account",
+        "remove": "Remove account {{n}}",
+        "max": "You can add up to {{count}} accounts."
+      },
+      "save": "Save and continue"
+    },
+    "waiting": {
+      "body": "Your account is waiting for an administrator to check you and your parent. We sent your parent an email. You can sign in again once it has been checked."
+    },
+    "birthcheck": {
+      "intro": "The date of birth we hold for you comes from two records that do not match. Check it and correct it if it is wrong.",
+      "label": "Date of birth",
+      "hint": "Members must be at least 12. The date you confirm replaces the one on file.",
+      "confirm": "Confirm and continue"
+    },
+    "chapter": {
+      "intro": "We could not place you in a chapter from our records. Pick the chapter you belong to.",
+      "waits": "Until you choose, your account sees no chapter page, event or member list.",
+      "label": "Your chapter",
+      "placeholder": "Choose a chapter",
+      "save": "Save chapter and continue"
+    }
+  }
+}

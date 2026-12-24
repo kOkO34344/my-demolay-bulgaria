@@ -1,6 +1,7 @@
 {
   "dbCore": {
     "errors": {
+      "bootstrapClosed": "The first administrator has already been set up.",
       "forbidden": "You do not have permission to do this.",
       "invalidDuration": "The time window is not valid.",
       "invalidInput": "Some of the information is not valid.",
@@ -18,6 +19,7 @@
     "audit": {
       "emailChanged": "The e-mail address of the account was changed",
       "phoneChanged": "The phone number of the account was changed to {{masked}}",
+      "mfaReset": "The two-step sign-in factors of a member were reset",
       "privateViewed": "Viewed the private details of a member"
     },
     "notifications": {

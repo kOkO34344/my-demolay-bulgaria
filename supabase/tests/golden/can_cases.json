@@ -17548,6 +17548,18 @@
     {
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "1111111111111111111111",
+      "permission": "event.add",
+      "subject": "role:sysadmin"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1111111111111111111111",
+      "permission": "event.details.fill",
+      "subject": "role:sysadmin"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1111111111111111111111",
       "permission": "event.update",
       "subject": "role:sysadmin"
     },
@@ -17782,6 +17794,36 @@
     {
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "1111111111111111111111",
+      "permission": "person.chapter.read",
+      "subject": "role:sysadmin"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1111111111111111111111",
+      "permission": "person.read",
+      "subject": "role:sysadmin"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1111111111111111111111",
+      "permission": "person.restricted.read",
+      "subject": "role:sysadmin"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1111111111111111111111",
+      "permission": "person.manage",
+      "subject": "role:sysadmin"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1111111111111111111111",
+      "permission": "wave.manage",
+      "subject": "role:sysadmin"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1111111111111111111111",
       "permission": "system.manage",
       "subject": "role:sysadmin"
     },
@@ -17841,6 +17883,18 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1100000101100110010110",
+      "permission": "event.add",
+      "subject": "role:exec_director"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1111111111111111111111",
+      "permission": "event.details.fill",
+      "subject": "role:exec_director"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
       "bits": "1111111111111111111111",
       "permission": "event.update",
       "subject": "role:exec_director"
@@ -18076,6 +18130,36 @@
     {
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
+      "permission": "person.chapter.read",
+      "subject": "role:exec_director"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1111111111111111111111",
+      "permission": "person.read",
+      "subject": "role:exec_director"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1111111111111111111111",
+      "permission": "person.restricted.read",
+      "subject": "role:exec_director"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1111111111111111111111",
+      "permission": "person.manage",
+      "subject": "role:exec_director"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "wave.manage",
+      "subject": "role:exec_director"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "role:exec_director"
     },
@@ -18135,6 +18219,18 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1100000101100110010110",
+      "permission": "event.add",
+      "subject": "role:nat_rep"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "event.details.fill",
+      "subject": "role:nat_rep"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
       "bits": "1111111111111111111111",
       "permission": "event.update",
       "subject": "role:nat_rep"
@@ -18370,6 +18466,36 @@
     {
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
+      "permission": "person.chapter.read",
+      "subject": "role:nat_rep"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1111111111111111111111",
+      "permission": "person.read",
+      "subject": "role:nat_rep"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1111111111111111111111",
+      "permission": "person.restricted.read",
+      "subject": "role:nat_rep"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.manage",
+      "subject": "role:nat_rep"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "wave.manage",
+      "subject": "role:nat_rep"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "role:nat_rep"
     },
@@ -18429,6 +18555,18 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1100000101100110010110",
+      "permission": "event.add",
+      "subject": "role:nat_sec"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1111111111111111111111",
+      "permission": "event.details.fill",
+      "subject": "role:nat_sec"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
       "bits": "1111111111111111111111",
       "permission": "event.update",
       "subject": "role:nat_sec"
@@ -18567,7 +18705,7 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1111111111111111111111",
       "permission": "payment.read.all",
       "subject": "role:nat_sec"
     },
@@ -18664,6 +18802,36 @@
     {
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
+      "permission": "person.chapter.read",
+      "subject": "role:nat_sec"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1111111111111111111111",
+      "permission": "person.read",
+      "subject": "role:nat_sec"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.restricted.read",
+      "subject": "role:nat_sec"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.manage",
+      "subject": "role:nat_sec"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "wave.manage",
+      "subject": "role:nat_sec"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "role:nat_sec"
     },
@@ -18719,6 +18887,18 @@
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "1111111111111111111111",
       "permission": "event.create",
+      "subject": "role:nat_coord"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1100000101100110010110",
+      "permission": "event.add",
+      "subject": "role:nat_coord"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "event.details.fill",
       "subject": "role:nat_coord"
     },
     {
@@ -18958,6 +19138,36 @@
     {
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
+      "permission": "person.chapter.read",
+      "subject": "role:nat_coord"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.read",
+      "subject": "role:nat_coord"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.restricted.read",
+      "subject": "role:nat_coord"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.manage",
+      "subject": "role:nat_coord"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "wave.manage",
+      "subject": "role:nat_coord"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "role:nat_coord"
     },
@@ -18969,19 +19179,19 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000110001111011100001",
+      "bits": "1100110101111111110111",
       "permission": "post.create",
       "subject": "role:nat_mc"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000110001111011100001",
+      "bits": "1100110101111111110111",
       "permission": "post.update",
       "subject": "role:nat_mc"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000110001111011100001",
+      "bits": "1100110101111111110111",
       "permission": "post.submit",
       "subject": "role:nat_mc"
     },
@@ -19013,6 +19223,18 @@
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "event.create",
+      "subject": "role:nat_mc"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1100000101100110010110",
+      "permission": "event.add",
+      "subject": "role:nat_mc"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "event.details.fill",
       "subject": "role:nat_mc"
     },
     {
@@ -19252,6 +19474,36 @@
     {
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
+      "permission": "person.chapter.read",
+      "subject": "role:nat_mc"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.read",
+      "subject": "role:nat_mc"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.restricted.read",
+      "subject": "role:nat_mc"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.manage",
+      "subject": "role:nat_mc"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "wave.manage",
+      "subject": "role:nat_mc"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "role:nat_mc"
     },
@@ -19263,19 +19515,19 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "post.create",
       "subject": "role:nat_treas"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "post.update",
       "subject": "role:nat_treas"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "post.submit",
       "subject": "role:nat_treas"
     },
@@ -19307,6 +19559,18 @@
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "event.create",
+      "subject": "role:nat_treas"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1100000101100110010110",
+      "permission": "event.add",
+      "subject": "role:nat_treas"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "event.details.fill",
       "subject": "role:nat_treas"
     },
     {
@@ -19546,6 +19810,36 @@
     {
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
+      "permission": "person.chapter.read",
+      "subject": "role:nat_treas"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.read",
+      "subject": "role:nat_treas"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.restricted.read",
+      "subject": "role:nat_treas"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.manage",
+      "subject": "role:nat_treas"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "wave.manage",
+      "subject": "role:nat_treas"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "role:nat_treas"
     },
@@ -19601,6 +19895,18 @@
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "1100000101100110010110",
       "permission": "event.create",
+      "subject": "role:ch_chairman"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1100000101100110010110",
+      "permission": "event.add",
+      "subject": "role:ch_chairman"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1100000101100110010110",
+      "permission": "event.details.fill",
       "subject": "role:ch_chairman"
     },
     {
@@ -19839,6 +20145,36 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1100000101100110010110",
+      "permission": "person.chapter.read",
+      "subject": "role:ch_chairman"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.read",
+      "subject": "role:ch_chairman"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.restricted.read",
+      "subject": "role:ch_chairman"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.manage",
+      "subject": "role:ch_chairman"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "wave.manage",
+      "subject": "role:ch_chairman"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "role:ch_chairman"
@@ -19900,6 +20236,18 @@
     {
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "1100000101100110010110",
+      "permission": "event.add",
+      "subject": "role:ch_mc"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1100000101100110010110",
+      "permission": "event.details.fill",
+      "subject": "role:ch_mc"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1100000101100110010110",
       "permission": "event.update",
       "subject": "role:ch_mc"
     },
@@ -20133,6 +20481,36 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1100000101100110010110",
+      "permission": "person.chapter.read",
+      "subject": "role:ch_mc"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.read",
+      "subject": "role:ch_mc"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.restricted.read",
+      "subject": "role:ch_mc"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.manage",
+      "subject": "role:ch_mc"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "wave.manage",
+      "subject": "role:ch_mc"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "role:ch_mc"
@@ -20193,6 +20571,18 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1100000101100110010110",
+      "permission": "event.add",
+      "subject": "role:ch_sc"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "event.details.fill",
+      "subject": "role:ch_sc"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "event.update",
       "subject": "role:ch_sc"
@@ -20428,6 +20818,36 @@
     {
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
+      "permission": "person.chapter.read",
+      "subject": "role:ch_sc"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.read",
+      "subject": "role:ch_sc"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.restricted.read",
+      "subject": "role:ch_sc"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.manage",
+      "subject": "role:ch_sc"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "wave.manage",
+      "subject": "role:ch_sc"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "role:ch_sc"
     },
@@ -20483,6 +20903,18 @@
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "event.create",
+      "subject": "role:ch_jc"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1100000101100110010110",
+      "permission": "event.add",
+      "subject": "role:ch_jc"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "event.details.fill",
       "subject": "role:ch_jc"
     },
     {
@@ -20722,6 +21154,36 @@
     {
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
+      "permission": "person.chapter.read",
+      "subject": "role:ch_jc"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.read",
+      "subject": "role:ch_jc"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.restricted.read",
+      "subject": "role:ch_jc"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.manage",
+      "subject": "role:ch_jc"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "wave.manage",
+      "subject": "role:ch_jc"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "role:ch_jc"
     },
@@ -20777,6 +21239,18 @@
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "event.create",
+      "subject": "role:ch_sec"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1100000101100110010110",
+      "permission": "event.add",
+      "subject": "role:ch_sec"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1100000101100110010110",
+      "permission": "event.details.fill",
       "subject": "role:ch_sec"
     },
     {
@@ -21015,6 +21489,36 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1100000101100110010110",
+      "permission": "person.chapter.read",
+      "subject": "role:ch_sec"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.read",
+      "subject": "role:ch_sec"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.restricted.read",
+      "subject": "role:ch_sec"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.manage",
+      "subject": "role:ch_sec"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "wave.manage",
+      "subject": "role:ch_sec"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "role:ch_sec"
@@ -21027,19 +21531,19 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "post.create",
       "subject": "role:ch_treas"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "post.update",
       "subject": "role:ch_treas"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "post.submit",
       "subject": "role:ch_treas"
     },
@@ -21071,6 +21575,18 @@
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "event.create",
+      "subject": "role:ch_treas"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1100000101100110010110",
+      "permission": "event.add",
+      "subject": "role:ch_treas"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "event.details.fill",
       "subject": "role:ch_treas"
     },
     {
@@ -21305,6 +21821,36 @@
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "integration.manage",
+      "subject": "role:ch_treas"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.chapter.read",
+      "subject": "role:ch_treas"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.read",
+      "subject": "role:ch_treas"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.restricted.read",
+      "subject": "role:ch_treas"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.manage",
+      "subject": "role:ch_treas"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "wave.manage",
       "subject": "role:ch_treas"
     },
     {
@@ -21321,19 +21867,19 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "post.create",
       "subject": "role:advisor"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "post.update",
       "subject": "role:advisor"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "post.submit",
       "subject": "role:advisor"
     },
@@ -21365,6 +21911,18 @@
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "event.create",
+      "subject": "role:advisor"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1100000101100110010110",
+      "permission": "event.add",
+      "subject": "role:advisor"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "event.details.fill",
       "subject": "role:advisor"
     },
     {
@@ -21599,6 +22157,36 @@
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "integration.manage",
+      "subject": "role:advisor"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.chapter.read",
+      "subject": "role:advisor"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.read",
+      "subject": "role:advisor"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.restricted.read",
+      "subject": "role:advisor"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.manage",
+      "subject": "role:advisor"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "wave.manage",
       "subject": "role:advisor"
     },
     {
@@ -21615,19 +22203,19 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100111010110",
       "permission": "post.create",
       "subject": "child"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100111010110",
       "permission": "post.update",
       "subject": "child"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100111010110",
       "permission": "post.submit",
       "subject": "child"
     },
@@ -21663,6 +22251,18 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1100000101100111010110",
+      "permission": "event.add",
+      "subject": "child"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "event.details.fill",
+      "subject": "child"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "event.update",
       "subject": "child"
@@ -21898,6 +22498,36 @@
     {
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
+      "permission": "person.chapter.read",
+      "subject": "child"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.read",
+      "subject": "child"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.restricted.read",
+      "subject": "child"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.manage",
+      "subject": "child"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "wave.manage",
+      "subject": "child"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "child"
     },
@@ -21909,19 +22539,19 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "post.create",
       "subject": "type:active"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "post.update",
       "subject": "type:active"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "post.submit",
       "subject": "type:active"
     },
@@ -21953,6 +22583,18 @@
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "event.create",
+      "subject": "type:active"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1100000101100110010110",
+      "permission": "event.add",
+      "subject": "type:active"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "event.details.fill",
       "subject": "type:active"
     },
     {
@@ -22192,6 +22834,36 @@
     {
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
+      "permission": "person.chapter.read",
+      "subject": "type:active"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.read",
+      "subject": "type:active"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.restricted.read",
+      "subject": "type:active"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.manage",
+      "subject": "type:active"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "wave.manage",
+      "subject": "type:active"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "type:active"
     },
@@ -22203,19 +22875,19 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "post.create",
       "subject": "type:senior"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "post.update",
       "subject": "type:senior"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "post.submit",
       "subject": "type:senior"
     },
@@ -22247,6 +22919,18 @@
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "event.create",
+      "subject": "type:senior"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "event.add",
+      "subject": "type:senior"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "event.details.fill",
       "subject": "type:senior"
     },
     {
@@ -22486,6 +23170,36 @@
     {
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
+      "permission": "person.chapter.read",
+      "subject": "type:senior"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.read",
+      "subject": "type:senior"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.restricted.read",
+      "subject": "type:senior"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.manage",
+      "subject": "type:senior"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "wave.manage",
+      "subject": "type:senior"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "type:senior"
     },
@@ -22497,19 +23211,19 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "post.create",
       "subject": "type:advisor"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "post.update",
       "subject": "type:advisor"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "post.submit",
       "subject": "type:advisor"
     },
@@ -22541,6 +23255,18 @@
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "event.create",
+      "subject": "type:advisor"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1100000101100110010110",
+      "permission": "event.add",
+      "subject": "type:advisor"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "event.details.fill",
       "subject": "type:advisor"
     },
     {
@@ -22780,6 +23506,36 @@
     {
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
+      "permission": "person.chapter.read",
+      "subject": "type:advisor"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.read",
+      "subject": "type:advisor"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.restricted.read",
+      "subject": "type:advisor"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.manage",
+      "subject": "type:advisor"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "wave.manage",
+      "subject": "type:advisor"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "type:advisor"
     },
@@ -22791,19 +23547,19 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "post.create",
       "subject": "type:parent"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "post.update",
       "subject": "type:parent"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "post.submit",
       "subject": "type:parent"
     },
@@ -22835,6 +23591,18 @@
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "event.create",
+      "subject": "type:parent"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "event.add",
+      "subject": "type:parent"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "event.details.fill",
       "subject": "type:parent"
     },
     {
@@ -23074,6 +23842,36 @@
     {
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
+      "permission": "person.chapter.read",
+      "subject": "type:parent"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.read",
+      "subject": "type:parent"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.restricted.read",
+      "subject": "type:parent"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.manage",
+      "subject": "type:parent"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "wave.manage",
+      "subject": "type:parent"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "type:parent"
     },
@@ -23085,19 +23883,19 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "post.create",
       "subject": "parent:linked"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "post.update",
       "subject": "parent:linked"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "post.submit",
       "subject": "parent:linked"
     },
@@ -23129,6 +23927,18 @@
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "event.create",
+      "subject": "parent:linked"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "event.add",
+      "subject": "parent:linked"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "event.details.fill",
       "subject": "parent:linked"
     },
     {
@@ -23368,6 +24178,36 @@
     {
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
+      "permission": "person.chapter.read",
+      "subject": "parent:linked"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.read",
+      "subject": "parent:linked"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.restricted.read",
+      "subject": "parent:linked"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.manage",
+      "subject": "parent:linked"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "wave.manage",
+      "subject": "parent:linked"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "parent:linked"
     },
@@ -23379,19 +24219,19 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1001000001100010000000",
       "permission": "post.create",
       "subject": "active:home3"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1001000001100010000000",
       "permission": "post.update",
       "subject": "active:home3"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1001000001100010000000",
       "permission": "post.submit",
       "subject": "active:home3"
     },
@@ -23423,6 +24263,18 @@
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "event.create",
+      "subject": "active:home3"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1001000001100010000000",
+      "permission": "event.add",
+      "subject": "active:home3"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "event.details.fill",
       "subject": "active:home3"
     },
     {
@@ -23662,6 +24514,36 @@
     {
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
+      "permission": "person.chapter.read",
+      "subject": "active:home3"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.read",
+      "subject": "active:home3"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.restricted.read",
+      "subject": "active:home3"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.manage",
+      "subject": "active:home3"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "wave.manage",
+      "subject": "active:home3"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "active:home3"
     },
@@ -23673,19 +24555,19 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1001000001100010000000",
+      "bits": "1101000101100110010110",
       "permission": "post.create",
       "subject": "role:ch_sec@ch-3"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1001000001100010000000",
+      "bits": "1101000101100110010110",
       "permission": "post.update",
       "subject": "role:ch_sec@ch-3"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1001000001100010000000",
+      "bits": "1101000101100110010110",
       "permission": "post.submit",
       "subject": "role:ch_sec@ch-3"
     },
@@ -23717,6 +24599,18 @@
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "event.create",
+      "subject": "role:ch_sec@ch-3"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1101000101100110010110",
+      "permission": "event.add",
+      "subject": "role:ch_sec@ch-3"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1001000001100010000000",
+      "permission": "event.details.fill",
       "subject": "role:ch_sec@ch-3"
     },
     {
@@ -23955,6 +24849,36 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1001000001100010000000",
+      "permission": "person.chapter.read",
+      "subject": "role:ch_sec@ch-3"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.read",
+      "subject": "role:ch_sec@ch-3"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.restricted.read",
+      "subject": "role:ch_sec@ch-3"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.manage",
+      "subject": "role:ch_sec@ch-3"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "wave.manage",
+      "subject": "role:ch_sec@ch-3"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "role:ch_sec@ch-3"
@@ -24011,6 +24935,18 @@
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "1111111111111111111111",
       "permission": "event.create",
+      "subject": "role:nat_coord@home3"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1001000001100010000000",
+      "permission": "event.add",
+      "subject": "role:nat_coord@home3"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "event.details.fill",
       "subject": "role:nat_coord@home3"
     },
     {
@@ -24250,6 +25186,36 @@
     {
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
+      "permission": "person.chapter.read",
+      "subject": "role:nat_coord@home3"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.read",
+      "subject": "role:nat_coord@home3"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.restricted.read",
+      "subject": "role:nat_coord@home3"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.manage",
+      "subject": "role:nat_coord@home3"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "wave.manage",
+      "subject": "role:nat_coord@home3"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "role:nat_coord@home3"
     },
@@ -24305,6 +25271,18 @@
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "event.create",
+      "subject": "multi:sec1-treas2"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1110000101100110011110",
+      "permission": "event.add",
+      "subject": "multi:sec1-treas2"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1100000101100110010110",
+      "permission": "event.details.fill",
       "subject": "multi:sec1-treas2"
     },
     {
@@ -24543,6 +25521,36 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1100000101100110010110",
+      "permission": "person.chapter.read",
+      "subject": "multi:sec1-treas2"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.read",
+      "subject": "multi:sec1-treas2"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.restricted.read",
+      "subject": "multi:sec1-treas2"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.manage",
+      "subject": "multi:sec1-treas2"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "wave.manage",
+      "subject": "multi:sec1-treas2"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "multi:sec1-treas2"
@@ -24599,6 +25607,18 @@
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "1110001111100110011110",
       "permission": "event.create",
+      "subject": "multi:chairman-ch1-ch2"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1110001111100110011110",
+      "permission": "event.add",
+      "subject": "multi:chairman-ch1-ch2"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1110001111100110011110",
+      "permission": "event.details.fill",
       "subject": "multi:chairman-ch1-ch2"
     },
     {
@@ -24837,6 +25857,36 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1110001111100110011110",
+      "permission": "person.chapter.read",
+      "subject": "multi:chairman-ch1-ch2"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.read",
+      "subject": "multi:chairman-ch1-ch2"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.restricted.read",
+      "subject": "multi:chairman-ch1-ch2"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.manage",
+      "subject": "multi:chairman-ch1-ch2"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "wave.manage",
+      "subject": "multi:chairman-ch1-ch2"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "multi:chairman-ch1-ch2"
@@ -24849,19 +25899,19 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1010000001100010001000",
+      "bits": "1110000101100110011110",
       "permission": "post.create",
       "subject": "multi:sec-one-of-multi"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1010000001100010001000",
+      "bits": "1110000101100110011110",
       "permission": "post.update",
       "subject": "multi:sec-one-of-multi"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1010000001100010001000",
+      "bits": "1110000101100110011110",
       "permission": "post.submit",
       "subject": "multi:sec-one-of-multi"
     },
@@ -24893,6 +25943,18 @@
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "event.create",
+      "subject": "multi:sec-one-of-multi"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1110000101100110011110",
+      "permission": "event.add",
+      "subject": "multi:sec-one-of-multi"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1010000001100010001000",
+      "permission": "event.details.fill",
       "subject": "multi:sec-one-of-multi"
     },
     {
@@ -25131,6 +26193,36 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1010000001100010001000",
+      "permission": "person.chapter.read",
+      "subject": "multi:sec-one-of-multi"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.read",
+      "subject": "multi:sec-one-of-multi"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.restricted.read",
+      "subject": "multi:sec-one-of-multi"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.manage",
+      "subject": "multi:sec-one-of-multi"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "wave.manage",
+      "subject": "multi:sec-one-of-multi"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "multi:sec-one-of-multi"
@@ -25191,6 +26283,18 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1100000101100110010110",
+      "permission": "event.add",
+      "subject": "odd:ch_sec-national"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1100000101100110010110",
+      "permission": "event.details.fill",
+      "subject": "odd:ch_sec-national"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "event.update",
       "subject": "odd:ch_sec-national"
@@ -25425,6 +26529,36 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1100000101100110010110",
+      "permission": "person.chapter.read",
+      "subject": "odd:ch_sec-national"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.read",
+      "subject": "odd:ch_sec-national"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.restricted.read",
+      "subject": "odd:ch_sec-national"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.manage",
+      "subject": "odd:ch_sec-national"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "wave.manage",
+      "subject": "odd:ch_sec-national"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "odd:ch_sec-national"
@@ -25481,6 +26615,18 @@
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "1100000101100110010110",
       "permission": "event.create",
+      "subject": "odd:nat_sec-chapter"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1100000101100110010110",
+      "permission": "event.add",
+      "subject": "odd:nat_sec-chapter"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1100000101100110010110",
+      "permission": "event.details.fill",
       "subject": "odd:nat_sec-chapter"
     },
     {
@@ -25623,7 +26769,7 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "payment.read.all",
       "subject": "odd:nat_sec-chapter"
     },
@@ -25720,6 +26866,36 @@
     {
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
+      "permission": "person.chapter.read",
+      "subject": "odd:nat_sec-chapter"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1100000101100110010110",
+      "permission": "person.read",
+      "subject": "odd:nat_sec-chapter"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.restricted.read",
+      "subject": "odd:nat_sec-chapter"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.manage",
+      "subject": "odd:nat_sec-chapter"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "wave.manage",
+      "subject": "odd:nat_sec-chapter"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "odd:nat_sec-chapter"
     },
@@ -25775,6 +26951,18 @@
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "1110001111100110011110",
       "permission": "event.create",
+      "subject": "odd:nat_rep-multi"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1100000101100110010110",
+      "permission": "event.add",
+      "subject": "odd:nat_rep-multi"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "event.details.fill",
       "subject": "odd:nat_rep-multi"
     },
     {
@@ -26014,6 +27202,36 @@
     {
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
+      "permission": "person.chapter.read",
+      "subject": "odd:nat_rep-multi"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1110001111100110011110",
+      "permission": "person.read",
+      "subject": "odd:nat_rep-multi"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1110001111100110011110",
+      "permission": "person.restricted.read",
+      "subject": "odd:nat_rep-multi"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.manage",
+      "subject": "odd:nat_rep-multi"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "wave.manage",
+      "subject": "odd:nat_rep-multi"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "odd:nat_rep-multi"
     },
@@ -26069,6 +27287,18 @@
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "1111111111111111111111",
       "permission": "event.create",
+      "subject": "odd:sysadmin-national"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1111111111111111111111",
+      "permission": "event.add",
+      "subject": "odd:sysadmin-national"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1111111111111111111111",
+      "permission": "event.details.fill",
       "subject": "odd:sysadmin-national"
     },
     {
@@ -26308,6 +27538,36 @@
     {
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "1111111111111111111111",
+      "permission": "person.chapter.read",
+      "subject": "odd:sysadmin-national"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1111111111111111111111",
+      "permission": "person.read",
+      "subject": "odd:sysadmin-national"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1111111111111111111111",
+      "permission": "person.restricted.read",
+      "subject": "odd:sysadmin-national"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1111111111111111111111",
+      "permission": "person.manage",
+      "subject": "odd:sysadmin-national"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1111111111111111111111",
+      "permission": "wave.manage",
+      "subject": "odd:sysadmin-national"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1111111111111111111111",
       "permission": "system.manage",
       "subject": "odd:sysadmin-national"
     },
@@ -26319,19 +27579,19 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001100010000000",
+      "bits": "1100000101100110010110",
       "permission": "post.create",
       "subject": "odd:nat_mc-chapter"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001100010000000",
+      "bits": "1100000101100110010110",
       "permission": "post.update",
       "subject": "odd:nat_mc-chapter"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001100010000000",
+      "bits": "1100000101100110010110",
       "permission": "post.submit",
       "subject": "odd:nat_mc-chapter"
     },
@@ -26363,6 +27623,18 @@
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "event.create",
+      "subject": "odd:nat_mc-chapter"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1100000101100110010110",
+      "permission": "event.add",
+      "subject": "odd:nat_mc-chapter"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "event.details.fill",
       "subject": "odd:nat_mc-chapter"
     },
     {
@@ -26602,6 +27874,36 @@
     {
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
+      "permission": "person.chapter.read",
+      "subject": "odd:nat_mc-chapter"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.read",
+      "subject": "odd:nat_mc-chapter"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.restricted.read",
+      "subject": "odd:nat_mc-chapter"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.manage",
+      "subject": "odd:nat_mc-chapter"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "wave.manage",
+      "subject": "odd:nat_mc-chapter"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "odd:nat_mc-chapter"
     },
@@ -26657,6 +27959,18 @@
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "event.create",
+      "subject": "odd:advisor+ch_sec"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1100000101100110010110",
+      "permission": "event.add",
+      "subject": "odd:advisor+ch_sec"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1100000101100110010110",
+      "permission": "event.details.fill",
       "subject": "odd:advisor+ch_sec"
     },
     {
@@ -26895,6 +28209,36 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1100000101100110010110",
+      "permission": "person.chapter.read",
+      "subject": "odd:advisor+ch_sec"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.read",
+      "subject": "odd:advisor+ch_sec"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.restricted.read",
+      "subject": "odd:advisor+ch_sec"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.manage",
+      "subject": "odd:advisor+ch_sec"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "wave.manage",
+      "subject": "odd:advisor+ch_sec"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "odd:advisor+ch_sec"
@@ -26907,19 +28251,19 @@
     },
     {
       "at": "2026-05-19T23:59:59.999Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "post.create",
       "subject": "special:chapter"
     },
     {
       "at": "2026-05-19T23:59:59.999Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "post.update",
       "subject": "special:chapter"
     },
     {
       "at": "2026-05-19T23:59:59.999Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "post.submit",
       "subject": "special:chapter"
     },
@@ -26951,6 +28295,18 @@
       "at": "2026-05-19T23:59:59.999Z",
       "bits": "0000000000000000000000",
       "permission": "event.create",
+      "subject": "special:chapter"
+    },
+    {
+      "at": "2026-05-19T23:59:59.999Z",
+      "bits": "1100000101100110010110",
+      "permission": "event.add",
+      "subject": "special:chapter"
+    },
+    {
+      "at": "2026-05-19T23:59:59.999Z",
+      "bits": "0000000000000000000000",
+      "permission": "event.details.fill",
       "subject": "special:chapter"
     },
     {
@@ -27190,6 +28546,36 @@
     {
       "at": "2026-05-19T23:59:59.999Z",
       "bits": "0000000000000000000000",
+      "permission": "person.chapter.read",
+      "subject": "special:chapter"
+    },
+    {
+      "at": "2026-05-19T23:59:59.999Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.read",
+      "subject": "special:chapter"
+    },
+    {
+      "at": "2026-05-19T23:59:59.999Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.restricted.read",
+      "subject": "special:chapter"
+    },
+    {
+      "at": "2026-05-19T23:59:59.999Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.manage",
+      "subject": "special:chapter"
+    },
+    {
+      "at": "2026-05-19T23:59:59.999Z",
+      "bits": "0000000000000000000000",
+      "permission": "wave.manage",
+      "subject": "special:chapter"
+    },
+    {
+      "at": "2026-05-19T23:59:59.999Z",
+      "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "special:chapter"
     },
@@ -27201,19 +28587,19 @@
     },
     {
       "at": "2026-05-20T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "post.create",
       "subject": "special:chapter"
     },
     {
       "at": "2026-05-20T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "post.update",
       "subject": "special:chapter"
     },
     {
       "at": "2026-05-20T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "post.submit",
       "subject": "special:chapter"
     },
@@ -27245,6 +28631,18 @@
       "at": "2026-05-20T00:00:00.000Z",
       "bits": "1100000101100110010110",
       "permission": "event.create",
+      "subject": "special:chapter"
+    },
+    {
+      "at": "2026-05-20T00:00:00.000Z",
+      "bits": "1100000101100110010110",
+      "permission": "event.add",
+      "subject": "special:chapter"
+    },
+    {
+      "at": "2026-05-20T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "event.details.fill",
       "subject": "special:chapter"
     },
     {
@@ -27484,6 +28882,36 @@
     {
       "at": "2026-05-20T00:00:00.000Z",
       "bits": "0000000000000000000000",
+      "permission": "person.chapter.read",
+      "subject": "special:chapter"
+    },
+    {
+      "at": "2026-05-20T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.read",
+      "subject": "special:chapter"
+    },
+    {
+      "at": "2026-05-20T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.restricted.read",
+      "subject": "special:chapter"
+    },
+    {
+      "at": "2026-05-20T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.manage",
+      "subject": "special:chapter"
+    },
+    {
+      "at": "2026-05-20T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "wave.manage",
+      "subject": "special:chapter"
+    },
+    {
+      "at": "2026-05-20T00:00:00.000Z",
+      "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "special:chapter"
     },
@@ -27495,19 +28923,19 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "post.create",
       "subject": "special:chapter"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "post.update",
       "subject": "special:chapter"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "post.submit",
       "subject": "special:chapter"
     },
@@ -27539,6 +28967,18 @@
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "1100000101100110010110",
       "permission": "event.create",
+      "subject": "special:chapter"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1100000101100110010110",
+      "permission": "event.add",
+      "subject": "special:chapter"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "event.details.fill",
       "subject": "special:chapter"
     },
     {
@@ -27778,6 +29218,36 @@
     {
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
+      "permission": "person.chapter.read",
+      "subject": "special:chapter"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.read",
+      "subject": "special:chapter"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.restricted.read",
+      "subject": "special:chapter"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.manage",
+      "subject": "special:chapter"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "wave.manage",
+      "subject": "special:chapter"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "special:chapter"
     },
@@ -27789,19 +29259,19 @@
     },
     {
       "at": "2026-06-29T23:59:59.999Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "post.create",
       "subject": "special:chapter"
     },
     {
       "at": "2026-06-29T23:59:59.999Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "post.update",
       "subject": "special:chapter"
     },
     {
       "at": "2026-06-29T23:59:59.999Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "post.submit",
       "subject": "special:chapter"
     },
@@ -27833,6 +29303,18 @@
       "at": "2026-06-29T23:59:59.999Z",
       "bits": "1100000101100110010110",
       "permission": "event.create",
+      "subject": "special:chapter"
+    },
+    {
+      "at": "2026-06-29T23:59:59.999Z",
+      "bits": "1100000101100110010110",
+      "permission": "event.add",
+      "subject": "special:chapter"
+    },
+    {
+      "at": "2026-06-29T23:59:59.999Z",
+      "bits": "0000000000000000000000",
+      "permission": "event.details.fill",
       "subject": "special:chapter"
     },
     {
@@ -28072,6 +29554,36 @@
     {
       "at": "2026-06-29T23:59:59.999Z",
       "bits": "0000000000000000000000",
+      "permission": "person.chapter.read",
+      "subject": "special:chapter"
+    },
+    {
+      "at": "2026-06-29T23:59:59.999Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.read",
+      "subject": "special:chapter"
+    },
+    {
+      "at": "2026-06-29T23:59:59.999Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.restricted.read",
+      "subject": "special:chapter"
+    },
+    {
+      "at": "2026-06-29T23:59:59.999Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.manage",
+      "subject": "special:chapter"
+    },
+    {
+      "at": "2026-06-29T23:59:59.999Z",
+      "bits": "0000000000000000000000",
+      "permission": "wave.manage",
+      "subject": "special:chapter"
+    },
+    {
+      "at": "2026-06-29T23:59:59.999Z",
+      "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "special:chapter"
     },
@@ -28083,19 +29595,19 @@
     },
     {
       "at": "2026-06-30T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "post.create",
       "subject": "special:chapter"
     },
     {
       "at": "2026-06-30T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "post.update",
       "subject": "special:chapter"
     },
     {
       "at": "2026-06-30T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "post.submit",
       "subject": "special:chapter"
     },
@@ -28127,6 +29639,18 @@
       "at": "2026-06-30T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "event.create",
+      "subject": "special:chapter"
+    },
+    {
+      "at": "2026-06-30T00:00:00.000Z",
+      "bits": "1100000101100110010110",
+      "permission": "event.add",
+      "subject": "special:chapter"
+    },
+    {
+      "at": "2026-06-30T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "event.details.fill",
       "subject": "special:chapter"
     },
     {
@@ -28366,6 +29890,36 @@
     {
       "at": "2026-06-30T00:00:00.000Z",
       "bits": "0000000000000000000000",
+      "permission": "person.chapter.read",
+      "subject": "special:chapter"
+    },
+    {
+      "at": "2026-06-30T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.read",
+      "subject": "special:chapter"
+    },
+    {
+      "at": "2026-06-30T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.restricted.read",
+      "subject": "special:chapter"
+    },
+    {
+      "at": "2026-06-30T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.manage",
+      "subject": "special:chapter"
+    },
+    {
+      "at": "2026-06-30T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "wave.manage",
+      "subject": "special:chapter"
+    },
+    {
+      "at": "2026-06-30T00:00:00.000Z",
+      "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "special:chapter"
     },
@@ -28377,19 +29931,19 @@
     },
     {
       "at": "2026-07-15T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "post.create",
       "subject": "special:chapter"
     },
     {
       "at": "2026-07-15T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "post.update",
       "subject": "special:chapter"
     },
     {
       "at": "2026-07-15T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "post.submit",
       "subject": "special:chapter"
     },
@@ -28421,6 +29975,18 @@
       "at": "2026-07-15T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "event.create",
+      "subject": "special:chapter"
+    },
+    {
+      "at": "2026-07-15T00:00:00.000Z",
+      "bits": "1100000101100110010110",
+      "permission": "event.add",
+      "subject": "special:chapter"
+    },
+    {
+      "at": "2026-07-15T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "event.details.fill",
       "subject": "special:chapter"
     },
     {
@@ -28660,6 +30226,36 @@
     {
       "at": "2026-07-15T00:00:00.000Z",
       "bits": "0000000000000000000000",
+      "permission": "person.chapter.read",
+      "subject": "special:chapter"
+    },
+    {
+      "at": "2026-07-15T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.read",
+      "subject": "special:chapter"
+    },
+    {
+      "at": "2026-07-15T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.restricted.read",
+      "subject": "special:chapter"
+    },
+    {
+      "at": "2026-07-15T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.manage",
+      "subject": "special:chapter"
+    },
+    {
+      "at": "2026-07-15T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "wave.manage",
+      "subject": "special:chapter"
+    },
+    {
+      "at": "2026-07-15T00:00:00.000Z",
+      "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "special:chapter"
     },
@@ -28671,19 +30267,19 @@
     },
     {
       "at": "2026-05-25T11:59:59.999Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "post.create",
       "subject": "special:national-revoked"
     },
     {
       "at": "2026-05-25T11:59:59.999Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "post.update",
       "subject": "special:national-revoked"
     },
     {
       "at": "2026-05-25T11:59:59.999Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "post.submit",
       "subject": "special:national-revoked"
     },
@@ -28715,6 +30311,18 @@
       "at": "2026-05-25T11:59:59.999Z",
       "bits": "0000000000000000000000",
       "permission": "event.create",
+      "subject": "special:national-revoked"
+    },
+    {
+      "at": "2026-05-25T11:59:59.999Z",
+      "bits": "1100000101100110010110",
+      "permission": "event.add",
+      "subject": "special:national-revoked"
+    },
+    {
+      "at": "2026-05-25T11:59:59.999Z",
+      "bits": "0000000000000000000000",
+      "permission": "event.details.fill",
       "subject": "special:national-revoked"
     },
     {
@@ -28954,6 +30562,36 @@
     {
       "at": "2026-05-25T11:59:59.999Z",
       "bits": "0000000000000000000000",
+      "permission": "person.chapter.read",
+      "subject": "special:national-revoked"
+    },
+    {
+      "at": "2026-05-25T11:59:59.999Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.read",
+      "subject": "special:national-revoked"
+    },
+    {
+      "at": "2026-05-25T11:59:59.999Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.restricted.read",
+      "subject": "special:national-revoked"
+    },
+    {
+      "at": "2026-05-25T11:59:59.999Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.manage",
+      "subject": "special:national-revoked"
+    },
+    {
+      "at": "2026-05-25T11:59:59.999Z",
+      "bits": "0000000000000000000000",
+      "permission": "wave.manage",
+      "subject": "special:national-revoked"
+    },
+    {
+      "at": "2026-05-25T11:59:59.999Z",
+      "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "special:national-revoked"
     },
@@ -28965,19 +30603,19 @@
     },
     {
       "at": "2026-05-25T12:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "post.create",
       "subject": "special:national-revoked"
     },
     {
       "at": "2026-05-25T12:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "post.update",
       "subject": "special:national-revoked"
     },
     {
       "at": "2026-05-25T12:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "post.submit",
       "subject": "special:national-revoked"
     },
@@ -29009,6 +30647,18 @@
       "at": "2026-05-25T12:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "event.create",
+      "subject": "special:national-revoked"
+    },
+    {
+      "at": "2026-05-25T12:00:00.000Z",
+      "bits": "1100000101100110010110",
+      "permission": "event.add",
+      "subject": "special:national-revoked"
+    },
+    {
+      "at": "2026-05-25T12:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "event.details.fill",
       "subject": "special:national-revoked"
     },
     {
@@ -29248,6 +30898,36 @@
     {
       "at": "2026-05-25T12:00:00.000Z",
       "bits": "0000000000000000000000",
+      "permission": "person.chapter.read",
+      "subject": "special:national-revoked"
+    },
+    {
+      "at": "2026-05-25T12:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.read",
+      "subject": "special:national-revoked"
+    },
+    {
+      "at": "2026-05-25T12:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.restricted.read",
+      "subject": "special:national-revoked"
+    },
+    {
+      "at": "2026-05-25T12:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.manage",
+      "subject": "special:national-revoked"
+    },
+    {
+      "at": "2026-05-25T12:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "wave.manage",
+      "subject": "special:national-revoked"
+    },
+    {
+      "at": "2026-05-25T12:00:00.000Z",
+      "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "special:national-revoked"
     },
@@ -29259,19 +30939,19 @@
     },
     {
       "at": "2026-05-26T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "post.create",
       "subject": "special:national-revoked"
     },
     {
       "at": "2026-05-26T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "post.update",
       "subject": "special:national-revoked"
     },
     {
       "at": "2026-05-26T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "post.submit",
       "subject": "special:national-revoked"
     },
@@ -29303,6 +30983,18 @@
       "at": "2026-05-26T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "event.create",
+      "subject": "special:national-revoked"
+    },
+    {
+      "at": "2026-05-26T00:00:00.000Z",
+      "bits": "1100000101100110010110",
+      "permission": "event.add",
+      "subject": "special:national-revoked"
+    },
+    {
+      "at": "2026-05-26T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "event.details.fill",
       "subject": "special:national-revoked"
     },
     {
@@ -29542,6 +31234,36 @@
     {
       "at": "2026-05-26T00:00:00.000Z",
       "bits": "0000000000000000000000",
+      "permission": "person.chapter.read",
+      "subject": "special:national-revoked"
+    },
+    {
+      "at": "2026-05-26T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.read",
+      "subject": "special:national-revoked"
+    },
+    {
+      "at": "2026-05-26T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.restricted.read",
+      "subject": "special:national-revoked"
+    },
+    {
+      "at": "2026-05-26T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.manage",
+      "subject": "special:national-revoked"
+    },
+    {
+      "at": "2026-05-26T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "wave.manage",
+      "subject": "special:national-revoked"
+    },
+    {
+      "at": "2026-05-26T00:00:00.000Z",
+      "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "special:national-revoked"
     },
@@ -29553,19 +31275,19 @@
     },
     {
       "at": "2026-05-10T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "post.create",
       "subject": "special:national-revoked"
     },
     {
       "at": "2026-05-10T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "post.update",
       "subject": "special:national-revoked"
     },
     {
       "at": "2026-05-10T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "post.submit",
       "subject": "special:national-revoked"
     },
@@ -29597,6 +31319,18 @@
       "at": "2026-05-10T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "event.create",
+      "subject": "special:national-revoked"
+    },
+    {
+      "at": "2026-05-10T00:00:00.000Z",
+      "bits": "1100000101100110010110",
+      "permission": "event.add",
+      "subject": "special:national-revoked"
+    },
+    {
+      "at": "2026-05-10T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "event.details.fill",
       "subject": "special:national-revoked"
     },
     {
@@ -29831,6 +31565,36 @@
       "at": "2026-05-10T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "integration.manage",
+      "subject": "special:national-revoked"
+    },
+    {
+      "at": "2026-05-10T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.chapter.read",
+      "subject": "special:national-revoked"
+    },
+    {
+      "at": "2026-05-10T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.read",
+      "subject": "special:national-revoked"
+    },
+    {
+      "at": "2026-05-10T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.restricted.read",
+      "subject": "special:national-revoked"
+    },
+    {
+      "at": "2026-05-10T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.manage",
+      "subject": "special:national-revoked"
+    },
+    {
+      "at": "2026-05-10T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "wave.manage",
       "subject": "special:national-revoked"
     },
     {
@@ -29853,13 +31617,13 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "post.update",
       "subject": "special:multi"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "post.submit",
       "subject": "special:multi"
     },
@@ -29891,6 +31655,18 @@
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "event.create",
+      "subject": "special:multi"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1100000101100110010110",
+      "permission": "event.add",
+      "subject": "special:multi"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "event.details.fill",
       "subject": "special:multi"
     },
     {
@@ -30130,6 +31906,36 @@
     {
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
+      "permission": "person.chapter.read",
+      "subject": "special:multi"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.read",
+      "subject": "special:multi"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.restricted.read",
+      "subject": "special:multi"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.manage",
+      "subject": "special:multi"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "wave.manage",
+      "subject": "special:multi"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "special:multi"
     },
@@ -30185,6 +31991,18 @@
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "event.create",
+      "subject": "special:with-role"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1100000101100110010110",
+      "permission": "event.add",
+      "subject": "special:with-role"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1100000101100110010110",
+      "permission": "event.details.fill",
       "subject": "special:with-role"
     },
     {
@@ -30423,6 +32241,36 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
+      "bits": "1100000101100110010110",
+      "permission": "person.chapter.read",
+      "subject": "special:with-role"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.read",
+      "subject": "special:with-role"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.restricted.read",
+      "subject": "special:with-role"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.manage",
+      "subject": "special:with-role"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "wave.manage",
+      "subject": "special:with-role"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "special:with-role"
@@ -30484,6 +32332,18 @@
     {
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
+      "permission": "event.add",
+      "subject": "locked:pending:sysadmin"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "event.details.fill",
+      "subject": "locked:pending:sysadmin"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
       "permission": "event.update",
       "subject": "locked:pending:sysadmin"
     },
@@ -30713,6 +32573,36 @@
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "integration.manage",
+      "subject": "locked:pending:sysadmin"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.chapter.read",
+      "subject": "locked:pending:sysadmin"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.read",
+      "subject": "locked:pending:sysadmin"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.restricted.read",
+      "subject": "locked:pending:sysadmin"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.manage",
+      "subject": "locked:pending:sysadmin"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "wave.manage",
       "subject": "locked:pending:sysadmin"
     },
     {
@@ -30778,6 +32668,18 @@
     {
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
+      "permission": "event.add",
+      "subject": "locked:pending:sec"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "event.details.fill",
+      "subject": "locked:pending:sec"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
       "permission": "event.update",
       "subject": "locked:pending:sec"
     },
@@ -31007,6 +32909,36 @@
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "integration.manage",
+      "subject": "locked:pending:sec"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.chapter.read",
+      "subject": "locked:pending:sec"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.read",
+      "subject": "locked:pending:sec"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.restricted.read",
+      "subject": "locked:pending:sec"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.manage",
+      "subject": "locked:pending:sec"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "wave.manage",
       "subject": "locked:pending:sec"
     },
     {
@@ -31072,6 +33004,18 @@
     {
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
+      "permission": "event.add",
+      "subject": "locked:suspended:sysadmin"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "event.details.fill",
+      "subject": "locked:suspended:sysadmin"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
       "permission": "event.update",
       "subject": "locked:suspended:sysadmin"
     },
@@ -31301,6 +33245,36 @@
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "integration.manage",
+      "subject": "locked:suspended:sysadmin"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.chapter.read",
+      "subject": "locked:suspended:sysadmin"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.read",
+      "subject": "locked:suspended:sysadmin"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.restricted.read",
+      "subject": "locked:suspended:sysadmin"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.manage",
+      "subject": "locked:suspended:sysadmin"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "wave.manage",
       "subject": "locked:suspended:sysadmin"
     },
     {
@@ -31366,6 +33340,18 @@
     {
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
+      "permission": "event.add",
+      "subject": "locked:suspended:sec"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "event.details.fill",
+      "subject": "locked:suspended:sec"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
       "permission": "event.update",
       "subject": "locked:suspended:sec"
     },
@@ -31595,6 +33581,36 @@
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "integration.manage",
+      "subject": "locked:suspended:sec"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.chapter.read",
+      "subject": "locked:suspended:sec"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.read",
+      "subject": "locked:suspended:sec"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.restricted.read",
+      "subject": "locked:suspended:sec"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.manage",
+      "subject": "locked:suspended:sec"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "wave.manage",
       "subject": "locked:suspended:sec"
     },
     {
@@ -31660,6 +33676,18 @@
     {
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
+      "permission": "event.add",
+      "subject": "locked:expelled:sysadmin"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "event.details.fill",
+      "subject": "locked:expelled:sysadmin"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
       "permission": "event.update",
       "subject": "locked:expelled:sysadmin"
     },
@@ -31889,6 +33917,36 @@
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "integration.manage",
+      "subject": "locked:expelled:sysadmin"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.chapter.read",
+      "subject": "locked:expelled:sysadmin"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.read",
+      "subject": "locked:expelled:sysadmin"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.restricted.read",
+      "subject": "locked:expelled:sysadmin"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.manage",
+      "subject": "locked:expelled:sysadmin"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "wave.manage",
       "subject": "locked:expelled:sysadmin"
     },
     {
@@ -31954,6 +34012,18 @@
     {
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
+      "permission": "event.add",
+      "subject": "locked:expelled:sec"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "event.details.fill",
+      "subject": "locked:expelled:sec"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
       "permission": "event.update",
       "subject": "locked:expelled:sec"
     },
@@ -32183,6 +34253,36 @@
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "integration.manage",
+      "subject": "locked:expelled:sec"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.chapter.read",
+      "subject": "locked:expelled:sec"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.read",
+      "subject": "locked:expelled:sec"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.restricted.read",
+      "subject": "locked:expelled:sec"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.manage",
+      "subject": "locked:expelled:sec"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "wave.manage",
       "subject": "locked:expelled:sec"
     },
     {
@@ -32248,6 +34348,18 @@
     {
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
+      "permission": "event.add",
+      "subject": "locked:suspended:parent"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "event.details.fill",
+      "subject": "locked:suspended:parent"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
       "permission": "event.update",
       "subject": "locked:suspended:parent"
     },
@@ -32477,6 +34589,36 @@
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "integration.manage",
+      "subject": "locked:suspended:parent"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.chapter.read",
+      "subject": "locked:suspended:parent"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.read",
+      "subject": "locked:suspended:parent"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.restricted.read",
+      "subject": "locked:suspended:parent"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "person.manage",
+      "subject": "locked:suspended:parent"
+    },
+    {
+      "at": "2026-06-01T00:00:00.000Z",
+      "bits": "0000000000000000000000",
+      "permission": "wave.manage",
       "subject": "locked:suspended:parent"
     },
     {
@@ -32497,266 +34639,266 @@
   "grants": [
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 60,
-      "md5": "41cb7cdb61b51ee31014c96213f7110f",
+      "count": 71,
+      "md5": "59701825475dde2281deaa0780c77ffc",
       "subject": "role:sysadmin"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 49,
-      "md5": "7d51427f597cfe0db550ed002c3a001c",
+      "count": 57,
+      "md5": "1112405e08979faaeac34ebcef4179f5",
       "subject": "role:exec_director"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 46,
-      "md5": "a0b6346b999b479258a7e4965d919858",
+      "count": 52,
+      "md5": "372104862966aac3aae22e050ee63451",
       "subject": "role:nat_rep"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 46,
-      "md5": "6ed2ea82ff5f449cac687c0a646f4e18",
+      "count": 53,
+      "md5": "28fdb1fdcb9d0490fe32fe8dd98c4d2d",
       "subject": "role:nat_sec"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 42,
-      "md5": "e6aa9bad07e70e83bb2be15ce1fc60fe",
+      "count": 46,
+      "md5": "d6dbf2a65b953661ebe1a58c32cbcd8b",
       "subject": "role:nat_coord"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 24,
-      "md5": "498833b9ce27fa7f0c528356a16c8f3d",
+      "count": 28,
+      "md5": "7336701f8169e56cae9973d72a43dc8a",
       "subject": "role:nat_mc"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 20,
-      "md5": "a4276abd1619a97139c99dde2aa197d3",
+      "count": 24,
+      "md5": "12a80a76578810267b2e5f779f6252a1",
       "subject": "role:nat_treas"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 36,
-      "md5": "ac79d22f9fea4624353978bb8607ac03",
+      "count": 43,
+      "md5": "6e3d99f47a6bf6bafc28ebb3469b5776",
       "subject": "role:ch_chairman"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 24,
-      "md5": "e79db4d625ee593b70d2ddd2301caf2e",
+      "count": 31,
+      "md5": "a76e5ad4630f0724775432b6d0f76bd5",
       "subject": "role:ch_mc"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 16,
-      "md5": "56a1abab21d59fb3fc2b0bcd416bcb47",
+      "count": 21,
+      "md5": "4802161b46e705ba30d907c31055d1ac",
       "subject": "role:ch_sc"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 16,
-      "md5": "56a1abab21d59fb3fc2b0bcd416bcb47",
+      "count": 21,
+      "md5": "4802161b46e705ba30d907c31055d1ac",
       "subject": "role:ch_jc"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 24,
-      "md5": "ee927f0e74467694b2a51bdbc63c2fdd",
+      "count": 31,
+      "md5": "1fbefe7f0c3b04111c525df1f7c0c882",
       "subject": "role:ch_sec"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 14,
-      "md5": "6f6d3b708155370156b7a7840dd6972a",
+      "count": 19,
+      "md5": "624f763224f01844e44a4d8a860c9c1c",
       "subject": "role:ch_treas"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 11,
-      "md5": "81a08eb0a33e5812bb2030cc3679c508",
+      "count": 15,
+      "md5": "530a727f24fe423940677cfe03be5e28",
       "subject": "role:advisor"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 11,
-      "md5": "81a08eb0a33e5812bb2030cc3679c508",
+      "count": 15,
+      "md5": "530a727f24fe423940677cfe03be5e28",
       "subject": "child"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 11,
-      "md5": "81a08eb0a33e5812bb2030cc3679c508",
+      "count": 15,
+      "md5": "530a727f24fe423940677cfe03be5e28",
       "subject": "type:active"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 11,
-      "md5": "81a08eb0a33e5812bb2030cc3679c508",
+      "count": 14,
+      "md5": "1003546acd90cf65307192112b750ce2",
       "subject": "type:senior"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 11,
-      "md5": "81a08eb0a33e5812bb2030cc3679c508",
+      "count": 15,
+      "md5": "530a727f24fe423940677cfe03be5e28",
       "subject": "type:advisor"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 9,
-      "md5": "60677bdc77568bf00f69c0b867c29ac2",
+      "count": 12,
+      "md5": "a531ece7aaf176c6283720e4cdae3abc",
       "subject": "type:parent"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 9,
-      "md5": "60677bdc77568bf00f69c0b867c29ac2",
+      "count": 12,
+      "md5": "a531ece7aaf176c6283720e4cdae3abc",
       "subject": "parent:linked"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 11,
-      "md5": "8153b5f6208fbdfe0a863d50b4756a9e",
+      "count": 15,
+      "md5": "d5ecf4e7fcb536327d57224431ccc34f",
       "subject": "active:home3"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 24,
-      "md5": "6961ed7da08c40a653faee2967ba5561",
+      "count": 31,
+      "md5": "eac21ee456089f0757770aac458e2b44",
       "subject": "role:ch_sec@ch-3"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 42,
-      "md5": "0fac6b3eebef7bd59e2ec8797c746c4d",
+      "count": 46,
+      "md5": "ea9f62d3b8a1d11f8bc324045a390476",
       "subject": "role:nat_coord@home3"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 27,
-      "md5": "8be556d35d1e7cdf63c3cbb16569534d",
+      "count": 35,
+      "md5": "d14b89c1761d52165d6cd193044e2cb9",
       "subject": "multi:sec1-treas2"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 36,
-      "md5": "aef93125649b6cac87e782fe010de16a",
+      "count": 43,
+      "md5": "1989d0d686cd3817d951730ed4c99f5e",
       "subject": "multi:chairman-ch1-ch2"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 24,
-      "md5": "2ab7599c78b84d9026ea9d0ddf4eb263",
+      "count": 31,
+      "md5": "6d79b66267de1d38142b6704b2876f4e",
       "subject": "multi:sec-one-of-multi"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 24,
-      "md5": "ee927f0e74467694b2a51bdbc63c2fdd",
+      "count": 31,
+      "md5": "1fbefe7f0c3b04111c525df1f7c0c882",
       "subject": "odd:ch_sec-national"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 46,
-      "md5": "6d33c70b6dc924ed300ff5a706be7ead",
+      "count": 53,
+      "md5": "a437e3470948e2a2056f0030f38d9f56",
       "subject": "odd:nat_sec-chapter"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 46,
-      "md5": "3161b799859cfb4ceb969fc3c932a0da",
+      "count": 52,
+      "md5": "1ce547bfed2edea2945323f1cc8fbf3e",
       "subject": "odd:nat_rep-multi"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 60,
-      "md5": "0513f5da9c941cdd42e1839816f59e19",
+      "count": 71,
+      "md5": "c9855c77023547acd4acd98da2ca4d4f",
       "subject": "odd:sysadmin-national"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 24,
-      "md5": "4e21223174757c01ac1f65c85fb01c9b",
+      "count": 28,
+      "md5": "99b19494e2d64b304cecc5cb66ea5327",
       "subject": "odd:nat_mc-chapter"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 24,
-      "md5": "ee927f0e74467694b2a51bdbc63c2fdd",
+      "count": 31,
+      "md5": "1fbefe7f0c3b04111c525df1f7c0c882",
       "subject": "odd:advisor+ch_sec"
     },
     {
       "at": "2026-05-19T23:59:59.999Z",
-      "count": 11,
-      "md5": "81a08eb0a33e5812bb2030cc3679c508",
+      "count": 15,
+      "md5": "530a727f24fe423940677cfe03be5e28",
       "subject": "special:chapter"
     },
     {
       "at": "2026-05-20T00:00:00.000Z",
-      "count": 12,
-      "md5": "deff2089a69a8d983281d544c7edb323",
+      "count": 16,
+      "md5": "8694cd630fc3b26bff80054f0a199f4f",
       "subject": "special:chapter"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 12,
-      "md5": "deff2089a69a8d983281d544c7edb323",
+      "count": 16,
+      "md5": "8694cd630fc3b26bff80054f0a199f4f",
       "subject": "special:chapter"
     },
     {
       "at": "2026-06-29T23:59:59.999Z",
-      "count": 12,
-      "md5": "deff2089a69a8d983281d544c7edb323",
+      "count": 16,
+      "md5": "8694cd630fc3b26bff80054f0a199f4f",
       "subject": "special:chapter"
     },
     {
       "at": "2026-06-30T00:00:00.000Z",
-      "count": 11,
-      "md5": "81a08eb0a33e5812bb2030cc3679c508",
+      "count": 15,
+      "md5": "530a727f24fe423940677cfe03be5e28",
       "subject": "special:chapter"
     },
     {
       "at": "2026-07-15T00:00:00.000Z",
-      "count": 11,
-      "md5": "81a08eb0a33e5812bb2030cc3679c508",
+      "count": 15,
+      "md5": "530a727f24fe423940677cfe03be5e28",
       "subject": "special:chapter"
     },
     {
       "at": "2026-05-25T11:59:59.999Z",
-      "count": 12,
-      "md5": "14ebc5a81c65a0f244986af181eeea91",
+      "count": 16,
+      "md5": "02ca10bfa3e6c5081b5d8fd7a85fa795",
       "subject": "special:national-revoked"
     },
     {
       "at": "2026-05-25T12:00:00.000Z",
-      "count": 11,
-      "md5": "81a08eb0a33e5812bb2030cc3679c508",
+      "count": 15,
+      "md5": "530a727f24fe423940677cfe03be5e28",
       "subject": "special:national-revoked"
     },
     {
       "at": "2026-05-26T00:00:00.000Z",
-      "count": 11,
-      "md5": "81a08eb0a33e5812bb2030cc3679c508",
+      "count": 15,
+      "md5": "530a727f24fe423940677cfe03be5e28",
       "subject": "special:national-revoked"
     },
     {
       "at": "2026-05-10T00:00:00.000Z",
-      "count": 12,
-      "md5": "14ebc5a81c65a0f244986af181eeea91",
+      "count": 16,
+      "md5": "02ca10bfa3e6c5081b5d8fd7a85fa795",
       "subject": "special:national-revoked"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 13,
-      "md5": "a4c8c51682e57506ebda8985f02bfdd7",
+      "count": 17,
+      "md5": "33424e7b2b9ff68d50d3337c37cfaf91",
       "subject": "special:multi"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 25,
-      "md5": "50bc1e67dd504da1ef894ff6edcc8d73",
+      "count": 32,
+      "md5": "1adc13ada51202890236a3f98c8059a0",
       "subject": "special:with-role"
     },
     {
@@ -33771,6 +35913,82 @@
       "subject": "role:sysadmin"
     },
     {
+      "allowed": false,
+      "permission": "event.add",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000001"
+        ],
+        "level": "chapter"
+      },
+      "subject": "role:sysadmin"
+    },
+    {
+      "allowed": false,
+      "permission": "event.add",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000002"
+        ],
+        "level": "chapter"
+      },
+      "subject": "role:sysadmin"
+    },
+    {
+      "allowed": false,
+      "permission": "event.add",
+      "scope": {
+        "level": "national"
+      },
+      "subject": "role:sysadmin"
+    },
+    {
+      "allowed": false,
+      "permission": "event.add",
+      "scope": {
+        "level": "self"
+      },
+      "subject": "role:sysadmin"
+    },
+    {
+      "allowed": false,
+      "permission": "event.details.fill",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000001"
+        ],
+        "level": "chapter"
+      },
+      "subject": "role:sysadmin"
+    },
+    {
+      "allowed": false,
+      "permission": "event.details.fill",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000002"
+        ],
+        "level": "chapter"
+      },
+      "subject": "role:sysadmin"
+    },
+    {
+      "allowed": false,
+      "permission": "event.details.fill",
+      "scope": {
+        "level": "national"
+      },
+      "subject": "role:sysadmin"
+    },
+    {
+      "allowed": false,
+      "permission": "event.details.fill",
+      "scope": {
+        "level": "self"
+      },
+      "subject": "role:sysadmin"
+    },
+    {
       "allowed": true,
       "permission": "event.update",
       "scope": {
@@ -35247,6 +37465,196 @@
     {
       "allowed": false,
       "permission": "integration.manage",
+      "scope": {
+        "level": "self"
+      },
+      "subject": "role:sysadmin"
+    },
+    {
+      "allowed": false,
+      "permission": "person.chapter.read",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000001"
+        ],
+        "level": "chapter"
+      },
+      "subject": "role:sysadmin"
+    },
+    {
+      "allowed": false,
+      "permission": "person.chapter.read",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000002"
+        ],
+        "level": "chapter"
+      },
+      "subject": "role:sysadmin"
+    },
+    {
+      "allowed": false,
+      "permission": "person.chapter.read",
+      "scope": {
+        "level": "national"
+      },
+      "subject": "role:sysadmin"
+    },
+    {
+      "allowed": false,
+      "permission": "person.chapter.read",
+      "scope": {
+        "level": "self"
+      },
+      "subject": "role:sysadmin"
+    },
+    {
+      "allowed": false,
+      "permission": "person.read",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000001"
+        ],
+        "level": "chapter"
+      },
+      "subject": "role:sysadmin"
+    },
+    {
+      "allowed": false,
+      "permission": "person.read",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000002"
+        ],
+        "level": "chapter"
+      },
+      "subject": "role:sysadmin"
+    },
+    {
+      "allowed": false,
+      "permission": "person.read",
+      "scope": {
+        "level": "national"
+      },
+      "subject": "role:sysadmin"
+    },
+    {
+      "allowed": false,
+      "permission": "person.read",
+      "scope": {
+        "level": "self"
+      },
+      "subject": "role:sysadmin"
+    },
+    {
+      "allowed": false,
+      "permission": "person.restricted.read",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000001"
+        ],
+        "level": "chapter"
+      },
+      "subject": "role:sysadmin"
+    },
+    {
+      "allowed": false,
+      "permission": "person.restricted.read",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000002"
+        ],
+        "level": "chapter"
+      },
+      "subject": "role:sysadmin"
+    },
+    {
+      "allowed": false,
+      "permission": "person.restricted.read",
+      "scope": {
+        "level": "national"
+      },
+      "subject": "role:sysadmin"
+    },
+    {
+      "allowed": false,
+      "permission": "person.restricted.read",
+      "scope": {
+        "level": "self"
+      },
+      "subject": "role:sysadmin"
+    },
+    {
+      "allowed": false,
+      "permission": "person.manage",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000001"
+        ],
+        "level": "chapter"
+      },
+      "subject": "role:sysadmin"
+    },
+    {
+      "allowed": false,
+      "permission": "person.manage",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000002"
+        ],
+        "level": "chapter"
+      },
+      "subject": "role:sysadmin"
+    },
+    {
+      "allowed": false,
+      "permission": "person.manage",
+      "scope": {
+        "level": "national"
+      },
+      "subject": "role:sysadmin"
+    },
+    {
+      "allowed": false,
+      "permission": "person.manage",
+      "scope": {
+        "level": "self"
+      },
+      "subject": "role:sysadmin"
+    },
+    {
+      "allowed": false,
+      "permission": "wave.manage",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000001"
+        ],
+        "level": "chapter"
+      },
+      "subject": "role:sysadmin"
+    },
+    {
+      "allowed": false,
+      "permission": "wave.manage",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000002"
+        ],
+        "level": "chapter"
+      },
+      "subject": "role:sysadmin"
+    },
+    {
+      "allowed": false,
+      "permission": "wave.manage",
+      "scope": {
+        "level": "national"
+      },
+      "subject": "role:sysadmin"
+    },
+    {
+      "allowed": false,
+      "permission": "wave.manage",
       "scope": {
         "level": "self"
       },
@@ -35634,6 +38042,82 @@
     },
     {
       "allowed": false,
+      "permission": "event.add",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000001"
+        ],
+        "level": "chapter"
+      },
+      "subject": "role:exec_director"
+    },
+    {
+      "allowed": false,
+      "permission": "event.add",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000002"
+        ],
+        "level": "chapter"
+      },
+      "subject": "role:exec_director"
+    },
+    {
+      "allowed": false,
+      "permission": "event.add",
+      "scope": {
+        "level": "national"
+      },
+      "subject": "role:exec_director"
+    },
+    {
+      "allowed": false,
+      "permission": "event.add",
+      "scope": {
+        "level": "self"
+      },
+      "subject": "role:exec_director"
+    },
+    {
+      "allowed": false,
+      "permission": "event.details.fill",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000001"
+        ],
+        "level": "chapter"
+      },
+      "subject": "role:exec_director"
+    },
+    {
+      "allowed": false,
+      "permission": "event.details.fill",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000002"
+        ],
+        "level": "chapter"
+      },
+      "subject": "role:exec_director"
+    },
+    {
+      "allowed": false,
+      "permission": "event.details.fill",
+      "scope": {
+        "level": "national"
+      },
+      "subject": "role:exec_director"
+    },
+    {
+      "allowed": false,
+      "permission": "event.details.fill",
+      "scope": {
+        "level": "self"
+      },
+      "subject": "role:exec_director"
+    },
+    {
+      "allowed": false,
       "permission": "event.update",
       "scope": {
         "chapterIds": [
@@ -37109,6 +39593,196 @@
     {
       "allowed": false,
       "permission": "integration.manage",
+      "scope": {
+        "level": "self"
+      },
+      "subject": "role:exec_director"
+    },
+    {
+      "allowed": false,
+      "permission": "person.chapter.read",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000001"
+        ],
+        "level": "chapter"
+      },
+      "subject": "role:exec_director"
+    },
+    {
+      "allowed": false,
+      "permission": "person.chapter.read",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000002"
+        ],
+        "level": "chapter"
+      },
+      "subject": "role:exec_director"
+    },
+    {
+      "allowed": false,
+      "permission": "person.chapter.read",
+      "scope": {
+        "level": "national"
+      },
+      "subject": "role:exec_director"
+    },
+    {
+      "allowed": false,
+      "permission": "person.chapter.read",
+      "scope": {
+        "level": "self"
+      },
+      "subject": "role:exec_director"
+    },
+    {
+      "allowed": false,
+      "permission": "person.read",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000001"
+        ],
+        "level": "chapter"
+      },
+      "subject": "role:exec_director"
+    },
+    {
+      "allowed": false,
+      "permission": "person.read",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000002"
+        ],
+        "level": "chapter"
+      },
+      "subject": "role:exec_director"
+    },
+    {
+      "allowed": false,
+      "permission": "person.read",
+      "scope": {
+        "level": "national"
+      },
+      "subject": "role:exec_director"
+    },
+    {
+      "allowed": false,
+      "permission": "person.read",
+      "scope": {
+        "level": "self"
+      },
+      "subject": "role:exec_director"
+    },
+    {
+      "allowed": false,
+      "permission": "person.restricted.read",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000001"
+        ],
+        "level": "chapter"
+      },
+      "subject": "role:exec_director"
+    },
+    {
+      "allowed": false,
+      "permission": "person.restricted.read",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000002"
+        ],
+        "level": "chapter"
+      },
+      "subject": "role:exec_director"
+    },
+    {
+      "allowed": false,
+      "permission": "person.restricted.read",
+      "scope": {
+        "level": "national"
+      },
+      "subject": "role:exec_director"
+    },
+    {
+      "allowed": false,
+      "permission": "person.restricted.read",
+      "scope": {
+        "level": "self"
+      },
+      "subject": "role:exec_director"
+    },
+    {
+      "allowed": false,
+      "permission": "person.manage",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000001"
+        ],
+        "level": "chapter"
+      },
+      "subject": "role:exec_director"
+    },
+    {
+      "allowed": false,
+      "permission": "person.manage",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000002"
+        ],
+        "level": "chapter"
+      },
+      "subject": "role:exec_director"
+    },
+    {
+      "allowed": false,
+      "permission": "person.manage",
+      "scope": {
+        "level": "national"
+      },
+      "subject": "role:exec_director"
+    },
+    {
+      "allowed": false,
+      "permission": "person.manage",
+      "scope": {
+        "level": "self"
+      },
+      "subject": "role:exec_director"
+    },
+    {
+      "allowed": false,
+      "permission": "wave.manage",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000001"
+        ],
+        "level": "chapter"
+      },
+      "subject": "role:exec_director"
+    },
+    {
+      "allowed": false,
+      "permission": "wave.manage",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000002"
+        ],
+        "level": "chapter"
+      },
+      "subject": "role:exec_director"
+    },
+    {
+      "allowed": false,
+      "permission": "wave.manage",
+      "scope": {
+        "level": "national"
+      },
+      "subject": "role:exec_director"
+    },
+    {
+      "allowed": false,
+      "permission": "wave.manage",
       "scope": {
         "level": "self"
       },
@@ -37496,6 +40170,82 @@
     },
     {
       "allowed": false,
+      "permission": "event.add",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000001"
+        ],
+        "level": "chapter"
+      },
+      "subject": "role:ch_chairman"
+    },
+    {
+      "allowed": false,
+      "permission": "event.add",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000002"
+        ],
+        "level": "chapter"
+      },
+      "subject": "role:ch_chairman"
+    },
+    {
+      "allowed": false,
+      "permission": "event.add",
+      "scope": {
+        "level": "national"
+      },
+      "subject": "role:ch_chairman"
+    },
+    {
+      "allowed": false,
+      "permission": "event.add",
+      "scope": {
+        "level": "self"
+      },
+      "subject": "role:ch_chairman"
+    },
+    {
+      "allowed": false,
+      "permission": "event.details.fill",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000001"
+        ],
+        "level": "chapter"
+      },
+      "subject": "role:ch_chairman"
+    },
+    {
+      "allowed": false,
+      "permission": "event.details.fill",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000002"
+        ],
+        "level": "chapter"
+      },
+      "subject": "role:ch_chairman"
+    },
+    {
+      "allowed": false,
+      "permission": "event.details.fill",
+      "scope": {
+        "level": "national"
+      },
+      "subject": "role:ch_chairman"
+    },
+    {
+      "allowed": false,
+      "permission": "event.details.fill",
+      "scope": {
+        "level": "self"
+      },
+      "subject": "role:ch_chairman"
+    },
+    {
+      "allowed": false,
       "permission": "event.update",
       "scope": {
         "chapterIds": [
@@ -38971,6 +41721,196 @@
     {
       "allowed": false,
       "permission": "integration.manage",
+      "scope": {
+        "level": "self"
+      },
+      "subject": "role:ch_chairman"
+    },
+    {
+      "allowed": false,
+      "permission": "person.chapter.read",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000001"
+        ],
+        "level": "chapter"
+      },
+      "subject": "role:ch_chairman"
+    },
+    {
+      "allowed": false,
+      "permission": "person.chapter.read",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000002"
+        ],
+        "level": "chapter"
+      },
+      "subject": "role:ch_chairman"
+    },
+    {
+      "allowed": false,
+      "permission": "person.chapter.read",
+      "scope": {
+        "level": "national"
+      },
+      "subject": "role:ch_chairman"
+    },
+    {
+      "allowed": false,
+      "permission": "person.chapter.read",
+      "scope": {
+        "level": "self"
+      },
+      "subject": "role:ch_chairman"
+    },
+    {
+      "allowed": false,
+      "permission": "person.read",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000001"
+        ],
+        "level": "chapter"
+      },
+      "subject": "role:ch_chairman"
+    },
+    {
+      "allowed": false,
+      "permission": "person.read",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000002"
+        ],
+        "level": "chapter"
+      },
+      "subject": "role:ch_chairman"
+    },
+    {
+      "allowed": false,
+      "permission": "person.read",
+      "scope": {
+        "level": "national"
+      },
+      "subject": "role:ch_chairman"
+    },
+    {
+      "allowed": false,
+      "permission": "person.read",
+      "scope": {
+        "level": "self"
+      },
+      "subject": "role:ch_chairman"
+    },
+    {
+      "allowed": false,
+      "permission": "person.restricted.read",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000001"
+        ],
+        "level": "chapter"
+      },
+      "subject": "role:ch_chairman"
+    },
+    {
+      "allowed": false,
+      "permission": "person.restricted.read",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000002"
+        ],
+        "level": "chapter"
+      },
+      "subject": "role:ch_chairman"
+    },
+    {
+      "allowed": false,
+      "permission": "person.restricted.read",
+      "scope": {
+        "level": "national"
+      },
+      "subject": "role:ch_chairman"
+    },
+    {
+      "allowed": false,
+      "permission": "person.restricted.read",
+      "scope": {
+        "level": "self"
+      },
+      "subject": "role:ch_chairman"
+    },
+    {
+      "allowed": false,
+      "permission": "person.manage",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000001"
+        ],
+        "level": "chapter"
+      },
+      "subject": "role:ch_chairman"
+    },
+    {
+      "allowed": false,
+      "permission": "person.manage",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000002"
+        ],
+        "level": "chapter"
+      },
+      "subject": "role:ch_chairman"
+    },
+    {
+      "allowed": false,
+      "permission": "person.manage",
+      "scope": {
+        "level": "national"
+      },
+      "subject": "role:ch_chairman"
+    },
+    {
+      "allowed": false,
+      "permission": "person.manage",
+      "scope": {
+        "level": "self"
+      },
+      "subject": "role:ch_chairman"
+    },
+    {
+      "allowed": false,
+      "permission": "wave.manage",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000001"
+        ],
+        "level": "chapter"
+      },
+      "subject": "role:ch_chairman"
+    },
+    {
+      "allowed": false,
+      "permission": "wave.manage",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000002"
+        ],
+        "level": "chapter"
+      },
+      "subject": "role:ch_chairman"
+    },
+    {
+      "allowed": false,
+      "permission": "wave.manage",
+      "scope": {
+        "level": "national"
+      },
+      "subject": "role:ch_chairman"
+    },
+    {
+      "allowed": false,
+      "permission": "wave.manage",
       "scope": {
         "level": "self"
       },
@@ -39358,6 +42298,82 @@
     },
     {
       "allowed": false,
+      "permission": "event.add",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000001"
+        ],
+        "level": "chapter"
+      },
+      "subject": "role:ch_sec"
+    },
+    {
+      "allowed": false,
+      "permission": "event.add",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000002"
+        ],
+        "level": "chapter"
+      },
+      "subject": "role:ch_sec"
+    },
+    {
+      "allowed": false,
+      "permission": "event.add",
+      "scope": {
+        "level": "national"
+      },
+      "subject": "role:ch_sec"
+    },
+    {
+      "allowed": false,
+      "permission": "event.add",
+      "scope": {
+        "level": "self"
+      },
+      "subject": "role:ch_sec"
+    },
+    {
+      "allowed": false,
+      "permission": "event.details.fill",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000001"
+        ],
+        "level": "chapter"
+      },
+      "subject": "role:ch_sec"
+    },
+    {
+      "allowed": false,
+      "permission": "event.details.fill",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000002"
+        ],
+        "level": "chapter"
+      },
+      "subject": "role:ch_sec"
+    },
+    {
+      "allowed": false,
+      "permission": "event.details.fill",
+      "scope": {
+        "level": "national"
+      },
+      "subject": "role:ch_sec"
+    },
+    {
+      "allowed": false,
+      "permission": "event.details.fill",
+      "scope": {
+        "level": "self"
+      },
+      "subject": "role:ch_sec"
+    },
+    {
+      "allowed": false,
       "permission": "event.update",
       "scope": {
         "chapterIds": [
@@ -40833,6 +43849,196 @@
     {
       "allowed": false,
       "permission": "integration.manage",
+      "scope": {
+        "level": "self"
+      },
+      "subject": "role:ch_sec"
+    },
+    {
+      "allowed": false,
+      "permission": "person.chapter.read",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000001"
+        ],
+        "level": "chapter"
+      },
+      "subject": "role:ch_sec"
+    },
+    {
+      "allowed": false,
+      "permission": "person.chapter.read",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000002"
+        ],
+        "level": "chapter"
+      },
+      "subject": "role:ch_sec"
+    },
+    {
+      "allowed": false,
+      "permission": "person.chapter.read",
+      "scope": {
+        "level": "national"
+      },
+      "subject": "role:ch_sec"
+    },
+    {
+      "allowed": false,
+      "permission": "person.chapter.read",
+      "scope": {
+        "level": "self"
+      },
+      "subject": "role:ch_sec"
+    },
+    {
+      "allowed": false,
+      "permission": "person.read",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000001"
+        ],
+        "level": "chapter"
+      },
+      "subject": "role:ch_sec"
+    },
+    {
+      "allowed": false,
+      "permission": "person.read",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000002"
+        ],
+        "level": "chapter"
+      },
+      "subject": "role:ch_sec"
+    },
+    {
+      "allowed": false,
+      "permission": "person.read",
+      "scope": {
+        "level": "national"
+      },
+      "subject": "role:ch_sec"
+    },
+    {
+      "allowed": false,
+      "permission": "person.read",
+      "scope": {
+        "level": "self"
+      },
+      "subject": "role:ch_sec"
+    },
+    {
+      "allowed": false,
+      "permission": "person.restricted.read",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000001"
+        ],
+        "level": "chapter"
+      },
+      "subject": "role:ch_sec"
+    },
+    {
+      "allowed": false,
+      "permission": "person.restricted.read",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000002"
+        ],
+        "level": "chapter"
+      },
+      "subject": "role:ch_sec"
+    },
+    {
+      "allowed": false,
+      "permission": "person.restricted.read",
+      "scope": {
+        "level": "national"
+      },
+      "subject": "role:ch_sec"
+    },
+    {
+      "allowed": false,
+      "permission": "person.restricted.read",
+      "scope": {
+        "level": "self"
+      },
+      "subject": "role:ch_sec"
+    },
+    {
+      "allowed": false,
+      "permission": "person.manage",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000001"
+        ],
+        "level": "chapter"
+      },
+      "subject": "role:ch_sec"
+    },
+    {
+      "allowed": false,
+      "permission": "person.manage",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000002"
+        ],
+        "level": "chapter"
+      },
+      "subject": "role:ch_sec"
+    },
+    {
+      "allowed": false,
+      "permission": "person.manage",
+      "scope": {
+        "level": "national"
+      },
+      "subject": "role:ch_sec"
+    },
+    {
+      "allowed": false,
+      "permission": "person.manage",
+      "scope": {
+        "level": "self"
+      },
+      "subject": "role:ch_sec"
+    },
+    {
+      "allowed": false,
+      "permission": "wave.manage",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000001"
+        ],
+        "level": "chapter"
+      },
+      "subject": "role:ch_sec"
+    },
+    {
+      "allowed": false,
+      "permission": "wave.manage",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000002"
+        ],
+        "level": "chapter"
+      },
+      "subject": "role:ch_sec"
+    },
+    {
+      "allowed": false,
+      "permission": "wave.manage",
+      "scope": {
+        "level": "national"
+      },
+      "subject": "role:ch_sec"
+    },
+    {
+      "allowed": false,
+      "permission": "wave.manage",
       "scope": {
         "level": "self"
       },
@@ -41220,6 +44426,82 @@
     },
     {
       "allowed": false,
+      "permission": "event.add",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000001"
+        ],
+        "level": "chapter"
+      },
+      "subject": "type:active"
+    },
+    {
+      "allowed": false,
+      "permission": "event.add",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000002"
+        ],
+        "level": "chapter"
+      },
+      "subject": "type:active"
+    },
+    {
+      "allowed": false,
+      "permission": "event.add",
+      "scope": {
+        "level": "national"
+      },
+      "subject": "type:active"
+    },
+    {
+      "allowed": false,
+      "permission": "event.add",
+      "scope": {
+        "level": "self"
+      },
+      "subject": "type:active"
+    },
+    {
+      "allowed": false,
+      "permission": "event.details.fill",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000001"
+        ],
+        "level": "chapter"
+      },
+      "subject": "type:active"
+    },
+    {
+      "allowed": false,
+      "permission": "event.details.fill",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000002"
+        ],
+        "level": "chapter"
+      },
+      "subject": "type:active"
+    },
+    {
+      "allowed": false,
+      "permission": "event.details.fill",
+      "scope": {
+        "level": "national"
+      },
+      "subject": "type:active"
+    },
+    {
+      "allowed": false,
+      "permission": "event.details.fill",
+      "scope": {
+        "level": "self"
+      },
+      "subject": "type:active"
+    },
+    {
+      "allowed": false,
       "permission": "event.update",
       "scope": {
         "chapterIds": [
@@ -42695,6 +45977,196 @@
     {
       "allowed": false,
       "permission": "integration.manage",
+      "scope": {
+        "level": "self"
+      },
+      "subject": "type:active"
+    },
+    {
+      "allowed": false,
+      "permission": "person.chapter.read",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000001"
+        ],
+        "level": "chapter"
+      },
+      "subject": "type:active"
+    },
+    {
+      "allowed": false,
+      "permission": "person.chapter.read",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000002"
+        ],
+        "level": "chapter"
+      },
+      "subject": "type:active"
+    },
+    {
+      "allowed": false,
+      "permission": "person.chapter.read",
+      "scope": {
+        "level": "national"
+      },
+      "subject": "type:active"
+    },
+    {
+      "allowed": false,
+      "permission": "person.chapter.read",
+      "scope": {
+        "level": "self"
+      },
+      "subject": "type:active"
+    },
+    {
+      "allowed": false,
+      "permission": "person.read",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000001"
+        ],
+        "level": "chapter"
+      },
+      "subject": "type:active"
+    },
+    {
+      "allowed": false,
+      "permission": "person.read",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000002"
+        ],
+        "level": "chapter"
+      },
+      "subject": "type:active"
+    },
+    {
+      "allowed": false,
+      "permission": "person.read",
+      "scope": {
+        "level": "national"
+      },
+      "subject": "type:active"
+    },
+    {
+      "allowed": false,
+      "permission": "person.read",
+      "scope": {
+        "level": "self"
+      },
+      "subject": "type:active"
+    },
+    {
+      "allowed": false,
+      "permission": "person.restricted.read",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000001"
+        ],
+        "level": "chapter"
+      },
+      "subject": "type:active"
+    },
+    {
+      "allowed": false,
+      "permission": "person.restricted.read",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000002"
+        ],
+        "level": "chapter"
+      },
+      "subject": "type:active"
+    },
+    {
+      "allowed": false,
+      "permission": "person.restricted.read",
+      "scope": {
+        "level": "national"
+      },
+      "subject": "type:active"
+    },
+    {
+      "allowed": false,
+      "permission": "person.restricted.read",
+      "scope": {
+        "level": "self"
+      },
+      "subject": "type:active"
+    },
+    {
+      "allowed": false,
+      "permission": "person.manage",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000001"
+        ],
+        "level": "chapter"
+      },
+      "subject": "type:active"
+    },
+    {
+      "allowed": false,
+      "permission": "person.manage",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000002"
+        ],
+        "level": "chapter"
+      },
+      "subject": "type:active"
+    },
+    {
+      "allowed": false,
+      "permission": "person.manage",
+      "scope": {
+        "level": "national"
+      },
+      "subject": "type:active"
+    },
+    {
+      "allowed": false,
+      "permission": "person.manage",
+      "scope": {
+        "level": "self"
+      },
+      "subject": "type:active"
+    },
+    {
+      "allowed": false,
+      "permission": "wave.manage",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000001"
+        ],
+        "level": "chapter"
+      },
+      "subject": "type:active"
+    },
+    {
+      "allowed": false,
+      "permission": "wave.manage",
+      "scope": {
+        "chapterIds": [
+          "c0a00000-0000-4000-8000-000000000002"
+        ],
+        "level": "chapter"
+      },
+      "subject": "type:active"
+    },
+    {
+      "allowed": false,
+      "permission": "wave.manage",
+      "scope": {
+        "level": "national"
+      },
+      "subject": "type:active"
+    },
+    {
+      "allowed": false,
+      "permission": "wave.manage",
       "scope": {
         "level": "self"
       },

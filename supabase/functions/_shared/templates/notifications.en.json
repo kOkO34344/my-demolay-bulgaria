@@ -39,6 +39,18 @@
     "title": "Changes requested: {{title}}",
     "body": "{{reviewer}}: {{note}}"
   },
+  "messages.notifications.eventAdded": {
+    "title": "New event in your chapter",
+    "body": "A new event was added to your chapter's calendar. Open it to take a look."
+  },
+  "messages.notifications.eventAddedParent": {
+    "title": "New event in your child's chapter",
+    "body": "A new event was added to the calendar of your child's chapter. Open it to see the details."
+  },
+  "messages.notifications.eventAddedAdmin": {
+    "title": "New event in a chapter",
+    "body": "A new event was added to a chapter's calendar. Open it to take a look."
+  },
   "messages.notifications.eventPublished": {
     "title": "New event: {{title}}",
     "body": "{{date}}. {{summary}}"
@@ -222,5 +234,29 @@
   "helpdeskDb.notifications.reopened": {
     "title": "A helpdesk ticket was reopened",
     "body": "Open the ticket to read it."
+  },
+  "peopleDb.notifications.parentInvite": {
+    "title": "{{childFirstName}} asks you to join My DeMolay Bulgaria as a parent",
+    "body": "Open the link to create your parent account. The link works once and expires in 30 days."
+  },
+  "peopleDb.notifications.seniorCongrats": {
+    "title": "Thank you for your service, {{firstName}}",
+    "body": "You are now a Senior DeMolay. Thank you for your service and good luck on the road ahead. Consider becoming an advisor: open the link to tell us."
+  },
+  "dues.notifications.reminder": {
+    "title": "Dues are waiting",
+    "body": "You have an unpaid dues period starting {{periodStart}}. You can pay in Dues."
+  },
+  "dues.notifications.paymentRecorded": {
+    "title": "Payment received",
+    "body": "Your dues payment was recorded. Receipt {{receiptNumber}}."
+  },
+  "dues.notifications.eventRejected": {
+    "title": "A card payment needs a look",
+    "body": "A card payment was not applied ({{reason}}). Check it in Treasury."
+  },
+  "dues.notifications.pendingConfirmation": {
+    "title": "Dues settings need your confirmation",
+    "body": "Confirm the data retention and receipt wording in the dues settings before real payments start."
   }
 }

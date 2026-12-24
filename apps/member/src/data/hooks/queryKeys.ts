@@ -8,6 +8,7 @@ import type {
   ManagedAnnouncementQuery,
   MemberListQuery,
   NotificationListQuery,
+  PageQuery,
   ResourceListQuery,
   RoleAssignmentQuery,
   SpecialAssignmentQuery,
@@ -15,6 +16,12 @@ import type {
   TicketListQuery,
   TranslationTaskQuery,
 } from '@/domain';
+import type {
+  DuesMembersQuery,
+  DuesOverviewQuery,
+  PaymentsJournalQuery,
+} from '@/domain/types/dues';
+import type { PersonQuery, WaveFilter, WaveNumber } from '@/domain/types/people';
 
 /**
  * Stable, hierarchical query keys. Every key starts with ['mdb', <domain>] so a whole domain can be
@@ -28,6 +35,7 @@ export const queryKeys = {
   auth: {
     all: [...root, 'auth'] as const,
     session: () => [...root, 'auth', 'session'] as const,
+    mfa: () => [...root, 'auth', 'mfa'] as const,
   },
   members: {
     all: [...root, 'members'] as const,
@@ -59,6 +67,7 @@ export const queryKeys = {
     totals: (eventId: ID) => [...root, 'events', 'totals', eventId] as const,
     attendance: (eventId: ID) => [...root, 'events', 'attendance', eventId] as const,
     attendanceGaps: () => [...root, 'events', 'attendanceGaps'] as const,
+    prompts: () => [...root, 'events', 'prompts'] as const,
     obligatoryDayEvents: (year: number) =>
       [...root, 'events', 'obligatoryDayEvents', year] as const,
   },
@@ -120,12 +129,62 @@ export const queryKeys = {
     mine: () => [...root, 'onboarding', 'mine'] as const,
     insights: (query: AudienceInsightsQuery) => [...root, 'onboarding', 'insights', query] as const,
   },
+  chapterQuestionnaire: {
+    all: [...root, 'chapterQuestionnaire'] as const,
+    mine: () => [...root, 'chapterQuestionnaire', 'mine'] as const,
+    overview: () => [...root, 'chapterQuestionnaire', 'overview'] as const,
+    review: (chapterId: ID) => [...root, 'chapterQuestionnaire', 'review', chapterId] as const,
+  },
   helpdesk: {
     all: [...root, 'helpdesk'] as const,
     lists: () => [...root, 'helpdesk', 'list'] as const,
     list: (query: TicketListQuery) => [...root, 'helpdesk', 'list', query] as const,
     detail: (ticketId: ID) => [...root, 'helpdesk', 'detail', ticketId] as const,
     queueCounts: () => [...root, 'helpdesk', 'queueCounts'] as const,
+    europeCoordinator: () => [...root, 'helpdesk', 'europeCoordinator'] as const,
+  },
+  people: {
+    all: [...root, 'people'] as const,
+    lists: () => [...root, 'people', 'list'] as const,
+    list: (query: PersonQuery) => [...root, 'people', 'list', query] as const,
+    detail: (id: ID) => [...root, 'people', 'detail', id] as const,
+    restricted: (id: ID) => [...root, 'people', 'restricted', id] as const,
+    enrichment: (query: PageQuery) => [...root, 'people', 'enrichment', query] as const,
+    chapter: (chapterId: ID, query: PageQuery) =>
+      [...root, 'people', 'chapter', chapterId, query] as const,
+  },
+  dues: {
+    all: [...root, 'dues'] as const,
+    my: (person?: ID) => [...root, 'dues', 'my', person ?? 'self'] as const,
+    overview: (query?: DuesOverviewQuery) => [...root, 'dues', 'overview', query ?? {}] as const,
+    members: (query?: DuesMembersQuery) => [...root, 'dues', 'members', query ?? {}] as const,
+    payments: (query?: PaymentsJournalQuery) => [...root, 'dues', 'payments', query ?? {}] as const,
+    ledger: (person: ID) => [...root, 'dues', 'ledger', person] as const,
+    receipt: (paymentId: ID) => [...root, 'dues', 'receipt', paymentId] as const,
+  },
+  waves: {
+    all: [...root, 'waves'] as const,
+    list: () => [...root, 'waves', 'list'] as const,
+    preview: (wave: WaveNumber, filter?: WaveFilter) =>
+      [...root, 'waves', 'preview', wave, filter ?? {}] as const,
+  },
+  claims: {
+    all: [...root, 'claims'] as const,
+    mine: () => [...root, 'claims', 'mine'] as const,
+    enrichment: () => [...root, 'claims', 'enrichment'] as const,
+    chapterOptions: () => [...root, 'claims', 'chapterOptions'] as const,
+  },
+  minors: {
+    all: [...root, 'minors'] as const,
+    list: () => [...root, 'minors', 'list'] as const,
+  },
+  legal: {
+    all: [...root, 'legal'] as const,
+    status: () => [...root, 'legal', 'status'] as const,
+  },
+  tours: {
+    all: [...root, 'tours'] as const,
+    seen: () => [...root, 'tours', 'seen'] as const,
   },
 } as const;
 

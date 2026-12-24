@@ -127,11 +127,37 @@ function asHeading(html: string, text: string, level: 1 | 2): string {
   );
 }
 
-function links(appBaseUrl: string, language: Language, accountOnly: boolean) {
+/** The same for the lines of one category, which become a list. */
+function asList(html: string, titles: string[]): string {
+  const lines = titles.map((title) => escapeHtml(`- ${title}`)).join('<br>');
+  const items = titles.map((title) => `<li>${escapeHtml(title)}</li>`).join('');
+  return html.replace(
+    `<p style="margin:0 0 16px">${lines}</p>`,
+    () => `<ul style="margin:0 0 16px;padding-left:20px">${items}</ul>`,
+  );
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** The event a notification is about, when SQL put its id into the params. */
+function eventIdOf(key: string, params: unknown): string | null {
+  if (!key.startsWith('messages.notifications.event')) return null;
+  const id = (params as Record<string, unknown> | null)?.eventId;
+  return typeof id === 'string' && UUID.test(id) ? id.toLowerCase() : null;
+}
+
+function links(
+  appBaseUrl: string,
+  language: Language,
+  accountOnly: boolean,
+  eventId: string | null = null,
+) {
   const wrapper = renderSystem('notification.wrapper', language);
   return {
     subjectPrefix: wrapper.subjectPrefix,
-    button: { label: wrapper.button, url: `${appBaseUrl}/notifications` },
+    button: eventId
+      ? { label: wrapper.buttonEvent, url: `${appBaseUrl}/events/${eventId}` }
+      : { label: wrapper.button, url: `${appBaseUrl}/notifications` },
     footer: [wrapper.footer],
     // Account notices cannot be switched off, so they offer no way to do it.
     ...(!accountOnly && {
@@ -149,7 +175,12 @@ export function renderNotificationEmail(
   const { language, category, appBaseUrl } = input;
   const title = notificationTitle(input, language);
   const body = notificationBody(input, language);
-  const { subjectPrefix, ...rest } = links(appBaseUrl, language, category === 'account');
+  const { subjectPrefix, ...rest } = links(
+    appBaseUrl,
+    language,
+    category === 'account',
+    eventIdOf(input.key, input.params),
+  );
   const email = wrapEmail({
     lang: language,
     subject: `${subjectPrefix}${title}`,
@@ -182,7 +213,7 @@ export function renderDigestEmail(input: {
       title: notificationTitle(item, language),
     });
     const lines = groups.get(label) ?? [];
-    lines.push(`- ${text}`);
+    lines.push(text);
     groups.set(label, lines);
   }
 
@@ -196,11 +227,14 @@ export function renderDigestEmail(input: {
     paragraphs: [
       digest.subject,
       digest.intro,
-      ...[...groups].flatMap(([label, lines]) => [label, lines.join('\n')]),
+      ...[...groups].flatMap(([label, lines]) => [
+        label,
+        lines.map((line) => `- ${line}`).join('\n'),
+      ]),
     ],
     ...rest,
   });
   let html = asHeading(email.html, digest.subject, 1);
-  for (const label of groups.keys()) html = asHeading(html, label, 2);
+  for (const [label, titles] of groups) html = asList(asHeading(html, label, 2), titles);
   return { ...email, html };
 }

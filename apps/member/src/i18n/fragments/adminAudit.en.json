@@ -94,7 +94,14 @@
       "audit": "All: Audit log",
       "translation": "All: Translations",
       "helpdesk": "All: Helpdesk",
-      "demo": "All: Demo data"
+      "person": "All: People registry",
+      "wave": "All: Rollout waves",
+      "chapter_questionnaire": "All: Chapter questionnaire",
+      "parent": "All: Parents",
+      "minor": "All: Minors",
+      "enrichment": "All: Enrichment answers",
+      "demo": "All: Demo data",
+      "dues": "Dues and payments"
     },
     "metadata": {
       "role": "Role",

@@ -67,7 +67,7 @@ export function ObligatoryDaysPanel() {
           aria-expanded={open}
           aria-controls={regionId}
           onClick={() => setOpen((value) => !value)}
-          className="flex w-full items-center justify-between gap-3 rounded-sm text-left focus-ring"
+          className="flex min-h-11 w-full items-center justify-between gap-3 rounded-sm text-left focus-ring"
         >
           <span>{t('obligatoryDays.title')}</span>
           <ChevronDownIcon

@@ -12,10 +12,12 @@ import {
   appendAudit,
   assignmentsFor,
   db,
+  getSessionRecord,
   mockCall,
   requireSubject,
   type MemberRecord,
 } from '@/data/store';
+import { pendingParentAwaitsConsent } from '../services/minors';
 import { compareDirectoryEntries } from '@/domain/rules/directory';
 import { isKnownTransition } from '@/domain/rules/memberStatus';
 import {
@@ -36,6 +38,7 @@ import type {
   Subject,
 } from '@/domain';
 import { clock } from '@/lib/clock';
+import { phoneVerificationOn } from '@/lib/phoneVerification';
 import { paths } from '@/lib/routes';
 
 import { matchesSearch, msg, oneTimeCode, paginate, validateInput } from '../helpers';
@@ -95,6 +98,11 @@ export function createMockMemberRepository(): MemberRepository {
   return {
     getMe: () =>
       mockCall((): CurrentMember => {
+        // A pending parent holds a restricted session and reads only their own profile (M2d.8).
+        const record = getSessionRecord();
+        if (record && pendingParentAwaitsConsent(record.userId)) {
+          return toCurrentMember(db.require('members', record.userId, 'member'));
+        }
         const subject = requireSubject();
         return toCurrentMember(db.require('members', subject.userId, 'member'));
       }),
@@ -174,6 +182,35 @@ export function createMockMemberRepository(): MemberRepository {
           throw new ForbiddenError('permission_denied', 'member.profile.update');
         }
         const data = validateInput(phoneChangeRequestSchema, input);
+        if (!phoneVerificationOn()) {
+          // Email code only: the number is saved at once and stays unverified.
+          const updated = db.update(
+            'members',
+            subject.userId,
+            (current) => ({
+              ...current,
+              private: { ...current.private, phone: data.phone },
+              phoneVerifiedAt: null,
+              pendingPhone: undefined,
+            }),
+            'member',
+          );
+          appendAudit(subject, {
+            action: 'member.profile_updated',
+            entityType: 'member',
+            entityId: subject.userId,
+            chapterId: updated.chapterId,
+            summary: msg('messages.audit.profileUpdated'),
+            // Field names only, never the number.
+            metadata: { fields: ['phone_changed_unverified'] },
+          });
+          return {
+            phone: data.phone,
+            expiresAt: clock.nowIso(),
+            attemptsLeft: null,
+            delivery: 'saved',
+          };
+        }
         const code = oneTimeCode();
         const expiresAt = new Date(
           clock.now().getTime() + PHONE_CODE_TTL_MINUTES * 60_000,

@@ -15,6 +15,11 @@ with counts as (
       (xpath('//c/text()', query_to_xml(
         'select count(*) as c from internal.settings where key = ''env''', false, true, '')))[1]::text::bigint
     end as env_rows,
+    case when to_regclass('internal.settings') is null then 'off' else
+      (xpath('//v/text()', query_to_xml(
+        'select coalesce(max(value), ''off'') as v from internal.settings where key = ''phone_verification''',
+        false, true, '')))[1]::text
+    end as phone_switch,
     case when to_regclass('public.audit_checkpoints') is null then 0 else
       (xpath('//c/text()', query_to_xml(
         'select count(*) as c from public.audit_checkpoints where taken_at > now() - interval ''26 hours''',
@@ -22,7 +27,7 @@ with counts as (
     end as checkpoints
 ),
 expected(job) as (
-  values ('purge'), ('sweep-storage'), ('audit-checkpoint'), ('auth-orphans')
+  values ('purge'), ('sweep-storage'), ('audit-checkpoint'), ('auth-orphans'), ('senior-transition'), ('dues-daily')
 ),
 missing_jobs as (
   select string_agg(e.job, ', ' order by e.job) as names
@@ -48,6 +53,10 @@ checks(n, name, ok, detail, after_apply) as (
   union all
   select 6, 'every job ran in the last 26 hours', names is null, coalesce('missing: ' || names, 'all ran'), true
     from missing_jobs
+  union all
+  -- DECISIONS 2026-12-23: the switch is reported, and production-gate.sh checks it against the SMS provider
+  -- the health check names (`none` is accepted only while this says off).
+  select 7, 'phone verification switch', phone_switch in ('on', 'off'), phone_switch, false from counts
 )
 select name || '|' || case when ok then 'PASS' else 'FAIL' end || '|' || detail
 from checks

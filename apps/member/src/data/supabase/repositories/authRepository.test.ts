@@ -355,6 +355,29 @@ describe('login refusals', () => {
   });
 });
 
+describe('getSession of a pending parent (restricted session)', () => {
+  it('keeps the session: the token hook only issues one to a parent whose child awaits consent', async () => {
+    const { fake, repo } = setup({
+      rpc: {
+        my_subject: subjectFixture({ memberType: 'parent', accountStatus: 'pending' }),
+        get_me: meFixture({ memberType: 'parent' }),
+        my_parent_children: [],
+      },
+    });
+    const session = await repo.getSession();
+    expect(session?.subject).toMatchObject({ memberType: 'parent', accountStatus: 'pending' });
+    expect(authCalls(fake)).not.toContain('signOut');
+  });
+
+  it('still ends the session of any other pending account', async () => {
+    const { fake, repo } = setup({
+      rpc: { my_subject: subjectFixture({ accountStatus: 'pending' }), get_me: meFixture() },
+    });
+    await expect(repo.getSession()).resolves.toBeNull();
+    expect(authCalls(fake)).toContain('signOut');
+  });
+});
+
 describe('getSession of a locked account', () => {
   it('ends the stored session and says why', async () => {
     const { fake, repo } = setup({
@@ -366,5 +389,96 @@ describe('getSession of a locked account', () => {
     stop();
     expect(authCalls(fake)).toContain('signOut');
     expect(events).toContainEqual({ type: 'account_inactive' });
+  });
+});
+
+describe('two-step sign-in', () => {
+  const STATUS = { required: true, enforced: true, enrolled: true, level: 'aal1' };
+
+  function withMfa(rpcStatus = STATUS) {
+    const ctx = setup({
+      rpc: { my_subject: subjectFixture(), get_me: meFixture(), mfa_status: rpcStatus },
+    });
+    const mfa = {
+      getAuthenticatorAssuranceLevel: vi.fn(() =>
+        Promise.resolve({ data: { currentLevel: 'aal1', nextLevel: 'aal2' }, error: null }),
+      ),
+      listFactors: vi.fn(() =>
+        Promise.resolve({
+          data: {
+            all: [{ id: 'old', factor_type: 'totp', status: 'unverified' }],
+            totp: [{ id: 'f-verified', factor_type: 'totp', status: 'verified' }],
+          },
+          error: null,
+        }),
+      ),
+      unenroll: vi.fn(() => Promise.resolve({ data: {}, error: null })),
+      enroll: vi.fn(() =>
+        Promise.resolve({
+          data: {
+            id: 'f-new',
+            totp: {
+              qr_code: 'data:image/svg+xml;utf8,<svg/>',
+              secret: 'SECRET',
+              uri: 'otpauth://x',
+            },
+          },
+          error: null,
+        }),
+      ),
+      challengeAndVerify: vi.fn(() => Promise.resolve({ data: {}, error: null })),
+    };
+    ctx.auth.mfa = mfa as unknown as ReturnType<typeof vi.fn>;
+    return { ...ctx, mfa };
+  }
+
+  it('reads the state from the database status and the level of the session from GoTrue', async () => {
+    const { repo } = withMfa();
+    expect(await repo.getMfaState()).toEqual(STATUS);
+  });
+
+  it('reports aal2 when GoTrue says the session is at aal2', async () => {
+    const { repo, mfa } = withMfa();
+    mfa.getAuthenticatorAssuranceLevel.mockResolvedValueOnce({
+      data: { currentLevel: 'aal2', nextLevel: 'aal2' },
+      error: null,
+    });
+    expect((await repo.getMfaState()).level).toBe('aal2');
+  });
+
+  it('starts an enrolment: drops an unfinished attempt, then enrols a TOTP factor', async () => {
+    const { repo, mfa } = withMfa();
+    const enrolment = await repo.startMfaEnrolment();
+    expect(mfa.unenroll).toHaveBeenCalledWith({ factorId: 'old' });
+    expect(mfa.enroll).toHaveBeenCalledWith({ factorType: 'totp', issuer: 'My DeMolay Bulgaria' });
+    expect(enrolment).toEqual({
+      factorId: 'f-new',
+      qrCode: 'data:image/svg+xml;utf8,<svg/>',
+      secret: 'SECRET',
+      uri: 'otpauth://x',
+    });
+  });
+
+  it('verifies the first code against the new factor', async () => {
+    const { repo, mfa } = withMfa();
+    await repo.verifyMfaEnrolment('f-new', ' 123456 ');
+    expect(mfa.challengeAndVerify).toHaveBeenCalledWith({ factorId: 'f-new', code: '123456' });
+  });
+
+  it('challenges the verified factor of the user', async () => {
+    const { repo, mfa } = withMfa();
+    await repo.challengeMfa('654321');
+    expect(mfa.challengeAndVerify).toHaveBeenCalledWith({ factorId: 'f-verified', code: '654321' });
+  });
+
+  it('turns a refused code into the typed validation error', async () => {
+    const { repo, mfa } = withMfa();
+    mfa.challengeAndVerify.mockResolvedValueOnce({
+      data: null,
+      error: new AuthApiError('Invalid TOTP code entered', 400, 'mfa_verification_failed'),
+    } as never);
+    const error = await repo.challengeMfa('000000').catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ValidationError);
+    expect((error as ValidationError).fieldErrors).toEqual({ code: 'mfa.errors.invalidCode' });
   });
 });

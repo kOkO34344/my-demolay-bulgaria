@@ -8,11 +8,14 @@ import type {
   ID,
   InAppMessage,
   Invitation,
+  ISODate,
   ISODateTime,
   MemberPrivateFields,
   MemberProfile,
   Notification,
   OnboardingRecord,
+  QuestionnaireInput,
+  TourKey,
   PositionRoleMapping,
   Resource,
   RoleAssignment,
@@ -31,20 +34,50 @@ import type {
   TicketSummary,
   User,
 } from '@/domain';
+import type {
+  ClaimStep,
+  EnrichmentAnswers,
+  PersonMemberType,
+  PersonPosition,
+  PersonRestricted,
+  PersonSource,
+  RolloutWave,
+  WaveNumber,
+} from '@/domain/types/people';
+import type {
+  AdjustmentKind,
+  Cadence,
+  Cents,
+  DuesRates,
+  DuesSettings,
+  Ledger,
+  LegacyCurrency,
+  LegacyKind,
+  PaymentMethod,
+  ReceiptState,
+} from '@/domain/types/dues';
 
 /**
  * Bump whenever the seed data or record shapes change: stale sessionStorage snapshots with a
  * different version are discarded and re-seeded on next load.
  */
-export const SCHEMA_VERSION = 9;
+export const SCHEMA_VERSION = 15;
+
+/** The role tours one person has seen (M2g.10); `id` = userId. */
+export interface TourSeenRecord {
+  id: ID;
+  userId: ID;
+  keys: TourKey[];
+  updatedAt: ISODateTime;
+}
 
 /** Server-side member record (public profile + restricted fields). Never returned to the UI as-is. */
 export interface MemberRecord extends MemberProfile {
   /** = userId (every stored entity is keyed by `id`). */
   id: ID;
   private: Omit<MemberPrivateFields, 'phoneVerifiedAt'>;
-  /** When the phone was last confirmed with a code; absent means verified at `joinedAt`. */
-  phoneVerifiedAt?: ISODateTime;
+  /** When the phone was last confirmed with a code; absent means verified at `joinedAt`, null means never verified. */
+  phoneVerifiedAt?: ISODateTime | null;
   /** A requested but unconfirmed phone change. The stored number does not change until confirmed. */
   pendingPhone?: PendingPhoneRecord;
   /** Message language of emails and text messages; absent reads as `bg` (decision 42). */
@@ -147,6 +180,210 @@ export interface RegistryChapterCodeRecord {
   createdAt: ISODateTime;
 }
 
+/**
+ * A pre-loaded person (the registry of M2d). Organisation-owned fields; for a claimed person the
+ * account owns the contact fields and the repositories read them from the member row instead.
+ */
+export interface PersonRecordRow {
+  id: ID;
+  /** Issued only by DeMolay International; null until then. */
+  demId: string | null;
+  /** The import's upsert key: the DeM ID, or `ledger-row-<n>`. Never changes. */
+  importKey: string;
+  firstNameEn: string;
+  middleNameEn: string | null;
+  lastNameEn: string;
+  firstNameBg: string | null;
+  middleNameBg: string | null;
+  lastNameBg: string | null;
+  /** The class as imported. */
+  memberType: PersonMemberType;
+  diStatus: string | null;
+  advisorStatus: string | null;
+  chapterId: ID;
+  chapterCode: string | null;
+  majorityOn: string | null;
+  birthDate: string | null;
+  birthDateSelfDeclared: boolean;
+  email: string | null;
+  phone: string | null;
+  addressLine: string | null;
+  city: string | null;
+  postalCode: string | null;
+  country: string | null;
+  positions: PersonPosition[];
+  rolloutWave: WaveNumber | null;
+  waveAssignedBy: ID | null;
+  /** No reference to `members`: a rejected claim erases the account and the record survives. */
+  claimedUserId: ID | null;
+  claimedAt: ISODateTime | null;
+  claimSentAt: ISODateTime | null;
+  claimSendCount: number;
+  source: PersonSource;
+  ledgerMatched: boolean;
+  /** A claimant's correction note (never applied). */
+  corrections: string | null;
+  claimStep: ClaimStep;
+  /** No chapter on file: the person waits in the hidden holding chapter and picks one at first sign-in. */
+  needsChapter?: boolean;
+  /** The birth date differs between eScribe and the ledger: confirmed at first sign-in. */
+  needsBirthDateConfirm?: boolean;
+  isFictional: boolean;
+  createdAt: ISODateTime;
+  updatedAt: ISODateTime;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Dues (M2f). One record holds the whole ledger: the engine in `data/mock/services/dues.ts` is a set of pure functions over
+// it, the way the SQL band is a set of functions over its tables.
+// ---------------------------------------------------------------------------------------------
+
+/** A registry person of the dues ledger (the mock's `person_records`). A subject is a person or a self-signup member. */
+export interface DuesPersonRow {
+  id: ID;
+  demId: string | null;
+  chapterId: ID;
+  nameEn: string;
+  nameBg: string;
+  memberType: 'active' | 'senior' | 'advisor' | 'parent';
+  status: 'pending' | 'active' | 'suspended' | 'expelled';
+  birthDate: ISODate | null;
+  /** The account that claimed the person, if any. */
+  claimedUserId: ID | null;
+}
+export interface DuesPlanRow {
+  id: ID;
+  subjectId: ID;
+  cadence: Cadence;
+  effectiveFrom: ISODate;
+  chosenBy: ID | null;
+}
+export interface DuesChargeRow {
+  id: ID;
+  subjectId: ID;
+  cadence: Cadence;
+  periodStart: ISODate;
+  periodEnd: ISODate;
+  dueDate: ISODate;
+  monthsCharged: number;
+  amountCents: Cents;
+  state: 'open' | 'void';
+  voidReason: string | null;
+}
+export interface DuesPaymentRow {
+  id: ID;
+  subjectId: ID;
+  ledger: Ledger;
+  method: PaymentMethod;
+  amountCents: Cents;
+  receivedOn: ISODate;
+  reference: string | null;
+  note: string | null;
+  state: 'valid' | 'void';
+  voidReason: string | null;
+  recordedBy: ID | null;
+  createdAt: ISODateTime;
+}
+export interface DuesAdjustmentRow {
+  id: ID;
+  subjectId: ID;
+  ledger: Ledger;
+  kind: AdjustmentKind;
+  deltaCents: Cents;
+  reasonCode: string;
+  note: string | null;
+  createdBy: ID;
+  createdAt: ISODateTime;
+}
+export interface DuesLegacyRow {
+  id: ID;
+  subjectId: ID;
+  year: number | null;
+  kind: LegacyKind;
+  amountCents: Cents;
+  originalMinor: number;
+  originalCurrency: LegacyCurrency;
+  note: string | null;
+}
+export interface DuesReceiptRow {
+  id: ID;
+  paymentId: ID;
+  number: string;
+  issuedAt: ISODateTime;
+  purpose: 'dues' | 'old_debts';
+  periodFrom: ISODate | null;
+  periodTo: ISODate | null;
+  state: ReceiptState;
+  cancelledAt: ISODateTime | null;
+}
+export interface DuesSessionRow {
+  id: ID;
+  subjectId: ID;
+  ledger: Ledger;
+  amountCents: Cents;
+  reference: string;
+  aheadMonths: number;
+  state: 'pending' | 'paid' | 'expired' | 'rejected';
+  createdBy: ID;
+}
+export interface DuesState {
+  settings: DuesSettings;
+  rates: DuesRates[];
+  people: DuesPersonRow[];
+  plans: DuesPlanRow[];
+  charges: DuesChargeRow[];
+  payments: DuesPaymentRow[];
+  adjustments: DuesAdjustmentRow[];
+  legacy: DuesLegacyRow[];
+  receipts: DuesReceiptRow[];
+  /** Last receipt number per year. */
+  receiptCounters: Record<string, number>;
+  /** `<chargeId>:<stage>` of the reminders sent. */
+  reminders: string[];
+  sessions: DuesSessionRow[];
+  /** The dates the daily run has run for. */
+  runs: ISODate[];
+}
+/** The one record of the `duesLedger` collection (`id` = 'ledger'). */
+export interface DuesLedgerRow {
+  id: ID;
+  state: DuesState;
+}
+
+/** The restricted record, 1:1 with a person (`id` = the person id). Read only through audited calls. */
+export interface PersonRestrictedRow extends PersonRestricted {
+  id: ID;
+}
+
+/** The three rollout waves (reference rows); `people` is derived, so it is not stored. */
+export interface RolloutWaveRow extends Omit<RolloutWave, 'people'> {
+  /** = String(wave) */
+  id: ID;
+}
+
+/** A member's enrichment answers (`id` = user id). */
+export interface EnrichmentRecord extends EnrichmentAnswers {
+  id: ID;
+  userId: ID;
+  updatedAt: ISODateTime;
+}
+
+/** An email the mock "queued" (nothing is sent). Holds the key and the first name only. */
+export interface MailOutboxRecord {
+  id: ID;
+  /** The member the mail is for, when the recipient has an account. */
+  userId: ID | null;
+  /** Domain only for a recipient without an account (a parent invited before sign-up). */
+  recipientDomain: string | null;
+  /** Template key, e.g. `seniorCongrats` or `parentInvite`. */
+  key: string;
+  mode: 'immediate';
+  /** The recipient's language, or `both` when none is known. */
+  language: 'bg' | 'en' | 'both';
+  params: Record<string, string>;
+  createdAt: ISODateTime;
+}
+
 /** A helpdesk ticket as stored: the requester is an id, the summary fields are derived. */
 export type TicketRecord = Omit<TicketSummary, 'requester' | 'messageCount' | 'lastSide'> & {
   requesterId: ID;
@@ -179,8 +416,18 @@ export interface DatabaseCollections {
   signupRequests: Record<ID, SignupRequest>;
   invitations: Record<ID, Invitation>;
   onboarding: Record<ID, OnboardingRecord>;
+  questionnaireResponses: Record<ID, QuestionnaireResponseRecord>;
+  questionnaireReviews: Record<ID, QuestionnaireReviewRecord>;
+  /** Role tours seen, one record per person (M2g.10). */
+  toursSeen: Record<ID, TourSeenRecord>;
   tickets: Record<ID, TicketRecord>;
   ticketMessages: Record<ID, TicketMessage>;
+  personRecords: Record<ID, PersonRecordRow>;
+  personRestricted: Record<ID, PersonRestrictedRow>;
+  rolloutWaves: Record<ID, RolloutWaveRow>;
+  memberEnrichment: Record<ID, EnrichmentRecord>;
+  mailOutbox: Record<ID, MailOutboxRecord>;
+  duesLedger: Record<ID, DuesLedgerRow>;
 }
 
 export type CollectionName = keyof DatabaseCollections;
@@ -212,8 +459,17 @@ export const COLLECTION_NAMES: CollectionName[] = [
   'signupRequests',
   'invitations',
   'onboarding',
+  'toursSeen',
+  'questionnaireResponses',
+  'questionnaireReviews',
   'tickets',
   'ticketMessages',
+  'personRecords',
+  'personRestricted',
+  'rolloutWaves',
+  'memberEnrichment',
+  'mailOutbox',
+  'duesLedger',
 ];
 
 export interface SessionRecord {
@@ -248,6 +504,22 @@ export interface SignupDraftRecord {
   resendCount?: number;
 }
 
+/** One person's answers about one chapter (id = `<userId>:<chapterId>`). */
+export interface QuestionnaireResponseRecord {
+  id: ID;
+  userId: ID;
+  chapterId: ID;
+  input: QuestionnaireInput;
+  updatedAt: ISODateTime;
+}
+
+/** The administrator's "reviewed" mark (id = chapterId). */
+export interface QuestionnaireReviewRecord {
+  id: ID;
+  reviewedAt: ISODateTime;
+  reviewedBy: ID;
+}
+
 /** Singleton values (not collections). */
 export interface DatabaseMeta {
   session: SessionRecord | null;
@@ -256,6 +528,8 @@ export interface DatabaseMeta {
   passwordResets: Record<string, PasswordResetRecord>;
   /** Keyed by signup id. */
   signupDrafts: Record<string, SignupDraftRecord>;
+  /** The beta chapter questionnaire switch (the database setting `chapter_questionnaire`); off by default. */
+  chapterQuestionnaireOn: boolean;
   /** Salt of the mock identity key (see `identityKey`); never written to the audit log. */
   registrySalt: string;
   /** ISO time the data was seeded (seeds may compute relative dates from it). */
@@ -294,8 +568,17 @@ export function emptyCollections(): DatabaseCollections {
     signupRequests: {},
     invitations: {},
     onboarding: {},
+    toursSeen: {},
+    questionnaireResponses: {},
+    questionnaireReviews: {},
     tickets: {},
     ticketMessages: {},
+    personRecords: {},
+    personRestricted: {},
+    rolloutWaves: {},
+    memberEnrichment: {},
+    mailOutbox: {},
+    duesLedger: {},
   };
 }
 
@@ -305,6 +588,7 @@ export function defaultMeta(seededAt: ISODateTime): DatabaseMeta {
     authThrottle: { failedAttempts: 0, lockedUntil: null },
     passwordResets: {},
     signupDrafts: {},
+    chapterQuestionnaireOn: false,
     registrySalt: 'mock-registry-salt',
     seededAt,
   };

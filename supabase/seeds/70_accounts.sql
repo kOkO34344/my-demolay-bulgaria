@@ -80,12 +80,19 @@ insert into tests.lint_allow (kind, name, domain, reason) values
   ('service_function', 'public.signup_resend', 'accounts', 'Called by the signup edge function (service role) with new code hashes.'),
   ('service_function', 'public.signup_verify', 'accounts', 'Called by the signup edge function (service role) with code hashes.'),
   ('service_function', 'public.signup_finalize', 'accounts', 'Called by the signup edge function after it created the GoTrue user; takes the new user id.'),
-  ('service_function', 'public.purge_expired_accounts_data', 'accounts', 'Scheduled cleanup of expired drafts and rate-limit counters (service or cron).');
+  ('service_function', 'public.purge_expired_accounts_data', 'accounts', 'Scheduled cleanup of expired drafts and rate-limit counters (service or cron).'),
+  ('service_function', 'public.service_person_import', 'people', 'Called by the sysadmin import script (service role); the actor must hold system.manage.'),
+  ('service_function', 'public.service_event_import', 'events', 'Called by the sysadmin past-events import script (service role); the actor must hold system.manage.'),
+  ('service_function', 'public.service_resource_import', 'resources', 'Called by the sysadmin library import script (service role); the actor must hold system.manage.'),
+  ('service_function', 'public.service_wave_claim_batch', 'people', 'Called by the claim-send function (service role) to open a wave and send claim links; returns each token once.'),
+  ('service_function', 'public.service_senior_transition_run', 'people', 'Called by the scheduled senior job (service role): moves active members of 21 or more to senior.'),
+  ('service_function', 'public.service_bootstrap_first_admin', 'bootstrap', 'Called once by the production bootstrap script (service role): creates the first system administrator while none exists.'),
+  ('service_function', 'public.service_chapter_create', 'bootstrap', 'Called by the production bootstrap script (service role): creates a chapter and maps its registry code; the actor must hold system.manage.');
 
--- Audited-RPC registry (read by 72_meta_audit). One row per RPC name: verification_decide is registered with its approve branch.
+-- Audited-RPC registry (read by 72_meta_audit). One row per RPC name: verification_decide is registered with its reject branch (u-s11 is 14: an approval goes through minor_review_decide).
 insert into tests.audited_rpcs (rpc, action, persona, args) values
-  ('verification_decide', 'account.approved', 'u-national-officer',
-   '{"p_user_id":"uid:u-s11","p_decision":"approve","p_reason":"Registry meta-test"}'),
+  ('verification_decide', 'account.rejected', 'u-national-officer',
+   '{"p_user_id":"uid:u-s11","p_decision":"reject","p_reason":"Registry meta-test"}'),
   ('invitation_create', 'invitation.created', 'u-officer',
    '{"p":{"email":"meta.invitee@example.org","firstName":"Meta","lastName":"Invitee","memberType":"active","chapterId":"c0a00000-0000-4000-8000-000000000001","demId":"DEM-META-0001"}}'),
   ('invitation_revoke', 'invitation.revoked', 'u-officer', '{"p_id":"70000000-0000-4000-8000-000000000001"}'),

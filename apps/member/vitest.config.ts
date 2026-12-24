@@ -18,7 +18,14 @@ export default defineConfig({
     environment: 'jsdom',
     globals: false,
     setupFiles: ['./src/test/setup.ts'],
-    include: ['src/**/*.{test,spec}.{ts,tsx}'],
+    // The sysadmin import scripts (scripts/people-import, M2d.3; scripts/events-import, scripts/production-bootstrap) keep their tests next to their code.
+    include: [
+      'src/**/*.{test,spec}.{ts,tsx}',
+      '../../scripts/people-import/**/*.test.ts',
+      '../../scripts/events-import/**/*.test.ts',
+      '../../scripts/library-import/**/*.test.ts',
+      '../../scripts/production-bootstrap/**/*.test.ts',
+    ],
     // Integration tests need a running stack: `npm run test:integration` (vitest.integration.config.ts).
     exclude: [
       'node_modules',
@@ -39,6 +46,8 @@ export default defineConfig({
       VITE_MOCK_LATENCY_MS: '0',
       VITE_DEMO_MODE: 'true',
       VITE_DATA_SOURCE: 'mock',
+      // The suites below cover SMS verification; the email-only behaviour has its own tests.
+      VITE_PHONE_VERIFICATION: 'true',
     },
     coverage: {
       provider: 'v8',

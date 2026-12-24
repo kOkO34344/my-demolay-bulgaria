@@ -1,0 +1,132 @@
+{
+  "chapterQuestionnaire": {
+    "title": "Help us complete your chapter's details",
+    "titleParent": "Help us complete the chapter's details",
+    "documentTitle": "Chapter questionnaire",
+    "description": "A few short questions. Every one is optional, and you can change your answers later.",
+    "intro": "This is a beta. The app does not yet have everything about {{chapter}}. Tell us what you know and the administrators will compare the answers and fix the app. Please do not write personal phone numbers.",
+    "introParent": "This is a beta. The app does not yet have everything about {{chapter}}. Tell us what you know and the administrators will compare the answers and fix the app. Please do not write personal phone numbers.",
+    "unavailable": "The questionnaire is not open right now, or you do not belong to a chapter yet.",
+    "backHome": "Back to Home",
+    "noAnswer": "No answer",
+    "save": "Save my answers",
+    "saved": "Thank you! Your answers are saved.",
+    "days": {
+      "monday": "Monday",
+      "tuesday": "Tuesday",
+      "wednesday": "Wednesday",
+      "thursday": "Thursday",
+      "friday": "Friday",
+      "saturday": "Saturday",
+      "sunday": "Sunday"
+    },
+    "details": {
+      "title": "About the chapter",
+      "day": "On which day does the chapter usually meet?",
+      "dayHint": "The app currently says: {{schedule}}",
+      "time": "At what time?",
+      "place": "Where does it meet?",
+      "address": "Address of the meeting place",
+      "description": "A short description of the chapter",
+      "descriptionHint": "Two or three sentences are enough.",
+      "year": "Year the chapter was founded",
+      "email": "Contact email of the chapter",
+      "emailHint": "The chapter's own address, not a personal one."
+    },
+    "events": {
+      "title": "Events",
+      "planned": "What events is the chapter planning in the next months?",
+      "plannedHint": "Add up to {{count}}: a date, a title and a place.",
+      "row": "Planned event {{number}}",
+      "date": "Date",
+      "eventTitle": "Title",
+      "eventPlace": "Place",
+      "remove": "Remove planned event {{number}}",
+      "add": "Add an event",
+      "wrong": "Are any events in the app wrong or missing details?",
+      "wrongHint": "Tick the upcoming events that need a fix, then say what is wrong below.",
+      "noUpcoming": "There are no upcoming events of the chapter in the app.",
+      "note": "What is wrong or missing in those events?"
+    },
+    "general": {
+      "title": "Anything else",
+      "missing": "What else is missing or wrong in the app for the chapter?",
+      "contact": "May we contact you about your answers?",
+      "clear": "Clear my choice"
+    },
+    "card": {
+      "title": "Help us complete the details of your chapter",
+      "titleParent": "Help us complete the details of the chapter",
+      "body": "A few short, optional questions about your chapter, its events and what the app is missing.",
+      "bodyParent": "A few short, optional questions about the chapter, its events and what the app is missing.",
+      "later": "Later",
+      "action": "Answer"
+    },
+    "errors": {
+      "disabled": "The chapter questionnaire is not open right now.",
+      "noChapter": "You do not belong to a chapter yet."
+    },
+    "audit": {
+      "saved": "Saved answers to the chapter questionnaire",
+      "reviewed": "Changed the reviewed mark of a chapter's questionnaire answers",
+      "switched": "Switched the chapter questionnaire on or off"
+    },
+    "admin": {
+      "description": "Answers from members of each chapter about what the app is missing. Compare them and apply what is right.",
+      "loadError": "The questionnaire answers could not be loaded.",
+      "switchTitle": "Questionnaire switch",
+      "switchHint": "While it is on, every signed-in person who belongs to a chapter is offered the questionnaire on Home.",
+      "on": "On",
+      "off": "Off",
+      "switchedOn": "The questionnaire is on.",
+      "switchedOff": "The questionnaire is off.",
+      "listLabel": "Chapters and their answers",
+      "answerCount_one": "{{count}} answer",
+      "answerCount_other": "{{count}} answers",
+      "lastAnswer": "last {{when}}",
+      "needsReview": "Needs review",
+      "reviewed": "Reviewed",
+      "open": "Open",
+      "openLabel": "Open the answers of {{chapter}}",
+      "back": "All chapters",
+      "reviewedAt": "Reviewed on {{when}}.",
+      "notReviewed": "Not reviewed yet.",
+      "mark": "Mark as reviewed",
+      "unmark": "Remove the reviewed mark",
+      "noAnswers": "Nobody has answered for this chapter yet.",
+      "details": "Chapter details",
+      "tableCaption": "The chapter as it is now, next to each person's answers",
+      "question": "Question",
+      "now": "In the app now",
+      "types": {
+        "active": "Active member",
+        "senior": "Senior",
+        "advisor": "Advisor",
+        "parent": "Parent"
+      },
+      "fields": {
+        "schedule": "Meeting day and time",
+        "venue": "Meeting place",
+        "address": "Address",
+        "description": "Description",
+        "foundedYear": "Year founded",
+        "contactEmail": "Contact email"
+      },
+      "noField": "The app has no such field",
+      "empty": "—",
+      "apply": "Apply",
+      "applyLabel": "Apply {{field}} from {{name}}",
+      "applied": "Applied {{field}} from {{name}}.",
+      "planned": "Events the chapter is planning",
+      "plannedHint": "Create the ones that are right with the event editor.",
+      "nonePlanned": "No planned events were suggested.",
+      "by": "Suggested by {{name}}",
+      "createEvent": "Create event",
+      "wrong": "Events reported as wrong or incomplete",
+      "noneWrong": "No upcoming event was reported.",
+      "notes": "Other answers",
+      "contact": "May be contacted: {{answer}}",
+      "noAnswer": "no answer"
+    }
+  }
+}

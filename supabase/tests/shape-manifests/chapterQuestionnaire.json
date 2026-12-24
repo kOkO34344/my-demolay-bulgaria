@@ -1,0 +1,44 @@
+{
+  "entries": [
+    {
+      "kind": "rpc",
+      "name": "chapter_questionnaire_mine",
+      "persona": "u-member",
+      "sql": "select public.chapter_questionnaire_mine()",
+      "contract": "chapterQuestionnaire",
+      "schema": "chapterQuestionnaireMineSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "chapter_questionnaire_overview",
+      "persona": "u-admin",
+      "sql": "select public.chapter_questionnaire_overview()",
+      "contract": "chapterQuestionnaire",
+      "schema": "chapterQuestionnaireOverviewSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "chapter_questionnaire_review_get",
+      "persona": "u-admin",
+      "sql": "select public.chapter_questionnaire_review_get('c0a00000-0000-4000-8000-000000000001')",
+      "contract": "chapterQuestionnaire",
+      "schema": "chapterQuestionnaireReviewSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "chapter_questionnaire_mark_reviewed",
+      "persona": "u-admin",
+      "sql": "select public.chapter_questionnaire_mark_reviewed('c0a00000-0000-4000-8000-000000000001')",
+      "contract": "chapterQuestionnaire",
+      "schema": "chapterQuestionnaireReviewedSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "chapter_questionnaire_set_enabled",
+      "persona": "u-admin",
+      "sql": "select public.chapter_questionnaire_set_enabled(true)",
+      "contract": "chapterQuestionnaire",
+      "schema": "chapterQuestionnaireEnabledSchema"
+    }
+  ]
+}

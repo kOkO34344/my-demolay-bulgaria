@@ -7,6 +7,7 @@ import { collectConsoleProblems } from './support/console';
 import { nextTestPhone } from './support/data';
 import { persona } from './support/personas';
 import { apiAs, signInAs } from './support/session';
+import { fullName, newActiveMember } from './support/signupFlow';
 
 /**
  * M4a.4 members, chapters and profile against the local stack: the officer roster with a suspension
@@ -99,7 +100,7 @@ test.describe('officer roster', () => {
       title: 'Да спрем ли Христо Димитров?',
       reason: 'Причина',
       confirm: 'Спиране',
-      message: 'Не можете да предоставяте достъп, по-широк от собствения ви.',
+      message: 'Не можеш да предоставяш достъп, по-широк от собствения ти.',
     },
   ];
 
@@ -142,6 +143,22 @@ test.describe('officer roster', () => {
     const problems = collectConsoleProblems(page);
     await signInAs(page, 'u-officer');
     await expectReflow(page, '/members', 'Member Management');
+    expect(problems).toEqual([]);
+  });
+
+  test('a long name wraps on the phone card instead of widening the page', async ({ page }) => {
+    const problems = collectConsoleProblems(page);
+    const member = await newActiveMember('Aleksandrova-Konstantinopolska');
+    await signInAs(page, 'u-officer');
+    const query = `/members?q=${encodeURIComponent(member.lastName)}`;
+    await expectReflow(page, query, 'Member Management');
+    const name = page.getByRole('button', { name: new RegExp(fullName(member)) });
+    await expect(name).toBeVisible();
+    // The whole name can be read: nothing of it is cut off.
+    const clipped = await name.getByText(fullName(member)).evaluate((node) => {
+      return node.scrollWidth > node.clientWidth;
+    });
+    expect(clipped).toBe(false);
     expect(problems).toEqual([]);
   });
 });

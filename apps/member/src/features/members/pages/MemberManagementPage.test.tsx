@@ -6,6 +6,7 @@ import { auditEntries, signInAs } from '@/data/mock/testing';
 import { db } from '@/data/store';
 import type { DemoPersonaId } from '@/domain';
 import {
+  act,
   axeViolations,
   createTestQueryClient,
   renderWithProviders,
@@ -72,6 +73,22 @@ describe('MemberManagementPage: roster', () => {
       expect(screen.queryByRole('table', { name: 'Members' })).not.toBeInTheDocument();
     },
   );
+
+  it('keeps the open member when a search is committed in the same moment', async () => {
+    const { user } = renderRoster('sysadmin');
+    const search = await screen.findByRole('searchbox', {
+      name: 'Search members by name or position',
+    });
+    await user.type(search, 'Simeon');
+    // The debounced search and a click on a row can both land before the URL change has rendered.
+    const row = await screen.findByRole('button', { name: /Simeon Atanasov/ });
+    act(() => {
+      row.click();
+      search.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    });
+    expect(await screen.findByRole('dialog', { name: 'Simeon Atanasov' })).toBeVisible();
+    expect(search).toHaveValue('Simeon');
+  });
 
   it('never searches usernames or emails (bug 2)', async () => {
     const { user } = renderRoster('sysadmin');

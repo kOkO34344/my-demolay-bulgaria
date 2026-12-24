@@ -276,7 +276,7 @@ export function EventEditor({
 
   /** Where a freshly created draft goes: the editor when allowed, else the detail or the list. */
   const afterCreate = (saved: EventView) => {
-    if (policy.canAccessRoute('eventEdit')) {
+    if (policy.canManageEvent(saved) && policy.canAccessRoute('eventEdit')) {
       setLeaving({ to: paths.eventEdit(saved.id), replace: true });
     } else if (policy.canViewEvent(saved)) {
       setLeaving({ to: paths.eventDetail(saved.id), replace: true });

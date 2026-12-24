@@ -88,7 +88,7 @@ describe.skipIf(!running)('scheduled jobs', () => {
     const jobs = await query<{ jobname: string; command: string }>(
       "select jobname, command from cron.job where jobname like 'dm-%'",
     );
-    expect(jobs).toHaveLength(9);
+    expect(jobs).toHaveLength(11);
 
     const before = await runsOf('purge');
     await query(jobs.find((job) => job.jobname === 'dm-purge')?.command ?? '');

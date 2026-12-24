@@ -67,9 +67,9 @@ describe('mock signup repository', () => {
     const options = await signup.options();
     expect(options.chapters.map((c) => c.id)).toContain('ch-1');
     expect(options.consentVersions).toEqual({
-      privacy: '2026-09',
-      terms: '2026-09',
-      photo: '2026-09',
+      privacy: '2027-01',
+      terms: '2027-01',
+      photo: '2027-01',
     });
   });
 
@@ -96,9 +96,12 @@ describe('mock signup repository', () => {
       displayName: { en: 'Kalin Petrov', bg: 'Kalin Petrov' },
     });
     expect(account?.member?.private.consents.map((c) => [c.kind, c.version])).toEqual([
-      ['privacy', '2026-09'],
-      ['terms', '2026-09'],
+      ['privacy', '2027-01'],
+      ['terms', '2027-01'],
+      // the photo box was left unticked: a declined choice with its version
+      ['photo', '2027-01'],
     ]);
+    expect(account?.member?.private.consents.find((c) => c.kind === 'photo')?.granted).toBe(false);
     expect(account?.request).toMatchObject({ claimedDemId: 'DEM-BG-20001', childDemId: null });
     expect(auditEntries('account.signup_submitted', account?.user?.id)).toHaveLength(1);
   });
@@ -127,7 +130,7 @@ describe('mock signup repository', () => {
     const error = await signup
       .start(
         input({
-          birthDate: bornYearsAgo(13),
+          birthDate: bornYearsAgo(11),
           consents: { privacy: false, terms: true, photo: true },
         }),
       )
@@ -135,7 +138,7 @@ describe('mock signup repository', () => {
     expect(error).toBeInstanceOf(ValidationError);
     expect((error as ValidationError).fieldErrors).toMatchObject({
       birthDate: 'signup.errors.tooYoung',
-      'consents.privacy': 'signup.errors.consentRequired',
+      'consents.privacy': 'legal.boxes.errors.privacy',
     });
   });
 

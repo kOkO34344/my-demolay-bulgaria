@@ -80,4 +80,15 @@ export const labelKeys = {
   specialAssignmentState: (state: SpecialAssignmentState) => `specialAssignmentState.${state}`,
   assignmentSource: (source: AssignmentSource) => `assignmentSource.${source}`,
   theme: (preference: 'light' | 'dark' | 'system') => `theme.${preference}`,
+  /** Registry of people (M2d). M2d.2 declares the domain unions that these literals mirror. */
+  claimState: (state: 'unclaimed' | 'invited' | 'claimed' | 'minor_waiting' | 'lost') =>
+    `claimState.${state}`,
+  waveStatus: (status: 'planned' | 'open' | 'closed') => `waveStatus.${status}`,
+  parentStatus: (status: 'mason' | 'senior_demolay' | 'both' | 'neither' | 'unknown') =>
+    `parentStatus.${status}`,
+  minorReviewStatus: (
+    status: 'waiting_parent' | 'waiting_consent' | 'ready' | 'approved' | 'rejected',
+  ) => `minorReviewStatus.${status}`,
+  chapterKind: (kind: 'chapter' | 'at_large' | 'national_staff') => `chapterKind.${kind}`,
+  invitationKind: (kind: 'staff' | 'claim' | 'minor_claim') => `invitationKind.${kind}`,
 } as const;

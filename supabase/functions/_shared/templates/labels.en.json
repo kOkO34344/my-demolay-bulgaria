@@ -8,7 +8,7 @@
     "ch_sc": "Senior Councillor",
     "ch_sec": "Chapter Secretary",
     "ch_treas": "Chapter Treasurer",
-    "exec_director": "Executive Director",
+    "exec_director": "Executive Officer (EO)",
     "nat_coord": "National Coordinator",
     "nat_mc": "National Master Councillor",
     "nat_rep": "National Representative",
@@ -33,9 +33,11 @@
     "chapter.read": "View chapter",
     "chapter.update": "Edit chapter details",
     "email.send.mass": "Send mass email",
+    "event.add": "Add events to the chapter calendar",
     "event.approve": "Approve events",
     "event.cancel": "Cancel events",
     "event.create": "Create events",
+    "event.details.fill": "Fill in placeholder events",
     "event.participants.read": "View participants",
     "event.read": "View events",
     "event.rsvp": "RSVP to events",
@@ -55,6 +57,10 @@
     "payment.read.all": "View all payments and dues",
     "payment.read.chapter": "View chapter dues status",
     "payment.record": "Record cash or transfer payment",
+    "person.chapter.read": "See your chapter's unsigned people",
+    "person.manage": "Edit the people registry",
+    "person.read": "View the people registry",
+    "person.restricted.read": "View restricted person data",
     "post.approve": "Approve announcements",
     "post.archive": "Archive announcements",
     "post.create": "Create announcements",
@@ -72,6 +78,7 @@
     "system.manage": "Manage system",
     "translation.create": "Write translations",
     "translation.publish": "Publish translations",
-    "translation.review": "Review translations"
+    "translation.review": "Review translations",
+    "wave.manage": "Manage rollout waves"
   }
 }

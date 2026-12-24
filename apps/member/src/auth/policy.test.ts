@@ -12,6 +12,7 @@ import type {
   Subject,
 } from '@/domain';
 import { PERMISSIONS, ROLES } from '@/domain';
+import type { RouteId } from '@/lib/routes';
 import { PERMISSION_CATALOGUE } from './permissions';
 import { SPECIAL_ASSIGNABLE_PERMISSIONS } from './specialAssignments';
 import { bindPolicy } from './boundPolicy';
@@ -42,12 +43,14 @@ import {
   canViewResource,
   checkAssignRole,
   effectivePermissions,
+  isRestrictedSession,
   specialAssignmentState,
 } from './policy';
 import { COLUMNS, MATRIX, type Column, columnSubject, isNationalColumn } from './matrix';
 import { ROLE_DEFINITIONS } from './roles';
 import {
   ADMIN_TABS,
+  RESTRICTED_ROUTES,
   ROUTE_ACCESS,
   canAccessRoute,
   visibleAdminTabs,
@@ -126,23 +129,36 @@ describe('member types', () => {
       expect(can(subject, 'feed.read', IN_CH1, NOW)).toBe(true);
       expect(can(subject, 'chapter.read', IN_CH1, NOW)).toBe(true);
       expect(can(subject, 'ritual.read', IN_CH1, NOW)).toBe(true);
-      expect(can(subject, 'post.create', undefined, NOW)).toBe(false);
+      // M2i.6: a draft for the own chapter, never publishing or an office's rights.
+      expect(can(subject, 'post.create', IN_CH1, NOW)).toBe(true);
+      expect(can(subject, 'post.publish', undefined, NOW)).toBe(false);
+      expect(can(subject, 'post.approve', undefined, NOW)).toBe(false);
       expect(can(subject, 'event.create', undefined, NOW)).toBe(false);
     }
   });
 
-  it('seniors have the same access as advisors', () => {
+  it('seniors have the same access as advisors, except adding events (M2i: only through an office)', () => {
     const perms = (s: Subject) =>
       effectivePermissions(s, NOW)
         .map((g) => g.permission)
+        .filter((permission) => permission !== 'event.add')
         .sort();
     expect(perms(buildSubject('senior', []))).toEqual(perms(buildSubject('advisor', [])));
+    expect(can(buildSubject('advisor', []), 'event.add', IN_CH1, NOW)).toBe(true);
+    expect(can(buildSubject('active', []), 'event.add', IN_CH1, NOW)).toBe(true);
+    expect(can(buildSubject('senior', []), 'event.add', IN_CH1, NOW)).toBe(false);
+    expect(can(buildSubject('parent', []), 'event.add', IN_CH1, NOW)).toBe(false);
   });
 
-  it('parents never see the directory, never post, and pay only for their linked children', () => {
+  it('parents never see the directory, never publish, and pay only for their linked children', () => {
     const parent = S.parent;
     expect(can(parent, 'chapter.read', IN_CH1, NOW)).toBe(false);
-    expect(can(parent, 'post.create', undefined, NOW)).toBe(false);
+    // M2i.6: a parent writes and submits for the own chapter, nothing more.
+    expect(can(parent, 'post.create', IN_CH1, NOW)).toBe(true);
+    expect(can(parent, 'post.submit', IN_CH1, NOW)).toBe(true);
+    expect(can(parent, 'post.create', OUT_CH4, NOW)).toBe(false);
+    expect(can(parent, 'post.publish', undefined, NOW)).toBe(false);
+    expect(can(parent, 'post.approve', undefined, NOW)).toBe(false);
     expect(can(parent, 'event.rsvp', undefined, NOW)).toBe(false);
     expect(canPayFor(parent, 'u-member', NOW)).toBe(true);
     expect(canPayFor(parent, parent.userId, NOW)).toBe(true);
@@ -180,7 +196,7 @@ describe('member types', () => {
     expect(can(natMc, 'post.publish', undefined, NOW)).toBe(true);
     expect(allowedScopesFor(natMc, 'post.create', ['ch-1', 'ch-2'], NOW)).toEqual({
       national: true,
-      chapterIds: [],
+      chapterIds: ['ch-1'],
       multiChapter: false,
     });
   });
@@ -204,7 +220,8 @@ describe('scope resolution', () => {
 
   it('a capability check without target is true when held at any scope', () => {
     expect(can(S.chapter_secretary, 'post.create', undefined, NOW)).toBe(true);
-    expect(can(S.active_member, 'post.create', undefined, NOW)).toBe(false);
+    expect(can(S.active_member, 'post.create', undefined, NOW)).toBe(true);
+    expect(can(S.active_member, 'post.publish', undefined, NOW)).toBe(false);
     expect(can(null, 'feed.read')).toBe(false);
   });
 });
@@ -557,6 +574,9 @@ function event(overrides: Partial<Event> = {}): Event {
     registrationDeadline: null,
     participantVisibility: 'organizers',
     obligatoryDay: null,
+    datePrecision: 'exact',
+    photos: [],
+    photoCount: 0,
     notes: [],
     cancelledReason: null,
     cancelledAt: null,
@@ -565,6 +585,9 @@ function event(overrides: Partial<Event> = {}): Event {
     createdBy: 'u-officer',
     createdAt: '2026-10-01T00:00:00.000Z',
     updatedAt: '2026-10-01T00:00:00.000Z',
+    needsDetails: false,
+    revision: 1,
+    addedByMember: false,
     ...overrides,
   };
 }
@@ -682,9 +705,15 @@ describe('resources & member data', () => {
       chapterIds: all,
       multiChapter: true,
     });
+    // M2i.6: the own chapter, never national, never several chapters.
     expect(allowedScopesFor(S.active_member, 'post.create', all, NOW)).toEqual({
       national: false,
-      chapterIds: [],
+      chapterIds: ['ch-1'],
+      multiChapter: false,
+    });
+    expect(allowedScopesFor(S.parent, 'post.create', all, NOW)).toEqual({
+      national: false,
+      chapterIds: ['ch-1'],
       multiChapter: false,
     });
   });
@@ -700,11 +729,24 @@ describe('navigation visibility per persona', () => {
   const BASE = ['home', 'news', 'events', 'chapter', 'resources', 'notifications'];
 
   it.each<[DemoPersonaId, string[]]>([
-    ['active_member', [...BASE, 'helpdesk', 'profile']],
-    ['parent', ['home', 'news', 'events', 'resources', 'notifications', 'helpdesk', 'profile']],
+    ['active_member', [...BASE, 'dues', 'abroad', 'helpdesk', 'profile']],
+    [
+      'parent',
+      ['home', 'news', 'events', 'resources', 'notifications', 'dues', 'helpdesk', 'profile'],
+    ],
     [
       'chapter_secretary',
-      [...BASE, 'officerWorkspace', 'content', 'members', 'invitations', 'helpdesk', 'profile'],
+      [
+        ...BASE,
+        'officerWorkspace',
+        'content',
+        'members',
+        'invitations',
+        'dues',
+        'abroad',
+        'helpdesk',
+        'profile',
+      ],
     ],
     [
       'chapter_chairman',
@@ -715,11 +757,14 @@ describe('navigation visibility per persona', () => {
         'members',
         'invitations',
         'admin',
+        'treasury',
+        'dues',
+        'abroad',
         'helpdesk',
         'profile',
       ],
     ],
-    ['chapter_treasurer', [...BASE, 'helpdesk', 'profile']],
+    ['chapter_treasurer', [...BASE, 'treasury', 'dues', 'abroad', 'helpdesk', 'profile']],
     [
       'national_coordinator',
       [
@@ -730,6 +775,8 @@ describe('navigation visibility per persona', () => {
         'verification',
         'helpdeskQueue',
         'admin',
+        'dues',
+        'abroad',
         'helpdesk',
         'profile',
       ],
@@ -745,6 +792,9 @@ describe('navigation visibility per persona', () => {
         'verification',
         'helpdeskQueue',
         'admin',
+        'treasury',
+        'dues',
+        'abroad',
         'helpdesk',
         'profile',
       ],
@@ -769,13 +819,57 @@ describe('navigation visibility per persona', () => {
     ]);
   });
 
+  it('a pending parent holds a restricted session: only the welcome route opens, no permission, no navigation', () => {
+    const pendingParent = { ...S.parent, accountStatus: 'pending' as const };
+    const pendingMember = { ...S.active_member, accountStatus: 'pending' as const };
+    expect(isRestrictedSession(pendingParent)).toBe(true);
+    expect(isRestrictedSession(S.parent)).toBe(false);
+    expect(isRestrictedSession({ ...S.parent, accountStatus: 'suspended' })).toBe(false);
+    expect(isRestrictedSession(pendingMember)).toBe(false);
+    expect(isRestrictedSession(null)).toBe(false);
+    for (const id of Object.keys(ROUTE_ACCESS) as RouteId[]) {
+      expect(canAccessRoute(pendingParent, id, NOW), id).toBe(
+        ROUTE_ACCESS[id].public ? true : RESTRICTED_ROUTES.includes(id),
+      );
+    }
+    expect(RESTRICTED_ROUTES).toEqual(['welcome']);
+    expect(effectivePermissions(pendingParent, NOW)).toEqual([]);
+    expect(visibleNavItems(pendingParent, 'sidebar', NOW).map((i) => i.id)).toEqual([]);
+  });
+
+  it('DeMolay worldwide (/abroad) opens to every signed-in member type except parents', () => {
+    for (const persona of [
+      'active_member',
+      'chapter_secretary',
+      'chapter_chairman',
+      'chapter_treasurer',
+      'national_coordinator',
+      'sysadmin',
+    ] as const) {
+      expect(canAccessRoute(S[persona], 'abroad', NOW), persona).toBe(true);
+    }
+    for (const memberType of ['active', 'senior', 'advisor'] as const) {
+      expect(canAccessRoute(buildSubject(memberType, []), 'abroad', NOW), memberType).toBe(true);
+    }
+    expect(canAccessRoute(buildSubject('parent', []), 'abroad', NOW)).toBe(false);
+    expect(canAccessRoute(S.parent, 'abroad', NOW)).toBe(false);
+    expect(canAccessRoute(null, 'abroad', NOW)).toBe(false);
+    expect(ROUTE_ACCESS.abroad).toEqual({ anyOf: ['event.rsvp', 'chapter.read'] });
+  });
+
   it('route guards follow the same table', () => {
     expect(canAccessRoute(S.active_member, 'admin', NOW)).toBe(false);
-    expect(canAccessRoute(S.active_member, 'contentCreate', NOW)).toBe(false);
+    // M2i.6: members, advisors, seniors and parents write posts; the officers' workspace stays closed.
+    expect(canAccessRoute(S.active_member, 'contentCreate', NOW)).toBe(true);
+    expect(canAccessRoute(S.parent, 'contentCreate', NOW)).toBe(true);
+    expect(canAccessRoute(S.active_member, 'officerWorkspace', NOW)).toBe(false);
+    expect(canAccessRoute(S.parent, 'officerWorkspace', NOW)).toBe(false);
     expect(canAccessRoute(S.chapter_secretary, 'contentCreate', NOW)).toBe(true);
     // Submit-only officers find their own drafts on the Content page.
     expect(canAccessRoute(S.chapter_secretary, 'content', NOW)).toBe(true);
-    expect(canAccessRoute(S.chapter_treasurer, 'content', NOW)).toBe(false);
+    // M2i.6: any author opens the page by address (the News page links to it), the sidebar stays for officers.
+    expect(canAccessRoute(S.chapter_treasurer, 'content', NOW)).toBe(true);
+    expect(canAccessRoute(S.parent, 'content', NOW)).toBe(true);
     expect(canAccessRoute(S.parent, 'chapter', NOW)).toBe(false);
     expect(canAccessRoute(S.national_coordinator, 'members', NOW)).toBe(false);
     expect(canAccessRoute(S.national_coordinator, 'verification', NOW)).toBe(true);
@@ -795,11 +889,15 @@ describe('navigation visibility per persona', () => {
     expect(tabSections(S.sysadmin)).toEqual(ADMIN_TABS.map((t) => t.section));
     expect(tabSections(S.national_coordinator)).toEqual(['roles', 'translations']);
     expect(tabSections(nationalRole('nat_coord'))).toEqual(['roles', 'translations']);
-    expect(tabSections(nationalRole('nat_rep'))).toEqual(['roles', 'translations']);
+    // The people registry (M2d): the Executive Officer (EO), the National Representative and the
+    // National Secretary read it; only the sysadmin also gets Waves.
+    expect(tabSections(nationalRole('nat_rep'))).toEqual(['roles', 'translations', 'people']);
     for (const role of ['exec_director', 'nat_sec'] as const) {
-      expect(tabSections(nationalRole(role))).toEqual(['roles', 'translations', 'sync']);
+      expect(tabSections(nationalRole(role))).toEqual(['roles', 'translations', 'sync', 'people']);
       expect(canAccessRoute(nationalRole(role), 'adminSync', NOW)).toBe(true);
     }
+    for (const role of ROLES)
+      expect(canAccessRoute(nationalRole(role), 'adminWaves', NOW), role).toBe(role === 'sysadmin');
     // nat_mc holds translation.create (nationalOnly) but not role.read.
     expect(tabSections(nationalRole('nat_mc'))).toEqual(['translations']);
     expect(tabSections(S.chapter_chairman)).toEqual(['roles']);
@@ -881,6 +979,106 @@ describe('integration.* holders', () => {
       );
       expect([...holders].sort()).toEqual(['exec_director', 'nat_sec', 'sysadmin']);
     }
+  });
+});
+
+describe('payment holders (dues, M2f; owner answers of 2026-12-22)', () => {
+  const holdersAt = (permission: (typeof PERMISSIONS)[number], levels: string[]) =>
+    ROLES.filter((role) =>
+      effectivePermissions(
+        buildSubject('advisor', [{ role, scope: defaultScope(role) }]),
+        NOW,
+      ).some((g) => g.permission === permission && levels.includes(g.scope.level)),
+    ).sort();
+
+  it('the admins and the National Treasurer read all payments; only the Treasurers record', () => {
+    expect(holdersAt('payment.read.all', ['national', 'system'])).toEqual([
+      'exec_director',
+      'nat_rep',
+      'nat_sec',
+      'nat_treas',
+      'sysadmin',
+    ]);
+    expect(holdersAt('payment.record', ['national', 'system'])).toEqual(['nat_treas', 'sysadmin']);
+    expect(holdersAt('payment.record', ['chapter'])).toEqual(['ch_treas']);
+    expect(holdersAt('payment.read.chapter', ['chapter'])).toEqual(['ch_chairman', 'ch_treas']);
+  });
+
+  it('the National Secretary reads the oversight page and records nothing', () => {
+    const nationalSecretary = roleSubject('nat_sec');
+    expect(can(nationalSecretary, 'payment.read.all', NATIONAL, NOW)).toBe(true);
+    expect(can(nationalSecretary, 'payment.record', NATIONAL, NOW)).toBe(false);
+    expect(can(nationalSecretary, 'payment.record', IN_CH1, NOW)).toBe(false);
+  });
+});
+
+describe('people registry holders (owner answers of 2026-12-22)', () => {
+  const holdersAt = (permission: (typeof PERMISSIONS)[number], levels: string[]) =>
+    ROLES.filter((role) =>
+      effectivePermissions(
+        buildSubject('advisor', [{ role, scope: defaultScope(role) }]),
+        NOW,
+      ).some((g) => g.permission === permission && levels.includes(g.scope.level)),
+    ).sort();
+
+  it('person.read, person.restricted.read, person.manage and wave.manage have exactly these holders', () => {
+    const national = ['national', 'system'];
+    expect(holdersAt('person.read', national)).toEqual([
+      'exec_director',
+      'nat_rep',
+      'nat_sec',
+      'sysadmin',
+    ]);
+    expect(holdersAt('person.restricted.read', national)).toEqual([
+      'exec_director',
+      'nat_rep',
+      'sysadmin',
+    ]);
+    expect(holdersAt('person.manage', national)).toEqual(['exec_director', 'sysadmin']);
+    expect(holdersAt('wave.manage', ['system', 'national', 'chapter'])).toEqual(['sysadmin']);
+  });
+
+  it('no chapter role holds any of them; only the Chairman, MC and Secretary hold person.chapter.read, at their chapter', () => {
+    for (const permission of [
+      'person.read',
+      'person.restricted.read',
+      'person.manage',
+      'wave.manage',
+    ] as const)
+      expect(
+        holdersAt(permission, ['chapter', 'multi_chapter', 'self']).filter((r) => r !== 'sysadmin'),
+      ).toEqual([]);
+    expect(holdersAt('person.chapter.read', ['chapter'])).toEqual([
+      'ch_chairman',
+      'ch_mc',
+      'ch_sec',
+    ]);
+    for (const role of ['ch_chairman', 'ch_mc', 'ch_sec'] as const) {
+      const subject = roleSubject(role);
+      expect(can(subject, 'person.chapter.read', IN_CH1, NOW), role).toBe(true);
+      expect(can(subject, 'person.chapter.read', OUT_CH4, NOW), role).toBe(false);
+      expect(can(subject, 'person.chapter.read', NATIONAL, NOW), role).toBe(false);
+    }
+    for (const role of ROLES.filter(
+      (r) => !['ch_chairman', 'ch_mc', 'ch_sec', 'sysadmin'].includes(r),
+    ))
+      expect(can(roleSubject(role), 'person.chapter.read', IN_CH1, NOW), role).toBe(false);
+  });
+
+  it('a member, a parent, an advisor and the Chapter Chairman fail every person and wave check at every scope', () => {
+    const advisor = buildSubject('advisor', []);
+    for (const subject of [S.active_member, S.parent, advisor, S.chapter_chairman])
+      for (const permission of [
+        'person.read',
+        'person.restricted.read',
+        'person.manage',
+        'wave.manage',
+      ] as const)
+        for (const target of [undefined, IN_CH1, OUT_CH4, NATIONAL])
+          expect(can(subject, permission, target, NOW), permission).toBe(false);
+    expect(can(S.active_member, 'person.chapter.read', IN_CH1, NOW)).toBe(false);
+    expect(can(advisor, 'person.chapter.read', IN_CH1, NOW)).toBe(false);
+    expect(can(S.parent, 'person.chapter.read', IN_CH1, NOW)).toBe(false);
   });
 });
 

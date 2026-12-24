@@ -33,6 +33,7 @@ function database() {
   const taken: { kind: string; subject: string }[] = [];
   const answers: Record<string, unknown> = {
     signup_start: { signupId: UUID, expiresAt: '2026-12-22T20:00:00Z' },
+    service_phone_verification: true,
     service_member_language: 'en',
     service_invitation_get: {
       id: UUID,

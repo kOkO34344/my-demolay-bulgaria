@@ -189,7 +189,8 @@ function checkConsents(value: ConsentValues, ctx: z.RefinementCtx): void {
       ctx.addIssue({
         code: 'custom',
         path: ['consents', kind],
-        message: 'signup.errors.consentRequired',
+        // Each required box has its own text (M2i.4).
+        message: kind === 'terms' ? 'legal.boxes.errors.terms' : 'legal.boxes.errors.privacy',
       });
     }
   }
@@ -244,11 +245,6 @@ export interface SignupFormValues {
   consents: { privacy: boolean; terms: boolean; photo: boolean };
 }
 
-const sixDigits = z
-  .string()
-  .trim()
-  .regex(/^\d{6}$/, { error: 'validation.invalidCode' });
-
 export const signupVerifySchema = z.object({
   signupId: z.string().trim().min(1, { error: 'validation.required' }),
   /** Empty for invitations (the link confirmed the email address). */
@@ -256,7 +252,12 @@ export const signupVerifySchema = z.object({
     .string()
     .trim()
     .regex(/^(\d{6})?$/, { error: 'validation.invalidCode' }),
-  phoneCode: sixDigits,
+  /** Empty when no phone code was sent (email code only). */
+  phoneCode: z
+    .string()
+    .trim()
+    .regex(/^(\d{6})?$/, { error: 'validation.invalidCode' })
+    .optional(),
 });
 export type SignupVerifyFormValues = z.infer<typeof signupVerifySchema>;
 

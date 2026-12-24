@@ -158,7 +158,7 @@ describe('guards and permission gates', () => {
 
   it('renders gated actions by permission, never by role name', () => {
     const ui = (
-      <Can permission="post.create" target={{ chapterId: 'ch-1' }} fallback={<p>hidden</p>}>
+      <Can permission="translation.create" target={{ chapterId: 'ch-1' }} fallback={<p>hidden</p>}>
         <button type="button">New announcement</button>
       </Can>
     );

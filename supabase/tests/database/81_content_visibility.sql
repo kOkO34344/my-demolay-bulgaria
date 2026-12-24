@@ -53,8 +53,8 @@ select ok(tests.throws_code('u-member', $$ select public.get_post('a0120000-0000
 select ok(tests.throws_code('u-member', $$ select public.get_post('a0080000-0000-4000-8000-000000000008'::uuid) $$, 'PT404'), 'an ordinary member gets PT404 on a leadership post');
 select ok(tests.throws_code('u-p01', $$ select public.get_post('a0060000-0000-4000-8000-000000000006'::uuid) $$, 'PT404'), 'a ch-2 member gets PT404 on a ch-1 post');
 select ok(tests.throws_code('u-par1', $$ select public.publish_post('a0190000-0000-4000-8000-000000000019'::uuid) $$, 'PT404'), 'a parent gets PT404 (not PT403) when acting on an invisible draft');
-select ok(tests.throws_code('u-member', $$ select public.create_post('{"translations":{"en":{"title":"x"}},"audience":{"scope":"chapter","chapterIds":["c0a00000-0000-4000-8000-000000000001"],"visibility":"all_members"}}'::jsonb) $$, 'PT403'), 'an ordinary member cannot create a post');
-select ok(tests.throws_code('u-par1', $$ select public.create_post('{"translations":{"en":{"title":"x"}},"audience":{"scope":"chapter","chapterIds":["c0a00000-0000-4000-8000-000000000001"],"visibility":"all_members"}}'::jsonb) $$, 'PT403'), 'the linked parent cannot create a post');
+select ok(tests.throws_code('u-member', $$ select public.create_post('{"translations":{"en":{"title":"x"}},"audience":{"scope":"national","chapterIds":[],"visibility":"all_members"}}'::jsonb) $$, 'PT403'), 'an ordinary member cannot create a national post (M2i.6: only for the own chapter)');
+select ok(tests.throws_code('u-par1', $$ select public.create_post('{"translations":{"en":{"title":"x"}},"audience":{"scope":"national","chapterIds":[],"visibility":"all_members"}}'::jsonb) $$, 'PT403'), 'the linked parent cannot create a national post (M2i.6: only for the own chapter)');
 
 -- child tables follow the parent -----------------------------------------------------------------------
 select is(jsonb_array_length(tests.rows_as('u-member', 'select post_id from public.post_translations')), 12, 'a member reads the translations of the six posts they can read');

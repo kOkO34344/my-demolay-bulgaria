@@ -87,3 +87,23 @@ export interface PasswordResetInput {
   code: string;
   newPassword: string;
 }
+
+/**
+ * Two-step sign-in (TOTP, authenticator app). `required`: the member holds a high-privilege role or permission;
+ * `enforced`: the owner has turned enforcement on in the database; `enrolled`: a verified factor exists;
+ * `level`: the assurance level of this session (`aal2` = the code was entered in this session).
+ */
+export interface MfaState {
+  required: boolean;
+  enforced: boolean;
+  enrolled: boolean;
+  level: 'aal1' | 'aal2';
+}
+
+/** A factor that waits for its first code: the QR image (an SVG data address), the secret for manual entry and the otpauth address. */
+export interface MfaEnrolment {
+  factorId: string;
+  qrCode: string;
+  secret: string;
+  uri: string;
+}

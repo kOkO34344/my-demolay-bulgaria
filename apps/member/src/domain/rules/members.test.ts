@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   ageOn,
+  isSeniorAge,
   isDueForSeniorTransition,
   meetsMinimumAge,
   needsAdultApprovalForPublic,
@@ -17,9 +18,9 @@ describe('membership age rules', () => {
     expect(ageOn(null, NOW)).toBeNull();
   });
 
-  it('requires a date of birth and a minimum age of 14', () => {
-    expect(meetsMinimumAge('2012-10-13', NOW)).toBe(true);
-    expect(meetsMinimumAge('2012-10-14', NOW)).toBe(false);
+  it('requires a date of birth and a minimum age of 12', () => {
+    expect(meetsMinimumAge('2014-10-13', NOW)).toBe(true);
+    expect(meetsMinimumAge('2014-10-14', NOW)).toBe(false);
     expect(meetsMinimumAge(null, NOW)).toBe(false);
   });
 
@@ -43,10 +44,18 @@ describe('membership age rules', () => {
   });
 });
 
+describe('isSeniorAge', () => {
+  it('is true from the 21st birthday on the Sofia date', () => {
+    expect(isSeniorAge('2005-10-13', NOW)).toBe(true);
+    expect(isSeniorAge('2005-10-14', NOW)).toBe(false);
+    expect(isSeniorAge(null, NOW)).toBe(false);
+  });
+});
+
 describe('signupAgeProblem', () => {
-  it('blocks anyone under 14, and advisors and parents under 18', () => {
-    expect(signupAgeProblem('active', '2012-10-13', NOW)).toBeNull();
-    expect(signupAgeProblem('active', '2012-10-14', NOW)).toEqual({
+  it('blocks anyone under 12, and advisors and parents under 18', () => {
+    expect(signupAgeProblem('active', '2014-10-13', NOW)).toBeNull();
+    expect(signupAgeProblem('active', '2014-10-14', NOW)).toEqual({
       key: 'signup.errors.tooYoung',
       blocking: true,
     });
@@ -60,10 +69,8 @@ describe('signupAgeProblem', () => {
 
   it('only flags the type for the verifier around the senior transition at 21', () => {
     expect(signupAgeProblem('active', '2005-10-14', NOW)).toBeNull();
-    expect(signupAgeProblem('active', '2005-10-13', NOW)).toEqual({
-      key: 'signup.checks.activeTooOld',
-      blocking: false,
-    });
+    // R3 (M2d.2): an active member of 21 or more is a senior by rule, no longer flagged.
+    expect(signupAgeProblem('active', '2005-10-13', NOW)).toBeNull();
     expect(signupAgeProblem('senior', '2005-10-13', NOW)).toBeNull();
     expect(signupAgeProblem('senior', '2006-01-01', NOW)).toEqual({
       key: 'signup.checks.seniorTooYoung',

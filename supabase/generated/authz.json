@@ -1,13 +1,22 @@
 {
-  "grantsSha256": "3fc377a60fa4dd0806a6a14cc67c730368482a18a96e30ef37985ee5f15f7693",
+  "grantsSha256": "f2264c889a321da1eab4c151afc4119568bcd160a17ae6c36cc66fd3c0c83819",
   "limits": {
+    "ADULT_AGE": 18,
     "BROADCAST_PER_HOUR": 5,
+    "DUES_PAGE_MAX": 50,
+    "EVENT_ADD_MAX_DAYS_AHEAD": 548,
+    "EVENT_ADD_MAX_DAYS_BACK": 1,
+    "EVENT_ADD_PER_DAY": 15,
+    "EVENT_ADD_PER_HOUR": 5,
     "EVENT_NOTE_MAX": 2000,
+    "EVENT_OPEN_UPCOMING_PER_CHAPTER": 100,
     "INSIGHTS_MIN_GROUP": 5,
     "LIMIT_NOTE": 1000,
     "LIMIT_TITLE": 160,
-    "MIN_AGE": 14,
+    "MIN_AGE": 12,
     "MIN_REASON_LENGTH": 5,
+    "PARENT_CONSENT_AGE": 14,
+    "SENIOR_AGE": 21,
     "SPECIAL_MAX_DAYS": 180
   },
   "memberTypeGrants": [
@@ -15,6 +24,12 @@
       "linked": false,
       "memberType": "active",
       "permission": "chapter.read",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "memberType": "active",
+      "permission": "event.add",
       "scopeLevel": "chapter"
     },
     {
@@ -64,6 +79,24 @@
       "memberType": "active",
       "permission": "payment.pay",
       "scopeLevel": "self"
+    },
+    {
+      "linked": false,
+      "memberType": "active",
+      "permission": "post.create",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "memberType": "active",
+      "permission": "post.submit",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "memberType": "active",
+      "permission": "post.update",
+      "scopeLevel": "chapter"
     },
     {
       "linked": false,
@@ -86,6 +119,12 @@
     {
       "linked": false,
       "memberType": "advisor",
+      "permission": "event.add",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "memberType": "advisor",
       "permission": "event.read",
       "scopeLevel": "chapter"
     },
@@ -130,6 +169,24 @@
       "memberType": "advisor",
       "permission": "payment.pay",
       "scopeLevel": "self"
+    },
+    {
+      "linked": false,
+      "memberType": "advisor",
+      "permission": "post.create",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "memberType": "advisor",
+      "permission": "post.submit",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "memberType": "advisor",
+      "permission": "post.update",
+      "scopeLevel": "chapter"
     },
     {
       "linked": false,
@@ -188,6 +245,24 @@
     {
       "linked": false,
       "memberType": "parent",
+      "permission": "post.create",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "memberType": "parent",
+      "permission": "post.submit",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "memberType": "parent",
+      "permission": "post.update",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "memberType": "parent",
       "permission": "resource.read",
       "scopeLevel": "chapter"
     },
@@ -250,6 +325,24 @@
       "memberType": "senior",
       "permission": "payment.pay",
       "scopeLevel": "self"
+    },
+    {
+      "linked": false,
+      "memberType": "senior",
+      "permission": "post.create",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "memberType": "senior",
+      "permission": "post.submit",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "memberType": "senior",
+      "permission": "post.update",
+      "scopeLevel": "chapter"
     },
     {
       "linked": false,
@@ -359,6 +452,17 @@
       ]
     },
     {
+      "code": "event.add",
+      "grp": "events",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "chapter",
+        "multi_chapter",
+        "national",
+        "system"
+      ]
+    },
+    {
       "code": "event.approve",
       "grp": "events",
       "plannedPhase": null,
@@ -382,6 +486,17 @@
     },
     {
       "code": "event.create",
+      "grp": "events",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "chapter",
+        "multi_chapter",
+        "national",
+        "system"
+      ]
+    },
+    {
+      "code": "event.details.fill",
       "grp": "events",
       "plannedPhase": null,
       "scopeLevels": [
@@ -544,7 +659,7 @@
     {
       "code": "payment.pay",
       "grp": "payments",
-      "plannedPhase": 2,
+      "plannedPhase": null,
       "scopeLevels": [
         "self"
       ]
@@ -552,7 +667,7 @@
     {
       "code": "payment.read.all",
       "grp": "payments",
-      "plannedPhase": 2,
+      "plannedPhase": null,
       "scopeLevels": [
         "national",
         "system"
@@ -561,7 +676,7 @@
     {
       "code": "payment.read.chapter",
       "grp": "payments",
-      "plannedPhase": 2,
+      "plannedPhase": null,
       "scopeLevels": [
         "chapter",
         "multi_chapter",
@@ -572,10 +687,48 @@
     {
       "code": "payment.record",
       "grp": "payments",
-      "plannedPhase": 2,
+      "plannedPhase": null,
       "scopeLevels": [
         "chapter",
         "multi_chapter",
+        "national",
+        "system"
+      ]
+    },
+    {
+      "code": "person.chapter.read",
+      "grp": "people",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "chapter",
+        "multi_chapter",
+        "national",
+        "system"
+      ]
+    },
+    {
+      "code": "person.manage",
+      "grp": "people",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "national",
+        "system"
+      ]
+    },
+    {
+      "code": "person.read",
+      "grp": "people",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "national",
+        "system"
+      ]
+    },
+    {
+      "code": "person.restricted.read",
+      "grp": "people",
+      "plannedPhase": null,
+      "scopeLevels": [
         "national",
         "system"
       ]
@@ -769,6 +922,14 @@
         "national",
         "system"
       ]
+    },
+    {
+      "code": "wave.manage",
+      "grp": "people",
+      "plannedPhase": null,
+      "scopeLevels": [
+        "system"
+      ]
     }
   ],
   "roleGrants": [
@@ -803,6 +964,13 @@
     {
       "linked": false,
       "nationalOnly": false,
+      "permission": "event.add",
+      "role": "ch_chairman",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
       "permission": "event.approve",
       "role": "ch_chairman",
       "scopeLevel": "chapter"
@@ -818,6 +986,13 @@
       "linked": false,
       "nationalOnly": false,
       "permission": "event.create",
+      "role": "ch_chairman",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "event.details.fill",
       "role": "ch_chairman",
       "scopeLevel": "chapter"
     },
@@ -860,6 +1035,13 @@
       "linked": false,
       "nationalOnly": false,
       "permission": "payment.read.chapter",
+      "role": "ch_chairman",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "person.chapter.read",
       "role": "ch_chairman",
       "scopeLevel": "chapter"
     },
@@ -957,6 +1139,13 @@
     {
       "linked": false,
       "nationalOnly": false,
+      "permission": "event.add",
+      "role": "ch_jc",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
       "permission": "post.create",
       "role": "ch_jc",
       "scopeLevel": "chapter"
@@ -1006,7 +1195,21 @@
     {
       "linked": false,
       "nationalOnly": false,
+      "permission": "event.add",
+      "role": "ch_mc",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
       "permission": "event.create",
+      "role": "ch_mc",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "event.details.fill",
       "role": "ch_mc",
       "scopeLevel": "chapter"
     },
@@ -1028,6 +1231,13 @@
       "linked": false,
       "nationalOnly": false,
       "permission": "notification.send.chapter",
+      "role": "ch_mc",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "person.chapter.read",
       "role": "ch_mc",
       "scopeLevel": "chapter"
     },
@@ -1083,6 +1293,13 @@
     {
       "linked": false,
       "nationalOnly": false,
+      "permission": "event.add",
+      "role": "ch_sc",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
       "permission": "post.create",
       "role": "ch_sc",
       "scopeLevel": "chapter"
@@ -1132,6 +1349,20 @@
     {
       "linked": false,
       "nationalOnly": false,
+      "permission": "event.add",
+      "role": "ch_sec",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "event.details.fill",
+      "role": "ch_sec",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
       "permission": "event.participants.read",
       "role": "ch_sec",
       "scopeLevel": "chapter"
@@ -1147,6 +1378,13 @@
       "linked": false,
       "nationalOnly": false,
       "permission": "member.profile.read",
+      "role": "ch_sec",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "person.chapter.read",
       "role": "ch_sec",
       "scopeLevel": "chapter"
     },
@@ -1203,6 +1441,13 @@
       "linked": false,
       "nationalOnly": false,
       "permission": "chapter.directory.read",
+      "role": "ch_treas",
+      "scopeLevel": "chapter"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "event.add",
       "role": "ch_treas",
       "scopeLevel": "chapter"
     },
@@ -1293,6 +1538,13 @@
     {
       "linked": false,
       "nationalOnly": false,
+      "permission": "event.details.fill",
+      "role": "exec_director",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
       "permission": "event.participants.read",
       "role": "exec_director",
       "scopeLevel": "national"
@@ -1378,6 +1630,27 @@
       "linked": false,
       "nationalOnly": false,
       "permission": "payment.read.chapter",
+      "role": "exec_director",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "person.manage",
+      "role": "exec_director",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "person.read",
+      "role": "exec_director",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "person.restricted.read",
       "role": "exec_director",
       "scopeLevel": "national"
     },
@@ -1937,6 +2210,20 @@
     {
       "linked": false,
       "nationalOnly": false,
+      "permission": "person.read",
+      "role": "nat_rep",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "person.restricted.read",
+      "role": "nat_rep",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
       "permission": "post.approve",
       "role": "nat_rep",
       "scopeLevel": "national"
@@ -2112,6 +2399,13 @@
     {
       "linked": false,
       "nationalOnly": false,
+      "permission": "event.details.fill",
+      "role": "nat_sec",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
       "permission": "event.participants.read",
       "role": "nat_sec",
       "scopeLevel": "national"
@@ -2176,6 +2470,20 @@
       "linked": false,
       "nationalOnly": false,
       "permission": "notification.send.national",
+      "role": "nat_sec",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "payment.read.all",
+      "role": "nat_sec",
+      "scopeLevel": "national"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "person.read",
       "role": "nat_sec",
       "scopeLevel": "national"
     },
@@ -2413,6 +2721,13 @@
     {
       "linked": false,
       "nationalOnly": false,
+      "permission": "event.add",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
       "permission": "event.approve",
       "role": "sysadmin",
       "scopeLevel": "system"
@@ -2428,6 +2743,13 @@
       "linked": false,
       "nationalOnly": false,
       "permission": "event.create",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "event.details.fill",
       "role": "sysadmin",
       "scopeLevel": "system"
     },
@@ -2567,6 +2889,34 @@
     {
       "linked": false,
       "nationalOnly": false,
+      "permission": "person.chapter.read",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "person.manage",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "person.read",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "person.restricted.read",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
       "permission": "post.approve",
       "role": "sysadmin",
       "scopeLevel": "system"
@@ -2687,6 +3037,13 @@
       "linked": false,
       "nationalOnly": false,
       "permission": "translation.review",
+      "role": "sysadmin",
+      "scopeLevel": "system"
+    },
+    {
+      "linked": false,
+      "nationalOnly": false,
+      "permission": "wave.manage",
       "role": "sysadmin",
       "scopeLevel": "system"
     }

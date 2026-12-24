@@ -50,13 +50,21 @@ const schema = z.object({
     z.enum(['local', 'staging', 'production']),
   ),
   EMAIL_PROVIDER: choice(['sink', 'resend', 'gmail'], 'sink'),
-  SMS_PROVIDER: choice(['sink', 'twilio'], 'sink'),
+  /** `none`: no SMS provider (email code only, the phone_verification switch is off); it never sends. */
+  SMS_PROVIDER: choice(['sink', 'twilio', 'none'], 'sink'),
   EMAIL_FROM: text,
   EMAIL_FROM_NAME: text,
   APP_ORIGINS: origins,
   STAGING_MAIL_ALLOWLIST: list,
   EMAIL_DAILY_MAX: count(90),
   EMAIL_SYSTEM_RESERVE: count(40),
+  /**
+   * The slice of EMAIL_DAILY_MAX anonymous sign-up may use per day. Sign-up is also held below
+   * EMAIL_DAILY_MAX - EMAIL_SYSTEM_RESERVE, so recovery and invitations always keep the reserve.
+   */
+  EMAIL_SIGNUP_DAILY_MAX: count(60),
+  /** Sign-up `start` calls per client address and day. */
+  SIGNUP_IP_DAILY_MAX: count(20),
   SMS_DAILY_MAX_SIGNUP: count(20),
   SMS_DAILY_MAX_ACCOUNT: count(20),
   SMS_IP_DAILY_MAX: count(5),
@@ -71,6 +79,10 @@ const schema = z.object({
   CRON_SECRET: text,
   SCHEDULER_KEY: text,
   SINK_VIEW_TOKEN: text,
+  /** Cloudflare Turnstile secret (the human check of sign-up); see _shared/core/turnstile.ts for the modes. */
+  TURNSTILE_SECRET_KEY: text,
+  /** The owner's explicit choice to run production without the check (only read while no secret is set). */
+  TURNSTILE_DISABLED: choice(['true', 'false'], 'false').transform((value) => value === 'true'),
   SEND_EMAIL_HOOK_SECRET: text,
   SEND_SMS_HOOK_SECRET: text,
   RESEND_API_KEY: text,
@@ -86,6 +98,15 @@ const schema = z.object({
   TWILIO_ACCOUNT_SID: text,
   TWILIO_AUTH_TOKEN: text,
   TWILIO_FROM: text,
+  /**
+   * The card payment provider (M2f.5): `disabled` (default, until the Foundation's Stripe account exists), `sink` (local
+   * stacks and tests: a local page and webhooks signed with the test secret; refused in production) or `stripe`.
+   */
+  PAYMENTS_PROVIDER: choice(['disabled', 'sink', 'stripe'], 'disabled'),
+  /** Stripe's secret API key (`sk_test_…` or, in production only, `sk_live_…`). */
+  STRIPE_SECRET_KEY: text,
+  /** The signing secret of the Stripe webhook endpoint (`whsec_…`); the sink signs its events with it too. */
+  STRIPE_WEBHOOK_SECRET: text,
 });
 
 export type Config = z.output<typeof schema> & {
@@ -123,6 +144,18 @@ export function missingProviderSecrets(config: Config): string[] {
   return needed.filter((name) => !config[name]);
 }
 
+/**
+ * The variables the chosen payments provider needs and that are not set. Kept apart from
+ * `missingProviderSecrets`, so a payments mistake never stops email or SMS.
+ */
+export function missingPaymentSecrets(config: Config): string[] {
+  const needed: (keyof Config)[] = [];
+  if (config.PAYMENTS_PROVIDER === 'stripe')
+    needed.push('STRIPE_SECRET_KEY', 'STRIPE_WEBHOOK_SECRET');
+  if (config.PAYMENTS_PROVIDER === 'sink') needed.push('STRIPE_WEBHOOK_SECRET');
+  return needed.filter((name) => !config[name]);
+}
+
 export function assertProductionSafe(config: Config): void {
   if (config.DM_ENV !== 'production') return;
   const problems: string[] = [];
@@ -130,6 +163,8 @@ export function assertProductionSafe(config: Config): void {
   if (config.SMS_PROVIDER === 'sink') problems.push('SMS_PROVIDER is a sink');
   if (config.SINK_VIEW_TOKEN) problems.push('SINK_VIEW_TOKEN is set');
   if (config.STAGING_MAIL_ALLOWLIST.length > 0) problems.push('STAGING_MAIL_ALLOWLIST is set');
+  // A disabled payments provider is not a problem: the Stripe account comes later (M2f.5).
+  if (config.PAYMENTS_PROVIDER === 'sink') problems.push('PAYMENTS_PROVIDER is a sink');
   const required = [
     'CODE_HMAC_PEPPER',
     'CRON_SECRET',
@@ -137,7 +172,12 @@ export function assertProductionSafe(config: Config): void {
     'SEND_EMAIL_HOOK_SECRET',
     'SEND_SMS_HOOK_SECRET',
   ] as const;
-  for (const name of [...required.filter((n) => !config[n]), ...missingProviderSecrets(config)]) {
+  const missing = [
+    ...required.filter((n) => !config[n]),
+    ...missingProviderSecrets(config),
+    ...(config.PAYMENTS_PROVIDER === 'stripe' ? missingPaymentSecrets(config) : []),
+  ];
+  for (const name of missing) {
     problems.push(`${name} is missing`);
   }
   if (problems.length > 0)

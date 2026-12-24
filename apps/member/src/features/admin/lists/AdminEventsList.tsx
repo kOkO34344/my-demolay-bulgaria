@@ -39,7 +39,7 @@ export function AdminEventsList() {
   const state = useMemo(() => parseAdminEvents(params), [params]);
   const events = useEvents(toAdminEventsQuery(state));
   const chapters = useChapters();
-  const canEdit = policy.canAccessRoute('eventEdit');
+  const canEdit = policy.can('event.update');
 
   const change = (patch: Partial<AdminEventsState>) =>
     setParams(serializeAdminEvents({ ...state, ...patch }), { replace: true });
@@ -72,7 +72,7 @@ export function AdminEventsList() {
           <Link
             to={paths.eventDetail(row.id)}
             lang={content.lang}
-            className="font-medium underline-offset-4 hover:underline"
+            className="touch-hitbox font-medium underline-offset-4 hover:underline"
           >
             {content.value?.title || t('adminLists.events.untitled')}
           </Link>

@@ -43,7 +43,7 @@ const accountInactive = () =>
     hint: 'account_inactive',
   });
 
-describe('all 16 repositories', () => {
+describe('all 24 repositories', () => {
   const fake = createFakeSupabase();
   const supabase = createSupabaseRepositories(fake.deps);
   const mock = createMockRepositories();
@@ -62,7 +62,7 @@ describe('all 16 repositories', () => {
       (n, repo) => n + Object.keys(repo).length,
       0,
     );
-    expect(count).toBe(124);
+    expect(count).toBe(187);
   });
 
   const implemented = new Set([
@@ -73,6 +73,10 @@ describe('all 16 repositories', () => {
     'auth.requestPasswordReset',
     'auth.resetPassword',
     'auth.onSessionEvent',
+    'auth.getMfaState',
+    'auth.startMfaEnrolment',
+    'auth.verifyMfaEnrolment',
+    'auth.challengeMfa',
     'auth.switchDemoRole',
     'members.getMe',
     'chapters.list',
@@ -113,6 +117,7 @@ describe('all 16 repositories', () => {
     'resources.archive',
     'resources.restore',
     'resources.download',
+    'resources.readFile',
     'notifications.unreadCount',
     'notifications.list',
     'notifications.markRead',
@@ -130,6 +135,13 @@ describe('all 16 repositories', () => {
     'onboarding.submit',
     'onboarding.skip',
     'onboarding.insights',
+    // The beta chapter questionnaire
+    'chapterQuestionnaire.mine',
+    'chapterQuestionnaire.save',
+    'chapterQuestionnaire.overview',
+    'chapterQuestionnaire.review',
+    'chapterQuestionnaire.markReviewed',
+    'chapterQuestionnaire.setEnabled',
     'signup.options',
     'signup.start',
     'signup.resend',
@@ -158,6 +170,11 @@ describe('all 16 repositories', () => {
     'events.cancel',
     'events.setImage',
     'events.obligatoryDayEvents',
+    // M2i.5: open events and placeholders
+    'events.addEvent',
+    'events.fillEventDetails',
+    'events.dismissPlaceholder',
+    'events.myEventPrompts',
     'events.setParticipantVisibility',
     'events.setCapacity',
     'events.rsvp',
@@ -197,6 +214,59 @@ describe('all 16 repositories', () => {
     'translations.listTasks',
     'translations.updateTranslation',
     'translations.markReviewed',
+    // M2d.9: the registry of people, waves, the first sign-in and minors
+    'people.list',
+    'people.get',
+    'people.getRestricted',
+    'people.update',
+    'people.setWave',
+    'people.listEnrichment',
+    'people.listChapter',
+    'waves.list',
+    'waves.preview',
+    'waves.open',
+    'waves.remind',
+    'waves.close',
+    'waves.sendOne',
+    'claims.mine',
+    'claims.confirm',
+    'claims.setStep',
+    'claims.enrichment',
+    'claims.submitEnrichment',
+    'claims.skipEnrichment',
+    'claims.chapterOptions',
+    'claims.pickChapter',
+    'claims.confirmBirthDate',
+    'minors.list',
+    'minors.decide',
+    'minors.linkParent',
+    'minors.giveParentConsent',
+    // M2g.6: answers "not set" until the database has the setting (a stub, not a refusal)
+    'helpdesk.europeCoordinatorEmail',
+    // M2i.4: accept the current legal documents again
+    'legal.consentStatus',
+    'legal.acceptCurrent',
+    'legal.parentRenew',
+    // M2f.7: the dues repository on band 95 and the payment-checkout function
+    'dues.myOverview',
+    'dues.setPlan',
+    'dues.overview',
+    'dues.members',
+    'dues.listPayments',
+    'dues.personLedger',
+    'dues.recordPayment',
+    'dues.voidPayment',
+    'dues.adjust',
+    'dues.setRates',
+    'dues.setSettings',
+    'dues.exportRows',
+    'dues.checkoutPrepare',
+    'dues.receipt',
+    'dues.startCheckout',
+    // M2g.10: role tours seen
+    'tours.seen',
+    'tours.markSeen',
+    'tours.reset',
   ]);
 
   it('rejects every other method with NotImplementedError, which withTypedErrors turns into an AppError', async () => {
@@ -522,7 +592,7 @@ describe('notifications', () => {
 describe('onboarding.mine', () => {
   const status = {
     state: 'not_started',
-    ageBand: '14_17',
+    ageBand: '12_17',
     memberType: 'active',
     answers: null,
     questions: { interests: [], availability: [], helpOffers: [] },

@@ -1,5 +1,11 @@
 import type { DownloadTicket, ID, ResourceInput, ResourceListQuery, ResourceView } from '@/domain';
 
+/** A file read in the app: the ticket the download flow answered, and the bytes it points at. */
+export interface ResourceFile {
+  ticket: DownloadTicket;
+  bytes: ArrayBuffer;
+}
+
 /** Resource library: metadata, files (uploaded through Storage) and downloads. */
 export interface ResourceRepository {
   /** GET /api/v1/resources?category=&language=&search=&scope=&chapter_id=&include_archived= */
@@ -36,4 +42,12 @@ export interface ResourceRepository {
    * `watermarkedFor` (the downloader); other categories are not audited.
    */
   download(resourceId: ID): Promise<DownloadTicket>;
+
+  /**
+   * Reads a file inside the app. It asks for the same ticket as `download` (the same decision, the
+   * same count, the same ritual audit entry and watermark) and then fetches the bytes behind the
+   * ticket. Nothing is stored: the caller holds the bytes in memory only. The mock answers a
+   * generated demo document.
+   */
+  readFile(resourceId: ID): Promise<ResourceFile>;
 }

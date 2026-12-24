@@ -16,6 +16,7 @@ import type {
 import type { RouteId } from '@/lib/routes';
 
 import * as policy from './policy';
+import type { EventLike } from './policy';
 import {
   canAccessRoute,
   visibleAdminTabs,
@@ -24,10 +25,6 @@ import {
 } from './routeAccess';
 
 type PostLike = Pick<Announcement, 'status' | 'audience' | 'chapterId' | 'authorId'>;
-type EventLike = Pick<
-  Event,
-  'status' | 'scope' | 'chapterId' | 'participantVisibility' | 'organizerId'
->;
 type ResourceLike = Pick<Resource, 'chapterId' | 'status' | 'visibility'>;
 interface MemberRef {
   userId: ID;
@@ -67,6 +64,11 @@ export function bindPolicy(subject: Subject | null) {
     canManageEvent: (event: EventLike) => policy.canManageEvent(subject, event),
     canPublishEvent: (event: EventLike) => policy.canPublishEvent(subject, event),
     canCancelEvent: (event: EventLike) => policy.canCancelEvent(subject, event),
+    canEditEvent: (event: EventLike) => policy.canEditEvent(subject, event),
+    canCancelOwnOrAnyEvent: (event: EventLike) => policy.canCancelOwnOrAnyEvent(subject, event),
+    isOwnOpenEvent: (event: EventLike) => policy.isOwnOpenEvent(subject, event),
+    canFillEventDetails: (event: EventLike & { needsDetails?: boolean }) =>
+      policy.canFillEventDetails(subject, event),
     canRsvp: (event: EventLike) => policy.canRsvp(subject, event),
     canViewParticipants: (event: EventLike) => policy.canViewParticipants(subject, event),
     canViewAttendance: (event: EventLike) => policy.canViewAttendance(subject, event),

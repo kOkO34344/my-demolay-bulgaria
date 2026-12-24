@@ -93,7 +93,7 @@ describe('a single notification', () => {
 
   it('offers no unsubscribing for account notices', () => {
     const email = render('dbCore.notifications.accountSuspended', {}, 'bg', 'account');
-    expect(email.text).toContain('Профилът ви беше спрян');
+    expect(email.text).toContain('Профилът ти беше спрян');
     expect(email.text).not.toContain('tab=preferences');
     expect(email.html).not.toContain('tab=preferences');
   });
@@ -159,13 +159,16 @@ describe('the digest', () => {
 
   it.each([
     ['en', 'weekly', 'Your weekly summary', 'Announcements', 'Events'],
-    ['bg', 'daily', 'Вашето дневно обобщение', 'Съобщения', 'Събития'],
+    ['bg', 'daily', 'Твоето дневно обобщение', 'Съобщения', 'Събития'],
   ] as const)('lists the titles by category in %s', (language, period, subject, first, second) => {
     const email = renderDigestEmail({ items, language, period, appBaseUrl });
     expect(email.subject).toBe(`My DeMolay: ${subject}`);
     expect(email.html).toContain(`>${first}</h2>`);
     expect(email.html).toContain(`>${second}</h2>`);
-    expect(email.html).toContain('One &lt;i&gt;');
+    expect(email.html).toMatch(/<li>[^<]+: One &lt;i&gt;<\/li>/);
+    expect(email.html.match(/<ul /g)).toHaveLength(2);
+    expect(email.html.match(/<li>/g)).toHaveLength(3);
+    expect(email.html).not.toMatch(/>- |<br>- /);
     expect(email.text.indexOf(first)).toBeLessThan(email.text.indexOf('Three'));
     expect(email.text.indexOf('Three')).toBeLessThan(email.text.indexOf(second));
     expect(email.text).toContain(`${appBaseUrl}/notifications?tab=preferences`);

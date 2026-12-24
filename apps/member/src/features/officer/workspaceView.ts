@@ -49,7 +49,8 @@ export function visibleCards({ can, canInviteAnywhere }: CardGateOptions): Works
     resourcesReview: can('resource.update') || can('resource.upload'),
     invitations: canInviteAnywhere,
     helpdesk: can('helpdesk.answer'),
-    myPosts: can('post.create'),
+    // 'translation.create' stands for "holds an office that writes posts" (policy.ts OFFICE_PERMISSION).
+    myPosts: can('translation.create'),
     chapter: can('chapter.read'),
   };
   return cardOrder.filter((id) => gates[id]);

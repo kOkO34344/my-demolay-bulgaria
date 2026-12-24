@@ -45,6 +45,7 @@ describe('production-gate', () => {
     const result = run();
     expect(result.status).toBe(0);
     expect(result.stdout).toContain('PASS  health ok');
+    expect(run([], { FAKE_HEALTH: healthy.replace('resend', 'gmail') }).status).toBe(0);
     const all = result.stdout + result.stderr + readFileSync(path.join(dir, 'args'), 'utf8');
     expect(all).not.toMatch(/pw-not-shown|cron-not-shown/);
     expect(readFileSync(path.join(dir, 'headers'), 'utf8')).toContain('cron-not-shown');
@@ -54,6 +55,29 @@ describe('production-gate', () => {
     expect(run([], { FAKE_ROWS: 'no tests schema|FAIL|x' }).status).toBe(1);
     expect(run([], { FAKE_HEALTH: healthy.replace('resend', 'sink') }).status).toBe(1);
     expect(run([], { FAKE_HEALTH: '' }).status).toBe(1);
+  });
+
+  it('accepts the email-code-only launch: no SMS provider while the switch is off', () => {
+    const none = healthy.replace('twilio', 'none');
+    const off = 'phone verification switch|PASS|off';
+    const result = run([], { FAKE_HEALTH: none, FAKE_ROWS: off });
+    expect(result.status).toBe(0);
+    expect(result.stdout).toContain('PASS  phone verification switch (off)');
+    // No row reads as off (the database says so), which is the same state.
+    expect(run([], { FAKE_HEALTH: none }).status).toBe(0);
+  });
+
+  it('refuses a missing SMS provider while the switch is on, and a switch that is not on or off', () => {
+    const none = healthy.replace('twilio', 'none');
+    expect(
+      run([], { FAKE_HEALTH: none, FAKE_ROWS: 'phone verification switch|PASS|on' }).status,
+    ).toBe(1);
+    expect(
+      run([], { FAKE_HEALTH: healthy, FAKE_ROWS: 'phone verification switch|PASS|on' }).status,
+    ).toBe(0);
+    expect(
+      run([], { FAKE_HEALTH: healthy, FAKE_ROWS: 'phone verification switch|FAIL|maybe' }).status,
+    ).toBe(1);
   });
 
   it('--before-apply asks the database only', () => {
@@ -74,5 +98,6 @@ describe('production-gate', () => {
     const code = sql.replace(/--.*$/gm, '');
     expect(code).not.toMatch(/\b(insert|update|delete|drop|alter|create|truncate|grant)\b/i);
     for (const job of SCHEDULED_JOBS) expect(sql).toContain(`('${job}')`);
+    expect(sql).toContain("'phone verification switch'");
   });
 });

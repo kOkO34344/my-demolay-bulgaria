@@ -18,7 +18,9 @@ import { allowedOrigins, loadConfig, type Env } from '../_shared/deno/env.ts';
 import { handle } from '../_shared/deno/serve.ts';
 import { auditCheckpoint } from './jobs/auditCheckpoint.ts';
 import { authOrphans } from './jobs/authOrphans.ts';
+import { duesDaily } from './jobs/duesDaily.ts';
 import { purge } from './jobs/purge.ts';
+import { seniorTransition } from './jobs/seniorTransition.ts';
 import { sweepStorage } from './jobs/sweepStorage.ts';
 import {
   sendToOwner,
@@ -39,6 +41,8 @@ const JOBS: Record<ScheduledJob, Job> = {
   'sweep-storage': sweepStorage,
   'audit-checkpoint': auditCheckpoint,
   'auth-orphans': authOrphans,
+  'senior-transition': seniorTransition,
+  'dues-daily': duesDaily,
 };
 
 async function alertFailure(context: JobContext, job: ScheduledJob): Promise<void> {

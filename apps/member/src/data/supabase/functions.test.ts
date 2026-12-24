@@ -11,6 +11,7 @@ import {
   NetworkError,
   NotFoundError,
   RateLimitedError,
+  ServiceError,
   UnauthorizedError,
   UnknownError,
   ValidationError,
@@ -93,8 +94,21 @@ describe('invokeFunction', () => {
       ],
       [429, { retryAfterSeconds: 30 }, (e) => expect(e).toMatchObject({ retryAfterSeconds: 30 })],
       [403, {}, (e) => expect(e).toBeInstanceOf(ForbiddenError)],
-      [500, {}, (e) => expect(e).toBeInstanceOf(ApiUnavailableError)],
-      [503, {}, (e) => expect(e).toBeInstanceOf(ApiUnavailableError)],
+      [
+        500,
+        { key: 'edgeErrors.errors.serverError' },
+        (e) => expect(e).toMatchObject({ messageKey: 'edgeErrors.errors.serverError' }),
+      ],
+      [
+        503,
+        { key: 'edgeErrors.errors.deliveryFailed' },
+        (e) => expect(e).toBeInstanceOf(ServiceError),
+      ],
+      [
+        503,
+        { key: 'edgeErrors.errors.notConfigured' },
+        (e) => expect(e).toBeInstanceOf(ApiUnavailableError),
+      ],
     ];
     for (const [status, extra, check] of cases) {
       const fake = createFakeSupabase({

@@ -59,8 +59,8 @@ select cmp_ok((select (j ->> 'memberCount')::int from ch1), '>', (select (j ->> 
 select is((select (j ->> 'leaderCount')::int from ch1),
   (select count(*)::int from public.members m
     where m.chapter_id = 'c0a00000-0000-4000-8000-000000000001' and m.member_type <> 'parent' and m.status = 'active'
-      and (internal.can_for(m.user_id, 'post.create', jsonb_build_object('chapterId', m.chapter_id), internal.now())
-           or internal.can_for(m.user_id, 'event.create', jsonb_build_object('chapterId', m.chapter_id), internal.now()))), 'leaderCount: active members that may create posts or events (the port of isLeadershipFor)');
+      and (internal.can_for(m.user_id, 'translation.create', jsonb_build_object('chapterId', m.chapter_id), internal.now())
+           or internal.can_for(m.user_id, 'event.create', jsonb_build_object('chapterId', m.chapter_id), internal.now()))), 'leaderCount: active members that hold an office that writes posts, or may create events (the port of isLeadershipFor)');
 select cmp_ok((select (j ->> 'leaderCount')::int from ch1), '>=', 4, 'the chapter has leaders (the minor holding ch_jc is one)');
 select is((select (j ->> 'upcomingEventCount')::int from ch1), (select count(*)::int from public.events where chapter_id = 'c0a00000-0000-4000-8000-000000000001' and status = 'published' and starts_at >= internal.now()), 'upcomingEventCount');
 select is((select (j ->> 'publishedAnnouncementCount30d')::int from ch1), (select count(*)::int from public.posts where 'c0a00000-0000-4000-8000-000000000001' = any (chapter_ids) and status = 'published' and published_at >= internal.now() - interval '30 days'), 'publishedAnnouncementCount30d');

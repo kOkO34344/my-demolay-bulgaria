@@ -12,7 +12,7 @@ const PASSWORD = 'abcdefghijklmnop';
 const TO = 'member@example.org';
 const message = {
   to: TO,
-  subject: 'Добре дошли в DeMolay',
+  subject: 'Добре дошъл в DeMolay',
   text: 'Здравейте!\n.точка в началото',
   html: '<p>Здравейте!</p>',
   idempotencyKey: 'outbox:1',
@@ -176,7 +176,10 @@ describe('Gmail provider', () => {
     const log = vi.fn();
     const server = fakeServer({ auth: `535 5.7.8 bad ${PASSWORD} ${TO}` });
     const result = await provider(server, { log }).send(message);
-    expect(result).toEqual({ ok: false, error: { class: 'permanent', code: 'smtp_auth_failed' } });
+    expect(result).toEqual({
+      ok: false,
+      error: { class: 'permanent', code: 'smtp_auth_failed', senderFault: true },
+    });
     expect(log).toHaveBeenCalledWith('error', 'email_provider_auth_failed', { provider: 'gmail' });
     expect(server.received.some((line) => line.startsWith('MAIL'))).toBe(false);
   });
@@ -213,7 +216,12 @@ describe('Gmail provider', () => {
     ).send(message);
     expect(result).toEqual({
       ok: false,
-      error: { class: 'transient', code: 'smtp_quota', retryAfterSeconds: 3600 },
+      error: {
+        class: 'transient',
+        code: 'smtp_quota',
+        retryAfterSeconds: 3600,
+        senderFault: true,
+      },
     });
   });
 
@@ -231,7 +239,17 @@ describe('Gmail provider', () => {
     );
     expect(await refused.send(message)).toEqual({
       ok: false,
-      error: { class: 'transient', code: 'network' },
+      error: { class: 'transient', code: 'network', senderFault: true },
+    });
+
+    // A connection that never opens is ours to wait for; one that breaks later may be the message's.
+    const silent = gmailEmailProvider(
+      { user: USER, appPassword: PASSWORD },
+      { connect: () => new Promise(() => undefined), timeoutMs: 20 },
+    );
+    expect(await silent.send(message)).toEqual({
+      ok: false,
+      error: { class: 'transient', code: 'timeout', senderFault: true },
     });
   });
 

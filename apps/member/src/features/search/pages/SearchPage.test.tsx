@@ -219,3 +219,79 @@ describe('SearchPage failures and language', () => {
     await screen.findByRole('heading', { level: 2, name: /^News \(/ });
   });
 });
+
+describe('SearchPage sections, scripts and suggestions', () => {
+  it('finds a section by a Latin spelling of its Bulgarian name and opens its path', async () => {
+    renderSearch('active_member', 'sabitiya');
+    await settled();
+    const sections = screen.getByRole('heading', { level: 2, name: /^Sections \(/ });
+    expect(hrefsIn(sections)).toContain('/events');
+  });
+
+  it('finds a section by an English synonym and a Bulgarian one', async () => {
+    for (const q of ['calendar', 'библиотека', 'obitel']) {
+      const { unmount } = renderSearch('active_member', q);
+      await settled();
+      const sections = screen.getByRole('heading', { level: 2, name: /^Sections \(/ });
+      expect(hrefsIn(sections).length).toBeGreaterThan(0);
+      unmount();
+    }
+  });
+
+  it('lists only the sections the reader can open', async () => {
+    const member = renderSearch('active_member', 'obitel');
+    await settled();
+    expect(hrefsIn(screen.getByRole('heading', { level: 2, name: /^Sections \(/ }))).not.toContain(
+      '/admin/chapters',
+    );
+    member.unmount();
+
+    renderSearch('sysadmin', 'obitel');
+    await settled();
+    const hrefs = hrefsIn(screen.getByRole('heading', { level: 2, name: /^Sections \(/ }));
+    expect(hrefs).toContain('/chapter');
+    expect(hrefs).toContain('/admin/chapters');
+  });
+
+  it('finds a Cyrillic event with Latin letters, equal to a Cyrillic search', async () => {
+    renderSearch('active_member', 'rabotna sreshta');
+    await settled();
+    const cyrillic = await repositories.events.list({ when: 'all', search: 'работна среща' });
+    expect(cyrillic.length).toBeGreaterThan(0);
+    const events = screen.getByRole('heading', { level: 2, name: /^Events \(/ });
+    for (const event of cyrillic) expect(hrefsIn(events)).toContain(`/events/${event.id}`);
+  });
+
+  it('never shows an event the events screen would not list', async () => {
+    renderSearch('active_member', 'sreshta');
+    await settled();
+    const visible = new Set((await repositories.events.list({ when: 'all' })).map((e) => e.id));
+    const events = screen.getByRole('heading', { level: 2, name: /^Events \(/ });
+    for (const href of hrefsIn(events)) {
+      const id = href.replace('/events/', '');
+      if (href.startsWith('/events/')) expect(visible.has(id)).toBe(true);
+    }
+  });
+
+  it('suggests the closest section for a typo and searches for it on click', async () => {
+    const { user } = renderSearch('active_member', 'evnets');
+    await settled();
+    expect(screen.getByText(/Did you mean/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Events' }));
+    expect(screen.getByRole('searchbox', { name: /Search news/ })).toHaveValue('Events');
+    expect(await screen.findByRole('heading', { level: 2, name: /^Sections \(/ })).toBeVisible();
+  });
+
+  it('suggests in Bulgarian with the singular form', async () => {
+    renderSearch('active_member', 'sobitiya', 'bg');
+    await settled();
+    expect(screen.getByText(/Търсиш ли/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Събития' })).toBeInTheDocument();
+  });
+
+  it('suggests nothing for unrelated text', async () => {
+    renderSearch('active_member', 'zzzz-no-match');
+    await settled();
+    expect(screen.queryByText(/Did you mean/)).not.toBeInTheDocument();
+  });
+});

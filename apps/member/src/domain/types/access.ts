@@ -25,6 +25,8 @@ export const PERMISSIONS = [
   'post.archive',
   'event.read',
   'event.create',
+  'event.add',
+  'event.details.fill',
   'event.update',
   'event.approve',
   'event.cancel',
@@ -64,6 +66,11 @@ export const PERMISSIONS = [
   'audit.read.national',
   'integration.read',
   'integration.manage',
+  'person.chapter.read',
+  'person.read',
+  'person.restricted.read',
+  'person.manage',
+  'wave.manage',
   'system.manage',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];

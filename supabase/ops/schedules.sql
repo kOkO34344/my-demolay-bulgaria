@@ -23,7 +23,7 @@ select vault.create_secret(:'scheduler_key', 'scheduler_key', 'x-dm-cron-key of 
 select cron.unschedule(j.jobid) from cron.job j
  where j.jobname in (
    'dm-outbox', 'dm-digest-daily', 'dm-digest-weekly', 'dm-digest-daily-retry', 'dm-digest-weekly-retry',
-   'dm-purge', 'dm-sweep-storage', 'dm-auth-orphans', 'dm-audit-checkpoint');
+   'dm-purge', 'dm-sweep-storage', 'dm-auth-orphans', 'dm-audit-checkpoint', 'dm-senior-transition', 'dm-dues-daily');
 -- A migration schedules this one where pg_cron already exists; dm-purge does the same work and records it.
 select cron.unschedule(j.jobid) from cron.job j where j.jobname = 'accounts-purge';
 
@@ -107,6 +107,28 @@ select cron.schedule('dm-audit-checkpoint', '30 2 * * *', $job$
     headers := jsonb_build_object('Content-Type', 'application/json',
       'x-dm-cron-key', (select decrypted_secret from vault.decrypted_secrets where name = 'scheduler_key')),
     body := '{"job":"audit-checkpoint"}'::jsonb,
+    timeout_milliseconds := 60000)
+$job$);
+
+-- 03:10 in Sofia in winter (01:10 UTC), 04:10 in summer: pg_cron runs on UTC, and the SQL takes its date
+-- from the Europe/Sofia calendar, so either hour promotes the same people.
+select cron.schedule('dm-senior-transition', '10 1 * * *', $job$
+  select net.http_post(
+    url := (select decrypted_secret from vault.decrypted_secrets where name = 'project_url') || '/functions/v1/scheduled',
+    headers := jsonb_build_object('Content-Type', 'application/json',
+      'x-dm-cron-key', (select decrypted_secret from vault.decrypted_secrets where name = 'scheduler_key')),
+    body := '{"job":"senior-transition"}'::jsonb,
+    timeout_milliseconds := 60000)
+$job$);
+
+-- The daily dues run (M2f): charges, voids and reminders, after the senior transition of the night. The SQL dates the run
+-- on UTC, so 05:00 UTC (07:00 or 08:00 in Sofia) is the same day in both.
+select cron.schedule('dm-dues-daily', '0 5 * * *', $job$
+  select net.http_post(
+    url := (select decrypted_secret from vault.decrypted_secrets where name = 'project_url') || '/functions/v1/scheduled',
+    headers := jsonb_build_object('Content-Type', 'application/json',
+      'x-dm-cron-key', (select decrypted_secret from vault.decrypted_secrets where name = 'scheduler_key')),
+    body := '{"job":"dues-daily"}'::jsonb,
     timeout_milliseconds := 60000)
 $job$);
 

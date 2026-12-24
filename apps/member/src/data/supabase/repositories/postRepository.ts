@@ -7,7 +7,7 @@ import {
   relatedPostsDbSchema,
 } from '@db/contracts/content';
 
-import { NotFoundError, ValidationError } from '@/data/errors';
+import { ApiUnavailableError, NotFoundError, ValidationError } from '@/data/errors';
 import type { PostRepository } from '@/data/repositories';
 import { currentRequestId, deriveRequestId, newRequestId, withRequestId } from '@/data/requestId';
 import type {
@@ -24,6 +24,7 @@ import { isManagedPost } from '@/domain/rules/announcements';
 import { isUuid } from '../dto';
 import { fetchAllPages } from '../paging';
 import { callRpc, type SupabaseDeps } from '../rpc';
+import { cleanPhoto } from '../functions';
 import { dataUrlToBlob, removeObjects, uploadObject } from '../storage';
 
 type PostDto = z.output<typeof announcementViewDbSchema>;
@@ -227,14 +228,28 @@ export function createSupabasePostRepository(deps: SupabaseDeps): PostRepository
           throw new ValidationError({ [`photos.${index}`]: 'messages.validation.photoInvalid' });
         }
         const id = newRequestId();
-        const path = `${postId}/${id}.${extension}`;
-        await uploadObject(deps.client, 'post-photos', path, blob);
+        const original = `${postId}/${id}.${extension}`;
+        await uploadObject(deps.client, 'post-photos', original, blob);
+        // The copy without EXIF or GPS data (avatar-resize); it removes the original. Without the
+        // function the upload is kept (the browser has already re-encoded it); another refusal removes it.
+        let path = original;
+        let size = { width: photo.width, height: photo.height };
+        try {
+          const copy = await cleanPhoto(deps, 'post-photos', original);
+          path = copy.path;
+          size = { width: copy.width, height: copy.height };
+        } catch (error) {
+          if (!(error instanceof ApiUnavailableError)) {
+            await removeObjects(deps.client, 'post-photos', [original]).catch(() => undefined);
+            throw error;
+          }
+        }
         uploaded.push(path);
         list.push({
           id,
           storagePath: path,
-          width: photo.width,
-          height: photo.height,
+          width: size.width,
+          height: size.height,
           alt: photo.alt,
         });
       }

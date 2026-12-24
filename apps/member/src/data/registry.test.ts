@@ -12,7 +12,7 @@ describe('createRepositories', () => {
     const repositories = await createRepositories('mock');
     const session = await repositories.auth.getSession();
     expect(session === null || typeof session === 'object').toBe(true);
-    expect(Object.keys(repositories)).toHaveLength(16);
+    expect(Object.keys(repositories)).toHaveLength(24);
   });
 
   it('builds the Supabase adapter for the supabase source and wraps its errors', async () => {
@@ -38,6 +38,7 @@ describe('createRepositories', () => {
             'verifications',
             'invitations',
             'onboarding',
+            'chapterQuestionnaire',
             'helpdesk',
           ].map((key) => [key, {}]),
         ),

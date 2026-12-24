@@ -11,8 +11,11 @@ import { seedChapters } from './chapters';
 import { seedContent } from './content';
 import { ago, at, type SeedContext } from './context';
 import { seedDemoAccounts } from './demoAccounts';
+import { seedDues } from './dues';
 import { seedHelpdesk } from './helpdesk';
+import { seedChapterQuestionnaire } from './chapterQuestionnaire';
 import { seedOnboarding } from './onboarding';
+import { seedPersonRegistry } from './personRegistry';
 import { MOCK_REGISTRY_SALT, lastSeededSyncFinishedAt, seededJobFinishedAt } from './sync';
 
 /**
@@ -57,6 +60,7 @@ export function buildSeedState(now: Date): DatabaseState {
     put(name, content[name] as Array<EntityOf<typeof name>>);
   });
   put('chapters', seedChapters(ctx));
+  put('duesLedger', seedDues());
 
   const demo = seedDemoAccounts(now);
   put('users', demo.users);
@@ -128,6 +132,30 @@ export function buildSeedState(now: Date): DatabaseState {
     collections.onboarding[record.id] = record;
   }
 
+  const upcoming = Object.values(collections.events)
+    .filter(
+      (e) => e.chapterId === 'ch-1' && e.status === 'published' && e.startsAt > now.toISOString(),
+    )
+    .sort((a, b) => a.startsAt.localeCompare(b.startsAt))[0];
+  const otherChapter = Object.values(collections.members).find(
+    (m) => m.chapterId === 'ch-2' && collections.users[m.userId]?.status === 'active',
+  );
+  for (const record of seedChapterQuestionnaire(ctx, upcoming, {
+    secretary: 'u-officer',
+    chairman: 'u-advisor',
+    other: otherChapter ? { userId: otherChapter.userId, chapterId: 'ch-2' } : null,
+  })) {
+    collections.questionnaireResponses[record.id] = record;
+  }
+
+  // The registry of pre-loaded people (fictional), the rollout waves and the demo claim links.
+  const registry = seedPersonRegistry(ctx, collections.members);
+  put('personRecords', registry.people);
+  put('personRestricted', registry.restricted);
+  put('rolloutWaves', registry.waves);
+  put('invitations', registry.invitations);
+  put('memberEnrichment', registry.enrichment);
+
   const helpdesk = seedHelpdesk(ctx, (userId) => collections.members[userId]?.chapterId ?? null);
   put('tickets', helpdesk.tickets);
   put('ticketMessages', helpdesk.messages);
@@ -142,3 +170,4 @@ export const DEMO_INVITATION_TOKEN = '5eed1a7e000000000000000000000001';
 
 export type { SeedContext } from './context';
 export { SEED_IDS } from './ids';
+export { DEMO_CLAIM_TOKENS } from './personRegistry';

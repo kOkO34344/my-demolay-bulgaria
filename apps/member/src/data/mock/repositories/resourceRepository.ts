@@ -32,6 +32,7 @@ import { clock } from '@/lib/clock';
 import { createId } from '@/lib/ids';
 import { paths } from '@/lib/routes';
 
+import { buildDemoPdf, PAGES_OF_DEMO_PDF } from '../demoPdf';
 import { matchesSearch, msg, personRef, validateInput } from '../helpers';
 import { isLocalTo } from '../services/audience';
 import { notifyUsers } from '../services/notify';
@@ -122,7 +123,7 @@ function notifyNewResource(subject: Subject, resource: Resource): void {
 }
 
 export function createMockResourceRepository(): ResourceRepository {
-  return {
+  const repository: ResourceRepository = {
     list: (query = {}) =>
       mockCall((): ResourceView[] => {
         const subject = requireSubject();
@@ -332,5 +333,11 @@ export function createMockResourceRepository(): ResourceRepository {
             resource.category === 'rituals' ? personRef(subject.userId).displayName : null,
         };
       }),
+
+    async readFile(resourceId) {
+      const ticket = await repository.download(resourceId);
+      return { ticket, bytes: buildDemoPdf(PAGES_OF_DEMO_PDF) };
+    },
   };
+  return repository;
 }

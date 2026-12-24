@@ -11,6 +11,22 @@ export function isOwnAvatarPath(uid: string, path: string): boolean {
   return path.startsWith(prefix) && AVATAR_FILE.test(path.slice(prefix.length));
 }
 
+const PHOTO_FILE = AVATAR_FILE;
+
+/** True for `events/<event uuid>/<uuid>.<ext>` (the event-images bucket) and nothing else. */
+export function isEventImagePath(path: string): boolean {
+  const [root, event, file, ...rest] = path.split('/');
+  return (
+    root === 'events' && rest.length === 0 && UUID.test(event ?? '') && PHOTO_FILE.test(file ?? '')
+  );
+}
+
+/** True for `<post uuid>/<uuid>.<ext>` (the post-photos bucket) and nothing else. */
+export function isPostPhotoPath(path: string): boolean {
+  const [post, file, ...rest] = path.split('/');
+  return rest.length === 0 && UUID.test(post ?? '') && PHOTO_FILE.test(file ?? '');
+}
+
 const MAX_NAME = 120;
 
 /**

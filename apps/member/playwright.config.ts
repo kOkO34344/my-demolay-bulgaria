@@ -33,6 +33,12 @@ export default defineConfig({
     screenshot: 'only-on-failure',
     locale: 'en-GB',
     timezoneId: 'Europe/Sofia',
+    // The role tour (M2g.10) would cover the first page of every spec: the demo backend reads this
+    // switch as "every tour seen". e2e/tours.spec.ts clears it to see the tour.
+    storageState: {
+      cookies: [],
+      origins: [{ origin: BASE_URL, localStorage: [{ name: 'dm.demo.tours', value: 'off' }] }],
+    },
   },
   projects: [
     {
@@ -64,6 +70,9 @@ export default defineConfig({
       VITE_MOCK_LATENCY_MS: '0',
       // The smoke tests use the Demo access cards, which production builds leave out by default.
       VITE_DEMO_MODE: 'true',
+      // Email code only is the default (DECISIONS 2026-12-23). `E2E_PHONE_VERIFICATION=true npm run test:e2e`
+      // builds with the SMS code step on; the specs that walk it follow the same variable.
+      VITE_PHONE_VERIFICATION: process.env.E2E_PHONE_VERIFICATION === 'true' ? 'true' : 'false',
     },
   },
 });

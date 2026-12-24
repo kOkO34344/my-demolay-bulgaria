@@ -181,8 +181,10 @@ const ROUTES: Array<{ path: string; allowed: readonly Username[] }> = [
   { path: '/helpdesk', allowed: EVERYONE },
   { path: '/helpdesk/queue', allowed: ['national.officer.demo', 'admin.demo'] },
   { path: '/search?q=welcome', allowed: EVERYONE },
-  { path: '/content?tab=review', allowed: OFFICERS },
-  { path: '/content?tab=mine', allowed: OFFICERS },
+  // Open feed (M2i.6): every member type writes own-chapter posts, so the drafts page opens for all;
+  // a writer who reviews nothing lands on "mine" instead of the queue.
+  { path: '/content?tab=review', allowed: EVERYONE },
+  { path: '/content?tab=mine', allowed: EVERYONE },
 ];
 
 for (const persona of PERSONAS) {

@@ -124,6 +124,10 @@ describe('renderConfig', () => {
     expect(secrets.DM_ENV).toBe('local');
     expect(secrets.EMAIL_PROVIDER).toBe('sink');
     expect(secrets.SMS_PROVIDER).toBe('sink');
+    // card payments through the sink on the local test stack only; .env.example keeps them disabled
+    expect(secrets.PAYMENTS_PROVIDER).toBe('sink');
+    expect(secrets.STRIPE_WEBHOOK_SECRET).toMatch(/^whsec_local_only_not_a_secret_/);
+    expect(secrets.STRIPE_SECRET_KEY).toBeUndefined();
     expect(secrets.EMAIL_FROM).toBe('My DeMolay Bulgaria <no-reply@example.org>');
     // the CLI refuses names it sets itself
     expect(Object.keys(secrets).filter((name) => name.startsWith('SUPABASE_'))).toEqual([]);

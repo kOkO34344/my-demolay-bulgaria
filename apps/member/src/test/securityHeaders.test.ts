@@ -56,6 +56,18 @@ describe('security headers (vercel.json)', () => {
     expect(scriptSrc).not.toContain("'unsafe-eval'");
   });
 
+  it('runs the PDF reader worker from our own origin: no blob worker, frame or object', () => {
+    // pdf.js loads its worker from a hashed same-origin asset (/assets/pdf.worker.min-*.mjs), so
+    // 'self' is all the reader needs. Rendering is on canvas: no iframe, embed or object.
+    expect(directive(csp, 'worker-src')).toEqual(["'self'"]);
+    for (const name of ['script-src', 'worker-src', 'frame-src', 'object-src', 'child-src']) {
+      expect(directive(csp, name)).not.toContain('blob:');
+    }
+    expect(directive(csp, 'frame-src')).toEqual(['https://challenges.cloudflare.com']);
+    expect(directive(csp, 'object-src')).toEqual(["'none'"]);
+    expect(directive(csp, 'connect-src')).not.toContain('blob:');
+  });
+
   it('locks down framing, base, forms and plugins', () => {
     expect(directive(csp, 'default-src')).toEqual(["'self'"]);
     expect(directive(csp, 'frame-ancestors')).toEqual(["'none'"]);
@@ -78,18 +90,32 @@ describe('security headers (vercel.json)', () => {
   });
 
   it('loads signed images from Supabase and connects to it, and nothing else remote', () => {
+    // One project host (production on main; the staging branch carries its own, docs/STAGING.md).
+    const host = /^https:\/\/([a-z0-9]{20})\.supabase\.co$/.exec(
+      directive(csp, 'img-src')[3] ?? '',
+    )?.[1];
+    expect(host).toBeDefined();
     expect(directive(csp, 'img-src')).toEqual([
       "'self'",
       'data:',
       'blob:',
-      'https://*.supabase.co',
+      `https://${host}.supabase.co`,
     ]);
     expect(directive(csp, 'connect-src')).toEqual([
       "'self'",
-      'https://*.supabase.co',
-      'wss://*.supabase.co',
+      `https://${host}.supabase.co`,
+      `wss://${host}.supabase.co`,
       'https://*.ingest.de.sentry.io',
     ]);
+  });
+
+  it('names the project host, never a wildcard of all Supabase projects', () => {
+    expect(csp).not.toContain('*.supabase.co');
+  });
+
+  it('lets only Cloudflare Turnstile load its script and frame, for the sign-up human check', () => {
+    expect(directive(csp, 'script-src')).toContain('https://challenges.cloudflare.com');
+    expect(directive(csp, 'frame-src')).toEqual(['https://challenges.cloudflare.com']);
   });
 
   it('sends no referrer from invitation links, after the catch-all block', () => {

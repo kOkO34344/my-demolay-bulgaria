@@ -18,6 +18,7 @@ export const PERMISSION_GROUPS = [
   'translations',
   'audit',
   'integration',
+  'people',
   'system',
 ] as const;
 export type PermissionGroup = (typeof PERMISSION_GROUPS)[number];
@@ -71,6 +72,8 @@ export const PERMISSION_CATALOGUE: Record<Permission, PermissionMeta> = {
   'post.archive': meta('post.archive', 'posts', CONTENT_SCOPES),
   'event.read': meta('event.read', 'events', CONTENT_SCOPES),
   'event.create': meta('event.create', 'events', CONTENT_SCOPES),
+  'event.add': meta('event.add', 'events', CONTENT_SCOPES),
+  'event.details.fill': meta('event.details.fill', 'events', CONTENT_SCOPES),
   'event.update': meta('event.update', 'events', CONTENT_SCOPES),
   'event.approve': meta('event.approve', 'events', CONTENT_SCOPES),
   'event.cancel': meta('event.cancel', 'events', CONTENT_SCOPES),
@@ -94,10 +97,10 @@ export const PERMISSION_CATALOGUE: Record<Permission, PermissionMeta> = {
   'notification.send.chapter': meta('notification.send.chapter', 'notifications', CONTENT_SCOPES),
   'notification.send.national': meta('notification.send.national', 'notifications', NATIONAL_UP),
   'email.send.mass': meta('email.send.mass', 'notifications', NATIONAL_UP, 2),
-  'payment.read.all': meta('payment.read.all', 'payments', NATIONAL_UP, 2),
-  'payment.read.chapter': meta('payment.read.chapter', 'payments', CONTENT_SCOPES, 2),
-  'payment.record': meta('payment.record', 'payments', CONTENT_SCOPES, 2),
-  'payment.pay': meta('payment.pay', 'payments', SELF_ONLY, 2),
+  'payment.read.all': meta('payment.read.all', 'payments', NATIONAL_UP),
+  'payment.read.chapter': meta('payment.read.chapter', 'payments', CONTENT_SCOPES),
+  'payment.record': meta('payment.record', 'payments', CONTENT_SCOPES),
+  'payment.pay': meta('payment.pay', 'payments', SELF_ONLY),
   'helpdesk.create': meta('helpdesk.create', 'helpdesk', SELF_ONLY),
   'helpdesk.answer': meta('helpdesk.answer', 'helpdesk', NATIONAL_UP),
   'role.read': meta('role.read', 'roles', CONTENT_SCOPES),
@@ -110,6 +113,11 @@ export const PERMISSION_CATALOGUE: Record<Permission, PermissionMeta> = {
   'audit.read.national': meta('audit.read.national', 'audit', NATIONAL_UP),
   'integration.read': meta('integration.read', 'integration', NATIONAL_UP),
   'integration.manage': meta('integration.manage', 'integration', NATIONAL_UP),
+  'person.chapter.read': meta('person.chapter.read', 'people', CONTENT_SCOPES),
+  'person.read': meta('person.read', 'people', NATIONAL_UP),
+  'person.restricted.read': meta('person.restricted.read', 'people', NATIONAL_UP),
+  'person.manage': meta('person.manage', 'people', NATIONAL_UP),
+  'wave.manage': meta('wave.manage', 'people', SYSTEM_ONLY),
   'system.manage': meta('system.manage', 'system', SYSTEM_ONLY),
 };
 

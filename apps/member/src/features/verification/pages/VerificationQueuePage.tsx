@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
 
 import { RoleBadge } from '@/components/common/Badges';
@@ -19,6 +20,7 @@ import { KeyValueList } from '@/components/common/KeyValueList';
 import { ListSkeleton } from '@/components/common/LoadingSkeletons';
 import { PageHeader } from '@/components/common/PageHeader';
 import { PageStack, Section } from '@/components/common/Section';
+import { SegmentedFilter } from '@/components/common/SegmentedFilter';
 import { SideDrawer } from '@/components/common/SideDrawer';
 import { UserAvatar } from '@/components/common/UserAvatar';
 import { useChapterName } from '@/components/common/useChapterName';
@@ -26,7 +28,9 @@ import { Button } from '@/components/ui/button';
 import { ValidationError } from '@/data/errors';
 import { useDecideVerification, useVerificationQueue } from '@/data/hooks';
 import { CONSENT_KINDS, type VerificationRequestView } from '@/domain';
+import { ADULT_AGE } from '@/domain/rules/members';
 import { MIN_REASON_LENGTH } from '@/domain/schemas';
+import { MinorReviewList } from '@/features/minors/components/MinorReviewList';
 import { useLocalized } from '@/i18n/public';
 import { cn } from '@/lib/utils';
 
@@ -39,6 +43,15 @@ interface CheckLine {
   id: string;
   tone: CheckTone;
   text: string;
+}
+
+/**
+ * A member under 18 who is not a parent is approved with a parent in the review of minors (SQL: `verification_decide`
+ * refuses with `peopleDb.errors.minorNeedsReview`). Reject stays here.
+ */
+function needsMinorReview(request: VerificationRequestView): boolean {
+  const age = request.checks.age;
+  return request.memberType !== 'parent' && age !== null && age < ADULT_AGE;
 }
 
 /** Plain-language results of the automatic checks; "attention" lines need a human look. */
@@ -88,6 +101,9 @@ function useCheckLines(request: VerificationRequestView): CheckLine[] {
           }
         : { id: 'demId', tone: 'ok', text: t('verification.checks.demIdFree') },
     );
+  }
+  if (needsMinorReview(request)) {
+    lines.push({ id: 'minor', tone: 'attention', text: t('verification.checks.minorReview') });
   }
   return lines;
 }
@@ -192,7 +208,8 @@ function ReviewDrawer({
   const lines = useCheckLines(request);
   const name = text(request.displayName);
   const isParent = request.memberType === 'parent';
-  const canApprove = !isParent || request.checks.child?.inVerifierScope === true;
+  const minorReview = needsMinorReview(request);
+  const canApprove = !minorReview && (!isParent || request.checks.child?.inVerifierScope === true);
 
   const approve = () =>
     decide.mutateAsync({ userId: request.userId, decision: 'approve', reason: '' }).then(() => {
@@ -254,7 +271,18 @@ function ReviewDrawer({
       <div className="flex flex-col gap-6">
         <Section title={t('verification.checks.title')} headingLevel={3}>
           <CheckList lines={lines} />
-          {!canApprove ? (
+          {minorReview ? (
+            <p className="mt-2 text-sm text-muted-foreground">
+              {t('verification.approve.needsReview')}{' '}
+              <Link
+                to="/verification?view=minors"
+                onClick={onClose}
+                className="font-medium text-primary underline underline-offset-2"
+              >
+                {t('verification.approve.needsReviewLink')}
+              </Link>
+            </p>
+          ) : !canApprove ? (
             <p className="mt-2 text-sm text-muted-foreground">
               {t('verification.approve.needsChild')}
             </p>
@@ -313,7 +341,11 @@ function ReviewDrawer({
                     {request.phone}
                     {request.phoneVerifiedAt ? (
                       <span className="sr-only"> ({t('verification.confirmed')})</span>
-                    ) : null}
+                    ) : (
+                      <span className="ml-2 rounded-sm bg-warning-soft px-1.5 py-0.5 text-xs font-medium text-warning-soft-foreground">
+                        {t('verification.phoneUnverified')}
+                      </span>
+                    )}
                   </VerifiedLine>
                 ) : null,
               },
@@ -365,16 +397,35 @@ function ReviewDrawer({
  */
 export default function VerificationQueuePage() {
   const { t } = useTranslation();
+  const [params, setParams] = useSearchParams();
+  const view = params.get('view') === 'minors' ? 'minors' : 'requests';
   const query = useVerificationQueue();
   const [openId, setOpenId] = useState<string | null>(null);
   const requests = query.data ?? [];
   const open = requests.find((request) => request.userId === openId) ?? null;
 
+  const setView = (next: 'requests' | 'minors') =>
+    setParams(next === 'minors' ? { view: 'minors' } : {}, { replace: true });
+
   return (
     <>
-      <PageHeader title={t('nav.verification')} description={t('verification.description')} />
+      <PageHeader
+        title={t('nav.verification')}
+        description={view === 'minors' ? t('minors.description') : t('verification.description')}
+      />
       <PageStack>
-        {query.isPending ? (
+        <SegmentedFilter
+          label={t('minors.segments.label')}
+          value={view}
+          onValueChange={setView}
+          options={[
+            { value: 'requests', label: t('minors.segments.requests') },
+            { value: 'minors', label: t('minors.segments.minors') },
+          ]}
+        />
+        {view === 'minors' ? (
+          <MinorReviewList />
+        ) : query.isPending ? (
           <ListSkeleton rows={2} withAvatar />
         ) : query.isError ? (
           <ErrorState

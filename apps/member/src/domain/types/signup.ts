@@ -1,5 +1,6 @@
 import type { MemberType } from './access';
 import type { ID, ISODate, ISODateTime, LocalizedText, PersonRef } from './common';
+import { LAUNCH_LEGAL_VERSION } from './legal';
 import type { ConsentKind, ConsentRecord } from './members';
 
 /**
@@ -10,16 +11,20 @@ import type { ConsentKind, ConsentRecord } from './members';
  */
 
 /**
- * Version of each consent document shown at signup. The documents themselves are owed by the
- * Executive Director (docs/ROADMAP.md §8); bump the version when the signed text changes.
+ * Version of each consent document shown at signup: the launch version (M2i). The texts are the
+ * files in `src/content/legal`; bump the version when a signed text changes.
  */
 export const CONSENT_DOCUMENT_VERSIONS: Record<ConsentKind, string> = {
-  privacy: '2026-09',
-  terms: '2026-09',
-  photo: '2026-09',
+  privacy: LAUNCH_LEGAL_VERSION,
+  terms: LAUNCH_LEGAL_VERSION,
+  photo: LAUNCH_LEGAL_VERSION,
 };
 
-/** Consents without which no account is created. Photo consent is a free choice. */
+/**
+ * Consents without which no account is created. The single consent box (owner, 2026-12-22,
+ * decision R4) sends `privacy`, `terms` and `photo` all true and the rows are written as one batch;
+ * until the sign-up screen has the one box (M2d.4) the schema keeps requiring the first two only.
+ */
 export const REQUIRED_CONSENTS: readonly ConsentKind[] = ['privacy', 'terms'];
 
 /** Public data the signup form needs before anyone is signed in. */
@@ -47,6 +52,11 @@ export interface SignupInput {
   invitationToken?: string | null;
   /** The interface language when the signup starts: the language of the member's messages (decision 42). */
   language?: 'bg' | 'en';
+  /**
+   * The parent's email, required when the person is under 18 (and different from `email`). Used
+   * only to invite the parent of a minor's claim.
+   */
+  parentEmail?: string | null;
 }
 
 /** Issued after the details are accepted: codes to confirm the email address and phone. */
@@ -56,6 +66,8 @@ export interface SignupTicket {
   phone: string;
   /** `simulated`: the prototype shows the codes on screen. `email_sms`: a real email and SMS went out. */
   delivery: 'simulated' | 'email_sms';
+  /** False when no phone code was sent (email code only): the form asks for the email code alone. */
+  phoneCode: boolean;
   /** Only with `delivery: 'simulated'`; the email code is always required, also for invitations. */
   simulatedEmailCode?: string;
   simulatedPhoneCode?: string;
@@ -65,7 +77,8 @@ export interface SignupTicket {
 export interface SignupVerifyInput {
   signupId: ID;
   emailCode: string;
-  phoneCode: string;
+  /** Absent when the ticket said no phone code was sent. */
+  phoneCode?: string;
 }
 
 /**
@@ -86,13 +99,16 @@ export interface SignupRequest {
   userId: ID;
   submittedAt: ISODateTime;
   emailVerifiedAt: ISODateTime;
-  phoneVerifiedAt: ISODateTime;
+  /** Null when the phone was saved without a code (email code only). */
+  phoneVerifiedAt: ISODateTime | null;
   /** DeM ID as entered (non-parents). Copied to the profile on approval. */
   claimedDemId: string | null;
   /** Parents: the child's DeM ID as entered. Resolved to a link on approval. */
   childDemId: string | null;
   /** Who invited them, when they came through an invitation. */
   invitedBy: ID | null;
+  /** A minor's parent email (M2d); kept so the verifier can pair the child with the parent. */
+  parentEmail?: string | null;
 }
 
 export interface VerificationChildCheck {

@@ -105,7 +105,7 @@ describe('seed data', () => {
   });
 
   it('meets the documented minimums', () => {
-    expect(values(c.chapters)).toHaveLength(5);
+    expect(values(c.chapters).filter((ch) => ch.kind === 'chapter')).toHaveLength(5);
     expect(values(c.members).length).toBeGreaterThanOrEqual(26);
     expect(values(c.users).filter((u) => u.status === 'suspended').length).toBeGreaterThanOrEqual(
       2,
@@ -167,7 +167,10 @@ describe('seed data', () => {
     for (const post of values(c.announcements).filter((p) => p.status !== 'draft')) {
       expect(incompleteLocales('announcement', post.translations), post.id).toEqual([]);
     }
-    for (const event of values(c.events).filter((e) => e.status !== 'draft')) {
+    // A placeholder and a member-added event need a title in one language only (M2i).
+    for (const event of values(c.events).filter(
+      (e) => e.status !== 'draft' && !e.needsDetails && !e.addedByMember,
+    )) {
       expect(incompleteLocales('event', event.translations), event.id).toEqual([]);
     }
     for (const resource of values(c.resources)) {

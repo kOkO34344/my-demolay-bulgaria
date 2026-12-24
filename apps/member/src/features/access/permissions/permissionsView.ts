@@ -27,11 +27,13 @@ export interface MatrixCell {
 }
 
 /**
- * Member types as shown in the matrix. `active`, `senior` and `advisor` share the same base grants
- * (a test pins that), so they are one column; `parent` is the other.
+ * Member types as shown in the matrix. `active` and `advisor` share the same base grants (a test
+ * pins that), so they are one column; `senior` differs by `event.add` (M2i: seniors add events only
+ * through an office), and `parent` is the last.
  */
 export const MEMBER_COLUMNS = [
-  { key: 'members', memberTypes: ['active', 'senior', 'advisor'] },
+  { key: 'members', memberTypes: ['active', 'advisor'] },
+  { key: 'senior', memberTypes: ['senior'] },
   { key: 'parent', memberTypes: ['parent'] },
 ] as const satisfies ReadonlyArray<{ key: string; memberTypes: readonly MemberType[] }>;
 export type MemberColumnKey = (typeof MEMBER_COLUMNS)[number]['key'];

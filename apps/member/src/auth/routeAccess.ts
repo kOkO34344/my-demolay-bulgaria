@@ -1,7 +1,7 @@
 import type { Permission, PolicyTarget, Subject } from '@/domain';
 import { ROUTE_PATTERNS, type AdminSection, type RouteId } from '@/lib/routes';
 
-import { can } from './policy';
+import { can, isRestrictedSession } from './policy';
 
 /**
  * Permission-based route & navigation access table. Route guards and every navigation surface
@@ -38,25 +38,42 @@ export const ROUTE_ACCESS: Record<RouteId, RouteAccessRule> = {
   forgotPassword: { public: true },
   signup: { public: true },
   invite: { public: true },
+  legalIndex: { public: true },
+  legalDocument: { public: true },
   home: AUTHENTICATED,
   news: { allOf: ['feed.read'] },
   newsDetail: { allOf: ['feed.read'] },
   events: { allOf: ['event.read'] },
   eventCreate: { allOf: ['event.create'] },
+  eventAdd: { allOf: ['event.add'] },
+  eventsFill: { allOf: ['event.details.fill'] },
   eventDetail: { allOf: ['event.read'] },
-  eventEdit: { allOf: ['event.update'] },
+  /** The creator of a member-added event edits it too (the page checks the event itself). */
+  eventEdit: { anyOf: ['event.update', 'event.add'] },
   eventAttendance: { anyOf: ['attendance.read', 'attendance.manage'] },
   chapter: { allOf: ['chapter.read'] },
+  /** Open to every signed-in person; the page asks the database whether the beta switch is on. */
+  chapterQuestionnaire: AUTHENTICATED,
   resources: { allOf: ['resource.read'] },
   notifications: { allOf: ['notification.read'] },
   profile: AUTHENTICATED,
   onboarding: AUTHENTICATED,
+  acceptTerms: AUTHENTICATED,
+  welcome: AUTHENTICATED,
   more: AUTHENTICATED,
   helpdesk: { allOf: ['helpdesk.create'] },
   helpdeskQueue: { allOf: ['helpdesk.answer'] },
+  /**
+   * Any signed-in member except parents (M2g.6). `event.rsvp` is held at self scope by every
+   * member type but `parent` (and by the system administrator), so it needs no home chapter;
+   * `chapter.read` covers a role holder who reads a chapter. `resource.read` would let parents in.
+   */
+  abroad: { anyOf: ['event.rsvp', 'chapter.read'] },
   search: AUTHENTICATED,
+  // 'translation.create' stands for "holds an office that writes posts" (policy.ts OFFICE_PERMISSION):
+  // every member type holds post.create since M2i.6, but the workspace is for officers.
   officerWorkspace: {
-    anyOf: ['post.create', 'event.create', 'attendance.manage', 'resource.upload'],
+    anyOf: ['translation.create', 'event.create', 'attendance.manage', 'resource.upload'],
   },
   /** Everyone who writes posts finds their drafts here; approvers also get the review queue. */
   content: { anyOf: ['post.create', 'post.approve', 'post.publish'] },
@@ -78,6 +95,9 @@ export const ROUTE_ACCESS: Record<RouteId, RouteAccessRule> = {
       'adminTranslations',
       'adminAudit',
       'adminSync',
+      'adminPeople',
+      'adminWaves',
+      'adminChapterQuestionnaire',
     ],
   },
   adminMembers: { allOf: ['system.manage', 'member.access.manage'] },
@@ -90,7 +110,19 @@ export const ROUTE_ACCESS: Record<RouteId, RouteAccessRule> = {
   adminTranslations: { anyOf: ['translation.create', 'translation.review'], atNational: true },
   adminAudit: { allOf: ['system.manage', 'audit.read.national'] },
   adminSync: { allOf: ['integration.read'] },
+  adminPeople: { allOf: ['person.read'] },
+  adminWaves: { allOf: ['wave.manage'] },
+  dues: { allOf: ['payment.pay'] },
+  duesOld: { allOf: ['payment.pay'] },
+  /** Opens with the national or the chapter reading right, at any scope. */
+  treasury: { anyOf: ['payment.read.all', 'payment.read.chapter'] },
+  /** The repository decides which receipts the person may open. */
+  duesReceipt: { anyOf: ['payment.pay', 'payment.read.all', 'payment.read.chapter'] },
+  adminChapterQuestionnaire: { allOf: ['system.manage'] },
 };
+
+/** The only signed-in route a restricted session (a pending parent) may open. */
+export const RESTRICTED_ROUTES: readonly RouteId[] = ['welcome'];
 
 /** Route-level check (object-level checks still happen inside pages via policy helpers). */
 export function canAccessRoute(
@@ -101,6 +133,7 @@ export function canAccessRoute(
   const rule = ROUTE_ACCESS[routeId];
   if (rule.public) return true;
   if (!subject) return false;
+  if (isRestrictedSession(subject)) return RESTRICTED_ROUTES.includes(routeId);
   const target = rule.atNational ? NATIONAL_TARGET : undefined;
   if (rule.allOf && !rule.allOf.every((p) => can(subject, p, target, now))) return false;
   if (rule.anyOf && !rule.anyOf.some((p) => can(subject, p, target, now))) return false;
@@ -120,6 +153,12 @@ export interface NavItem {
   shortLabelKey?: string;
   group: NavGroup;
   placements: NavPlacement[];
+  /**
+   * The sidebar link shows only to holders of one of these (the route itself stays open to every
+   * author). Content Management is for officers; members, advisors, seniors and parents write
+   * posts from the News page (M2i.6).
+   */
+  navAnyOf?: Permission[];
 }
 
 /** Ordered navigation model (icons are chosen by the shell per `id`). */
@@ -180,6 +219,7 @@ export const NAV_ITEMS: NavItem[] = [
     labelKey: 'nav.contentManagement',
     group: 'workspace',
     placements: ['sidebar', 'mobileMore'],
+    navAnyOf: ['translation.create', 'post.approve', 'post.publish'],
   },
   {
     id: 'members',
@@ -217,6 +257,27 @@ export const NAV_ITEMS: NavItem[] = [
     placements: ['sidebar', 'mobileMore'],
   },
   {
+    id: 'treasury',
+    path: ROUTE_PATTERNS.treasury,
+    labelKey: 'nav.treasury',
+    group: 'workspace',
+    placements: ['sidebar', 'mobileMore'],
+  },
+  {
+    id: 'dues',
+    path: ROUTE_PATTERNS.dues,
+    labelKey: 'nav.dues',
+    group: 'account',
+    placements: ['sidebar', 'mobileMore'],
+  },
+  {
+    id: 'abroad',
+    path: ROUTE_PATTERNS.abroad,
+    labelKey: 'nav.abroad',
+    group: 'account',
+    placements: ['sidebar', 'mobileMore'],
+  },
+  {
     id: 'helpdesk',
     path: ROUTE_PATTERNS.helpdesk,
     labelKey: 'nav.helpdesk',
@@ -247,7 +308,10 @@ export function visibleNavItems(
 ): NavItem[] {
   return NAV_ITEMS.filter(
     (item) =>
-      (!placement || item.placements.includes(placement)) && canAccessRoute(subject, item.id, now),
+      (!placement || item.placements.includes(placement)) &&
+      canAccessRoute(subject, item.id, now) &&
+      (!item.navAnyOf ||
+        item.navAnyOf.some((permission) => can(subject, permission, undefined, now))),
   );
 }
 
@@ -268,6 +332,13 @@ export const ADMIN_TABS: AdminTab[] = [
   { section: 'translations', routeId: 'adminTranslations', labelKey: 'nav.admin.translations' },
   { section: 'audit', routeId: 'adminAudit', labelKey: 'nav.admin.audit' },
   { section: 'sync', routeId: 'adminSync', labelKey: 'nav.admin.sync' },
+  { section: 'people', routeId: 'adminPeople', labelKey: 'nav.admin.people' },
+  { section: 'waves', routeId: 'adminWaves', labelKey: 'nav.admin.waves' },
+  {
+    section: 'chapter-questionnaire',
+    routeId: 'adminChapterQuestionnaire',
+    labelKey: 'nav.admin.chapterQuestionnaire',
+  },
 ];
 
 export function visibleAdminTabs(subject: Subject | null | undefined, now?: Date): AdminTab[] {

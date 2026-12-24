@@ -1,6 +1,7 @@
 /**
- * Schema version of the mock store at the end of M2b. M2c.0 bumped SCHEMA_VERSION by two (7 to 9)
- * for the seed changes of the administration console. The M2c.8 cross-screen test asserts
- * SCHEMA_VERSION >= BASELINE_SCHEMA_VERSION + 2, so no item can lower it.
+ * Schema version of the mock store. M2i.0 took it from 11 to 12; the beta chapter questionnaire
+ * took it to 13; the role tips (M2g.10) took it to 14; M2f takes it to 15 (baseline 14) for the dues
+ * ledger in the mock store. The test in data/store/schemaVersion.test.ts asserts
+ * SCHEMA_VERSION >= BASELINE_SCHEMA_VERSION + 1, so nothing can lower it.
  */
-export const BASELINE_SCHEMA_VERSION = 7;
+export const BASELINE_SCHEMA_VERSION = 14;

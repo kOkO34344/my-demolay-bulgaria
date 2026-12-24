@@ -15,6 +15,9 @@ export const ADMIN_SECTIONS = [
   'translations',
   'audit',
   'sync',
+  'people',
+  'waves',
+  'chapter-questionnaire',
 ] as const;
 export type AdminSection = (typeof ADMIN_SECTIONS)[number];
 
@@ -28,17 +31,29 @@ export const ROUTE_PATTERNS = {
   newsDetail: '/news/:postId',
   events: '/events',
   eventCreate: '/events/new',
+  /** Any chapter member adds an event, no approval step (M2i). */
+  eventAdd: '/events/add',
+  /** Officers fill in the chapter's placeholder events (M2i). */
+  eventsFill: '/events/fill',
   eventDetail: '/events/:eventId',
   eventEdit: '/events/:eventId/edit',
   eventAttendance: '/events/:eventId/attendance',
   chapter: '/chapter',
+  chapterQuestionnaire: '/chapter/questionnaire',
+  /** The legal documents; public, also open for a signed-in person (M2i). */
+  legalIndex: '/legal',
+  legalDocument: '/legal/:slug',
+  /** Accept the current legal documents again (M2i). */
+  acceptTerms: '/accept-terms',
   resources: '/resources',
   notifications: '/notifications',
   profile: '/profile',
   onboarding: '/onboarding',
+  welcome: '/welcome',
   more: '/more',
   helpdesk: '/helpdesk',
   helpdeskQueue: '/helpdesk/queue',
+  abroad: '/abroad',
   search: '/search',
   officerWorkspace: '/workspace',
   content: '/content',
@@ -58,6 +73,17 @@ export const ROUTE_PATTERNS = {
   adminTranslations: '/admin/translations',
   adminAudit: '/admin/audit',
   adminSync: '/admin/sync',
+  adminPeople: '/admin/people',
+  adminWaves: '/admin/waves',
+  /** What a member (or the parent of a minor) owes and how to pay (M2f). */
+  dues: '/dues',
+  /** The old debts of 2022 to 2026, kept apart from the dues (M2f). */
+  duesOld: '/dues/old',
+  /** The treasurer's oversight pages (M2f). */
+  treasury: '/treasury',
+  /** One numbered payment receipt (M2f). */
+  duesReceipt: '/dues/receipt/:paymentId',
+  adminChapterQuestionnaire: '/admin/chapter-questionnaire',
 } as const;
 
 export type RouteId = keyof typeof ROUTE_PATTERNS;
@@ -84,10 +110,19 @@ export const paths = {
   events: (query?: { tab?: 'upcoming' | 'past' | 'drafts'; scope?: string; q?: string }) =>
     withQuery(ROUTE_PATTERNS.events, query),
   eventCreate: (query?: { day?: string }) => withQuery(ROUTE_PATTERNS.eventCreate, query),
+  eventAdd: (query?: { day?: string }) => withQuery(ROUTE_PATTERNS.eventAdd, query),
+  eventsFill: (query?: { e?: string }) => withQuery(ROUTE_PATTERNS.eventsFill, query),
   eventDetail: (eventId: string) => `/events/${enc(eventId)}`,
   eventEdit: (eventId: string) => `/events/${enc(eventId)}/edit`,
   eventAttendance: (eventId: string) => `/events/${enc(eventId)}/attendance`,
   chapter: () => ROUTE_PATTERNS.chapter,
+  chapterQuestionnaire: () => ROUTE_PATTERNS.chapterQuestionnaire,
+  /** The administrator's review of one chapter's questionnaire answers. */
+  adminChapterQuestionnaire: (chapterId?: string) =>
+    withQuery(ROUTE_PATTERNS.adminChapterQuestionnaire, { chapter: chapterId }),
+  legalIndex: () => ROUTE_PATTERNS.legalIndex,
+  legalDocument: (slug: string) => `/legal/${enc(slug)}`,
+  acceptTerms: (redirectTo?: string) => withQuery(ROUTE_PATTERNS.acceptTerms, { next: redirectTo }),
   resources: (query?: { category?: string; q?: string }) =>
     withQuery(ROUTE_PATTERNS.resources, query),
   notifications: () => ROUTE_PATTERNS.notifications,
@@ -97,9 +132,13 @@ export const paths = {
   helpdesk: (query?: { ticket?: string }) => withQuery(ROUTE_PATTERNS.helpdesk, query),
   helpdeskQueue: (query?: { ticket?: string; status?: 'open' | 'answered' | 'closed' | 'all' }) =>
     withQuery(ROUTE_PATTERNS.helpdeskQueue, query),
+  /** "DeMolay around the world": jurisdictions abroad and the Europe coordinator (M2g.6). */
+  abroad: () => ROUTE_PATTERNS.abroad,
   search: (query?: { q?: string }) => withQuery(ROUTE_PATTERNS.search, query),
   onboarding: (redirectTo?: string) =>
     withQuery(ROUTE_PATTERNS.onboarding, { redirect: redirectTo }),
+  /** The first sign-in wizard of a claimed person (M2d); `redirectTo` is where to go afterwards. */
+  welcome: (redirectTo?: string) => withQuery(ROUTE_PATTERNS.welcome, { redirect: redirectTo }),
   officerWorkspace: () => ROUTE_PATTERNS.officerWorkspace,
   content: (query?: { tab?: 'review' | 'mine' | 'all'; status?: string }) =>
     withQuery(ROUTE_PATTERNS.content, query),
@@ -109,7 +148,20 @@ export const paths = {
   /** Member Management with the profile drawer open. */
   memberDetail: (userId: string) => withQuery(ROUTE_PATTERNS.members, { member: userId }),
   verification: () => ROUTE_PATTERNS.verification,
+  /** The verification queue, minors tab: a minor and the linked parent reviewed together (M2d.8). */
+  verificationMinors: () => withQuery(ROUTE_PATTERNS.verification, { view: 'minors' }),
+  /** People registry with the person drawer open (M2d.6). */
+  people: (query?: { person?: string; q?: string }) => withQuery(ROUTE_PATTERNS.adminPeople, query),
   invitations: () => ROUTE_PATTERNS.invitations,
+  /** The payer page; `person` is the child a parent pays for. */
+  dues: (query?: { person?: string }) => withQuery(ROUTE_PATTERNS.dues, query),
+  duesOld: (query?: { person?: string }) => withQuery(ROUTE_PATTERNS.duesOld, query),
+  duesReceipt: (paymentId: string) => `/dues/receipt/${enc(paymentId)}`,
+  treasury: (query?: {
+    tab?: 'overview' | 'members' | 'payments' | 'old' | 'settings';
+    chapter?: string;
+    person?: string;
+  }) => withQuery(ROUTE_PATTERNS.treasury, query),
   admin: () => ROUTE_PATTERNS.admin,
   adminSection: (section: AdminSection) => `/admin/${section}`,
 } as const;

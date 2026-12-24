@@ -35,8 +35,8 @@ select is(
      union
      select (table_schema || '.' || table_name)::text from information_schema.column_privileges
       where grantee = 'authenticated' and table_schema in ('public', 'app') and privilege_type = 'SELECT') x),
-  array['public.attendance', 'public.chapter_details', 'public.chapters', 'public.consent_documents',
-        'public.event_notes', 'public.events', 'public.helpdesk_messages', 'public.helpdesk_tickets', 'public.invitations', 'public.member_private', 'public.members',
+  array['public.attendance', 'public.chapter_details', 'public.chapter_questionnaire_responses', 'public.chapters', 'public.consent_documents',
+        'public.event_notes', 'public.event_photos', 'public.events', 'public.helpdesk_messages', 'public.helpdesk_tickets', 'public.invitations', 'public.member_private', 'public.members',
         'public.notification_prefs', 'public.notifications', 'public.onboarding_answers',
         'public.parent_child_links', 'public.position_role_mappings', 'public.position_role_mappings_v',
         'public.post_attachments', 'public.post_photos', 'public.post_reads', 'public.post_related',

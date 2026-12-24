@@ -1,0 +1,100 @@
+{
+  "entries": [
+    {
+      "kind": "rpc",
+      "name": "people_list",
+      "persona": "u-admin",
+      "sql": "select public.people_list('{}'::jsonb)",
+      "contract": "people",
+      "schema": "peopleListSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "chapter_people_list",
+      "persona": "u-admin",
+      "sql": "select public.chapter_people_list('c0a00000-0000-4000-8000-000000000001'::uuid, '{}'::jsonb)",
+      "contract": "people",
+      "schema": "chapterPeopleListSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "enrichment_list",
+      "persona": "u-admin",
+      "sql": "select public.enrichment_list('{}'::jsonb)",
+      "contract": "people",
+      "schema": "enrichmentListSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "waves_list",
+      "persona": "u-admin",
+      "sql": "select public.waves_list()",
+      "contract": "people",
+      "schema": "wavesListSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "wave_preview",
+      "persona": "u-admin",
+      "sql": "select public.wave_preview(2::smallint, '{}'::jsonb)",
+      "contract": "people",
+      "schema": "wavePreviewSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "wave_close",
+      "persona": "u-admin",
+      "sql": "select public.wave_close(1::smallint)",
+      "contract": "people",
+      "schema": "waveCloseSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "minor_review_list",
+      "persona": "u-admin",
+      "sql": "select public.minor_review_list()",
+      "contract": "people",
+      "schema": "minorReviewListSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "enrichment_mine",
+      "persona": "u-member",
+      "sql": "select public.enrichment_mine()",
+      "contract": "people",
+      "schema": "enrichmentMineSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "enrichment_skip",
+      "persona": "u-member",
+      "sql": "select public.enrichment_skip()",
+      "contract": "people",
+      "schema": "enrichmentMineSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "claim_mine (no person record)",
+      "persona": "u-member",
+      "sql": "select public.claim_mine()",
+      "contract": "people",
+      "schema": "claimMineSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "claim_chapter_options",
+      "persona": "u-member",
+      "sql": "select public.claim_chapter_options()",
+      "contract": "people",
+      "schema": "claimChapterOptionsSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "my_parent_children",
+      "persona": "u-member",
+      "sql": "select public.my_parent_children()",
+      "contract": "people",
+      "schema": "parentChildrenSchema"
+    }
+  ]
+}

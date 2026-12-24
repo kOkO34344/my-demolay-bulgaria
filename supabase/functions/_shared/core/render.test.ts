@@ -8,7 +8,7 @@ const input: EmailInput = {
   subject: 'Тема\r\nBcc: x@example.org',
   preheader: 'кратко',
   paragraphs: ['Здравейте <script>alert(1)</script> & "вие"'],
-  code: { label: 'Вашият код', value: '012345' },
+  code: { label: 'Твоят код', value: '012345' },
   button: { label: 'Отворете', url: 'https://app.example.org/notifications?a=1&b=2' },
   footer: ['My DeMolay Bulgaria'],
   footerLink: { label: 'Настройки', url: 'https://app.example.org/settings' },
@@ -57,10 +57,23 @@ describe('wrapEmail', () => {
     expect(html).toContain('<html lang="bg">');
     expect(html).toContain('max-width:600px');
     expect(html).toContain('a=1&amp;b=2');
-    for (const part of ['012345', input.button!.url, input.footerLink!.url, 'Вашият код']) {
+    for (const part of ['012345', input.button!.url, input.footerLink!.url, 'Твоят код']) {
       expect(text).toContain(part);
     }
     expect(html).toContain('012345');
+  });
+
+  it('wraps long unbroken text, so a narrow screen does not scroll sideways', () => {
+    const hash = 'a'.repeat(64);
+    const { html } = wrapEmail({
+      lang: 'en',
+      subject: 'S',
+      preheader: 'P',
+      paragraphs: [`Hash: ${hash}`],
+      footer: ['F'],
+    });
+    expect(html).toContain('padding:24px;overflow-wrap:anywhere;word-break:break-word">');
+    expect(html).toContain(hash);
   });
 
   it('uses only brand colours', () => {

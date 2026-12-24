@@ -1,7 +1,7 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 import { queryKeys } from '@/data/hooks/queryKeys';
 import { startSessionForUser } from '@/data/mock/repositories/authRepository';
@@ -28,6 +28,9 @@ function renderApp(path: string, persona: DemoPersonaId | null, demoMode = true)
 }
 
 const PAGE_LOAD = { timeout: 4000 };
+
+// The role tour (M2g.10) would open over the first page: the demo backend reads this as "seen".
+beforeEach(() => localStorage.setItem('dm.demo.tours', 'off'));
 
 describe('route guards', () => {
   it('redirects signed-out visitors to /login and returns them to the page after sign-in', async () => {
@@ -143,7 +146,15 @@ describe('route guards', () => {
       expect(
         await screen.findByRole('heading', { level: 1, name: 'Administration' }, PAGE_LOAD),
       ).toBeInTheDocument();
-      expect(screen.getByRole('link', { name: 'Roles' })).toHaveAttribute('aria-current', 'page');
+      // The tab strip follows the redirect on the next render.
+      await waitFor(
+        () =>
+          expect(screen.getByRole('link', { name: 'Roles' })).toHaveAttribute(
+            'aria-current',
+            'page',
+          ),
+        PAGE_LOAD,
+      );
     },
   );
 

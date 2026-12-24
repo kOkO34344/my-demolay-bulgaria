@@ -56,7 +56,7 @@ describe.each(adapters)('$name', (adapter) => {
   it('treats 429 and 5xx as transient and honours retry-after', async () => {
     expect(await adapter.send(answer(429, {}, { 'retry-after': '30' }))).toEqual({
       ok: false,
-      error: { class: 'transient', code: 'http_429', retryAfterSeconds: 30 },
+      error: { class: 'transient', code: 'http_429', retryAfterSeconds: 30, senderFault: true },
     });
     expect(await adapter.send(answer(503))).toEqual({
       ok: false,
@@ -147,6 +147,20 @@ describe('createProviders', () => {
     expect(() => build({ DM_ENV: 'production', RESEND_API_KEY: '' })).toThrow('RESEND_API_KEY');
     expect(() => build({ DM_ENV: 'local', TWILIO_FROM: '' })).toThrow('TWILIO_FROM');
     expect(() => build({ DM_ENV: 'production' })).not.toThrow();
+  });
+
+  it('builds a provider that never sends when SMS_PROVIDER is none, in production too', async () => {
+    const fetch = answer(200);
+    const { providers, store } = build(
+      { DM_ENV: 'production', SMS_PROVIDER: 'none', TWILIO_ACCOUNT_SID: '' },
+      fetch,
+    );
+    await expect(providers.sms.send(sms)).resolves.toEqual({
+      ok: false,
+      error: { class: 'permanent', code: 'sms_not_configured' },
+    });
+    expect(fetch).not.toHaveBeenCalled();
+    expect(store.items).toHaveLength(0);
   });
 
   it('in staging reaches the real provider only for listed recipients', async () => {

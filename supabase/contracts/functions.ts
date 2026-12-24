@@ -22,6 +22,7 @@ export const FUNCTION_NAMES = [
   'signup',
   'resource-download',
   'invitation-email',
+  'claim-send',
   'avatar-resize',
   'send-email',
   'send-sms',
@@ -29,6 +30,8 @@ export const FUNCTION_NAMES = [
   'scheduled',
   'health',
   'dev-sink',
+  'payment-checkout',
+  'payment-webhook',
 ] as const;
 export type FunctionName = (typeof FUNCTION_NAMES)[number];
 
@@ -86,23 +89,48 @@ export const signupFunctionInputSchema = z.strictObject({
   consentVersions: z.strictObject({ privacy: z.string(), terms: z.string(), photo: z.string() }),
   invitationToken: z.string().nullable().optional(),
   language: z.enum(MESSAGE_LANGUAGES).optional(),
+  /** A minor's claim only (M2d): the parent's email, required below 18; SQL validates it. */
+  parentEmail: z.string().optional(),
 });
 export type SignupFunctionInput = z.infer<typeof signupFunctionInputSchema>;
 
+const turnstileToken = z.string().min(1).max(2048);
+
 export const signupRequestSchema = z.discriminatedUnion('action', [
-  z.strictObject({ action: z.literal('start'), input: signupFunctionInputSchema }),
-  z.strictObject({ action: z.literal('resend'), signupId: uuid }),
+  z.strictObject({
+    action: z.literal('start'),
+    input: signupFunctionInputSchema,
+    /** The Cloudflare Turnstile token of the human check; required when the function has a secret (single use). */
+    turnstileToken: turnstileToken.optional(),
+  }),
+  z.strictObject({
+    action: z.literal('resend'),
+    signupId: uuid,
+    turnstileToken: turnstileToken.optional(),
+  }),
   z.strictObject({
     action: z.literal('verify'),
     signupId: uuid,
     emailCode: sixDigits,
-    phoneCode: sixDigits,
+    /** Absent when the signup was told that no phone code is sent (the phone_verification switch is off). */
+    phoneCode: sixDigits.optional(),
   }),
 ]);
 export type SignupRequest = z.infer<typeof signupRequestSchema>;
 
-export const signupStartResponseSchema = z.strictObject({ signupId: uuid, expiresAt: isoDateTime });
-export const signupResendResponseSchema = z.strictObject({ expiresAt: isoDateTime });
+/**
+ * `phoneCode` says whether a code was texted: false while the phone_verification switch is off
+ * (DECISIONS 2026-12-23), when the email code alone confirms the signup.
+ */
+export const signupStartResponseSchema = z.strictObject({
+  signupId: uuid,
+  expiresAt: isoDateTime,
+  phoneCode: z.boolean(),
+});
+export const signupResendResponseSchema = z.strictObject({
+  expiresAt: isoDateTime,
+  phoneCode: z.boolean(),
+});
 export const signupVerifyResponseSchema = z.discriminatedUnion('verified', [
   z.strictObject({
     verified: z.literal(true),
@@ -151,10 +179,52 @@ export const invitationEmailResponseSchema = z.strictObject({ queued: z.literal(
 export type InvitationEmailRequest = z.infer<typeof invitationEmailRequestSchema>;
 export type InvitationEmailResponse = z.infer<typeof invitationEmailResponseSchema>;
 
+// ---- claim-send (signed-in system administrator, M2d.9) ---------------------------------------
+
+/**
+ * Opens a rollout wave or sends reminders: the function checks the caller's JWT for `system.manage`,
+ * asks `service_wave_claim_batch` for the links and mails each one itself, so a link never reaches
+ * the browser. `personIds` (one to five) is the "Send link now" action; then `wave` may be left out
+ * and the function reads the person's own wave. `requestId` is the audit request id of the action
+ * (a repeat answers with nothing new). The answer holds counts only: `sent` links mailed, `failed`
+ * links created whose mail failed (a reminder renews them), `skipped` people asked for and not
+ * linked.
+ *
+ * Not in `FUNCTION_NAMES` and `FUNCTION_CONTRACTS` yet: those lists are pinned to `config.jsonc`,
+ * which is M4b's. Add the name there with `"verify_jwt": false` and these two schemas as its entry.
+ */
+export const claimSendRequestSchema = z
+  .strictObject({
+    wave: z.number().int().min(1).max(3).optional(),
+    requestId: uuid,
+    reminder: z.boolean().optional(),
+    chapterId: uuid.optional(),
+    personIds: z.array(uuid).min(1).max(5).optional(),
+  })
+  .refine((value) => value.wave !== undefined || value.personIds !== undefined);
+export const claimSendResponseSchema = z.strictObject({
+  wave: z.number().int().min(1).max(3),
+  sent: z.number().int().nonnegative(),
+  failed: z.number().int().nonnegative(),
+  skipped: z.number().int().nonnegative(),
+  delivery: z.literal('email'),
+});
+export type ClaimSendRequest = z.infer<typeof claimSendRequestSchema>;
+export type ClaimSendResponse = z.infer<typeof claimSendResponseSchema>;
+
 // ---- avatar-resize (signed-in member) ---------------------------------------------------------
 
-/** `path` is an object the caller uploaded to the `avatars` bucket under `<uid>/avatar/`. */
-export const avatarResizeRequestSchema = z.strictObject({ path: z.string().min(1).max(300) });
+/**
+ * `path` is an object the caller uploaded. Without `bucket` it is in `avatars` under `<uid>/avatar/` and the copy is a
+ * square of at most 512 pixels. With `bucket` 'event-images' (`events/<event>/<uuid>.<ext>`) or 'post-photos'
+ * (`<post>/<uuid>.<ext>`) the copy keeps the whole picture, at most 1600 pixels on the longest side, and is written
+ * and the original removed with the caller's own rights.
+ */
+export const PHOTO_BUCKETS = ['event-images', 'post-photos'] as const;
+export const avatarResizeRequestSchema = z.strictObject({
+  path: z.string().min(1).max(300),
+  bucket: z.enum(PHOTO_BUCKETS).optional(),
+});
 /** The new object; the app passes `path` to `update_own_profile` as `avatarUrl`. */
 export const avatarResizeResponseSchema = z.strictObject({
   path: z.string().min(1),
@@ -239,6 +309,8 @@ export const SCHEDULED_JOBS = [
   'sweep-storage',
   'audit-checkpoint',
   'auth-orphans',
+  'senior-transition',
+  'dues-daily',
 ] as const;
 export type ScheduledJob = (typeof SCHEDULED_JOBS)[number];
 export const scheduledRequestSchema = z.strictObject({ job: z.enum(SCHEDULED_JOBS) });
@@ -262,7 +334,12 @@ export const healthResponseSchema = z.strictObject({
   ok: z.boolean(),
   env: z.enum(['local', 'staging', 'production']).optional(),
   providers: z
-    .strictObject({ email: z.enum(['sink', 'resend', 'gmail']), sms: z.enum(['sink', 'twilio']) })
+    .strictObject({
+      email: z.enum(['sink', 'resend', 'gmail']),
+      sms: z.enum(['sink', 'twilio', 'none']),
+      /** The card payment provider (M2f.5); `disabled` is not a failure, the Stripe account comes later. */
+      payments: z.enum(['disabled', 'sink', 'stripe']),
+    })
     .optional(),
   version: z.string().optional(),
   clientIpTag: z.string().nullable().optional(),
@@ -291,6 +368,34 @@ export const devSinkResponseSchema = z.strictObject({
 export type DevSinkQuery = z.infer<typeof devSinkQuerySchema>;
 export type DevSinkResponse = z.infer<typeof devSinkResponseSchema>;
 
+// ---- payment-checkout (signed-in payer) and payment-webhook (Stripe-Signature), M2f.5 ----------
+
+/**
+ * The app prepares the card payment with `dues_checkout_prepare` (the amount is computed in SQL) and
+ * sends only the session id here. The function reads the session back with the caller's own token
+ * (`dues_checkout_session`: only the account that prepared it, only while pending), asks the
+ * provider for the hosted page and attaches the provider's session id. No amount is ever accepted
+ * from the client. Errors: `dues.errors.providerDisabled` (409) while payments are off,
+ * `dues.errors.sessionState` (409) for a session no longer waiting, `dbCore.errors.notFound` (404).
+ */
+export const paymentCheckoutRequestSchema = z.strictObject({ sessionId: uuid });
+/** The provider's hosted page (Stripe Checkout), or the app's own return page for the sink. */
+export const paymentCheckoutResponseSchema = z.strictObject({
+  url: z.url({ protocol: /^https?$/ }),
+});
+export type PaymentCheckoutRequest = z.infer<typeof paymentCheckoutRequestSchema>;
+export type PaymentCheckoutResponse = z.infer<typeof paymentCheckoutResponseSchema>;
+
+/**
+ * Stripe's webhook. The request is Stripe's raw event, verified by its `Stripe-Signature` header
+ * before anything is parsed. 200 `{received: true}` for an applied, ignored, rejected or replayed
+ * event and while payments are disabled; 400 `{received: false}` for a missing, stale or wrong
+ * signature (outside the error envelope: only Stripe reads it); 5xx for a database failure, so
+ * Stripe retries.
+ */
+export const paymentWebhookResponseSchema = z.strictObject({ received: z.boolean() });
+export type PaymentWebhookResponse = z.infer<typeof paymentWebhookResponseSchema>;
+
 /** Request and success-response schemas per function (`dev-sink`: its query; `health` takes none). */
 export const FUNCTION_CONTRACTS = {
   signup: { request: signupRequestSchema },
@@ -302,6 +407,7 @@ export const FUNCTION_CONTRACTS = {
     request: invitationEmailRequestSchema,
     response: invitationEmailResponseSchema,
   },
+  'claim-send': { request: claimSendRequestSchema, response: claimSendResponseSchema },
   'avatar-resize': { request: avatarResizeRequestSchema, response: avatarResizeResponseSchema },
   'send-email': { request: sendEmailHookSchema, response: hookResponseSchema },
   'send-sms': { request: sendSmsHookSchema, response: hookResponseSchema },
@@ -309,4 +415,9 @@ export const FUNCTION_CONTRACTS = {
   scheduled: { request: scheduledRequestSchema, response: scheduledResponseSchema },
   health: { response: healthResponseSchema },
   'dev-sink': { request: devSinkQuerySchema, response: devSinkResponseSchema },
+  'payment-checkout': {
+    request: paymentCheckoutRequestSchema,
+    response: paymentCheckoutResponseSchema,
+  },
+  'payment-webhook': { response: paymentWebhookResponseSchema },
 } as const satisfies Record<FunctionName, { request?: z.ZodType; response?: z.ZodType }>;

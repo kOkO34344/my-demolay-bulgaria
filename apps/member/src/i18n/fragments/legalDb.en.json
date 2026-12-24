@@ -1,0 +1,10 @@
+{
+  "legalDb": {
+    "errors": {
+      "unavailable": "The legal documents could not be recorded. Try again.",
+      "allRequired": "Accept every document that has changed to continue.",
+      "parentMustAccept": "A parent or guardian has to accept these documents for you.",
+      "nothingToRenew": "The documents are already up to date."
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "codes": {
+    "066033": { "name": "Sveta Sofia", "city": "София", "kind": "chapter" },
+    "066038": { "name": "Tsarevgrad Tarnov", "city": "Велико Търново", "kind": "chapter" },
+    "066036": { "name": "Saint Anastasia", "city": "Бургас", "kind": "chapter" },
+    "066037": { "name": "Kapitan Petko Voyvoda Garibaldino", "city": "Пловдив", "kind": "chapter" },
+    "066039": { "name": "Saint Archangel Michael", "city": "Варна", "kind": "chapter" },
+    "066999": { "name": "Chapter at Large", "city": null, "kind": "at_large" },
+    "066998": { "name": "Priory at Large", "city": null, "kind": "at_large" },
+    "066000": { "name": "Jurisdiction", "city": null, "kind": "national_staff" }
+  }
+}

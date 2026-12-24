@@ -1,0 +1,341 @@
+{
+  "csv": {
+    "expectedCount": 73,
+    "required": ["DeMolay ID", "Last Name"],
+    "columns": [
+      {
+        "header": "DeMolay ID",
+        "target": "core.dem_id"
+      },
+      {
+        "header": "Full Name",
+        "target": "extra"
+      },
+      {
+        "header": "DeMolay Status",
+        "target": "core.di_status"
+      },
+      {
+        "header": "Advisor Status",
+        "target": "core.advisor_status"
+      },
+      {
+        "header": "Listed Org No",
+        "target": "core.chapter_code"
+      },
+      {
+        "header": "Listed Org",
+        "target": "extra"
+      },
+      {
+        "header": "Profile Access",
+        "target": "extra"
+      },
+      {
+        "header": "Age (limited profiles)",
+        "target": "extra"
+      },
+      {
+        "header": "Birth Date",
+        "target": "core.birth_date"
+      },
+      {
+        "header": "Prefix",
+        "target": "extra"
+      },
+      {
+        "header": "First Name",
+        "target": "core.first_name_en"
+      },
+      {
+        "header": "Middle Name",
+        "target": "core.middle_name_en"
+      },
+      {
+        "header": "Last Name",
+        "target": "core.last_name_en"
+      },
+      {
+        "header": "Preferred Name",
+        "target": "extra"
+      },
+      {
+        "header": "Primary Chapter Jurisdiction",
+        "target": "extra"
+      },
+      {
+        "header": "Primary Chapter",
+        "target": "extra"
+      },
+      {
+        "header": "Initiatory Degree",
+        "target": "restricted.degree_dates",
+        "degree": "initiatory"
+      },
+      {
+        "header": "DeMolay Degree",
+        "target": "restricted.degree_dates",
+        "degree": "demolay"
+      },
+      {
+        "header": "Proficiency Date",
+        "target": "restricted.degree_dates",
+        "degree": "proficiency"
+      },
+      {
+        "header": "Majority Date",
+        "target": "core.majority_on"
+      },
+      {
+        "header": "First Line Signer ID",
+        "target": "extra"
+      },
+      {
+        "header": "First Line Signer Name",
+        "target": "extra"
+      },
+      {
+        "header": "Preferred Phone",
+        "target": "core.phone"
+      },
+      {
+        "header": "Alternate Phone",
+        "target": "extra"
+      },
+      {
+        "header": "Preferred Email",
+        "target": "core.email"
+      },
+      {
+        "header": "Alternate Email",
+        "target": "extra"
+      },
+      {
+        "header": "Preferred Address 1",
+        "target": "core.address_line"
+      },
+      {
+        "header": "Preferred City",
+        "target": "core.city"
+      },
+      {
+        "header": "Preferred State",
+        "target": "extra"
+      },
+      {
+        "header": "Preferred Zip Code",
+        "target": "core.postal_code"
+      },
+      {
+        "header": "Preferred Country",
+        "target": "core.country"
+      },
+      {
+        "header": "Bad Address",
+        "target": "extra"
+      },
+      {
+        "header": "Alternate Country",
+        "target": "extra"
+      },
+      {
+        "header": "Parent/guardian 1 Senior Demolay Or Mason",
+        "target": "restricted.parent1_status"
+      },
+      {
+        "header": "Parent/guardian 1 Name",
+        "target": "restricted.parent1_name"
+      },
+      {
+        "header": "Parent/guardian 1 Email",
+        "target": "extra"
+      },
+      {
+        "header": "Parent/guardian 1 Phone",
+        "target": "extra"
+      },
+      {
+        "header": "Parent/guardian 1 Address 1",
+        "target": "extra"
+      },
+      {
+        "header": "Parent/guardian 1 City",
+        "target": "extra"
+      },
+      {
+        "header": "Parent/guardian 1 State",
+        "target": "extra"
+      },
+      {
+        "header": "Parent/guardian 1 Zip Code",
+        "target": "extra"
+      },
+      {
+        "header": "Parent/guardian 1 Country",
+        "target": "extra"
+      },
+      {
+        "header": "Parent/guardian 2 Senior Demolay Or Mason",
+        "target": "restricted.parent2_status"
+      },
+      {
+        "header": "Parent/guardian 2 Name",
+        "target": "restricted.parent2_name"
+      },
+      {
+        "header": "Parent/guardian 2 Email",
+        "target": "extra"
+      },
+      {
+        "header": "Parent/guardian 2 Phone",
+        "target": "extra"
+      },
+      {
+        "header": "Parent/guardian 2 Address 1",
+        "target": "extra"
+      },
+      {
+        "header": "Parent/guardian 2 City",
+        "target": "extra"
+      },
+      {
+        "header": "Parent/guardian 2 Zip Code",
+        "target": "extra"
+      },
+      {
+        "header": "Parent/guardian 2 Country",
+        "target": "extra"
+      },
+      {
+        "header": "Master Mason",
+        "target": "restricted.is_mason"
+      },
+      {
+        "header": "Company Name",
+        "target": "restricted.employer_name"
+      },
+      {
+        "header": "Company Occupation",
+        "target": "restricted.job_title"
+      },
+      {
+        "header": "Company Title",
+        "target": "extra"
+      },
+      {
+        "header": "Company Phone",
+        "target": "extra"
+      },
+      {
+        "header": "Company Website",
+        "target": "extra"
+      },
+      {
+        "header": "Company Address 1",
+        "target": "extra"
+      },
+      {
+        "header": "Company City",
+        "target": "restricted.employer_city"
+      },
+      {
+        "header": "Company Zip Code",
+        "target": "extra"
+      },
+      {
+        "header": "Company Country",
+        "target": "extra"
+      },
+      {
+        "header": "Spouse Name",
+        "target": "restricted.spouse_name"
+      },
+      {
+        "header": "Spouse Job",
+        "target": "restricted.spouse_job"
+      },
+      {
+        "header": "Awards",
+        "target": "restricted.awards"
+      },
+      {
+        "header": "Advisory Council History",
+        "target": "restricted.advisory_council_history"
+      },
+      {
+        "header": "Masonic Organizations",
+        "target": "extra"
+      },
+      {
+        "header": "Organizations Admin",
+        "target": "extra"
+      },
+      {
+        "header": "LCC Courses",
+        "target": "restricted.lcc_courses"
+      },
+      {
+        "header": "DI History",
+        "target": "restricted.di_history"
+      },
+      {
+        "header": "Social Networks",
+        "target": "restricted.social_networks"
+      },
+      {
+        "header": "DI Sessions",
+        "target": "restricted.di_sessions"
+      },
+      {
+        "header": "Positions",
+        "target": "core.positions"
+      },
+      {
+        "header": "Dual Chapter",
+        "target": "extra"
+      },
+      {
+        "header": "Children",
+        "target": "restricted.children"
+      }
+    ]
+  },
+  "ledger": {
+    "sheet": "DM26",
+    "blockLabelPattern": "^Плащания през (\\d{4})$",
+    "headers": [
+      "Дьо Моле №",
+      "Обител",
+      "Активен член",
+      "Дата на раждане",
+      "Години",
+      "Телефон",
+      "Имейл",
+      "Молба от",
+      "Приет на",
+      "Длъжност",
+      "Родител / Гарант",
+      "Ложа",
+      "Ориент",
+      "Телефон2",
+      "е-mails",
+      "Стари здължения",
+      "Прием (плащ и знак)",
+      "01",
+      "02",
+      "03",
+      "04",
+      "05",
+      "06",
+      "07",
+      "08",
+      "09",
+      "10",
+      "11",
+      "12",
+      "Платено",
+      "Дължимо"
+    ]
+  },
+  "ledgerNameColumn": "Активен член"
+}

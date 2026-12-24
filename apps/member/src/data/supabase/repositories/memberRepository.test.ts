@@ -111,7 +111,14 @@ describe('members.getMe', () => {
     const fake = createFakeSupabase({ rpc: { get_me: meFixture() } });
     withAuth(fake, {
       getUser: () => ({
-        data: { user: { id: USER_ID, new_phone: '359000000777', phone_confirmed_at: NOW_ISO } },
+        data: {
+          user: {
+            id: USER_ID,
+            phone: '359000000001',
+            new_phone: '359000000777',
+            phone_confirmed_at: NOW_ISO,
+          },
+        },
         error: null,
       }),
     });
@@ -120,6 +127,19 @@ describe('members.getMe', () => {
     expect(me.private.phone).toBe('+359000000001');
     expect(me.private.phoneVerifiedAt).toBe(NOW_ISO);
     expect(me.language).toBe('bg');
+  });
+
+  it('does not vouch for a number saved without a code: GoTrue holds another one', async () => {
+    const fake = createFakeSupabase({ rpc: { get_me: meFixture() } });
+    withAuth(fake, {
+      getUser: () => ({
+        data: { user: { id: USER_ID, phone: '359000000999', phone_confirmed_at: NOW_ISO } },
+        error: null,
+      }),
+    });
+    const me = await createSupabaseMemberRepository(fake.deps).getMe();
+    expect(me.private.phone).toBe('+359000000001');
+    expect(me.private.phoneVerifiedAt).toBeNull();
   });
 
   it('has no pending phone and no verification date without a GoTrue user', async () => {

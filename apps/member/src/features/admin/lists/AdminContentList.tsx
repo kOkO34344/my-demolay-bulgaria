@@ -40,7 +40,10 @@ export function AdminContentList() {
   const state = useMemo(() => parseAdminContent(params), [params]);
   const posts = useManagedPosts(toAdminContentQuery(state));
   const chapters = useChapters();
-  const canEdit = policy.canAccessRoute('contentEdit');
+  // Authors of the open feed (M2i.6) open only their own posts; this all-chapters list links for officers.
+  const isOfficer =
+    policy.can('translation.create') || policy.can('post.approve') || policy.can('post.publish');
+  const canEdit = isOfficer && policy.canAccessRoute('contentEdit');
 
   const change = (patch: Partial<AdminContentState>) =>
     setParams(serializeAdminContent({ ...state, ...patch }), { replace: true });
@@ -77,7 +80,7 @@ export function AdminContentList() {
           <Link
             to={paths.contentEdit(row.id)}
             lang={content.lang}
-            className="font-medium underline-offset-4 hover:underline"
+            className="touch-hitbox font-medium underline-offset-4 hover:underline"
           >
             {title}
           </Link>
@@ -123,7 +126,7 @@ export function AdminContentList() {
       title={t('nav.admin.content')}
       description={t('adminLists.content.description')}
       actions={
-        policy.canAccessRoute('content') ? (
+        isOfficer && policy.canAccessRoute('content') ? (
           <Button asChild variant="outline">
             <Link to={paths.content()}>{t('adminLists.content.open')}</Link>
           </Button>

@@ -40,6 +40,13 @@ test('the member opens and prints the receipt of a recorded transfer', async ({ 
   await expect(page.getByRole('button', { name: 'Print or save as PDF' })).toBeHidden();
   const navigation = page.getByRole('navigation').first();
   await expect(navigation).toBeHidden();
+  // the print rule stays loaded after an in-app move but touches no other page
+  await page.emulateMedia({ media: 'screen' });
+  await page.getByRole('link', { name: 'Back to dues' }).click();
+  await expect(page).toHaveURL(/\/dues$/);
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.getByRole('main').getByText('You are paid up')).toBeVisible();
+  await expect(page.getByRole('navigation').first()).toBeVisible();
   await page.emulateMedia({ media: 'screen' });
   expect(problems).toEqual([]);
 });

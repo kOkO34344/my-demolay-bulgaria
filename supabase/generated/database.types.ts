@@ -4422,6 +4422,10 @@ export type Database = {
         Args: { p_chapter?: string; p_from?: string; p_to?: string };
         Returns: Json;
       };
+      dues_payments_list: {
+        Args: { p_filter?: Json; p_limit?: number; p_offset?: number };
+        Returns: Json;
+      };
       dues_person_ledger: { Args: { p_person: string }; Returns: Json };
       dues_receipt_get: { Args: { p_payment: string }; Returns: Json };
       dues_record_payment: {

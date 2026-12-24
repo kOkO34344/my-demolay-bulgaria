@@ -241,6 +241,59 @@ export const duesCheckoutSchema = z.strictObject({
   aheadMonths: z.number().int(),
 });
 
+/** `dues_set_plan`: the plan as stored, applying from the first month not yet charged. */
+export const duesPlanSchema = z.strictObject({ cadence, effectiveFrom: date });
+
+/** `dues_adjust`: the adjustment as stored. */
+export const duesAdjustmentSchema = adjustmentItem;
+
+/** `dues_set_rates`: the new rate row. */
+export const duesRatesSchema = ratesRow;
+
+/** `dues_set_settings`: every setting after the change. */
+export const duesSettingsSchema = z.strictObject({
+  startMonth: date,
+  generateAheadDays: z.number().int(),
+  reminderOffsets: z.array(z.number().int()),
+  remindersFrom: date.nullable(),
+  confirmQ18Retention: z.boolean(),
+  confirmQ21Receipt: z.boolean(),
+});
+
+/** `dues_export`: rows for the CSV the browser builds (scalars only). */
+export const duesExportSchema = z.strictObject({
+  kind: z.enum(['balances', 'payments']),
+  rows: z.array(z.record(z.string(), z.union([z.string(), z.number(), z.null()]))),
+});
+
+/**
+ * `dues_payments_list` (M2f.7): the payments journal of the reader's scope, newest first. `validCents` sums the valid
+ * payments of the filter per ledger (the two ledgers are never added together). No note, no void reason.
+ */
+export const duesPaymentsListSchema = z.strictObject({
+  items: z.array(
+    z.strictObject({
+      id,
+      personId: id,
+      displayName: localized,
+      demId: z.string().nullable(),
+      chapterId: id,
+      chapterName: localized,
+      ledger,
+      method,
+      amountCents: cents,
+      receivedOn: date,
+      reference: z.string().nullable(),
+      state: z.enum(['valid', 'void']),
+      receiptNumber: z.string().nullable(),
+      receiptState: z.enum(['valid', 'cancelled']).nullable(),
+      recordedAt: z.string(),
+    }),
+  ),
+  total: z.number().int(),
+  validCents: z.strictObject({ current: cents, legacy: cents }),
+});
+
 /**
  * `dues_checkout_session` (M2f.5): the caller's own prepared card payment, read by the payment-checkout function before it
  * asks the provider for the hosted page. `personId` is the person record or, for a member without one, the account.

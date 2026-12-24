@@ -71,6 +71,70 @@
       "sql": "select public.dues_checkout_session((public.dues_checkout_prepare(null, 'current', 0) ->> 'sessionId')::uuid)",
       "contract": "dues",
       "schema": "duesCheckoutSessionSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "dues_members (old debts)",
+      "persona": "u-treasurer",
+      "sql": "select public.dues_members('{\"state\":\"legacy\"}')",
+      "contract": "dues",
+      "schema": "duesMembersSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "dues_payments_list",
+      "persona": "u-treasurer",
+      "sql": "select public.dues_payments_list()",
+      "contract": "dues",
+      "schema": "duesPaymentsListSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "dues_set_plan",
+      "persona": "u-member",
+      "sql": "select public.dues_set_plan(null, 'quarterly')",
+      "contract": "dues",
+      "schema": "duesPlanSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "dues_void_payment",
+      "persona": "u-admin",
+      "sql": "select public.dues_void_payment((public.dues_record_payment('d0e50000-0000-4000-8000-000000000104', 'current', 'cash', 1700, current_date) ->> 'id')::uuid, 'entered twice by mistake')",
+      "contract": "dues",
+      "schema": "duesPaymentSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "dues_adjust",
+      "persona": "u-admin",
+      "sql": "select public.dues_adjust('d0e50000-0000-4000-8000-000000000104', 'current', 'waiver', -800, 'hardship')",
+      "contract": "dues",
+      "schema": "duesAdjustmentSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "dues_set_rates",
+      "persona": "u-admin",
+      "sql": "select public.dues_set_rates(date '2028-01-01', 900, 2700, 10800)",
+      "contract": "dues",
+      "schema": "duesRatesSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "dues_set_settings",
+      "persona": "u-admin",
+      "sql": "select public.dues_set_settings('{\"generateAheadDays\":14}'::jsonb)",
+      "contract": "dues",
+      "schema": "duesSettingsSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "dues_export",
+      "persona": "u-treasurer",
+      "sql": "select public.dues_export('payments')",
+      "contract": "dues",
+      "schema": "duesExportSchema"
     }
   ]
 }

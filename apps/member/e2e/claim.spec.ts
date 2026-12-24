@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 /**
  * M2d.4: the claim at the first link click (`/invite/:token`, claim variant). The tokens are the
  * fictional demo links of the seeded wave 1. Adult, a person of 15, a person of 13, a link that no
- * longer works; the single consent box with its document dialogs by keyboard; reflow at 390 and
+ * longer works; the three consent boxes with their document links; reflow at 390 and
  * 320 px.
  */
 
@@ -40,6 +40,7 @@ async function throughAccount(page: Page) {
 
 async function acceptAndCreate(page: Page) {
   await page.getByRole('checkbox', { name: /terms of use/ }).check();
+  await page.getByRole('checkbox', { name: /privacy notice/ }).check();
   await page.getByRole('button', { name: 'Create account' }).click();
 }
 
@@ -122,26 +123,37 @@ test('a link that was already used shows one neutral message', async ({ page }) 
   expect(problems.filter((p) => p.startsWith('pageerror'))).toEqual([]);
 });
 
-test('the consent documents open by keyboard and return focus; the box stays unticked', async ({
+test('the consent step has three separate boxes with document links and an error per required box', async ({
   page,
 }) => {
   await page.goto(`/invite/${TOKENS.adult}`);
   await page.getByRole('button', { name: 'Continue' }).click();
   await throughAccount(page);
-  const link = page.getByRole('button', { name: 'terms of use' });
-  await link.focus();
-  await page.keyboard.press('Enter');
-  const dialog = page.getByRole('dialog');
-  await expect(dialog).toBeVisible();
-  await expect(dialog.getByText(/Version \d{4}-\d{2}\./)).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(dialog).toHaveCount(0);
-  await expect(link).toBeFocused();
-  await expect(page.getByRole('checkbox', { name: /terms of use/ })).not.toBeChecked();
+  const terms = page.getByRole('checkbox', { name: /terms of use/ });
+  const privacy = page.getByRole('checkbox', { name: /privacy notice/ });
+  const photo = page.getByRole('checkbox', { name: /Photos of me/ });
+  await expect(page.getByRole('checkbox')).toHaveCount(3);
+  for (const box of [terms, privacy, photo]) await expect(box).not.toBeChecked();
+  // The documents open in a new tab, so the form keeps what was typed.
+  for (const [name, href] of [
+    [/^terms of use/, '/legal/terms'],
+    [/youth protection policy/, '/legal/youth'],
+    [/parent consent/, '/legal/parent'],
+    [/privacy notice/, '/legal/privacy'],
+    [/photo and video consent/, '/legal/photo'],
+  ] as const) {
+    const link = page.getByRole('link', { name });
+    await expect(link).toHaveAttribute('href', href);
+    await expect(link).toHaveAttribute('target', '_blank');
+  }
 
-  // Unchecked: submit is refused and focus goes to the box.
+  // Unchecked: submit is refused, each required box has its own text and focus goes to the first.
   await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page.getByRole('checkbox', { name: /terms of use/ })).toBeFocused();
+  await expect(page.getByText('Accept the terms of use to continue.')).toBeVisible();
+  await expect(
+    page.getByText('Accept the privacy notice and the data protection information to continue.'),
+  ).toBeVisible();
+  await expect(terms).toBeFocused();
 });
 
 for (const width of [390, 320]) {

@@ -17,6 +17,7 @@ export const ADMIN_SECTIONS = [
   'sync',
   'people',
   'waves',
+  'chapter-questionnaire',
 ] as const;
 export type AdminSection = (typeof ADMIN_SECTIONS)[number];
 
@@ -38,6 +39,7 @@ export const ROUTE_PATTERNS = {
   eventEdit: '/events/:eventId/edit',
   eventAttendance: '/events/:eventId/attendance',
   chapter: '/chapter',
+  chapterQuestionnaire: '/chapter/questionnaire',
   /** The legal documents; public, also open for a signed-in person (M2i). */
   legalIndex: '/legal',
   legalDocument: '/legal/:slug',
@@ -72,6 +74,7 @@ export const ROUTE_PATTERNS = {
   adminSync: '/admin/sync',
   adminPeople: '/admin/people',
   adminWaves: '/admin/waves',
+  adminChapterQuestionnaire: '/admin/chapter-questionnaire',
 } as const;
 
 export type RouteId = keyof typeof ROUTE_PATTERNS;
@@ -104,6 +107,10 @@ export const paths = {
   eventEdit: (eventId: string) => `/events/${enc(eventId)}/edit`,
   eventAttendance: (eventId: string) => `/events/${enc(eventId)}/attendance`,
   chapter: () => ROUTE_PATTERNS.chapter,
+  chapterQuestionnaire: () => ROUTE_PATTERNS.chapterQuestionnaire,
+  /** The administrator's review of one chapter's questionnaire answers. */
+  adminChapterQuestionnaire: (chapterId?: string) =>
+    withQuery(ROUTE_PATTERNS.adminChapterQuestionnaire, { chapter: chapterId }),
   legalIndex: () => ROUTE_PATTERNS.legalIndex,
   legalDocument: (slug: string) => `/legal/${enc(slug)}`,
   acceptTerms: (redirectTo?: string) => withQuery(ROUTE_PATTERNS.acceptTerms, { next: redirectTo }),

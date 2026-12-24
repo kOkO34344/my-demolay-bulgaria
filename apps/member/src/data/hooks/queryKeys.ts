@@ -124,6 +124,12 @@ export const queryKeys = {
     mine: () => [...root, 'onboarding', 'mine'] as const,
     insights: (query: AudienceInsightsQuery) => [...root, 'onboarding', 'insights', query] as const,
   },
+  chapterQuestionnaire: {
+    all: [...root, 'chapterQuestionnaire'] as const,
+    mine: () => [...root, 'chapterQuestionnaire', 'mine'] as const,
+    overview: () => [...root, 'chapterQuestionnaire', 'overview'] as const,
+    review: (chapterId: ID) => [...root, 'chapterQuestionnaire', 'review', chapterId] as const,
+  },
   helpdesk: {
     all: [...root, 'helpdesk'] as const,
     lists: () => [...root, 'helpdesk', 'list'] as const,

@@ -43,6 +43,7 @@ const SYNONYMS: Partial<Record<RouteId, string>> = {
   adminSync: 'импорт регистър синхронизация registry import sync escribe',
   adminPeople: 'хора лица people persons',
   adminWaves: 'вълни покани вълна waves onboarding',
+  adminChapterQuestionnaire: 'въпросник обител отговори въпроси questionnaire chapter answers beta',
 };
 
 /** One searchable section the reader may open. */

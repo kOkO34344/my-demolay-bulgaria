@@ -2,8 +2,13 @@
  * Photos for posts, prepared in the browser: the prototype has no file storage, so a picked photo
  * is downscaled to a JPEG data URL small enough to keep in the session database. A real backend
  * would upload the original and serve resized copies instead.
+ *
+ * Only the pixels are re-encoded through a canvas, so no metadata (EXIF, GPS, XMP, camera) reaches
+ * the data URL; `images.test.ts` asserts it with a generated fixture that carries all of them. The
+ * shared scrubber for uploads is `imageScrub.ts` (M2g.2).
  */
 
+/** The picture types every picker accepts (shared with `imageScrub.ts`). HEIC is left out on purpose: Safari converts it to JPEG when the input lists `image/jpeg`. */
 export const PHOTO_ACCEPT = ['image/jpeg', 'image/png', 'image/webp'] as const;
 /** Largest file we try to read (phones produce 3–12 MB photos). */
 export const PHOTO_MAX_INPUT_BYTES = 20 * 1024 * 1024;

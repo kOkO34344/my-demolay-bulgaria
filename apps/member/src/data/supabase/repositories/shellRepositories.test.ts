@@ -62,7 +62,7 @@ describe('all 22 repositories', () => {
       (n, repo) => n + Object.keys(repo).length,
       0,
     );
-    expect(count).toBe(165);
+    expect(count).toBe(171);
   });
 
   const implemented = new Set([
@@ -135,6 +135,13 @@ describe('all 22 repositories', () => {
     'onboarding.submit',
     'onboarding.skip',
     'onboarding.insights',
+    // The beta chapter questionnaire
+    'chapterQuestionnaire.mine',
+    'chapterQuestionnaire.save',
+    'chapterQuestionnaire.overview',
+    'chapterQuestionnaire.review',
+    'chapterQuestionnaire.markReviewed',
+    'chapterQuestionnaire.setEnabled',
     'signup.options',
     'signup.start',
     'signup.resend',

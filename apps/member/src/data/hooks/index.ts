@@ -21,6 +21,7 @@ export * from './signup';
 export * from './verifications';
 export * from './invitations';
 export * from './onboarding';
+export * from './chapterQuestionnaire';
 export * from './helpdesk';
 export * from './people';
 export * from './waves';

@@ -365,7 +365,10 @@ async function signupFunction(context, body) {
   return context.api.fn('signup', { method: 'POST', body });
 }
 
-/** Signup through the function with the codes of the sink. Returns the status SQL gave. */
+/**
+ * Signup through the function with the codes of the sink. Returns the status SQL gave. The answer of `start` says
+ * whether a code was texted (the phone_verification switch); without one, no message may reach the phone.
+ */
 export async function signUp(context, person, { token = null, language = 'bg' } = {}) {
   const { api } = context;
   await context.resetLimits();
@@ -399,14 +402,26 @@ export async function signUp(context, person, { token = null, language = 'bg' } 
     `signup start answered ${started.status} ${started.json?.error?.key ?? ''}`,
   );
   check(!('emailCode' in started.json), 'signup start answered a code');
+  context.phoneCodes = started.json.phoneCode === true;
+  // The local stack always tests the text messages, whatever staging runs with.
+  check(
+    context.phoneCodes || !context.config.local,
+    'the phone codes are off on the local stack (npm run stack:prepare turns them on)',
+  );
   const emailCode = codeIn(await context.waitForMessage(email, before.email));
-  const phoneCode = codeIn(await context.waitForMessage(person.phone, before.phone));
-  check(emailCode && phoneCode, 'the codes are not in the messages');
+  const phoneCode = context.phoneCodes
+    ? codeIn(await context.waitForMessage(person.phone, before.phone))
+    : null;
+  check(emailCode && (phoneCode || !context.phoneCodes), 'the codes are not in the messages');
+  check(
+    context.phoneCodes || (await context.newestId(person.phone)) === before.phone,
+    'a text message was sent although the phone codes are off',
+  );
   const verified = await signupFunction(context, {
     action: 'verify',
     signupId: started.json.signupId,
     emailCode,
-    phoneCode,
+    ...(phoneCode ? { phoneCode } : {}),
   });
   check(
     verified.status === 200 && verified.json.verified,
@@ -741,11 +756,21 @@ export const STEPS = {
     await verify('email_change', { email: newEmail }, newCode);
     person.signInEmail = newEmail;
 
-    const smsBefore = await context.newestId(newPhone);
-    const phoneAnswer = await api.auth('user', { method: 'PUT', token, body: { phone: newPhone } });
-    check(phoneAnswer.status === 200, `the phone change answered ${phoneAnswer.status}`);
-    const sms = await context.waitForMessage(newPhone, smsBefore, (m) => m.channel === 'sms');
-    await verify('phone_change', { phone: newPhone }, codeIn(sms));
+    if (context.phoneCodes) {
+      const smsBefore = await context.newestId(newPhone);
+      const phoneAnswer = await api.auth('user', {
+        method: 'PUT',
+        token,
+        body: { phone: newPhone },
+      });
+      check(phoneAnswer.status === 200, `the phone change answered ${phoneAnswer.status}`);
+      const sms = await context.waitForMessage(newPhone, smsBefore, (m) => m.channel === 'sms');
+      await verify('phone_change', { phone: newPhone }, codeIn(sms));
+    } else {
+      // Email code only (DECISIONS 2026-12-23): the number is saved at once, unverified.
+      const saved = await api.ok('member_phone_set', { p_phone: newPhone }, token);
+      check(saved.changed === true, 'the phone number was not saved');
+    }
 
     const me = await api.ok('get_me', {}, token);
     check(me.private?.email === newEmail, 'member_private does not hold the confirmed address');
@@ -753,7 +778,9 @@ export const STEPS = {
     const notes = JSON.stringify(await api.ok('notification_list', { p_limit: 50 }, token));
     check(notes.includes('notifications.emailChanged'), 'no emailChanged notification');
     check(notes.includes('notifications.phoneChanged'), 'no phoneChanged notification');
-    return 'email and phone confirmed with codes from the sink';
+    return context.phoneCodes
+      ? 'email and phone confirmed with codes from the sink'
+      : 'email confirmed with codes from the sink, phone saved without one (phone codes are off)';
   },
 
   async recovery(context) {

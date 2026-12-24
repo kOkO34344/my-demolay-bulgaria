@@ -69,6 +69,8 @@ Every command refuses to run when `STAGING_PROJECT_REF` is empty, equals `PRODUC
 
    **Never put the secret or service-role key in Vercel or in a `VITE_` variable.** Without
    `VITE_FUNCTIONS_ENABLED=true`, signup, downloads and invitation emails say "not connected yet".
+   Do not set `VITE_PHONE_VERIFICATION`: staging confirms people with the email code only, as at launch
+   (DECISIONS 2026-12-23), and `gate` checks that no text message is sent.
 7. **Settings and first apply.** Add these lines to `.env.staging.local`:
 
    ```
@@ -87,7 +89,8 @@ Every command refuses to run when `STAGING_PROJECT_REF` is empty, equals `PRODUC
    `SCHEDULER_KEY`, `SINK_VIEW_TOKEN`, `SEND_EMAIL_HOOK_SECRET`, `SEND_SMS_HOOK_SECRET` in
    `.env.staging.local`; copy them into your password manager) and then `scripts/staging.sh secrets`.
 8. **Deploy the functions:** `scripts/staging.sh functions`. It bundles on Supabase's servers; if that
-   fails it tries with Docker, which then has to be running.
+   fails it tries with Docker, which then has to be running (a Docker bundle of `signup` is too large for the
+   platform and answers 413, so read the first error).
 9. **Sign-in settings:** `scripts/staging.sh auth-config --dry-run`, read the differences, then
    `scripts/staging.sh auth-config`. If a field name is rejected, send Claude the printed line.
 9a. **Content Security Policy host.** `apps/member/vercel.json` lets the browser talk to and load images from one

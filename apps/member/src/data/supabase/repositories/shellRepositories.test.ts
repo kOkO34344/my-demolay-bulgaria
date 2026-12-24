@@ -62,7 +62,7 @@ describe('all 20 repositories', () => {
       (n, repo) => n + Object.keys(repo).length,
       0,
     );
-    expect(count).toBe(154);
+    expect(count).toBe(155);
   });
 
   const implemented = new Set([
@@ -117,6 +117,7 @@ describe('all 20 repositories', () => {
     'resources.archive',
     'resources.restore',
     'resources.download',
+    'resources.readFile',
     'notifications.unreadCount',
     'notifications.list',
     'notifications.markRead',

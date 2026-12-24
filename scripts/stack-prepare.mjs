@@ -34,6 +34,21 @@ async function main() {
   const pool = Object.keys(credentials.testOtp).map(phoneDigits);
 
   psql(slot, NORMALISE_TOKENS_SQL);
+  // The fixtures accepted the earlier legal versions (the pgTAP legal tests rely on that). The
+  // browser suites walk the app as members who are up to date, so each kind a fixture account has
+  // granted is accepted again at its current version; otherwise every sign-in stops at /accept-terms.
+  psql(
+    slot,
+    `insert into public.member_consents (user_id, kind, version, granted, accepted_at)
+     select distinct mc.user_id, d.kind, d.version, true, now()
+       from public.member_consents mc
+       join public.consent_documents d on d.kind = mc.kind and d.is_current
+      where mc.granted
+        and not exists (
+          select 1 from public.member_consents cur
+           where cur.user_id = mc.user_id and cur.kind = d.kind and cur.version = d.version
+        );`,
+  );
   // The full-stack suites walk the SMS code steps, so the local stack runs with SMS verification on
   // (the production default is off; DECISIONS 2026-12-23). The Playwright config sets the matching UI flag.
   psql(

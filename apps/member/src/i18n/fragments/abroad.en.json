@@ -2,7 +2,7 @@
   "abroad": {
     "title": "DeMolay around the world",
     "description": "DeMolay chapters meet in many countries. Find a jurisdiction near you or get in touch with DeMolay in Europe.",
-    "intro": "Bulgaria is part of Region X of DeMolay International, together with Albania, France, Germany, Greece, Italy, Romania and Serbia in Europe, and Australia, Japan and South Africa.",
+    "intro": "Bulgaria is part of Region X of DeMolay International, together with Albania, Czechia, France, Germany, Greece, Italy, Romania and Serbia in Europe, and Australia, Japan and South Africa.",
     "map": {
       "title": "Map of Europe",
       "label": "Map of DeMolay jurisdictions in Europe",
@@ -13,7 +13,6 @@
     "groups": {
       "bulgaria": "DeMolay Bulgaria",
       "regionX": "Region X (Europe)",
-      "czechia": "Czechia (confirmed, outside the directory)",
       "regionIX": "Region IX (Europe)",
       "other": "Other jurisdiction"
     },

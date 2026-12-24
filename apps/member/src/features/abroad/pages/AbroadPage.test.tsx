@@ -61,9 +61,6 @@ describe('AbroadPage', () => {
       expect(link).toHaveAttribute('target', '_blank');
       expect(link).toHaveAttribute('rel', 'noopener noreferrer');
     }
-    expect(
-      within(list).getByText('Czechia (confirmed, outside the directory)'),
-    ).toBeInTheDocument();
     expect(within(list).getByText('Region IX (Europe)')).toBeInTheDocument();
     expect(within(list).getByRole('link', { name: /^All jurisdictions/ })).toHaveAttribute(
       'href',
@@ -98,12 +95,7 @@ describe('AbroadPage', () => {
       within(legend)
         .getAllByRole('listitem')
         .map((li) => li.textContent),
-    ).toEqual([
-      'DeMolay Bulgaria',
-      'Region X (Europe)',
-      'Czechia (confirmed, outside the directory)',
-      'Region IX (Europe)',
-    ]);
+    ).toEqual(['DeMolay Bulgaria', 'Region X (Europe)', 'Region IX (Europe)']);
   });
 
   it('offers a mailto button to the Europe coordinator when the setting is set', async () => {

@@ -35,15 +35,6 @@ export function GroupPatterns({ prefix }: { prefix: string }) {
           />
         </pattern>
         <pattern
-          id={groupPatternId(prefix, 'czechia')}
-          width="8"
-          height="8"
-          patternUnits="userSpaceOnUse"
-        >
-          <rect width="8" height="8" className="fill-brand-beacon-tint" />
-          <path d="M0 0 L8 8 M8 0 L0 8" strokeWidth="1.5" className="stroke-foreground" />
-        </pattern>
-        <pattern
           id={groupPatternId(prefix, 'regionIX')}
           width="8"
           height="8"

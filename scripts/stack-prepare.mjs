@@ -60,6 +60,13 @@ async function main() {
     `insert into internal.settings (key, value) values ('phone_verification', 'on')
      on conflict (key) do update set value = excluded.value;`,
   );
+  // The local stack's functions take card payments through the sink (render-slot-config.mjs), so the payer page shows
+  // the card button there; production and staging set this flag only when the owner has set up Stripe (M2f.7).
+  psql(
+    slot,
+    `insert into internal.settings (key, value) values ('payments_provider', 'ready')
+     on conflict (key) do update set value = excluded.value;`,
+  );
   psql(
     slot,
     `update auth.users set

@@ -255,7 +255,9 @@ function functions(context, argv) {
   need(values, 'SUPABASE_ACCESS_TOKEN');
   const names = functionNames(root, values.DM_ENV ?? 'staging');
   // Every function checks its caller itself; the flag is explicit in case config.jsonc is not read.
+  // So is the import map: the server bundler does not take it from config.jsonc and then cannot resolve `zod`.
   const args = ['functions', 'deploy', ...names, '--no-verify-jwt'];
+  args.push('--import-map', 'supabase/functions/deno.json');
   io.out(`functions: deploying ${names.join(', ')}`);
   if (supabase(context, [...args, '--use-api']).status !== 0) {
     io.err('functions: bundling on the server failed; trying with Docker (it must be running).');

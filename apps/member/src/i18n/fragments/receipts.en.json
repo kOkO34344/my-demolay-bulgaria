@@ -1,0 +1,33 @@
+{
+  "receipts": {
+    "title": "Payment receipt",
+    "heading": "Payment receipt",
+    "print": "Print or save as PDF",
+    "backToDues": "Back to dues",
+    "backToTreasury": "Back to the treasury",
+    "fields": {
+      "number": "Receipt number",
+      "issued": "Date of issue",
+      "issuer": "Issued by",
+      "registration": "UIC (ЕИК)",
+      "payer": "Payer",
+      "chapter": "Chapter",
+      "amount": "Amount",
+      "received": "Payment received on",
+      "method": "Payment method",
+      "purpose": "Purpose",
+      "period": "Period",
+      "reference": "Payment reference"
+    },
+    "payerWithId": "{{name}}, DeM ID {{demId}}",
+    "purpose": {
+      "dues": "Membership dues",
+      "old_debts": "Old debts (2022–2026)",
+      "credit": "Membership dues paid in advance"
+    },
+    "noPeriod": "Credit for the coming periods",
+    "cancelled": "Cancelled: the payment was voided. The number is kept and never used again.",
+    "cancelledOn": "Cancelled on {{date}}: the payment was voided. The number is kept and never used again.",
+    "notVat": "This is a payment receipt of the Foundation, a primary accounting document. It is not a VAT invoice."
+  }
+}

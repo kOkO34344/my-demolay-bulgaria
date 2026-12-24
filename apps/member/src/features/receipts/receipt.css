@@ -1,0 +1,32 @@
+/*
+ * Print layout of the payment receipt (M2f.8): an A4 page with the receipt only. The app shell (header, navigation,
+ * page actions) is hidden by visibility, so no shell file needs a print rule.
+ */
+@media print {
+  @page {
+    size: A4;
+    margin: 15mm;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  .receipt-print,
+  .receipt-print * {
+    visibility: visible !important;
+  }
+
+  .receipt-print {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .receipt-no-print {
+    display: none !important;
+  }
+}

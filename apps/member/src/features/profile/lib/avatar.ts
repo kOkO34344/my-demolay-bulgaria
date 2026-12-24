@@ -1,6 +1,10 @@
 import { imageUrlSchema } from '@/domain/schemas';
 
-/** Avatar rules: three image types, at most 5 MB in, 256 px square out (EXIF is dropped by the canvas). */
+/**
+ * Avatar rules: three image types, at most 5 MB in, 256 px square out. EXIF (with any GPS position
+ * and camera details) and every other metadata block are dropped, because only the canvas pixels
+ * are re-encoded; `avatar.test.ts` asserts it with a generated JPEG that carries an EXIF GPS block.
+ */
 export const AVATAR_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
 export const AVATAR_MAX_BYTES = 5 * 1024 * 1024;
 export const AVATAR_SIZE = 256;

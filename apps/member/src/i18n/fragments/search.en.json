@@ -14,15 +14,15 @@
       "closeHeader": "Close search"
     },
     "page": {
-      "description": "One search across the news, events, documents and people you can open."
+      "description": "One search across the sections, news, events, documents and people you can open."
     },
     "prompt": {
       "title": "Type at least 2 characters",
-      "description": "Search by a title, a word from a summary, or a name. Bulgarian and English both work."
+      "description": "Search by a section name, a title, a word from a summary or a name. Bulgarian, English, and Bulgarian typed in Latin letters all work."
     },
     "empty": {
       "title": "No results for “{{query}}”",
-      "description": "Check the spelling, try fewer or different words, or search in the other language."
+      "description": "Check the spelling, try fewer or different words. You can type in Cyrillic or Latin letters."
     },
     "groups": {
       "news": "News",
@@ -35,7 +35,8 @@
       "seeAll_one": "See all {{count}} result in {{group}}",
       "seeAll_other": "See all {{count}} results in {{group}}",
       "openDirectory": "Open the directory",
-      "openRoster": "Open the roster"
+      "openRoster": "Open the roster",
+      "sections": "Sections"
     },
     "live": {
       "none": "No results",
@@ -52,7 +53,11 @@
       "language": "Language",
       "fileType": "File type",
       "chapter": "Chapter",
-      "memberType": "Member type"
+      "memberType": "Member type",
+      "section": "Section"
+    },
+    "suggest": {
+      "label": "Did you mean"
     }
   }
 }

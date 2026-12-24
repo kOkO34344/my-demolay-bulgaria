@@ -1,17 +1,10 @@
 import type { DirectoryEntry } from '@/domain';
 
-/** Case-insensitive match on the name and position in both languages. */
+import { directoryFields } from '../search/contentMatch';
+import { matchesText } from '../search/textMatch';
+
+/** Case-insensitive match on the name and position in both languages and in Latin or Cyrillic letters. */
 export function matchesDirectoryQuery(entry: DirectoryEntry, query: string): boolean {
-  const needle = query.trim().toLocaleLowerCase();
-  if (!needle) return true;
-  const haystack = [
-    entry.displayName.en,
-    entry.displayName.bg,
-    entry.position?.en,
-    entry.position?.bg,
-  ]
-    .filter(Boolean)
-    .join(' ')
-    .toLocaleLowerCase();
-  return haystack.includes(needle);
+  if (!query.trim()) return true;
+  return matchesText(query, ...directoryFields(entry));
 }

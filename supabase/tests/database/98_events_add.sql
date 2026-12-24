@@ -88,12 +88,13 @@ select is((select tests.keys(metadata) from public.audit_log where entity_id = (
 select is((select count(*)::int from public.audit_log where entity_id = (select e ->> 'id' from a_req) and row_to_json(audit_log)::text like '%Тест на открито%'), 0, 'no audit row holds the title');
 select is(pg_temp.audit_rows((select e ->> 'id' from a_req), 'event.created'), 0, 'no event.created row (that action is for the managers)');
 
-select is((select array_agg(n.user_id order by n.user_id) from public.notifications n where n.title ->> 'key' = 'messages.notifications.eventAdded.title'
-             and n.link ->> 'entityId' = (select e ->> 'id' from a_member)),
-  (select array_agg(u order by u) from unnest(array[tests.uid('u-s01'), tests.uid('u-s12'), tests.uid('u-advisor'), tests.uid('u-officer'), tests.uid('x-multi')]) u),
-  'exactly the Master Councillor, the Chairmen and the Secretaries of the chapter are notified');
-select ok(not tests.notified(tests.uid('u-admin'), 'messages.notifications.eventAdded'), 'a system administrator is not notified');
-select ok(not tests.notified(tests.uid('u-s05'), 'messages.notifications.eventAdded') and not tests.notified(tests.uid('u-p01'), 'messages.notifications.eventAdded'), 'an ordinary member and another chapter are not notified');
+-- M2i.7 widened the audience from the officers to the whole chapter (see 98_events_email_audience.sql for the full rules)
+select ok((select array_agg(n.user_id order by n.user_id) from public.notifications n where n.title ->> 'key' = 'messages.notifications.eventAdded.title'
+             and n.link ->> 'entityId' = (select e ->> 'id' from a_member))
+  @> (select array_agg(u order by u) from unnest(array[tests.uid('u-s01'), tests.uid('u-s12'), tests.uid('u-advisor'), tests.uid('u-officer'), tests.uid('x-multi')]) u),
+  'the Master Councillor, the Chairmen and the Secretaries of the chapter are still notified');
+select ok(tests.notified(tests.uid('u-admin'), 'messages.notifications.eventAddedAdmin'), 'a system administrator is notified, in the neutral wording');
+select ok(tests.notified(tests.uid('u-s05'), 'messages.notifications.eventAdded') and not tests.notified(tests.uid('u-p01'), 'messages.notifications.eventAdded'), 'an ordinary member of the chapter is notified, another chapter is not');
 select ok(not tests.notified(tests.uid('x-locked-suspended'), 'messages.notifications.eventAdded'), 'a locked officer is not notified');
 select is((select tests.keys(title -> 'params') from public.notifications where user_id = tests.uid('u-officer') and title ->> 'key' = 'messages.notifications.eventAdded.title' limit 1), array['chapterId', 'eventId'], 'the notification params are the event id and the chapter id only');
 select is((select count(*)::int from public.notifications where user_id = tests.uid('u-s01') and title ->> 'key' = 'messages.notifications.eventAdded.title' and actor_id = tests.uid('u-s01')), 0, 'the Master Councillor adding an event does not notify themselves');

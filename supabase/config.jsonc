@@ -105,6 +105,8 @@
     "scheduled": { "verify_jwt": false, "import_map": "./functions/deno.json" },
     "health": { "verify_jwt": false, "import_map": "./functions/deno.json" },
     "dev-sink": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+    "payment-checkout": { "verify_jwt": false, "import_map": "./functions/deno.json" },
+    "payment-webhook": { "verify_jwt": false, "import_map": "./functions/deno.json" },
   },
 
   "analytics": { "enabled": false, "port": 54327, "backend": "postgres" },

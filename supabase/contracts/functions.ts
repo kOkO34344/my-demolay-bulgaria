@@ -30,6 +30,8 @@ export const FUNCTION_NAMES = [
   'scheduled',
   'health',
   'dev-sink',
+  'payment-checkout',
+  'payment-webhook',
 ] as const;
 export type FunctionName = (typeof FUNCTION_NAMES)[number];
 
@@ -308,6 +310,7 @@ export const SCHEDULED_JOBS = [
   'audit-checkpoint',
   'auth-orphans',
   'senior-transition',
+  'dues-daily',
 ] as const;
 export type ScheduledJob = (typeof SCHEDULED_JOBS)[number];
 export const scheduledRequestSchema = z.strictObject({ job: z.enum(SCHEDULED_JOBS) });
@@ -334,6 +337,8 @@ export const healthResponseSchema = z.strictObject({
     .strictObject({
       email: z.enum(['sink', 'resend', 'gmail']),
       sms: z.enum(['sink', 'twilio', 'none']),
+      /** The card payment provider (M2f.5); `disabled` is not a failure, the Stripe account comes later. */
+      payments: z.enum(['disabled', 'sink', 'stripe']),
     })
     .optional(),
   version: z.string().optional(),
@@ -363,6 +368,34 @@ export const devSinkResponseSchema = z.strictObject({
 export type DevSinkQuery = z.infer<typeof devSinkQuerySchema>;
 export type DevSinkResponse = z.infer<typeof devSinkResponseSchema>;
 
+// ---- payment-checkout (signed-in payer) and payment-webhook (Stripe-Signature), M2f.5 ----------
+
+/**
+ * The app prepares the card payment with `dues_checkout_prepare` (the amount is computed in SQL) and
+ * sends only the session id here. The function reads the session back with the caller's own token
+ * (`dues_checkout_session`: only the account that prepared it, only while pending), asks the
+ * provider for the hosted page and attaches the provider's session id. No amount is ever accepted
+ * from the client. Errors: `dues.errors.providerDisabled` (409) while payments are off,
+ * `dues.errors.sessionState` (409) for a session no longer waiting, `dbCore.errors.notFound` (404).
+ */
+export const paymentCheckoutRequestSchema = z.strictObject({ sessionId: uuid });
+/** The provider's hosted page (Stripe Checkout), or the app's own return page for the sink. */
+export const paymentCheckoutResponseSchema = z.strictObject({
+  url: z.url({ protocol: /^https?$/ }),
+});
+export type PaymentCheckoutRequest = z.infer<typeof paymentCheckoutRequestSchema>;
+export type PaymentCheckoutResponse = z.infer<typeof paymentCheckoutResponseSchema>;
+
+/**
+ * Stripe's webhook. The request is Stripe's raw event, verified by its `Stripe-Signature` header
+ * before anything is parsed. 200 `{received: true}` for an applied, ignored, rejected or replayed
+ * event and while payments are disabled; 400 `{received: false}` for a missing, stale or wrong
+ * signature (outside the error envelope: only Stripe reads it); 5xx for a database failure, so
+ * Stripe retries.
+ */
+export const paymentWebhookResponseSchema = z.strictObject({ received: z.boolean() });
+export type PaymentWebhookResponse = z.infer<typeof paymentWebhookResponseSchema>;
+
 /** Request and success-response schemas per function (`dev-sink`: its query; `health` takes none). */
 export const FUNCTION_CONTRACTS = {
   signup: { request: signupRequestSchema },
@@ -382,4 +415,9 @@ export const FUNCTION_CONTRACTS = {
   scheduled: { request: scheduledRequestSchema, response: scheduledResponseSchema },
   health: { response: healthResponseSchema },
   'dev-sink': { request: devSinkQuerySchema, response: devSinkResponseSchema },
+  'payment-checkout': {
+    request: paymentCheckoutRequestSchema,
+    response: paymentCheckoutResponseSchema,
+  },
+  'payment-webhook': { response: paymentWebhookResponseSchema },
 } as const satisfies Record<FunctionName, { request?: z.ZodType; response?: z.ZodType }>;

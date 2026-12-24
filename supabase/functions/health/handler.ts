@@ -32,7 +32,11 @@ export function healthHandler(env: Env, write?: (line: string) => void) {
       if (hasCronKey(req, config)) {
         const ip = clientIp(req, env);
         body.env = config.DM_ENV;
-        body.providers = { email: config.EMAIL_PROVIDER, sms: config.SMS_PROVIDER };
+        body.providers = {
+          email: config.EMAIL_PROVIDER,
+          sms: config.SMS_PROVIDER,
+          payments: config.PAYMENTS_PROVIDER,
+        };
         body.version = env.DM_VERSION || 'dev';
         body.clientIpTag =
           ip && config.CODE_HMAC_PEPPER ? await addressTag(config.CODE_HMAC_PEPPER, ip) : null;

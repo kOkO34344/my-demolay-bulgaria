@@ -58,6 +58,7 @@ the owner (`docs/STAGING.md`), never committed.
 | `SEND_EMAIL_HOOK_SECRET`, `SEND_SMS_HOOK_SECRET` | owner, from the dashboard | function secrets and Auth hooks |
 | `GMAIL_USER`, `GMAIL_APP_PASSWORD` (`EMAIL_PROVIDER=gmail`; `EMAIL_FROM_NAME` is optional) | owner, from the Foundation's Gmail account | function secrets |
 | `RESEND_API_KEY`, `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM` | owner, when the account exists | function secrets |
+| `PAYMENTS_PROVIDER` (`disabled` default, `sink`, `stripe`), `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | owner, when the Foundation's Stripe account exists | function secrets (see Card payments) |
 | `DM_VERSION` | optional, the deploy | function secrets; `health` shows it (`dev` when unset) |
 | `SUPABASE_URL`, `SUPABASE_DB_URL`, API keys, `SUPABASE_JWKS` | platform | set automatically |
 
@@ -122,3 +123,29 @@ that hook already uses this provider and the dashboard SMTP is not used.
 - A webhook gets `rawBody` (give no `schema`) and checks it with `verifyWebhook`.
 - Person-level RPCs use `userClient(req)`, never the service key.
 - Every new error key goes into `_shared/core/edgeKeys.ts` and both `edgeErrors` bundles.
+
+## Card payments (M2f.5)
+
+`payment-checkout` and `payment-webhook` put Stripe's hosted Checkout behind a provider interface
+(`_shared/core/providers/payments.ts`, Stripe in `stripe.ts`, over REST with no SDK). Payments are
+**disabled** until the owner sets them up; while disabled, `payment-checkout` answers 409
+`dues.errors.providerDisabled` and `payment-webhook` acknowledges and ignores every call.
+
+- The app prepares the payment with `dues_checkout_prepare` (the amount is computed in SQL) and sends
+  only `{sessionId}` to `payment-checkout`, which reads the session back with the caller's token
+  (`dues_checkout_session`), creates the hosted page and attaches Stripe's session id. No amount is
+  ever taken from the client, and no card data reaches us.
+- `payment-webhook` checks `Stripe-Signature` (HMAC-SHA256 of `<t>.<raw body>` with the endpoint's
+  `whsec_…` secret, constant-time, five minutes' tolerance) before reading the body, and passes
+  `checkout.session.completed` (when paid), `checkout.session.async_payment_succeeded`,
+  `checkout.session.expired` and `charge.refunded` to `service_dues_provider_event`, which is
+  idempotent on the event id and rejects an amount or currency that differs from the session's.
+- `sink` (local stacks and tests, refused in production) returns the app's own return page and
+  accepts Stripe-shaped events signed with `STRIPE_WEBHOOK_SECRET`; `sinkCheckoutEvent` and
+  `signStripePayload` build one. A live key (`sk_live_…`) is refused outside production.
+
+**Owner steps to go live** (not done by any milestone): create the Stripe account; on staging set
+`PAYMENTS_PROVIDER=stripe`, a **test** `STRIPE_SECRET_KEY` and the `STRIPE_WEBHOOK_SECRET` of a
+webhook endpoint pointing at `<project>/functions/v1/payment-webhook` with the four events above;
+set the database flag `internal.settings (key, value) = ('payments_provider', 'ready')`, which shows
+the card button; make one test payment; then repeat with live keys in production.

@@ -56,8 +56,16 @@
         "body": "{{reviewer}}: {{note}}"
       },
       "eventAdded": {
-        "title": "A new event was added",
+        "title": "New event in your chapter",
         "body": "A new event was added to your chapter's calendar. Open it to take a look."
+      },
+      "eventAddedParent": {
+        "title": "New event in your child's chapter",
+        "body": "A new event was added to the calendar of your child's chapter. Open it to see the details."
+      },
+      "eventAddedAdmin": {
+        "title": "New event in a chapter",
+        "body": "A new event was added to a chapter's calendar. Open it to take a look."
       },
       "eventPublished": {
         "title": "New event: {{title}}",

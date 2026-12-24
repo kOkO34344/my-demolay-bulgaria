@@ -39,7 +39,10 @@ async function main() {
   // granted is accepted again at its current version; otherwise every sign-in stops at /accept-terms.
   psql(
     slot,
-    `insert into public.member_consents (user_id, kind, version, granted, accepted_at)
+    // Seeding mode (test databases only, internal.is_seeding) lets these rows in without an audit entry.
+    `begin;
+     set local dm.seeding = 'on';
+     insert into public.member_consents (user_id, kind, version, granted, accepted_at)
      select distinct mc.user_id, d.kind, d.version, true, now()
        from public.member_consents mc
        join public.consent_documents d on d.kind = mc.kind and d.is_current
@@ -47,7 +50,8 @@ async function main() {
         and not exists (
           select 1 from public.member_consents cur
            where cur.user_id = mc.user_id and cur.kind = d.kind and cur.version = d.version
-        );`,
+        );
+     commit;`,
   );
   // The full-stack suites walk the SMS code steps, so the local stack runs with SMS verification on
   // (the production default is off; DECISIONS 2026-12-23). The Playwright config sets the matching UI flag.

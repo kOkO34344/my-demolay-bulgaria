@@ -622,7 +622,10 @@ Deno.test(
     assert(f.completed.every((c) => c.outcome !== 'permanent' && c.outcome !== 'transient'));
     // The next day has a fresh counter, and the same two rows go out.
     const tomorrow = fakes({ batches: [[today[3]!, today[4]!]] });
-    const second = await immediate(tomorrow.deps, { EMAIL_DAILY_MAX: 90, EMAIL_SYSTEM_RESERVE: 87 });
+    const second = await immediate(tomorrow.deps, {
+      EMAIL_DAILY_MAX: 90,
+      EMAIL_SYSTEM_RESERVE: 87,
+    });
     assertEquals(second, { claimed: 2, sent: 2, retried: 0, failed: 0, skipped: 0, capped: false });
     // Each mail links to the event, and its subject is the new-event title in the member's language.
     const mail = tomorrow.sent[0]!;
@@ -631,30 +634,37 @@ Deno.test(
   },
 );
 
-Deno.test('event mail links to the event, in both languages, and a bad id falls back to the inbox', () => {
-  const eventId = '3f0e7a1c-5d2b-4c8e-9a6f-0b1d2c3e4f5a';
-  for (const [key, language, subject] of [
-    ['messages.notifications.eventAdded', 'en', 'My DeMolay: New event in your chapter'],
-    ['messages.notifications.eventAddedParent', 'bg', 'My DeMolay: Ново събитие в обителта на вашето дете'],
-    ['messages.notifications.eventAddedAdmin', 'en', 'My DeMolay: New event in a chapter'],
-  ] as const) {
-    const email = renderNotificationEmail({
-      key,
-      params: { eventId, chapterId: 'c0a00000-0000-4000-8000-000000000001' },
+Deno.test(
+  'event mail links to the event, in both languages, and a bad id falls back to the inbox',
+  () => {
+    const eventId = '3f0e7a1c-5d2b-4c8e-9a6f-0b1d2c3e4f5a';
+    for (const [key, language, subject] of [
+      ['messages.notifications.eventAdded', 'en', 'My DeMolay: New event in your chapter'],
+      [
+        'messages.notifications.eventAddedParent',
+        'bg',
+        'My DeMolay: Ново събитие в обителта на вашето дете',
+      ],
+      ['messages.notifications.eventAddedAdmin', 'en', 'My DeMolay: New event in a chapter'],
+    ] as const) {
+      const email = renderNotificationEmail({
+        key,
+        params: { eventId, chapterId: 'c0a00000-0000-4000-8000-000000000001' },
+        category: 'events',
+        language,
+        appBaseUrl: 'https://app.example.org',
+      });
+      assertEquals(email.subject, subject);
+      assert(email.html.includes(`https://app.example.org/events/${eventId}`));
+    }
+    const odd = renderNotificationEmail({
+      key: 'messages.notifications.eventAdded',
+      params: { eventId: '../../admin' },
       category: 'events',
-      language,
+      language: 'en',
       appBaseUrl: 'https://app.example.org',
     });
-    assertEquals(email.subject, subject);
-    assert(email.html.includes(`https://app.example.org/events/${eventId}`));
-  }
-  const odd = renderNotificationEmail({
-    key: 'messages.notifications.eventAdded',
-    params: { eventId: '../../admin' },
-    category: 'events',
-    language: 'en',
-    appBaseUrl: 'https://app.example.org',
-  });
-  assert(!odd.html.includes('/events/'));
-  assert(odd.html.includes('https://app.example.org/notifications'));
-});
+    assert(!odd.html.includes('/events/'));
+    assert(odd.html.includes('https://app.example.org/notifications'));
+  },
+);

@@ -11,6 +11,7 @@ import { seedChapters } from './chapters';
 import { seedContent } from './content';
 import { ago, at, type SeedContext } from './context';
 import { seedDemoAccounts } from './demoAccounts';
+import { seedDues } from './dues';
 import { seedHelpdesk } from './helpdesk';
 import { seedOnboarding } from './onboarding';
 import { seedPersonRegistry } from './personRegistry';
@@ -58,6 +59,7 @@ export function buildSeedState(now: Date): DatabaseState {
     put(name, content[name] as Array<EntityOf<typeof name>>);
   });
   put('chapters', seedChapters(ctx));
+  put('duesLedger', seedDues());
 
   const demo = seedDemoAccounts(now);
   put('users', demo.users);

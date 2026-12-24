@@ -26,6 +26,7 @@ import { paths } from '@/lib/routes';
 
 import { matchesSearch, msg, personRef, validateInput } from '../helpers';
 import { notifyUsers } from '../services/notify';
+import { mockEuropeCoordinatorEmail } from '../services/settings';
 import { activeUsersWhere } from '../services/subjects';
 
 /**
@@ -299,6 +300,12 @@ export function createMockHelpdeskRepository(): HelpdeskRepository {
           open: db.count('tickets', (t) => t.status === 'open'),
           answered: db.count('tickets', (t) => t.status === 'answered'),
         };
+      }),
+
+    europeCoordinatorEmail: () =>
+      mockCall(() => {
+        requireSubject();
+        return mockEuropeCoordinatorEmail();
       }),
   };
 }

@@ -62,7 +62,7 @@ describe('all 21 repositories', () => {
       (n, repo) => n + Object.keys(repo).length,
       0,
     );
-    expect(count).toBe(168);
+    expect(count).toBe(169);
   });
 
   const implemented = new Set([
@@ -241,6 +241,8 @@ describe('all 21 repositories', () => {
     'minors.decide',
     'minors.linkParent',
     'minors.giveParentConsent',
+    // M2g.6: answers "not set" until the database has the setting (a stub, not a refusal)
+    'helpdesk.europeCoordinatorEmail',
     // M2i.4: accept the current legal documents again
     'legal.consentStatus',
     'legal.acceptCurrent',

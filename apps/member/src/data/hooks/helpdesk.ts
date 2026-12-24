@@ -97,3 +97,16 @@ export function useReopenTicket() {
     onSuccess: (view) => applyCommandResult(client, view),
   });
 }
+
+/**
+ * The DeMolay Europe coordinator's address (setting `europe_coordinator_email`), `null` while it is
+ * empty. Key: helpdesk.europeCoordinator()
+ */
+export function useEuropeCoordinatorEmail(options?: QueryOptions<string | null>) {
+  return useQuery({
+    queryKey: queryKeys.helpdesk.europeCoordinator(),
+    queryFn: () => repositories.helpdesk.europeCoordinatorEmail(),
+    staleTime: 5 * 60_000,
+    ...options,
+  });
+}

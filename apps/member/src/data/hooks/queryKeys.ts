@@ -136,6 +136,7 @@ export const queryKeys = {
     list: (query: TicketListQuery) => [...root, 'helpdesk', 'list', query] as const,
     detail: (ticketId: ID) => [...root, 'helpdesk', 'detail', ticketId] as const,
     queueCounts: () => [...root, 'helpdesk', 'queueCounts'] as const,
+    europeCoordinator: () => [...root, 'helpdesk', 'europeCoordinator'] as const,
   },
   people: {
     all: [...root, 'people'] as const,

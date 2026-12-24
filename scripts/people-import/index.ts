@@ -150,8 +150,12 @@ export async function run(argv: string[], deps: RunDeps): Promise<RunResult> {
   });
 
   // Hand-off call site 1 (M2f.6): derive the old debts; the preview goes into the report.
-  const ledgerImports = merged.people.flatMap((p) => (p.ledger ? [p.ledger] : []));
-  const legacyEntries = deriveLegacyEntries(ledgerImports);
+  // The key is the DeM ID or the import key, the same one `report.ts` prints, so a person without
+  // a DeM ID keeps a key (a `LedgerImportV1` for such a row has `key.demId = null`).
+  const legacyPeople = merged.people.flatMap((p) =>
+    p.ledger ? [{ personKey: p.demId ?? p.importKey, ledger: p.ledger }] : [],
+  );
+  const legacyEntries = deriveLegacyEntries(legacyPeople);
 
   const baseCtx = { csv, ledger, merged, now, legacyEntries };
   const files = buildReport(baseCtx);
@@ -219,7 +223,12 @@ export async function run(argv: string[], deps: RunDeps): Promise<RunResult> {
 
   // Hand-off call site 2 (M2f.6): only with --confirm-legacy-totals.
   if (ledger && values['confirm-legacy-totals']) {
-    await loadLegacyDues({ entries: legacyEntries, batchId: requestId, send: client.rpc });
+    await loadLegacyDues({
+      entries: legacyEntries,
+      batchId: requestId,
+      actor,
+      send: client.rpc,
+    });
   } else if (ledger) {
     log(
       'The old debts were not loaded: review legacy-dues-preview.csv and add --confirm-legacy-totals.',

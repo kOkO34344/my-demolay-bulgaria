@@ -33,6 +33,8 @@ export const DB_LIMITS = {
   EVENT_ADD_MAX_DAYS_AHEAD: 548,
   /** A member-added event may start at most this many days in the past (M2i). */
   EVENT_ADD_MAX_DAYS_BACK: 1,
+  /** Most rows one page of the dues member list returns (M2f). */
+  DUES_PAGE_MAX: 50,
 } as const;
 
 export type DbLimitKey = keyof typeof DB_LIMITS;

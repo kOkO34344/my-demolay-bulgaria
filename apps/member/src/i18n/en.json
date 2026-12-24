@@ -321,7 +321,7 @@
       },
       "chapter_treasurer": {
         "name": "Chapter Treasurer",
-        "description": "Sees chapter dues and records payments (payments arrive in Phase 2)."
+        "description": "Sees the dues of the chapter and records bank transfers."
       },
       "national_coordinator": {
         "name": "National Coordinator",
@@ -372,7 +372,9 @@
       "waves": "Waves"
     },
     "verification": "Account verification",
-    "invitations": "Invitations"
+    "invitations": "Invitations",
+    "dues": "Dues",
+    "treasury": "Treasury"
   },
   "chapterTerm": {
     "singular": "Chapter",
@@ -931,7 +933,12 @@
     "audit": "Audit log",
     "verification": "Verification",
     "person": "Person record",
-    "wave": "Rollout wave"
+    "wave": "Rollout wave",
+    "payment": "Payment",
+    "dues_charge": "Dues charge",
+    "dues_plan": "Dues plan",
+    "dues_setting": "Dues setting",
+    "dues_receipt": "Receipt"
   },
   "auditActions": {
     "auth": {
@@ -1076,6 +1083,21 @@
     },
     "enrichment": {
       "viewed": "Viewed enrichment answers"
+    },
+    "dues": {
+      "plan_set": "Chose a payment plan",
+      "rate_set": "Set the dues rates",
+      "settings_set": "Changed the dues settings",
+      "run_completed": "Ran the daily dues job",
+      "payment_recorded": "Recorded a payment",
+      "payment_voided": "Voided a payment",
+      "charge_adjusted": "Adjusted a balance",
+      "legacy_imported": "Imported old debts",
+      "receipt_issued": "Issued a receipt",
+      "checkout_started": "Started a card payment",
+      "provider_event_applied": "Applied a card payment",
+      "provider_event_rejected": "Rejected a card payment event",
+      "exported": "Exported dues data"
     }
   },
   "languages": {

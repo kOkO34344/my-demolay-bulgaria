@@ -103,6 +103,12 @@ export const ROUTE_ACCESS: Record<RouteId, RouteAccessRule> = {
   adminSync: { allOf: ['integration.read'] },
   adminPeople: { allOf: ['person.read'] },
   adminWaves: { allOf: ['wave.manage'] },
+  dues: { allOf: ['payment.pay'] },
+  duesOld: { allOf: ['payment.pay'] },
+  /** Opens with the national or the chapter reading right, at any scope. */
+  treasury: { anyOf: ['payment.read.all', 'payment.read.chapter'] },
+  /** The repository decides which receipts the person may open. */
+  duesReceipt: { anyOf: ['payment.pay', 'payment.read.all', 'payment.read.chapter'] },
 };
 
 /** The only signed-in route a restricted session (a pending parent) may open. */
@@ -238,6 +244,20 @@ export const NAV_ITEMS: NavItem[] = [
     path: ROUTE_PATTERNS.admin,
     labelKey: 'nav.administration',
     group: 'workspace',
+    placements: ['sidebar', 'mobileMore'],
+  },
+  {
+    id: 'treasury',
+    path: ROUTE_PATTERNS.treasury,
+    labelKey: 'nav.treasury',
+    group: 'workspace',
+    placements: ['sidebar', 'mobileMore'],
+  },
+  {
+    id: 'dues',
+    path: ROUTE_PATTERNS.dues,
+    labelKey: 'nav.dues',
+    group: 'account',
     placements: ['sidebar', 'mobileMore'],
   },
   {

@@ -3,6 +3,7 @@ import type { Repositories } from '@/data/repositories';
 import { createMockAuditRepository } from './repositories/auditRepository';
 import { createMockAuthRepository } from './repositories/authRepository';
 import { createMockChapterRepository } from './repositories/chapterRepository';
+import { createMockDuesRepository } from './repositories/duesRepository';
 import { createMockEventRepository } from './repositories/eventRepository';
 import { createMockHelpdeskRepository } from './repositories/helpdeskRepository';
 import { createMockInvitationRepository } from './repositories/invitationRepository';
@@ -46,5 +47,6 @@ export function createMockRepositories(): Repositories {
     claims: createMockClaimRepository(),
     minors: createMockMinorRepository(),
     legal: createMockLegalRepository(),
+    dues: createMockDuesRepository(),
   };
 }

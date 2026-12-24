@@ -71,7 +71,7 @@ export const MATRIX: MatrixRow[] = [
   { capability: 'Assign roles', permissions: ['role.assign'], target: 'chapter',
     cells: ['Y', '', '', '', '', '', '', '', '', '', '', '', '', ''] },
   { capability: 'View all payments and dues', permissions: ['payment.read.all'], target: 'national',
-    cells: ['Y', 'Y', 'Y', '', '', '', 'Y', '', '', '', '', '', '', ''] },
+    cells: ['Y', 'Y', 'Y', 'Y', '', '', 'Y', '', '', '', '', '', '', ''] },
   { capability: 'View chapter dues status', permissions: ['payment.read.chapter'], target: 'chapter',
     cells: ['Y', 'Y', 'Y', '', '', '', 'Y', 'C', '', '', '', 'C', '', ''] },
   { capability: 'Record cash or transfer payment', permissions: ['payment.record'], target: 'chapter',

@@ -68,7 +68,7 @@ Legend: Y allowed, C allowed within own chapter, S submit for approval, blank no
 | Approve chapter event | Y | Y | Y | Y | Y | | | C | | | | | | |
 | Approve new accounts | Y | Y | Y | Y | Y | | | | | | | | | |
 | Assign roles | Y | | | | | | | | | | | | | |
-| View all payments and dues | Y | Y | Y | | | | Y | | | | | | | |
+| View all payments and dues | Y | Y | Y | Y | | | Y | | | | | | | |
 | View chapter dues status | Y | Y | Y | | | | Y | C | | | | C | | |
 | Record cash or transfer payment | Y | | | | | | Y | | | | | C | | |
 | Pay own dues | | | | | | | | | | | | | | Y for linked children |

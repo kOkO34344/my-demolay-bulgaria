@@ -18705,7 +18705,7 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1111111111111111111111",
       "permission": "payment.read.all",
       "subject": "role:nat_sec"
     },
@@ -26769,7 +26769,7 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
+      "bits": "1100000101100110010110",
       "permission": "payment.read.all",
       "subject": "odd:nat_sec-chapter"
     },
@@ -34657,8 +34657,8 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 52,
-      "md5": "065a9e2d4f63da847d8a87184ba0aef7",
+      "count": 53,
+      "md5": "28fdb1fdcb9d0490fe32fe8dd98c4d2d",
       "subject": "role:nat_sec"
     },
     {
@@ -34801,8 +34801,8 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 52,
-      "md5": "90ad0aa8fdecf5d7af4c2bf916a0aa96",
+      "count": 53,
+      "md5": "a437e3470948e2a2056f0030f38d9f56",
       "subject": "odd:nat_sec-chapter"
     },
     {

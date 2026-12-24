@@ -100,6 +100,19 @@ export const AUDIT_ACTIONS = [
   'member.admin_bootstrapped',
   'chapter.code_mapped',
   'enrichment.viewed',
+  'dues.plan_set',
+  'dues.rate_set',
+  'dues.settings_set',
+  'dues.run_completed',
+  'dues.payment_recorded',
+  'dues.payment_voided',
+  'dues.charge_adjusted',
+  'dues.legacy_imported',
+  'dues.receipt_issued',
+  'dues.checkout_started',
+  'dues.provider_event_applied',
+  'dues.provider_event_rejected',
+  'dues.exported',
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 

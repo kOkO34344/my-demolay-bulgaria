@@ -4411,6 +4411,7 @@ export type Database = {
         };
         Returns: Json;
       };
+      dues_checkout_session: { Args: { p_session: string }; Returns: Json };
       dues_export: { Args: { p_filter?: Json; p_kind: string }; Returns: Json };
       dues_members: {
         Args: { p_filter?: Json; p_limit?: number; p_offset?: number };

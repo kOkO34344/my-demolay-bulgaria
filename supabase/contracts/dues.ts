@@ -240,3 +240,18 @@ export const duesCheckoutSchema = z.strictObject({
   reference: z.string(),
   aheadMonths: z.number().int(),
 });
+
+/**
+ * `dues_checkout_session` (M2f.5): the caller's own prepared card payment, read by the payment-checkout function before it
+ * asks the provider for the hosted page. `personId` is the person record or, for a member without one, the account.
+ */
+export const duesCheckoutSessionSchema = z.strictObject({
+  sessionId: id,
+  personId: id,
+  ledger,
+  amountCents: cents,
+  currency: z.literal('EUR'),
+  reference: z.string(),
+  expiresAt: z.string(),
+  providerSessionId: z.string().nullable(),
+});

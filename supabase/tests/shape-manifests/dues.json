@@ -63,6 +63,14 @@
       "sql": "select public.dues_checkout_prepare(null, 'current', 0)",
       "contract": "dues",
       "schema": "duesCheckoutSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "dues_checkout_session",
+      "persona": "u-member",
+      "sql": "select public.dues_checkout_session((public.dues_checkout_prepare(null, 'current', 0) ->> 'sessionId')::uuid)",
+      "contract": "dues",
+      "schema": "duesCheckoutSessionSchema"
     }
   ]
 }

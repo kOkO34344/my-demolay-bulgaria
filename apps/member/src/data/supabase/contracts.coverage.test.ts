@@ -23,6 +23,8 @@ const NOT_USED: Record<string, string> = {
   consent_set: 'consent is recorded by the signup function (M4b)',
   can_i: 'the screens use the policy on the subject; the server re-checks',
   request_resource_download: 'only the resource-download function calls it (M4b)',
+  dues_checkout_session:
+    'only the payment-checkout function calls it, with the caller token (M2f.5)',
   signup_start: 'service-only; the signup function calls it (M4b)',
   signup_resend: 'service-only; the signup function calls it (M4b)',
   signup_verify: 'service-only; the signup function calls it (M4b)',

@@ -196,7 +196,7 @@ select is((select count(*)::int from pg_proc p where p.pronamespace = 'public'::
             and p.prosecdef and array_to_string(p.proconfig, ',') like '%search_path=""%'), 2, 'both functions are security definer with search_path pinned');
 select is((select count(*)::int from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('create_resource', 'update_resource')
             and has_function_privilege('authenticated', p.oid, 'execute') and not has_function_privilege('anon', p.oid, 'execute')), 2, 'both are executable by authenticated and not by anon');
-select is((select count(*)::int from tests.audited_rpcs), 53, 'tests.audited_rpcs is unchanged (53 audited RPCs)');
+select is((select count(*)::int from tests.audited_rpcs), 55, 'tests.audited_rpcs is unchanged (53 audited RPCs, plus the two per-person usage reads of M2g.1)');
 select is(internal.audit_verify(), null, 'the audit chain is clean');
 
 select * from finish();

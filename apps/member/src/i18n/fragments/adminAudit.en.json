@@ -101,7 +101,9 @@
       "minor": "All: Minors",
       "enrichment": "All: Enrichment answers",
       "demo": "All: Demo data",
-      "dues": "Dues and payments"
+      "dues": "Dues and payments",
+      "usage": "Usage analytics",
+      "parent_post": "Parents' posts"
     },
     "metadata": {
       "role": "Role",

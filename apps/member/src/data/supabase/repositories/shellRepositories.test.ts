@@ -43,7 +43,7 @@ const accountInactive = () =>
     hint: 'account_inactive',
   });
 
-describe('all 24 repositories', () => {
+describe('all 25 repositories', () => {
   const fake = createFakeSupabase();
   const supabase = createSupabaseRepositories(fake.deps);
   const mock = createMockRepositories();
@@ -62,7 +62,7 @@ describe('all 24 repositories', () => {
       (n, repo) => n + Object.keys(repo).length,
       0,
     );
-    expect(count).toBe(187);
+    expect(count).toBe(193);
   });
 
   const implemented = new Set([
@@ -267,6 +267,12 @@ describe('all 24 repositories', () => {
     'tours.seen',
     'tours.markSeen',
     'tours.reset',
+    'usage.overview',
+    'usage.breakdown',
+    'usage.userDetail',
+    'usage.recentSessions',
+    'usage.startSession',
+    'usage.track',
   ]);
 
   it('rejects every other method with NotImplementedError, which withTypedErrors turns into an AppError', async () => {

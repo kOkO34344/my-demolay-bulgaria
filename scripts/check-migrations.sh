@@ -143,7 +143,7 @@ if [ "$LINT" = "1" ]; then
   # seed and test file names follow the numbering table
   for f in supabase/seeds/*.sql; do
     b="$(basename "$f" .sql)"
-    [[ "$b" =~ ^(00_env|10_tests_helpers|20_fixtures_core|30_content|40_events|50_resources|60_comms_audit|70_accounts|80_admin|90_integration|95_helpdesk|96_event_days|97_services|99_dues)$ ]] || err "$f: seed name is not in the numbering table"
+    [[ "$b" =~ ^(00_env|10_tests_helpers|20_fixtures_core|30_content|40_events|50_resources|60_comms_audit|70_accounts|80_admin|90_integration|95_helpdesk|96_event_days|96_m2g|97_services|99_dues)$ ]] || err "$f: seed name is not in the numbering table"
   done
   for f in supabase/tests/database/*; do
     b="$(basename "$f")"
@@ -156,6 +156,7 @@ if [ "$LINT" = "1" ]; then
       || "$b" =~ ^92_services_[a-z0-9_]+\.sql$ \
       || "$b" =~ ^95_dues_[a-z0-9_]+\.sql$ \
       || "$b" =~ ^96_tours_[a-z0-9_]+\.sql$ \
+      || "$b" =~ ^96_(usage|library|parents)_[a-z0-9_]+\.sql$ \
       || "$b" =~ ^98_(events|legal|feed)_[a-z0-9_]+\.sql$ \
       || "$b" =~ ^88_(helpdesk|event_days)_[a-z0-9_]+\.sql$ ]] || err "$f: pgTAP file name is not in the numbering table (non-test files live outside supabase/tests/database)"
   done

@@ -12,6 +12,7 @@ export * from './types/events';
 export * from './types/resources';
 export * from './types/notifications';
 export * from './types/audit';
+export * from './types/usage';
 export * from './types/sync';
 export * from './types/translations';
 export * from './types/auth';

@@ -39,6 +39,7 @@ const CONTENT_TYPES: Readonly<Record<FileType, string>> = {
   pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
   png: 'image/png',
   jpg: 'image/jpeg',
+  webp: 'image/webp',
   svg: 'image/svg+xml',
   zip: 'application/zip',
   mp4: 'video/mp4',

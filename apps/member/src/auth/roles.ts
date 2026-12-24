@@ -118,6 +118,13 @@ const MASS_EMAIL: Permission[] = [
   'translation.publish',
 ];
 
+/**
+ * Usage analytics and the parents' feed moderation (M2g Decision 11): the "admins" of the owner's
+ * brief are exactly the Executive Officer (EO), the National Representative and the National
+ * Secretary, besides the system administrator.
+ */
+const ADMIN_M2G: Permission[] = ['analytics.read', 'analytics.user.read', 'parents.moderate'];
+
 /** "View all payments and dues". */
 const ALL_PAYMENTS: Permission[] = ['payment.read.all', 'payment.read.chapter'];
 
@@ -137,6 +144,7 @@ const NATIONAL_LEAD = compose(
   grants(ALL_PAYMENTS, 'national'),
   grants(MASS_EMAIL, 'national'),
   grants(ROSTER, 'national'),
+  grants(ADMIN_M2G, 'national'),
 );
 
 /**
@@ -175,6 +183,7 @@ const NAT_SEC = compose(
   grants(FILL_EVENT_DETAILS, 'national'),
   // An admin reads the dues oversight page and records nothing (M2f).
   [grant('payment.read.all', 'national')],
+  grants(ADMIN_M2G, 'national'),
 );
 
 /** National Coordinator: national documents only — chapter minutes stay with the chapter. */
@@ -207,7 +216,11 @@ const SELF_ONLY_PERMISSIONS: readonly Permission[] = [
   'helpdesk.create',
   'payment.pay',
 ];
-const SYSADMIN: PermissionGrant[] = PERMISSIONS.map((permission) =>
+/** Posting to the parents' feed belongs to the parent member type only (M2g.8), never to a role. */
+const MEMBER_TYPE_ONLY_PERMISSIONS: readonly Permission[] = ['parents.post'];
+const SYSADMIN: PermissionGrant[] = PERMISSIONS.filter(
+  (permission) => !MEMBER_TYPE_ONLY_PERMISSIONS.includes(permission),
+).map((permission) =>
   grant(permission, SELF_ONLY_PERMISSIONS.includes(permission) ? 'self' : 'system'),
 );
 
@@ -227,6 +240,8 @@ const CH_CHAIRMAN = compose(
   grants(DOCUMENTS, 'chapter'),
   grants(ROSTER, 'chapter'),
   [grant('payment.read.chapter', 'chapter'), grant('person.chapter.read', 'chapter')],
+  // Approves the chapter's member submissions to the library (M2g Decision 17).
+  [grant('resource.approve', 'chapter')],
 );
 
 /** Chapter Master Councillor: publishes chapter posts and creates events; approvals stay with the Chairman. */

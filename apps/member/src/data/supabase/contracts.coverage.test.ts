@@ -25,6 +25,10 @@ const NOT_USED: Record<string, string> = {
   request_resource_download: 'only the resource-download function calls it (M4b)',
   dues_checkout_session:
     'only the payment-checkout function calls it, with the caller token (M2f.5)',
+  usage_overview: 'no adapter yet: the usage dashboards add it (M2g.4)',
+  usage_breakdown: 'no adapter yet: the usage dashboards add it (M2g.4)',
+  usage_recent_sessions: 'no adapter yet: the usage dashboards add it (M2g.4)',
+  usage_user_detail: 'no adapter yet: the usage dashboards add it (M2g.4)',
   signup_start: 'service-only; the signup function calls it (M4b)',
   signup_resend: 'service-only; the signup function calls it (M4b)',
   signup_verify: 'service-only; the signup function calls it (M4b)',

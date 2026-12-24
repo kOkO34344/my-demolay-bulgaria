@@ -24,6 +24,8 @@ const SYNONYMS: Partial<Record<RouteId, string>> = {
   helpdesk: 'помощ поддръжка въпроси проблем заявка help support contact ticket question',
   abroad:
     'дьо моле по света чужбина в чужбина юрисдикции европа регион карта координатор abroad world international jurisdictions europe region map coordinator',
+  parents:
+    'родители родител идеи молби предложения библиотека за родители parents parent ideas requests proposals feed',
   helpdeskQueue: 'заявки за помощ опашка helpdesk queue tickets support queue',
   officerWorkspace: 'работно място длъжностно лице офицери задачи workspace officer tasks to do',
   content:
@@ -45,6 +47,8 @@ const SYNONYMS: Partial<Record<RouteId, string>> = {
   adminSync: 'импорт регистър синхронизация registry import sync escribe',
   adminPeople: 'хора лица people persons',
   adminWaves: 'вълни покани вълна waves onboarding',
+  adminUsage:
+    'използване статистика влизания анализи градове ip usage analytics statistics sign-ins logins cities',
   adminChapterQuestionnaire: 'въпросник обител отговори въпроси questionnaire chapter answers beta',
 };
 

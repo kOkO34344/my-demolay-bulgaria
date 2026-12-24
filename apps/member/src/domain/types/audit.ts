@@ -116,6 +116,15 @@ export const AUDIT_ACTIONS = [
   'dues.provider_event_applied',
   'dues.provider_event_rejected',
   'dues.exported',
+  'resource.submitted',
+  'resource.approved',
+  'resource.rejected',
+  'resource.withdrawn',
+  'usage.user_viewed',
+  'parent_post.submitted',
+  'parent_post.approved',
+  'parent_post.rejected',
+  'parent_post.withdrawn',
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 

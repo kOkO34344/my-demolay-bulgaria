@@ -19,6 +19,7 @@ import type { RoleRepository } from './roleRepository';
 import type { SignupRepository } from './signupRepository';
 import type { SyncRepository } from './syncRepository';
 import type { TourRepository } from './tourRepository';
+import type { UsageRepository } from './usageRepository';
 import type { TranslationRepository } from './translationRepository';
 import type { VerificationRepository } from './verificationRepository';
 import type { WaveRepository } from './waveRepository';
@@ -45,6 +46,7 @@ export type {
   SignupRepository,
   SyncRepository,
   TourRepository,
+  UsageRepository,
   TranslationRepository,
   VerificationRepository,
   WaveRepository,
@@ -80,4 +82,6 @@ export interface Repositories {
   dues: DuesRepository;
   /** Role tips after the first sign-in (M2g.10). */
   tours: TourRepository;
+  /** Usage analytics (M2g.1, M2g.4). */
+  usage: UsageRepository;
 }

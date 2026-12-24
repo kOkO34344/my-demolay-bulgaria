@@ -42,6 +42,7 @@ export const NAV_ICONS: Record<NavSection, LucideIcon> = {
   dues: BanknoteIcon,
   treasury: HandCoinsIcon,
   abroad: GlobeIcon,
+  parents: UsersIcon,
   admin: Settings2Icon,
 };
 

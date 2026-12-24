@@ -1,0 +1,16 @@
+{
+  "libraryDb": {
+    "errors": {
+      "notScrubbed": "This picture or video has not been cleaned of its location yet. Try again in a few minutes.",
+      "videoLocation": "The location could not be removed from this video. Export it again as MP4 and send it again.",
+      "invalidState": "This file is no longer waiting for review.",
+      "ownItem": "You cannot approve or reject a file you sent yourself.",
+      "tooManyPending": "You already have 10 files waiting for review. Wait until some are reviewed.",
+      "consentRequired": "Confirm that everyone shown agreed to be photographed and filmed.",
+      "typeNotAllowed": "This type of file cannot be sent to the library.",
+      "categoryNotAllowed": "This section is not open for files from members.",
+      "tooLarge": "The file is larger than the limit for its type.",
+      "reasonLength": "Write a reason of 5 to 300 characters."
+    }
+  }
+}

@@ -218,6 +218,30 @@
       "postPublicApproved": {
         "title": "On the public site: {{title}}",
         "body": "{{approver}} approved your post for the public news page."
+      },
+      "resourcePending": {
+        "title": "A file is waiting for approval",
+        "body": "A new {{type}} for {{chapter}} is waiting for review in the library."
+      },
+      "resourceApproved": {
+        "title": "Your file is in the library",
+        "body": "The file you sent has been approved and is now in the library."
+      },
+      "resourceRejected": {
+        "title": "Your file was not approved",
+        "body": "The file you sent was not approved. The reason is in My submissions."
+      },
+      "parentPostPending": {
+        "title": "A parents' post is waiting for approval",
+        "body": "A new {{kind}} from a parent is waiting for review in the parents' section."
+      },
+      "parentPostApproved": {
+        "title": "Your post is published",
+        "body": "Your post in the parents' section has been approved and everyone can read it."
+      },
+      "parentPostRejected": {
+        "title": "Your post was not published",
+        "body": "Your post in the parents' section was not approved. The reason is in My posts."
       }
     },
     "audit": {
@@ -280,7 +304,17 @@
       "accountRejected": "Rejected the signup of {{name}}: {{reason}}",
       "invitationCreated": "Invited {{name}} to join {{chapter}}",
       "invitationRevoked": "Revoked the invitation of {{name}}",
-      "invitationAccepted": "{{name}} accepted an invitation"
+      "invitationAccepted": "{{name}} accepted an invitation",
+      "usageUserViewed": "Viewed a person's usage",
+      "usageRecentViewed": "Viewed the recent sign-ins",
+      "resourceSubmitted": "Submitted a file to the library",
+      "resourceApproved": "Approved a library submission",
+      "resourceRejected": "Rejected a library submission",
+      "resourceWithdrawn": "Withdrew a library submission",
+      "parentPostSubmitted": "Submitted a parents' post",
+      "parentPostApproved": "Approved a parents' post",
+      "parentPostRejected": "Rejected a parents' post",
+      "parentPostWithdrawn": "Withdrew a parents' post"
     }
   }
 }

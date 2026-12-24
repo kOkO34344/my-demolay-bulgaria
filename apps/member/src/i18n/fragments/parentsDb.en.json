@@ -1,0 +1,12 @@
+{
+  "parentsDb": {
+    "errors": {
+      "invalidInput": "Check the kind, the title (3 to 120 characters) and the text (10 to 4000 characters).",
+      "invalidState": "This post can no longer be changed.",
+      "ownPost": "You cannot approve or reject your own post.",
+      "tooManyPending": "You already have 5 posts waiting for review. Please wait until some are reviewed.",
+      "forbidden": "This is not open to you.",
+      "reasonLength": "Write a reason of 5 to 300 characters."
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "dues": {
+    "errors": {
+      "periodOverlap": "These months are already charged for this person.",
+      "duplicatePayment": "A payment with the same date and amount was already recorded. Confirm to record it again.",
+      "futureDate": "The payment date cannot be in the future.",
+      "badAmount": "Enter an amount above zero.",
+      "methodNotAllowed": "This payment method cannot be recorded by hand.",
+      "notOwed": "This person does not owe dues.",
+      "reasonRequired": "Give a reason of at least a few words.",
+      "alreadyVoid": "This payment is already voided.",
+      "rateExists": "Rates already exist from this month.",
+      "startMonthLocked": "The first charging month cannot be changed after charges were created.",
+      "aheadInvalid": "You can pay ahead only up to the month before the 21st birthday, and at most twelve months.",
+      "noDemId": "This person has no DeM ID yet, so a payment reference cannot be made.",
+      "nothingToPay": "There is nothing to pay.",
+      "sessionState": "This card payment is no longer waiting."
+    },
+    "audit": {
+      "runCompleted": "The daily dues run finished.",
+      "paymentRecorded": "A dues payment was recorded.",
+      "providerEventApplied": "A card payment was received.",
+      "providerEventRejected": "A card payment event was rejected.",
+      "receiptIssued": "A dues receipt was issued.",
+      "planSet": "A payment plan was set.",
+      "paymentVoided": "A dues payment was voided.",
+      "chargeAdjusted": "A dues balance was adjusted.",
+      "rateSet": "New dues rates were set.",
+      "settingsSet": "Dues settings were changed.",
+      "checkoutStarted": "A card payment was started.",
+      "legacyImported": "Old debts were loaded.",
+      "exported": "Dues data was exported."
+    },
+    "notifications": {
+      "reminder": {
+        "title": "Dues are waiting",
+        "body": "You have an unpaid dues period starting {{periodStart}}. You can pay in Dues."
+      },
+      "paymentRecorded": {
+        "title": "Payment received",
+        "body": "Your dues payment was recorded. Receipt {{receiptNumber}}."
+      },
+      "eventRejected": {
+        "title": "A card payment needs a look",
+        "body": "A card payment was not applied ({{reason}}). Check it in Treasury."
+      },
+      "pendingConfirmation": {
+        "title": "Dues settings need your confirmation",
+        "body": "Confirm the data retention and receipt wording in the dues settings before real payments start."
+      }
+    }
+  }
+}

@@ -242,5 +242,21 @@
   "peopleDb.notifications.seniorCongrats": {
     "title": "Thank you for your service, {{firstName}}",
     "body": "You are now a Senior DeMolay. Thank you for your service and good luck on the road ahead. Consider becoming an advisor: open the link to tell us."
+  },
+  "dues.notifications.reminder": {
+    "title": "Dues are waiting",
+    "body": "You have an unpaid dues period starting {{periodStart}}. You can pay in Dues."
+  },
+  "dues.notifications.paymentRecorded": {
+    "title": "Payment received",
+    "body": "Your dues payment was recorded. Receipt {{receiptNumber}}."
+  },
+  "dues.notifications.eventRejected": {
+    "title": "A card payment needs a look",
+    "body": "A card payment was not applied ({{reason}}). Check it in Treasury."
+  },
+  "dues.notifications.pendingConfirmation": {
+    "title": "Dues settings need your confirmation",
+    "body": "Confirm the data retention and receipt wording in the dues settings before real payments start."
   }
 }

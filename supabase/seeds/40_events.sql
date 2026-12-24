@@ -37,7 +37,7 @@ select * from (values
   (4,  'published', 1,    'social',     8,  '18:30', 8,  '21:00', 'u-officer',          8, 7, '18:00', 'members',
    'Bowling evening', 'Боулинг вечер',
    'An evening of bowling for the chapter. Eight places only, so reply early.',
-   'Вечер на боулинг за обителта. Само осем места, затова отговорете навреме.', null, null),
+   'Вечер на боулинг за обителта. Само осем места, затова отговори навреме.', null, null),
   (5,  'published', 1,    'education',  3,  '10:00', 3,  '13:00', 'u-s01',              20, -1, '20:00', 'members',
    'Study session: ritual and history', 'Учебна сесия: ритуал и история',
    'A study session on the ritual and the history of the order. Registration has closed.',

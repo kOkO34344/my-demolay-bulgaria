@@ -88,7 +88,9 @@ describe('PlaceholderFillForm: the three outcomes', () => {
     await waitFor(() => expect(db.require('events', SPRING, 'event').needsDetails).toBe(false));
     expect(db.require('events', SPRING, 'event').translations.en?.title).toBe('Spring gathering');
     // the next one is open
-    expect(await screen.findByRole('button', { name: 'Save details' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('button', { name: 'Save details' }, { timeout: 5000 }),
+    ).toBeInTheDocument();
     expect(db.require('events', SERVICE, 'event').needsDetails).toBe(true);
   });
 

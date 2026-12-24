@@ -43,7 +43,7 @@ const accountInactive = () =>
     hint: 'account_inactive',
   });
 
-describe('all 21 repositories', () => {
+describe('all 22 repositories', () => {
   const fake = createFakeSupabase();
   const supabase = createSupabaseRepositories(fake.deps);
   const mock = createMockRepositories();
@@ -62,7 +62,7 @@ describe('all 21 repositories', () => {
       (n, repo) => n + Object.keys(repo).length,
       0,
     );
-    expect(count).toBe(162);
+    expect(count).toBe(176);
   });
 
   const implemented = new Set([

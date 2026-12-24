@@ -62,7 +62,7 @@ describe('all 20 repositories', () => {
       (n, repo) => n + Object.keys(repo).length,
       0,
     );
-    expect(count).toBe(155);
+    expect(count).toBe(156);
   });
 
   const implemented = new Set([
@@ -229,6 +229,8 @@ describe('all 20 repositories', () => {
     'minors.decide',
     'minors.linkParent',
     'minors.giveParentConsent',
+    // M2g.6: answers "not set" until the database has the setting (a stub, not a refusal)
+    'helpdesk.europeCoordinatorEmail',
   ]);
 
   it('rejects every other method with NotImplementedError, which withTypedErrors turns into an AppError', async () => {

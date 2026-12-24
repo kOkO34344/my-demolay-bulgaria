@@ -34,4 +34,11 @@ export interface HelpdeskRepository {
 
   /** GET /api/v1/helpdesk/queue/counts — helpdesk.answer only. */
   queueCounts(): Promise<TicketQueueCounts>;
+
+  /**
+   * The DeMolay Europe coordinator's address for the "DeMolay worldwide" page (M2g.6), from the
+   * setting `europe_coordinator_email` a system administrator sets. `null` while it is empty, and
+   * the page then hides the contact button. Any signed-in member may read it.
+   */
+  europeCoordinatorEmail(): Promise<string | null>;
 }

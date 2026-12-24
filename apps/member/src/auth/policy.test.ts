@@ -706,11 +706,20 @@ describe('navigation visibility per persona', () => {
   const BASE = ['home', 'news', 'events', 'chapter', 'resources', 'notifications'];
 
   it.each<[DemoPersonaId, string[]]>([
-    ['active_member', [...BASE, 'helpdesk', 'profile']],
+    ['active_member', [...BASE, 'abroad', 'helpdesk', 'profile']],
     ['parent', ['home', 'news', 'events', 'resources', 'notifications', 'helpdesk', 'profile']],
     [
       'chapter_secretary',
-      [...BASE, 'officerWorkspace', 'content', 'members', 'invitations', 'helpdesk', 'profile'],
+      [
+        ...BASE,
+        'officerWorkspace',
+        'content',
+        'members',
+        'invitations',
+        'abroad',
+        'helpdesk',
+        'profile',
+      ],
     ],
     [
       'chapter_chairman',
@@ -721,11 +730,12 @@ describe('navigation visibility per persona', () => {
         'members',
         'invitations',
         'admin',
+        'abroad',
         'helpdesk',
         'profile',
       ],
     ],
-    ['chapter_treasurer', [...BASE, 'helpdesk', 'profile']],
+    ['chapter_treasurer', [...BASE, 'abroad', 'helpdesk', 'profile']],
     [
       'national_coordinator',
       [
@@ -736,6 +746,7 @@ describe('navigation visibility per persona', () => {
         'verification',
         'helpdeskQueue',
         'admin',
+        'abroad',
         'helpdesk',
         'profile',
       ],
@@ -751,6 +762,7 @@ describe('navigation visibility per persona', () => {
         'verification',
         'helpdeskQueue',
         'admin',
+        'abroad',
         'helpdesk',
         'profile',
       ],
@@ -791,6 +803,26 @@ describe('navigation visibility per persona', () => {
     expect(RESTRICTED_ROUTES).toEqual(['welcome']);
     expect(effectivePermissions(pendingParent, NOW)).toEqual([]);
     expect(visibleNavItems(pendingParent, 'sidebar', NOW).map((i) => i.id)).toEqual([]);
+  });
+
+  it('DeMolay worldwide (/abroad) opens to every signed-in member type except parents', () => {
+    for (const persona of [
+      'active_member',
+      'chapter_secretary',
+      'chapter_chairman',
+      'chapter_treasurer',
+      'national_coordinator',
+      'sysadmin',
+    ] as const) {
+      expect(canAccessRoute(S[persona], 'abroad', NOW), persona).toBe(true);
+    }
+    for (const memberType of ['active', 'senior', 'advisor'] as const) {
+      expect(canAccessRoute(buildSubject(memberType, []), 'abroad', NOW), memberType).toBe(true);
+    }
+    expect(canAccessRoute(buildSubject('parent', []), 'abroad', NOW)).toBe(false);
+    expect(canAccessRoute(S.parent, 'abroad', NOW)).toBe(false);
+    expect(canAccessRoute(null, 'abroad', NOW)).toBe(false);
+    expect(ROUTE_ACCESS.abroad).toEqual({ anyOf: ['event.rsvp', 'chapter.read'] });
   });
 
   it('route guards follow the same table', () => {

@@ -42,6 +42,7 @@ export const ROUTE_PATTERNS = {
   more: '/more',
   helpdesk: '/helpdesk',
   helpdeskQueue: '/helpdesk/queue',
+  abroad: '/abroad',
   search: '/search',
   officerWorkspace: '/workspace',
   content: '/content',
@@ -102,6 +103,8 @@ export const paths = {
   helpdesk: (query?: { ticket?: string }) => withQuery(ROUTE_PATTERNS.helpdesk, query),
   helpdeskQueue: (query?: { ticket?: string; status?: 'open' | 'answered' | 'closed' | 'all' }) =>
     withQuery(ROUTE_PATTERNS.helpdeskQueue, query),
+  /** "DeMolay around the world": jurisdictions abroad and the Europe coordinator (M2g.6). */
+  abroad: () => ROUTE_PATTERNS.abroad,
   search: (query?: { q?: string }) => withQuery(ROUTE_PATTERNS.search, query),
   onboarding: (redirectTo?: string) =>
     withQuery(ROUTE_PATTERNS.onboarding, { redirect: redirectTo }),

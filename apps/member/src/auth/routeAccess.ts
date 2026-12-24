@@ -55,6 +55,12 @@ export const ROUTE_ACCESS: Record<RouteId, RouteAccessRule> = {
   more: AUTHENTICATED,
   helpdesk: { allOf: ['helpdesk.create'] },
   helpdeskQueue: { allOf: ['helpdesk.answer'] },
+  /**
+   * Any signed-in member except parents (M2g.6). `event.rsvp` is held at self scope by every
+   * member type but `parent` (and by the system administrator), so it needs no home chapter;
+   * `chapter.read` covers a role holder who reads a chapter. `resource.read` would let parents in.
+   */
+  abroad: { anyOf: ['event.rsvp', 'chapter.read'] },
   search: AUTHENTICATED,
   officerWorkspace: {
     anyOf: ['post.create', 'event.create', 'attendance.manage', 'resource.upload'],
@@ -223,6 +229,13 @@ export const NAV_ITEMS: NavItem[] = [
     path: ROUTE_PATTERNS.admin,
     labelKey: 'nav.administration',
     group: 'workspace',
+    placements: ['sidebar', 'mobileMore'],
+  },
+  {
+    id: 'abroad',
+    path: ROUTE_PATTERNS.abroad,
+    labelKey: 'nav.abroad',
+    group: 'account',
     placements: ['sidebar', 'mobileMore'],
   },
   {

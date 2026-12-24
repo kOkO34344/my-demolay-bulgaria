@@ -90,6 +90,8 @@ export default defineConfig({
         globIgnores: [
           'brand/**',
           'images/**',
+          // The PDF reader (pdf.js, ~0.5 MB) loads on demand and needs the network anyway.
+          'assets/pdfEngine-*.js',
           'assets/*-greek-*.woff2',
           'assets/*-vietnamese-*.woff2',
         ],

@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { resourceDownloadResponseSchema } from '@db/contracts/functions';
 import { resourceListSchema, resourceViewSchema } from '@db/contracts/resources';
 
-import { NotFoundError, ValidationError } from '@/data/errors';
+import { NetworkError, NotFoundError, ServiceError, ValidationError } from '@/data/errors';
 import type { ResourceRepository } from '@/data/repositories';
 import { currentRequestId, deriveRequestId, withRequestId } from '@/data/requestId';
 import { FILE_TYPES, type FileType, type ResourceInput, type ResourceView } from '@/domain';
@@ -148,7 +148,7 @@ export function createSupabaseResourceRepository(deps: SupabaseDeps): ResourceRe
     return toView(dto);
   }
 
-  return {
+  const repository: ResourceRepository = {
     async list(query = {}) {
       const args: Record<string, unknown> = {};
       if (query.category && query.category !== 'all') args.p_category = query.category;
@@ -236,5 +236,21 @@ export function createSupabaseResourceRepository(deps: SupabaseDeps): ResourceRe
         url: response.url,
       };
     },
+
+    async readFile(resourceId) {
+      // The same ticket as a download (so the same decision, count, audit and watermark); only
+      // what is done with the URL differs. No raw storage path is ever asked for.
+      const ticket = await repository.download(resourceId);
+      if (!ticket.url) throw new NetworkError('The download answer carried no URL');
+      let response: Response;
+      try {
+        response = await fetch(ticket.url, { credentials: 'omit', referrerPolicy: 'no-referrer' });
+      } catch {
+        throw new NetworkError('The file could not be fetched');
+      }
+      if (!response.ok) throw new ServiceError('common.errors.network');
+      return { ticket, bytes: await response.arrayBuffer() };
+    },
   };
+  return repository;
 }

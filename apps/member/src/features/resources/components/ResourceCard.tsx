@@ -1,6 +1,7 @@
 import {
   ArchiveIcon,
   ArchiveRestoreIcon,
+  BookOpenIcon,
   DownloadIcon,
   FileTextIcon,
   PencilIcon,
@@ -20,6 +21,7 @@ import { useFormatters, useLocalized } from '@/i18n/public';
 export interface ResourceCardProps {
   resource: ResourceView;
   onDownload: (resource: ResourceView) => void;
+  onRead: (resource: ResourceView) => void;
   onEdit: (resource: ResourceView) => void;
   onArchive: (resource: ResourceView) => void;
   onRestore: (resource: ResourceView) => void;
@@ -44,6 +46,7 @@ function useFieldText(resource: ResourceView, field: 'title' | 'description') {
 export function ResourceCard({
   resource,
   onDownload,
+  onRead,
   onEdit,
   onArchive,
   onRestore,
@@ -121,6 +124,16 @@ export function ResourceCard({
       </p>
 
       <div className="flex flex-wrap gap-2">
+        {!archived && resource.fileType === 'pdf' ? (
+          <Button
+            variant="outline"
+            onClick={() => onRead(resource)}
+            aria-label={t('resources.card.readLabel', { title: title.value })}
+          >
+            <BookOpenIcon aria-hidden="true" />
+            {t('resources.card.read')}
+          </Button>
+        ) : null}
         {!archived ? (
           <Button
             variant="outline"

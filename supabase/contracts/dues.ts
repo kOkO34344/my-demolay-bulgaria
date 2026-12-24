@@ -118,7 +118,23 @@ export const duesMyOverviewSchema = z.strictObject({
   creditOverLimitCents: cents,
 });
 
+const ratesRow = z.strictObject({
+  effectiveFrom: date,
+  monthlyCents: cents,
+  quarterlyCents: cents,
+  yearlyCents: cents,
+});
+
 export const duesOverviewSchema = z.strictObject({
+  settings: z.strictObject({
+    startMonth: date,
+    generateAheadDays: z.number().int(),
+    reminderOffsets: z.array(z.number().int()),
+    remindersFrom: date.nullable(),
+    confirmQ18Retention: z.boolean(),
+    confirmQ21Receipt: z.boolean(),
+  }),
+  rates: z.array(ratesRow),
   to: date,
   asOf: date,
   from: date,

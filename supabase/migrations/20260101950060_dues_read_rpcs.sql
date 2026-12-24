@@ -209,6 +209,14 @@ begin
        'balanceCents', coalesce((select pg_catalog.sum(b.charged_cents - b.paid_cents + b.adjusted_cents) from internal.dues_balances_v b
                                   where b.ledger = 'legacy' and b.subject_key in (select t.subject_key from t)), 0)))
   into v_out;
+  -- the settings page (read only for readers, editable for the sysadmin) and the rate history
+  v_out := v_out || pg_catalog.jsonb_build_object(
+    'settings', pg_catalog.jsonb_build_object('startMonth', v_settings.start_month, 'generateAheadDays', v_settings.generate_ahead_days,
+      'reminderOffsets', pg_catalog.to_jsonb(v_settings.reminder_offsets), 'remindersFrom', v_settings.reminders_from,
+      'confirmQ18Retention', v_settings.confirm_q18_retention, 'confirmQ21Receipt', v_settings.confirm_q21_receipt),
+    'rates', coalesce((select pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('effectiveFrom', r.effective_from,
+        'monthlyCents', r.monthly_cents, 'quarterlyCents', r.quarterly_cents, 'yearlyCents', r.yearly_cents) order by r.effective_from)
+        from public.dues_rates r), '[]'::jsonb));
   return v_out;
 end $$;
 

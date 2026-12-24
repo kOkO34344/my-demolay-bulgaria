@@ -26,7 +26,7 @@ create temp table o on commit drop as select
   tests.rows_as('u-treasurer', 'select public.dues_members() r') -> 0 -> 'r' as members,
   tests.rows_as('u-treasurer', 'select public.dues_person_ledger(''d0e50000-0000-4000-8000-000000000109'') r') -> 0 -> 'r' as ledger,
   tests.rows_as('u-member', 'select public.dues_my_overview() r') -> 0 -> 'r' as mine;
-select is(tests.keys((select overview from o)), array['arrearsCents','asOf','byChapter','chargedCents','collectedCents','counts','from','legacy','remindersFrom','startMonth','to','toCollectCents'], 'overview keys');
+select is(tests.keys((select overview from o)), array['arrearsCents','asOf','byChapter','chargedCents','collectedCents','counts','from','legacy','rates','remindersFrom','settings','startMonth','to','toCollectCents'], 'overview keys');
 select is(tests.keys((select members from o)), array['items','total'], 'members keys') ;
 select is(tests.keys((select ledger from o)), array['accountState','adjustments','balances','birthDateMissing','canAdjust','canRecord','charges','creditOverLimitCents','demIdMissing','legacyEntries','oldReference','owesDues','payments','plan','subject'], 'ledger keys');
 select is(tests.keys((select mine from o)), array['adjustments','aheadMaxMonths','balances','charges','creditOverLimitCents','demIdMissing','legacyEntries','nextCharge','oldReference','owesDues','payerIs','paymentProvider','payments','plan','rates','settings','subject'], 'my overview keys');

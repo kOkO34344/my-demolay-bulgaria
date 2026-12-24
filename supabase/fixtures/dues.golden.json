@@ -249,6 +249,14 @@
     "to": "2027-01-10",
     "asOf": "2027-01-10",
     "from": "2027-01-01",
+    "rates": [
+      {
+        "yearlyCents": 9600,
+        "monthlyCents": 800,
+        "effectiveFrom": "2027-01-01",
+        "quarterlyCents": 2400
+      }
+    ],
     "counts": {
       "paidUp": 4,
       "noDemId": 1,
@@ -261,6 +269,14 @@
       "paidCents": 10902,
       "balanceCents": 8669,
       "chargedCents": 19571
+    },
+    "settings": {
+      "startMonth": "2027-01-01",
+      "remindersFrom": "2027-02-01",
+      "reminderOffsets": [-7, 3, 17, 31],
+      "confirmQ21Receipt": false,
+      "generateAheadDays": 14,
+      "confirmQ18Retention": false
     },
     "startMonth": "2027-01-01",
     "arrearsCents": 0,

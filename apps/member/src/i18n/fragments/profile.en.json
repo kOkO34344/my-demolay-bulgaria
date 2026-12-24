@@ -39,7 +39,7 @@
         "remove": "Remove photo",
         "note": "Your photo is visible to the members of your chapter. It is cropped to a square and resized to 256 px, and its metadata is removed.",
         "requirements": "JPEG, PNG or WebP, up to 5 MB.",
-        "noConsent": "Photo upload is off because there is no photo consent on your account. Ask your chapter secretary to record it.",
+        "noConsent": "Photo upload is off because there is no photo consent on your account. Ask your chapter Scribe to record it.",
         "preview": "New photo selected. Save to keep it.",
         "removed": "The photo will be removed when you save.",
         "errors": {
@@ -120,7 +120,7 @@
       "version": "Version {{version}}",
       "acceptedOn": "Accepted on",
       "empty": "No consents are on record.",
-      "withdraw": "To withdraw a consent, contact your chapter secretary.",
+      "withdraw": "To withdraw a consent, contact your chapter Scribe.",
       "kinds": {
         "privacy": "Privacy policy",
         "terms": "Terms of use",

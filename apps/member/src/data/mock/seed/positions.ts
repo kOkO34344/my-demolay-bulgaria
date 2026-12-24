@@ -31,10 +31,10 @@ const p = (code: string, en: string, bg: string, level: PositionLevel): Position
 
 export const POSITIONS = {
   CH_CHAIRMAN: p('CH_CHAIRMAN', 'Chapter Chairman', 'Председател на обителта', 'chapter'),
-  CH_MASTER_COUNCILOR: p('CH_MASTER_COUNCILOR', 'Master Councillor', 'Главен съветник', 'chapter'),
+  CH_MASTER_COUNCILOR: p('CH_MASTER_COUNCILOR', 'Master Councillor', 'Главен Съветник', 'chapter'),
   CH_SENIOR_COUNCILOR: p('CH_SENIOR_COUNCILOR', 'Senior Councillor', 'Старши съветник', 'chapter'),
   CH_JUNIOR_COUNCILOR: p('CH_JUNIOR_COUNCILOR', 'Junior Councillor', 'Младши съветник', 'chapter'),
-  CH_SECRETARY: p('CH_SECRETARY', 'Chapter Secretary', 'Секретар на обителта', 'chapter'),
+  CH_SECRETARY: p('CH_SECRETARY', 'Chapter Scribe', 'Секретар на обителта', 'chapter'),
   CH_TREASURER: p('CH_TREASURER', 'Chapter Treasurer', 'Ковчежник на обителта', 'chapter'),
   CH_CHAPLAIN: p('CH_CHAPLAIN', 'Chaplain', 'Капелан', 'chapter'),
   CH_MARSHAL: p('CH_MARSHAL', 'Marshal', 'Маршал', 'chapter'),
@@ -69,7 +69,7 @@ export const POSITIONS = {
   NAT_MASTER_COUNCILOR: p(
     'NAT_MASTER_COUNCILOR',
     'National Master Councillor',
-    'Национален главен съветник',
+    'Национален Главен Съветник',
     'national',
   ),
   NAT_INSPECTOR: p('NAT_INSPECTOR', 'National Inspector', 'Национален инспектор', 'national'),

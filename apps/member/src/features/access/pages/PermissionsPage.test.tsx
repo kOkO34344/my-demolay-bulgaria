@@ -51,7 +51,7 @@ describe('PermissionsPage', () => {
 
   it('changes the list when another role is picked through ?role=', async () => {
     renderPage('/admin/permissions?role=ch_sec');
-    await screen.findByRole('heading', { level: 3, name: 'Chapter Secretary' });
+    await screen.findByRole('heading', { level: 3, name: 'Chapter Scribe' });
     expect(
       screen.queryByRole('heading', { level: 3, name: 'System administrator' }),
     ).not.toBeInTheDocument();
@@ -63,7 +63,7 @@ describe('PermissionsPage', () => {
     expect(screen.getAllByRole('img', { name: /^System/ }).length).toBeGreaterThan(0);
   });
 
-  it('renders the matrix with a column per role plus the member, senior and parent columns', async () => {
+  it('renders the matrix with a column per role plus the member, advisor, senior and parent columns', async () => {
     const { user } = renderPage();
     await screen.findByRole('combobox', { name: 'Role' });
     await user.click(screen.getByRole('radio', { name: 'Matrix' }));
@@ -71,10 +71,9 @@ describe('PermissionsPage', () => {
     expect(region).toHaveAttribute('tabindex', '0');
     const table = within(region).getByRole('table');
     const headers = within(table).getAllByRole('columnheader');
-    expect(headers).toHaveLength(1 + ROLES.length + 3);
-    expect(
-      within(table).getByRole('columnheader', { name: 'Active members and advisors' }),
-    ).toBeVisible();
+    expect(headers).toHaveLength(1 + ROLES.length + 4);
+    expect(within(table).getByRole('columnheader', { name: 'Active members' })).toBeVisible();
+    expect(within(table).getByRole('columnheader', { name: 'Advisors' })).toBeVisible();
     expect(within(table).getByRole('columnheader', { name: 'Senior members' })).toBeVisible();
     expect(within(table).getByRole('columnheader', { name: 'Parent' })).toBeVisible();
     expect(

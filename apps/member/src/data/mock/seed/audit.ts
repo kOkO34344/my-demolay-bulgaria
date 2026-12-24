@@ -206,7 +206,7 @@ export function seedAuditLog(ctx: SeedContext, data: AuditSeedContext): AuditLog
     null,
     k('mappingCreated'),
     {
-      position: lt('National Master Councillor', 'Национален главен съветник'),
+      position: lt('National Master Councillor', 'Национален Главен Съветник'),
       role: roleLabel('nat_mc'),
     },
   );
@@ -418,7 +418,7 @@ export function seedAuditLog(ctx: SeedContext, data: AuditSeedContext): AuditLog
       name: name('u-v03'),
       role: roleLabel('ch_sec'),
       scope: chapterScope('ch-3'),
-      reason: 'Acting Secretary for Varna until the registry is updated.',
+      reason: 'Acting Scribe for Varna until the registry is updated.',
     },
     { to: 'ch_sec', source: 'manual' },
   );

@@ -107,7 +107,7 @@ describe('the session of a fixture persona', () => {
     expect(await repositories.auth.getSession()).toBeNull();
   });
 
-  it('u-officer: the Chapter Secretary role row has an id and the chapter scope', async () => {
+  it('u-officer: the Chapter Scribe role row has an id and the chapter scope', async () => {
     const { session } = await signIn('u-officer');
     const row = session.assignments.find((a) => a.role === 'ch_sec');
     expect(row?.id).toMatch(/^[0-9a-f-]{36}$/);

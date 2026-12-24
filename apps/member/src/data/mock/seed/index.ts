@@ -33,7 +33,7 @@ const DEMO_EXTRAS: Record<string, { lastLoginHoursAgo: number; bio: string | nul
   },
   'u-officer': {
     lastLoginHoursAgo: 26,
-    bio: 'Secretary of Sveta Sofia — minutes, attendance and the chapter calendar.',
+    bio: 'Scribe of Sveta Sofia — minutes, attendance and the chapter calendar.',
   },
   'u-advisor': {
     lastLoginHoursAgo: 22,
@@ -102,7 +102,7 @@ export function buildSeedState(now: Date): DatabaseState {
     };
   }
 
-  // One open invitation from the Sveta Sofia Secretary, so the Invitations page has something to
+  // One open invitation from the Sveta Sofia Scribe, so the Invitations page has something to
   // show. Demo link: /invite/<DEMO_INVITATION_TOKEN>.
   collections.invitations['inv-demo-1'] = {
     id: 'inv-demo-1',

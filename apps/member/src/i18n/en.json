@@ -312,8 +312,8 @@
         "description": "Linked to the demo active member. No directory, no posting."
       },
       "chapter_secretary": {
-        "name": "Chapter Secretary",
-        "description": "Submits posts for approval, uploads minutes, keeps attendance."
+        "name": "Chapter Scribe",
+        "description": "Submits posts for approval, drafts minutes, keeps attendance."
       },
       "chapter_chairman": {
         "name": "Chapter Chairman",
@@ -416,11 +416,11 @@
     },
     "ch_chairman": {
       "name": "Chapter Chairman",
-      "description": "The single advisor point of contact: approves chapter posts and events, manages the roster and sees chapter dues."
+      "description": "The single advisor point of contact: approves chapter posts and events, manages the roster, sees chapter dues and records the Scribe and the Treasurer."
     },
     "ch_mc": {
       "name": "Master Councillor",
-      "description": "Publishes chapter posts and creates chapter events."
+      "description": "Publishes chapter posts, creates chapter events, approves the minutes and records the officers the Master Councillor appoints."
     },
     "ch_sc": {
       "name": "Senior Councillor",
@@ -431,8 +431,8 @@
       "description": "Drafts chapter posts and submits them for approval."
     },
     "ch_sec": {
-      "name": "Chapter Secretary",
-      "description": "Submits posts for approval, uploads minutes, keeps attendance and manages the roster."
+      "name": "Chapter Scribe",
+      "description": "Submits posts for approval, drafts the meeting minutes, uploads minutes, keeps attendance, manages the roster and records election results."
     },
     "ch_treas": {
       "name": "Chapter Treasurer",
@@ -485,7 +485,8 @@
       "system": "System",
       "payments": "Payments",
       "helpdesk": "Helpdesk",
-      "people": "People"
+      "people": "People",
+      "governance": "Chapter governance"
     },
     "items": {
       "feed": {
@@ -603,6 +604,12 @@
           "read": {
             "label": "View chapter roster",
             "description": "See the full member roster with roles and account status (no contact details)."
+          }
+        },
+        "setup": {
+          "answer": {
+            "label": "Answer \"About your chapter\"",
+            "description": "Answer the questions about who holds the chapter offices."
           }
         }
       },
@@ -775,6 +782,32 @@
           "label": "Manage rollout waves",
           "description": "Preview, open, remind and close a wave and send one claim link."
         }
+      },
+      "office": {
+        "record": {
+          "label": "Record chapter officers",
+          "description": "Record and end the terms of the chapter offices this person may fill under DI Rules 317."
+        }
+      },
+      "minutes": {
+        "read": {
+          "label": "Read minutes",
+          "description": "Read the approved minutes of the chapter."
+        },
+        "draft": {
+          "label": "Draft minutes",
+          "description": "Write the meeting minutes and the attendance list and submit them for approval."
+        },
+        "approve": {
+          "label": "Approve minutes",
+          "description": "Approve or return submitted minutes, never the own draft."
+        },
+        "ballot": {
+          "read": {
+            "label": "Read ballot details",
+            "description": "See the candidate names and results of a ballot in the minutes."
+          }
+        }
       }
     },
     "plannedPhase": "Phase {{phase}} — not built yet"
@@ -941,7 +974,10 @@
     "dues_plan": "Dues plan",
     "dues_setting": "Dues setting",
     "dues_receipt": "Receipt",
-    "setting": "Setting"
+    "setting": "Setting",
+    "office_term": "Office term",
+    "minutes": "Minutes",
+    "chapter_setup": "Chapter answer"
   },
   "auditActions": {
     "auth": {
@@ -1106,6 +1142,26 @@
       "provider_event_applied": "Applied a card payment",
       "provider_event_rejected": "Rejected a card payment event",
       "exported": "Exported dues data"
+    },
+    "office": {
+      "recorded": "Recorded an office",
+      "ended": "Ended an office",
+      "corrected": "Corrected an office term",
+      "vacancy_flagged": "Flagged missed meetings"
+    },
+    "minutes": {
+      "drafted": "Started minutes",
+      "updated": "Updated minutes",
+      "submitted": "Submitted minutes",
+      "returned": "Returned minutes",
+      "approved": "Approved minutes",
+      "reopened": "Reopened minutes",
+      "ballot_viewed": "Viewed ballot details"
+    },
+    "chapter_setup": {
+      "answered": "Answered a chapter question",
+      "applied": "Applied a chapter answer",
+      "rejected": "Rejected a chapter answer"
     }
   },
   "languages": {

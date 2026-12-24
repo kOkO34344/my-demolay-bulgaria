@@ -148,9 +148,9 @@ describe('PositionMappingPage create, edit, delete and re-apply', () => {
     const { user } = renderPage('/admin/mappings?mapping=new');
     const dialog = await screen.findByRole('dialog', { name: 'New mapping' });
     fill(/^Position code/, 'ch_secretary');
-    fill(/^Position title in English/, 'Chapter Secretary');
+    fill(/^Position title in English/, 'Chapter Scribe');
     fill(/^Position title in Bulgarian/, 'Секретар на обителта');
-    await chooseOption(user, 'Role', 'Chapter Secretary');
+    await chooseOption(user, 'Role', 'Chapter Scribe');
     fill(/^Priority/, '100');
     await user.click(within(dialog).getByRole('button', { name: 'Create' }));
     const priority = await within(dialog).findByLabelText(/^Priority/);

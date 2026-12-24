@@ -115,7 +115,7 @@ export const EVENT_SEEDS: EventSeed[] = [
         'Regular working meeting: chapter business, officer reports and a practical session on public speaking.',
       description: `Our regular working meeting starts with chapter business and reports from the officers. After a short break, the Orator leads a practical session on speaking in front of a group — come ready to say a few words about yourself.
 
-Please arrive ten minutes early so we can start on time. If you cannot come, let the Secretary know in advance.`,
+Please arrive ten minutes early so we can start on time. If you cannot come, let the Scribe know in advance.`,
     },
     bg: {
       title: 'Работна среща: говорене пред публика',
@@ -683,7 +683,7 @@ New members are especially welcome — it's a good meeting to see how the chapte
       summary: "Working meeting: planning the term's activities and the food drive report.",
       description: `We planned the term's activities and heard the Almoner's report on the food drive.
 
-The minutes are available from the Secretary.`,
+The minutes are available from the Scribe.`,
     },
     bg: {
       title: 'Работна среща: планиране на срока',

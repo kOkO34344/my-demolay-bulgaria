@@ -24,7 +24,7 @@ const RECORD: MemberRecord = {
   chapterId: 'ch-1',
   importedPosition: {
     code: 'CH_MASTER_COUNCILOR',
-    title: { en: 'Master Councilor', bg: 'Главен съветник' },
+    title: { en: 'Master Councilor', bg: 'Главен Съветник' },
     level: 'chapter',
     chapterId: 'ch-1',
     source: 'Demo member registry (simulated)',
@@ -69,7 +69,7 @@ describe('directory projection', () => {
       displayName: { en: 'Daniel Iliev', bg: 'Даниел Илиев' },
       avatarUrl: null,
       chapterId: 'ch-1',
-      position: { en: 'Master Councilor', bg: 'Главен съветник' },
+      position: { en: 'Master Councilor', bg: 'Главен Съветник' },
       positionIsDemoData: true,
       isLeader: true,
     });

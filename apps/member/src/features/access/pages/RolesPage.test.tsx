@@ -73,7 +73,7 @@ describe('RolesPage assignments', () => {
     const rows = await tableRows();
     expect(rows).toHaveLength(openRoles());
     expect(screen.getByText(`${openRoles()} role assignments`)).toHaveAttribute('role', 'status');
-    const secretary = rowFor(rows, 'Chapter Secretary');
+    const secretary = rowFor(rows, 'Chapter Scribe');
     expect(within(secretary).getByText('From position mapping')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Assign role' })).toBeEnabled();
   });
@@ -100,7 +100,7 @@ describe('RolesPage assignments', () => {
   it('a role from a position has no End button; the administrator’s own row is disabled with the reason', async () => {
     renderPage();
     const rows = await tableRows();
-    const officer = rowFor(rows, 'Chapter Secretary');
+    const officer = rowFor(rows, 'Chapter Scribe');
     expect(
       within(officer).queryByRole('button', { name: /^End the role/ }),
     ).not.toBeInTheDocument();

@@ -549,7 +549,7 @@ export const MANUAL_OVERRIDES: ManualOverride[] = [
     scope: { level: 'chapter', chapterIds: ['ch-3'] },
     assignedBy: 'u-admin',
     assignedDaysAgo: 30,
-    reason: 'Acting Secretary for Varna until the registry is updated after the next installation.',
+    reason: 'Acting Scribe for Varna until the registry is updated after the next installation.',
   },
 ];
 

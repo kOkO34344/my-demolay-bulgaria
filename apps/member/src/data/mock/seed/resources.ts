@@ -166,7 +166,7 @@ const RESOURCES: ResourceSeed[] = [
     updatedDaysAgo: 9,
     downloads: 33,
     en: {
-      title: 'Meeting minutes template for Secretaries',
+      title: 'Meeting minutes template for Scribes',
       description:
         'The standard format for minutes of working meetings, with guidance on what to record and how to store it.',
     },

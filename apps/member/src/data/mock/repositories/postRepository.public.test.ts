@@ -129,7 +129,7 @@ describe('posts — public news page', () => {
   });
 
   it('a minor’s post published by an adult approver is signed off at once', async () => {
-    signInAs('active_member', 'chapter_secretary'); // 17, acting as Chapter Secretary
+    signInAs('active_member', 'chapter_secretary'); // 17, acting as Chapter Scribe
     const draft = await posts.create(input({ publicMirror: true }));
     await posts.submit(draft.id);
     signInAs('chapter_chairman');

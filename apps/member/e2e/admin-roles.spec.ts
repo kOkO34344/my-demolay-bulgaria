@@ -81,7 +81,7 @@ test('the administrator assigns a manual role by keyboard and ends it with a rea
   await page.getByRole('link', { name: 'Roles', exact: true }).first().click();
   await expect(page).toHaveURL(/\/admin\/roles/);
   await expect(page.getByRole('heading', { level: 2, name: 'Roles' })).toBeVisible();
-  await expect(page.getByRole('table').first()).toContainText('Chapter Secretary');
+  await expect(page.getByRole('table').first()).toContainText('Chapter Scribe');
   await noHorizontalScroll(page);
 
   const assign = page.getByRole('button', { name: 'Assign role' });
@@ -250,7 +250,7 @@ test('the advisor sees only ch-1 rows and no actions; the Secretary is denied', 
   await page.goto('/admin/roles?dialog=assign');
   await expect(page.getByRole('heading', { level: 2, name: 'Roles' })).toBeVisible();
   const table = page.getByRole('table').first();
-  await expect(table).toContainText('Chapter Secretary');
+  await expect(table).toContainText('Chapter Scribe');
   await expect(table).not.toContainText('Plovdiv');
   await expect(page.getByText(/You can see role holders in your scope/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Assign role' })).toHaveCount(0);

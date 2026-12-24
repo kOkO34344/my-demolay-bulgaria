@@ -48,10 +48,10 @@ test('the system administrator reads roles, permissions and the matrix', async (
   await expect(page.getByRole('heading', { level: 2, name: 'Permissions' })).toBeVisible();
   await expect(page.getByText(/cannot be edited here/)).toBeVisible();
 
-  // By role: pick the Chapter Secretary and compare with ROLE_DEFINITIONS.
+  // By role: pick the Chapter Scribe and compare with ROLE_DEFINITIONS.
   await page.getByRole('combobox', { name: 'Role' }).click();
-  await page.getByRole('option', { name: /^Chapter Secretary/ }).click();
-  await expect(page.getByRole('heading', { level: 3, name: 'Chapter Secretary' })).toBeVisible();
+  await page.getByRole('option', { name: /^Chapter Scribe/ }).click();
+  await expect(page.getByRole('heading', { level: 3, name: 'Chapter Scribe' })).toBeVisible();
   const eventCreate = page.getByRole('main').getByText('Create events', { exact: true });
   const holdsEventCreate = (await eventCreate.count()) > 0;
   await noHorizontalScroll(page);
@@ -70,10 +70,10 @@ test('the system administrator reads roles, permissions and the matrix', async (
     await page.keyboard.press('ArrowRight');
     await page.keyboard.press('ArrowRight');
     await expect.poll(() => region.evaluate((el) => el.scrollLeft)).toBeGreaterThanOrEqual(before);
-    // The matrix agrees with the list: the Chapter Secretary column for the same permission.
+    // The matrix agrees with the list: the Chapter Scribe column for the same permission.
     const table = region.getByRole('table');
     const headers = await table.getByRole('columnheader').allTextContents();
-    const column = headers.indexOf('Chapter Secretary');
+    const column = headers.indexOf('Chapter Scribe');
     expect(column).toBeGreaterThan(0);
     const row = table
       .getByRole('row')

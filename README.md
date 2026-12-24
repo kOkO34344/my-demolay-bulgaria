@@ -139,7 +139,7 @@ Demo mode (`VITE_DEMO_MODE=true`, the default) shows sign-in cards on the login 
 |---|---|---|
 | `member.demo` | `Demo!Member2026` | Active member, Sofia, no role |
 | `parent.demo` | `Demo!Parent2026` | Parent linked to `member.demo` |
-| `officer.demo` | `Demo!Officer2026` | Chapter Secretary, Sofia |
+| `officer.demo` | `Demo!Officer2026` | Chapter Scribe, Sofia |
 | `advisor.demo` | `Demo!Advisor2026` | Chapter Chairman, Sofia (sees the Roles tab of Administration, read only) |
 | `treasurer.demo` | `Demo!Treasurer2026` | Chapter Treasurer, Sofia |
 | `national.officer.demo` | `Demo!National2026` | National Coordinator (also answers helpdesk tickets; sees the Roles tab of Administration, read only, and Translations) |

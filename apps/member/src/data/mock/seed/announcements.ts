@@ -551,7 +551,7 @@ Reply in the Events section so we can plan transport to Aleko.`,
         'The new officers of Sveta Sofia will be installed at a public ceremony. Families and friends are welcome — please reply in Events.',
       body: `The new officers of Sveta Sofia chapter will be installed at a public installation ceremony. Parents, relatives, friends and members of other chapters are warmly invited.
 
-The ceremony is followed by a short reception prepared by the members themselves. If you can help with setting up the hall or with the reception, tell the Marshal or the Secretary at the next meeting.
+The ceremony is followed by a short reception prepared by the members themselves. If you can help with setting up the hall or with the reception, tell the Marshal or the Scribe at the next meeting.
 
 Officers, please be at the hall an hour early for a final rehearsal. Members should wear the chapter's formal dress.
 
@@ -630,7 +630,7 @@ Photos from the drive are available to members on request. We will plan the next
 
 Each meeting starts with chapter business and reports from the officers, followed by a programme prepared by a different group of members. The programme for the next few meetings is already on the chapter calendar.
 
-If you cannot attend, let the Secretary know in advance through the portal so the attendance record stays accurate.
+If you cannot attend, let the Scribe know in advance through the portal so the attendance record stays accurate.
 
 The term calendar with all dates is available in the Meetings section of Resources.`,
     },
@@ -692,8 +692,8 @@ The room is small, so registration closes early. Sign up in the Events section a
     en: {
       title: 'Officers: recording attendance in the portal',
       summary:
-        'From this month the Secretary records attendance for every meeting and event in the portal instead of on paper.',
-      body: `From this month, attendance for every working meeting and chapter event is recorded in the portal instead of on paper. The Secretary is responsible for it, and any officer can step in when the Secretary is absent.
+        'From this month the Scribe records attendance for every meeting and event in the portal instead of on paper.',
+      body: `From this month, attendance for every working meeting and chapter event is recorded in the portal instead of on paper. The Scribe is responsible for it, and any officer can step in when the Secretary is absent.
 
 Please record attendance within three days of the event. Mark members who let us know in advance as “Excused” rather than “Absent”.
 
@@ -962,7 +962,7 @@ If you would like to make cards or small gifts in advance, bring them to the mee
         'Twenty books on leadership, communication and history are now available to borrow at every meeting.',
       body: `Thanks to donations from advisors and parents, our chapter now has a small library of twenty books on leadership, communication, history and personal development.
 
-Books can be borrowed at every working meeting for up to four weeks. The Secretary keeps the list of who has which book. When you return a book, share in two or three sentences what you found useful — we will collect the recommendations for future members.
+Books can be borrowed at every working meeting for up to four weeks. The Scribe keeps the list of who has which book. When you return a book, share in two or three sentences what you found useful — we will collect the recommendations for future members.
 
 If you have a book you would like to donate, bring it to the next meeting.`,
     },
@@ -1050,7 +1050,7 @@ Registered participants will receive the packing list and the daily programme by
       title: 'Photo contest: our chapter in pictures',
       summary:
         'Send your best photos from chapter activities. The winning photos will be printed for the meeting hall.',
-      body: `We are collecting the best photos from this year's chapter activities. Send up to three photos with a short caption to the Secretary through the portal.
+      body: `We are collecting the best photos from this year's chapter activities. Send up to three photos with a short caption to the Scribe through the portal.
 
 Only photos in which everyone pictured agreed to be photographed can take part. The winning photos will be printed and displayed in the meeting hall.`,
     },

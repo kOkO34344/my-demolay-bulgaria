@@ -8,7 +8,7 @@
       "editTitle": "Edit your event",
       "chapterFixed": "Your chapter: {{chapter}}. You cannot add an event to another chapter.",
       "who": "Everyone in your chapter can see this event. Your name is shown only to you and to the chapter officers.",
-      "told": "When you save, the Master Councillor, the Chairman and the Secretary of your chapter are told that an event was added. They get no title and no name.",
+      "told": "When you save, the Master Councillor, the Chairman and the Scribe of your chapter are told that an event was added. They get no title and no name.",
       "languageHint": "Write it in one language or in both. A title in one language is enough.",
       "sections": {
         "what": "What",
@@ -18,7 +18,7 @@
       "save": "Add event",
       "saveChanges": "Save changes",
       "toasts": {
-        "added": "The event was added to the calendar. The Master Councillor, the Chairman and the Secretary have been told.",
+        "added": "The event was added to the calendar. The Master Councillor, the Chairman and the Scribe have been told.",
         "saved": "Your changes were saved.",
         "cancelled": "The event was cancelled."
       },

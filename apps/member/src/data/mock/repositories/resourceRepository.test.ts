@@ -152,6 +152,18 @@ describe('resource repository', () => {
     expect(auditEntries('resource.downloaded', R.chapterSpecific)).toHaveLength(0);
   });
 
+  it('reading a file takes the same path as a download: same decision, count and ritual audit', async () => {
+    signInAs('active_member');
+    const before = db.require('resources', 'res-ritual-initiatory').downloadCount;
+    const file = await resources.readFile('res-ritual-initiatory');
+    expect(file.ticket.watermarkedFor).toMatchObject({ en: 'Martin Georgiev' });
+    expect(new TextDecoder().decode(file.bytes.slice(0, 5))).toBe('%PDF-');
+    expect(db.require('resources', 'res-ritual-initiatory').downloadCount).toBe(before + 1);
+    expect(auditEntries('resource.downloaded', 'res-ritual-initiatory')).toHaveLength(1);
+    // A resource the reader may not see is refused exactly as a download is.
+    await expect(resources.readFile(R.leadershipOnly)).rejects.toBeInstanceOf(NotFoundError);
+  });
+
   it('an archived resource cannot be updated (restore it first)', async () => {
     signInAs('sysadmin');
     await expect(resources.update(R.archived, input({ chapterId: null }))).rejects.toMatchObject({

@@ -18,7 +18,7 @@ export interface SearchGroupProps {
   total: number;
   /** The shown rows (`<li>`s). */
   children: ReactNode;
-  seeAll: { to: string; label: string };
+  seeAll?: { to: string; label: string };
   /** Hide the "none in this group" line (the page shows one empty state instead). */
   hideEmpty?: boolean;
 }
@@ -62,12 +62,14 @@ export function SearchGroup({
       {state === 'ready' && total > 0 ? (
         <>
           <ul className="divide-y overflow-hidden rounded-lg border bg-card">{children}</ul>
-          <Link
-            to={seeAll.to}
-            className="inline-flex min-h-6 w-fit items-center rounded-sm text-sm font-medium text-primary underline underline-offset-4 focus-ring"
-          >
-            {seeAll.label}
-          </Link>
+          {seeAll ? (
+            <Link
+              to={seeAll.to}
+              className="inline-flex min-h-6 w-fit items-center rounded-sm text-sm font-medium text-primary underline underline-offset-4 focus-ring"
+            >
+              {seeAll.label}
+            </Link>
+          ) : null}
         </>
       ) : null}
     </Section>

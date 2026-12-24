@@ -70,3 +70,16 @@ export function useDownloadResource() {
     onSuccess: () => client.invalidateQueries({ queryKey: queryKeys.resources.all }),
   });
 }
+
+/**
+ * Reads a file in the app: the same ticket as a download, then the bytes in memory. Not cached, so
+ * the bytes are not kept by the query client (every open is its own authorised request).
+ */
+export function useReadResourceFile() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (resourceId: ID) => repositories.resources.readFile(resourceId),
+    gcTime: 0,
+    onSuccess: () => client.invalidateQueries({ queryKey: queryKeys.resources.all }),
+  });
+}

@@ -1,6 +1,7 @@
 import {
   BanknoteIcon,
   BellIcon,
+  ClipboardPenIcon,
   CalendarDaysIcon,
   ClipboardListIcon,
   EllipsisIcon,
@@ -13,6 +14,7 @@ import {
   LandmarkIcon,
   LifeBuoyIcon,
   MailPlusIcon,
+  MessagesSquareIcon,
   NewspaperIcon,
   Settings2Icon,
   UserRoundCheckIcon,
@@ -42,6 +44,8 @@ export const NAV_ICONS: Record<NavSection, LucideIcon> = {
   dues: BanknoteIcon,
   treasury: HandCoinsIcon,
   abroad: GlobeIcon,
+  messages: MessagesSquareIcon,
+  applications: ClipboardPenIcon,
   admin: Settings2Icon,
 };
 

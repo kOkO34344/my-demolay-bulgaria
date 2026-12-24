@@ -55,6 +55,7 @@ export function defaultNotificationPreferences(): NotificationPreferences {
       approvals: { inApp: true, email: true },
       account: { inApp: true, email: true },
       system: { inApp: true, email: false },
+      chat: { inApp: true, email: false },
     },
     digest: 'weekly',
   };

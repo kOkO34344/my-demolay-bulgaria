@@ -258,6 +258,16 @@ export function seedNotifications(ctx: SeedContext, data: NotificationSeedContex
     hoursAgo,
     read: true,
   });
+  /** A new private message (M2h): no body, no sender name, one unread per conversation. */
+  const chatMessage = (conversationId: ID, hoursAgo: number, read: boolean): Spec => ({
+    category: 'chat',
+    title: { kind: 'key', key: 'chatDb.notifications.newMessage.title' },
+    body: { kind: 'key', key: 'chatDb.notifications.newMessage.body' },
+    link: link(paths.messages({ c: conversationId }), 'conversation', conversationId),
+    actorId: null,
+    hoursAgo,
+    read,
+  });
   const maintenance = (hoursAgo: number, read: boolean): Spec => ({
     category: 'system',
     title: key('maintenance.title'),
@@ -459,6 +469,7 @@ export function seedNotifications(ctx: SeedContext, data: NotificationSeedContex
       },
       resourceAdded('res-youth-protection', 'u-admin', 264, true),
       newSignIn('u-advisor', 22),
+      chatMessage('conv-direct-member-advisor', 30, true),
     ],
     'u-national-officer': [
       reviewRequested('ann-nat-submitted-survey', 32, false, names.petko),

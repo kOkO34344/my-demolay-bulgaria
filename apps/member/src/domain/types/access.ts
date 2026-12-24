@@ -71,6 +71,12 @@ export const PERMISSIONS = [
   'person.restricted.read',
   'person.manage',
   'wave.manage',
+  'office.record',
+  'minutes.read',
+  'minutes.draft',
+  'minutes.approve',
+  'minutes.ballot.read',
+  'chapter.setup.answer',
   'system.manage',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];

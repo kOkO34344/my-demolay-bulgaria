@@ -51,10 +51,26 @@ const FEED_POST_GRANTS: PermissionGrant[] = (
   ['post.create', 'post.update', 'post.submit'] as const
 ).map((permission): PermissionGrant => ({ permission, scope: 'chapter' }));
 
+/**
+ * Chapter governance (M2e, owner 2026-12-22): every member of the chapter reads its approved minutes
+ * and the ballot details; parents do not. Advisors linked to a chapter answer the "About your
+ * chapter" questions (their answers wait for the Chairman's review).
+ */
+const MINUTES_GRANTS: PermissionGrant[] = (['minutes.read', 'minutes.ballot.read'] as const).map(
+  (permission): PermissionGrant => ({ permission, scope: 'chapter' }),
+);
+const SETUP_ANSWER_GRANT: PermissionGrant = { permission: 'chapter.setup.answer', scope: 'chapter' };
+
 export const MEMBER_TYPE_GRANTS: Record<MemberType, PermissionGrant[]> = {
-  active: [...MEMBER_BASE, ADD_EVENT_GRANT, ...FEED_POST_GRANTS],
-  senior: [...MEMBER_BASE, ...FEED_POST_GRANTS],
-  advisor: [...MEMBER_BASE, ADD_EVENT_GRANT, ...FEED_POST_GRANTS],
+  active: [...MEMBER_BASE, ADD_EVENT_GRANT, ...FEED_POST_GRANTS, ...MINUTES_GRANTS],
+  senior: [...MEMBER_BASE, ...FEED_POST_GRANTS, ...MINUTES_GRANTS],
+  advisor: [
+    ...MEMBER_BASE,
+    ADD_EVENT_GRANT,
+    ...FEED_POST_GRANTS,
+    ...MINUTES_GRANTS,
+    SETUP_ANSWER_GRANT,
+  ],
   parent: [...PARENT_BASE, ...FEED_POST_GRANTS],
 };
 

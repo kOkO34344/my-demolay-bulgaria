@@ -141,7 +141,8 @@ describe('member types', () => {
     const perms = (s: Subject) =>
       effectivePermissions(s, NOW)
         .map((g) => g.permission)
-        .filter((permission) => permission !== 'event.add')
+        // M2i: event.add; M2e: chapter.setup.answer is the advisor type's alone.
+        .filter((permission) => permission !== 'event.add' && permission !== 'chapter.setup.answer')
         .sort();
     expect(perms(buildSubject('senior', []))).toEqual(perms(buildSubject('advisor', [])));
     expect(can(buildSubject('advisor', []), 'event.add', IN_CH1, NOW)).toBe(true);
@@ -1038,7 +1039,7 @@ describe('people registry holders (owner answers of 2026-12-22)', () => {
     expect(holdersAt('wave.manage', ['system', 'national', 'chapter'])).toEqual(['sysadmin']);
   });
 
-  it('no chapter role holds any of them; only the Chairman, MC and Secretary hold person.chapter.read, at their chapter', () => {
+  it('no chapter role holds any of them; only the Chairman, MC and Scribe hold person.chapter.read, at their chapter', () => {
     for (const permission of [
       'person.read',
       'person.restricted.read',
@@ -1236,5 +1237,75 @@ describe('canChangeMemberStatus (shared by the roster buttons and the repository
         NOW,
       ),
     ).toBe(false);
+  });
+});
+
+describe('chapter governance holders (M2e; owner answers of 2026-12-22 and 2026-12-24)', () => {
+  const holdersAt = (permission: (typeof PERMISSIONS)[number], levels: string[]) =>
+    ROLES.filter((role) =>
+      effectivePermissions(
+        buildSubject('parent', [{ role, scope: defaultScope(role) }]),
+        NOW,
+      ).some((g) => g.permission === permission && levels.includes(g.scope.level)),
+    ).sort();
+  const national = ['national', 'system'];
+
+  it('office.record: the Chairman, the MC and the Scribe at their chapter, and the sysadmin', () => {
+    expect(holdersAt('office.record', ['chapter'])).toEqual(['ch_chairman', 'ch_mc', 'ch_sec']);
+    expect(holdersAt('office.record', national)).toEqual(['sysadmin']);
+    for (const role of ['ch_sc', 'ch_jc', 'ch_treas', 'nat_mc', 'nat_coord'] as const)
+      expect(can(roleSubject(role), 'office.record', IN_CH1, NOW), role).toBe(false);
+  });
+
+  it('minutes.draft comes from the Scribe role only; the councillors draft from their office term', () => {
+    expect(holdersAt('minutes.draft', ['chapter'])).toEqual(['ch_sec']);
+    expect(holdersAt('minutes.draft', national)).toEqual(['sysadmin']);
+    for (const role of ['ch_mc', 'ch_sc', 'ch_jc', 'ch_chairman'] as const)
+      expect(can(roleSubject(role), 'minutes.draft', IN_CH1, NOW), role).toBe(false);
+  });
+
+  it('minutes.approve: the MC and the Chairman at their chapter, and the sysadmin', () => {
+    expect(holdersAt('minutes.approve', ['chapter'])).toEqual(['ch_chairman', 'ch_mc']);
+    expect(holdersAt('minutes.approve', national)).toEqual(['sysadmin']);
+  });
+
+  it('national readers: every national role reads minutes, only the admins read the ballot', () => {
+    expect(holdersAt('minutes.read', national)).toEqual([
+      'exec_director',
+      'nat_coord',
+      'nat_mc',
+      'nat_rep',
+      'nat_sec',
+      'nat_treas',
+      'sysadmin',
+    ]);
+    expect(holdersAt('minutes.ballot.read', national)).toEqual([
+      'exec_director',
+      'nat_rep',
+      'nat_sec',
+      'sysadmin',
+    ]);
+  });
+
+  it('every member of the chapter reads its minutes and ballot; parents never; other chapters never', () => {
+    for (const memberType of ['active', 'senior', 'advisor'] as const) {
+      const subject = buildSubject(memberType, []);
+      for (const permission of ['minutes.read', 'minutes.ballot.read'] as const) {
+        expect(can(subject, permission, IN_CH1, NOW), `${memberType} ${permission}`).toBe(true);
+        expect(can(subject, permission, OUT_CH4, NOW), `${memberType} ${permission}`).toBe(false);
+      }
+    }
+    for (const permission of ['minutes.read', 'minutes.ballot.read', 'office.record'] as const)
+      expect(can(S.parent, permission, IN_CH1, NOW), permission).toBe(false);
+    expect(can(roleSubject('nat_coord'), 'minutes.ballot.read', OUT_CH4, NOW)).toBe(false);
+    expect(can(roleSubject('nat_coord'), 'minutes.read', OUT_CH4, NOW)).toBe(true);
+  });
+
+  it('chapter.setup.answer: the Chairman, the MC and the advisor member type at their chapter', () => {
+    expect(holdersAt('chapter.setup.answer', ['chapter'])).toEqual(['ch_chairman', 'ch_mc']);
+    expect(can(buildSubject('advisor', []), 'chapter.setup.answer', IN_CH1, NOW)).toBe(true);
+    expect(can(buildSubject('active', []), 'chapter.setup.answer', IN_CH1, NOW)).toBe(false);
+    expect(can(buildSubject('senior', []), 'chapter.setup.answer', IN_CH1, NOW)).toBe(false);
+    expect(can(S.parent, 'chapter.setup.answer', IN_CH1, NOW)).toBe(false);
   });
 });

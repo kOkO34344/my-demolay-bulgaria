@@ -38,7 +38,8 @@
       "specialLink": "View special assignments"
     },
     "memberColumns": {
-      "members": "Active members and advisors",
+      "members": "Active members",
+      "advisor": "Advisors",
       "senior": "Senior members",
       "parent": "Parent"
     },

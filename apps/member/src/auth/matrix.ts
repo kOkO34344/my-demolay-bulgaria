@@ -96,6 +96,26 @@ export const MATRIX: MatrixRow[] = [
     cells: ['Y', 'Y', '', 'Y', '', '', '', 'C', 'C', '', 'C', '', '', ''] },
   { capability: 'Fill in a placeholder event with no chapter', permissions: ['event.details.fill'], target: 'national',
     cells: ['Y', 'Y', '', 'Y', '', '', '', '', '', '', '', '', '', ''] },
+  // M2e rows, outside the imported matrix (docs/DECISIONS.md, "M2e: chapter governance", 2026-12-24;
+  // M2b decision 22 is the precedent for rows the imported file does not hold). Member types carry
+  // part of them: active members, seniors and advisors read their own chapter's approved minutes and
+  // ballot details, and advisors answer the "About your chapter" questions, so every column whose
+  // subject is one of those types holds them at 'C'. Recording an office, drafting and approving are
+  // checked per office and per minutes by the server on top of the grant.
+  { capability: 'Record chapter officers', permissions: ['office.record'], target: 'chapter',
+    cells: ['Y', '', '', '', '', '', '', 'C', 'C', '', 'C', '', '', ''] },
+  { capability: 'Read approved minutes', permissions: ['minutes.read'], target: 'chapter',
+    cells: ['Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'Y', 'C', 'C', 'C', 'C', 'C', 'C', ''] },
+  { capability: 'Read ballot details', permissions: ['minutes.ballot.read'], target: 'chapter',
+    cells: ['Y', 'Y', 'Y', 'Y', 'C', 'C', 'C', 'C', 'C', 'C', 'C', 'C', 'C', ''] },
+  // The Master, Senior and Junior Councillor draft from their office term while there is no Scribe
+  // (owner answer 2 of 2026-12-24): a right of the recorded office, not of a role, so no cell here.
+  { capability: 'Draft minutes', permissions: ['minutes.draft'], target: 'chapter',
+    cells: ['Y', '', '', '', '', '', '', '', '', '', 'C', '', '', ''] },
+  { capability: 'Approve minutes', permissions: ['minutes.approve'], target: 'chapter',
+    cells: ['Y', '', '', '', '', '', '', 'C', 'C', '', '', '', '', ''] },
+  { capability: 'Answer the "About your chapter" questions', permissions: ['chapter.setup.answer'], target: 'chapter',
+    cells: ['Y', 'C', 'C', 'C', 'C', 'C', 'C', 'C', 'C', '', '', 'C', 'C', ''] },
 ];
 
 export const columnSubject = (column: Column): Subject =>

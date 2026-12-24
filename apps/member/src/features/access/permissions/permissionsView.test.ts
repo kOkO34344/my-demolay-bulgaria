@@ -62,7 +62,10 @@ describe('docs/ROLES-AND-PERMISSIONS.md section 4', () => {
         if (cell === 'Y' || cell === 'C') {
           // Reads and self-service rows may come from the member type instead of the role.
           const fromType = row.permissions.filter(
-            (p) => !cells[p][role] && memberColumnCell('members', p) !== null,
+            (p) =>
+              !cells[p][role] &&
+              (memberColumnCell('members', p) !== null ||
+                memberColumnCell('advisor', p) !== null),
           );
           expect(grantedFromRole.length + fromType.length, `${row.capability} / ${role}`).toBe(
             row.permissions.length,
@@ -85,8 +88,12 @@ describe('docs/ROLES-AND-PERMISSIONS.md section 4', () => {
 });
 
 describe('member columns', () => {
-  it('keeps the merged column honest: active members and advisors share their grants', () => {
-    expect(MEMBER_TYPE_GRANTS.advisor).toEqual(MEMBER_TYPE_GRANTS.active);
+  it('keeps the advisor column honest: the active grants plus chapter.setup.answer (M2e)', () => {
+    expect(
+      MEMBER_TYPE_GRANTS.advisor.filter((g) => g.permission !== 'chapter.setup.answer'),
+    ).toEqual(MEMBER_TYPE_GRANTS.active);
+    expect(memberColumnCell('advisor', 'chapter.setup.answer')?.scope).toBe('chapter');
+    expect(memberColumnCell('members', 'chapter.setup.answer')).toBeNull();
   });
 
   it('keeps the senior column honest: the active grants without event.add', () => {

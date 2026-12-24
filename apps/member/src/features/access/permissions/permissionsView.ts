@@ -32,7 +32,9 @@ export interface MatrixCell {
  * through an office), and `parent` is the last.
  */
 export const MEMBER_COLUMNS = [
-  { key: 'members', memberTypes: ['active', 'advisor'] },
+  { key: 'members', memberTypes: ['active'] },
+  // Advisors hold the active grants plus chapter.setup.answer (M2e), so they have their own column.
+  { key: 'advisor', memberTypes: ['advisor'] },
   { key: 'senior', memberTypes: ['senior'] },
   { key: 'parent', memberTypes: ['parent'] },
 ] as const satisfies ReadonlyArray<{ key: string; memberTypes: readonly MemberType[] }>;

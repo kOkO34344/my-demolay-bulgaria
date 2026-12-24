@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 
 import { SectionCard } from '@/components/common';
 import { useMyOnboarding } from '@/data/hooks';
+import { ShowTourAgain } from '@/features/tours/components/ShowTourAgain';
 import { paths } from '@/lib/routes';
 
 /** Links to the notification preferences and, where it applies, to the onboarding answers. */
@@ -45,6 +46,7 @@ export function ProfileLinksCard() {
             />
           </li>
         ) : null}
+        <ShowTourAgain listItem />
       </ul>
     </SectionCard>
   );

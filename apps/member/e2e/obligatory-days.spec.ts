@@ -123,6 +123,8 @@ test('national staff see the chapters overview, a chapter advisor does not', asy
   await page.evaluate(() => {
     sessionStorage.clear();
     localStorage.clear();
+    // Keep the role tips closed, as playwright.config.ts does for every spec but tours.spec.ts.
+    localStorage.setItem('dm.demo.tours', 'off');
   });
   await signIn(page, ...NATIONAL);
   await openEvents(page);

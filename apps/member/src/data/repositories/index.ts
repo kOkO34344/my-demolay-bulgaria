@@ -17,6 +17,7 @@ import type { ResourceRepository } from './resourceRepository';
 import type { RoleRepository } from './roleRepository';
 import type { SignupRepository } from './signupRepository';
 import type { SyncRepository } from './syncRepository';
+import type { TourRepository } from './tourRepository';
 import type { TranslationRepository } from './translationRepository';
 import type { VerificationRepository } from './verificationRepository';
 import type { WaveRepository } from './waveRepository';
@@ -41,6 +42,7 @@ export type {
   RoleRepository,
   SignupRepository,
   SyncRepository,
+  TourRepository,
   TranslationRepository,
   VerificationRepository,
   WaveRepository,
@@ -72,4 +74,6 @@ export interface Repositories {
   minors: MinorRepository;
   /** Accepting the current legal documents again (M2i). */
   legal: LegalRepository;
+  /** Role tips after the first sign-in (M2g.10). */
+  tours: TourRepository;
 }

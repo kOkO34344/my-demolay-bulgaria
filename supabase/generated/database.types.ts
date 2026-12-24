@@ -3364,6 +3364,33 @@ export type Database = {
           },
         ];
       };
+      tours_seen: {
+        Row: {
+          seen_at: string;
+          tour_key: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          seen_at?: string;
+          tour_key: string;
+          user_id: string;
+        };
+        Update: {
+          seen_at?: string;
+          tour_key?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'tours_seen_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
       translation_reviews: {
         Row: {
           created_at: string;
@@ -4204,6 +4231,9 @@ export type Database = {
         Returns: string[];
       };
       submit_post: { Args: { p_id: string; p_request_id?: string }; Returns: Json };
+      tours_mark_seen: { Args: { p_keys: string[] }; Returns: string[] };
+      tours_reset_mine: { Args: Record<PropertyKey, never>; Returns: undefined };
+      tours_seen_mine: { Args: Record<PropertyKey, never>; Returns: string[] };
       update_chapter: {
         Args: { p_chapter_id: string; p_input: Json; p_request_id?: string };
         Returns: Json;

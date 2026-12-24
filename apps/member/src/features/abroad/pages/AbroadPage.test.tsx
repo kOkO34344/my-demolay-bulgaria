@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 import { AppProviders } from '@/app/providers';
 import { appRoutes } from '@/app/router';
@@ -22,6 +22,9 @@ import AbroadPage from './AbroadPage';
 function renderAbroad(lang: 'en' | 'bg' = 'en', persona: DemoPersonaId = 'active_member') {
   return renderWithProviders(<AbroadPage />, { route: '/abroad', persona, lang });
 }
+
+// The role tips (M2g.10) would open over the real route tree; keep them closed, as router.test does.
+beforeEach(() => localStorage.setItem('dm.demo.tours', 'off'));
 
 /** The real route tree, for the guard. */
 function renderRoute(persona: DemoPersonaId) {

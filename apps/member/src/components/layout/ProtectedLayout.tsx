@@ -4,6 +4,7 @@ import { RequireAuth, useAuth } from '@/auth';
 import { FullPageLoader } from '@/components/common/LoadingSkeletons';
 import { useSessionEnded } from '@/data/hooks';
 import { RequireCurrentConsent } from '@/features/legal/components/RequireCurrentConsent';
+import { TourProvider } from '@/features/tours/TourProvider';
 import { paths } from '@/lib/routes';
 
 import { AppLayout } from './AppLayout';
@@ -20,6 +21,7 @@ import { useIsSigningOut } from './signOutState';
  * The two-step gate (MfaGate) comes first: until the code is entered nothing else mounts.
  * Then a person who has not accepted the current legal documents is sent to /accept-terms
  * (RequireCurrentConsent), then new accounts to the onboarding questionnaire once (OnboardingGate).
+ * Inside the gates sits the role tour (TourProvider, M2g.10): tips for the person's roles, once.
  */
 export function ProtectedLayout() {
   const { status } = useAuth();
@@ -36,7 +38,9 @@ export function ProtectedLayout() {
         <RestrictedParentGate>
           <RequireCurrentConsent>
             <OnboardingGate>
-              <AppLayout />
+              <TourProvider>
+                <AppLayout />
+              </TourProvider>
             </OnboardingGate>
           </RequireCurrentConsent>
         </RestrictedParentGate>

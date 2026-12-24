@@ -28,3 +28,4 @@ export * from './waves';
 export * from './claims';
 export * from './minors';
 export * from './legal';
+export * from './tours';

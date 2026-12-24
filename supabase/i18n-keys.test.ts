@@ -26,6 +26,7 @@ const NAMESPACES = [
   'chapterQuestionnaire',
   'legalDb',
   'eventsOpenDb',
+  'toursDb',
   'messages',
   'events',
   'signup',

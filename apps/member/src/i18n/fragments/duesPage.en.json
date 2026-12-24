@@ -1,0 +1,150 @@
+{
+  "duesPage": {
+    "description": "What you owe, your plan and how to pay.",
+    "descriptionFor": "What {{name}} owes, the plan and how to pay.",
+    "startsIn": "Dues start in {{month}}",
+    "startsInBody": "Choose your plan now. The first charge is due on the first day of that month.",
+    "startsInBody_parent": "Choose the plan now. The first charge is due on the first day of that month.",
+    "noDemId": "Your DeM ID is not in the app yet, so there is no payment reference. Dues are charged once it is set.",
+    "noDemId_parent": "The DeM ID is not in the app yet, so there is no payment reference. Dues are charged once it is set.",
+    "notOwed": {
+      "title": "You owe no dues in the app",
+      "title_parent": "No dues are owed in the app",
+      "body": "Dues are paid by active members up to the month of their 21st birthday.",
+      "body_parent": "Dues are paid by active members up to the month of their 21st birthday.",
+      "advisor": "Advisors pay through eScribe, not in the app."
+    },
+    "balance": {
+      "title": "Balance",
+      "standing": {
+        "owed": "You have dues to pay",
+        "owed_parent": "There are dues to pay",
+        "paidUp": "You are paid up",
+        "paidUp_parent": "All dues are paid",
+        "credit": "You have credit",
+        "credit_parent": "There is credit"
+      },
+      "balance": "To pay",
+      "arrears": "Overdue",
+      "arrearsValue_one": "{{amount}} ({{count}} period)",
+      "arrearsValue_other": "{{amount}} ({{count}} periods)",
+      "noArrears": "Nothing overdue",
+      "nextDue": "Next due",
+      "nextDueValue": "{{amount}} on {{date}}",
+      "nothingDue": "Nothing due",
+      "credit": "Credit of {{amount}}: it pays the next charges.",
+      "overLimit": "{{amount}} was paid beyond the last month you owe. The National Treasurer will refund it.",
+      "overLimit_parent": "{{amount}} was paid beyond the last month owed. The National Treasurer will refund it."
+    },
+    "charges": {
+      "title": "Charges",
+      "period": "Period",
+      "dueDate": "Due date",
+      "amount": "Amount",
+      "outstanding": "Still to pay",
+      "status": "Status",
+      "empty": "No charges yet.",
+      "caption": "Charges by period"
+    },
+    "payments": {
+      "title": "Payments",
+      "date": "Received",
+      "method": "Method",
+      "amount": "Amount",
+      "state": "State",
+      "receipt": "Receipt",
+      "receiptLink": "Receipt {{number}}",
+      "receiptShort": "Receipt",
+      "noReceipt": "None",
+      "actions": "Actions",
+      "empty": "No payments yet.",
+      "caption": "Payments received"
+    },
+    "plan": {
+      "title": "Payment plan",
+      "description": "Pay every month, every quarter or once a year.",
+      "description_parent": "Pay every month, every quarter or once a year.",
+      "legend": "How often to pay",
+      "option": "{{cadence}}: {{amount}}",
+      "current": "Current plan: {{cadence}} from {{date}}.",
+      "bridge": "A change applies from the first month that is not charged yet. Until the next quarter or year begins, those months are charged one by one.",
+      "save": "Save plan",
+      "saving": "Saving…",
+      "saved": "Plan saved: {{cadence}} from {{date}}."
+    },
+    "howToPay": {
+      "title": "How to pay"
+    },
+    "card": {
+      "title": "By card",
+      "unavailable": "Card payment is not available yet. Pay by bank transfer below.",
+      "nothingToPay": "There is nothing to pay now.",
+      "pay": "Pay {{amount}} by card",
+      "payWithAhead_one": "Pay {{amount}} and {{count}} month ahead by card",
+      "payWithAhead_other": "Pay {{amount}} and {{count}} months ahead by card",
+      "payAhead_one": "Pay {{count}} month ahead by card",
+      "payAhead_other": "Pay {{count}} months ahead by card",
+      "aheadLabel": "Also pay ahead",
+      "aheadNone": "No months ahead",
+      "aheadMonths_one": "{{count}} month",
+      "aheadMonths_other": "{{count}} months",
+      "aheadNote": "The total is worked out on the payment page from the current rates.",
+      "starting": "Opening the payment page…"
+    },
+    "bank": {
+      "title": "By bank transfer",
+      "holder": "Account holder",
+      "iban": "IBAN",
+      "bic": "BIC",
+      "bank": "Bank",
+      "reference": "Payment reference",
+      "copied": "{{label}} copied.",
+      "copyFailed": "{{label}} could not be copied. Select it and copy it by hand.",
+      "noReference": "There is no payment reference yet because your DeM ID is missing. Ask your chapter Treasurer.",
+      "noReference_parent": "There is no payment reference yet because the DeM ID is missing. Ask the chapter Treasurer.",
+      "note": "Use this reference so the Treasurer can match your payment. It is recorded after the Treasurer sees it in the bank.",
+      "note_parent": "Use this reference so the Treasurer can match your payment. It is recorded after the Treasurer sees it in the bank.",
+      "copyButton": {
+        "holder": "Copy holder name",
+        "iban": "Copy IBAN",
+        "bic": "Copy BIC",
+        "bank": "Copy bank name",
+        "reference": "Copy reference"
+      }
+    },
+    "checkout": {
+      "confirming": "We are confirming your payment…",
+      "received": "Payment received. Thank you.",
+      "stillWaiting": "The payment is not confirmed yet. It will appear here once the bank confirms it."
+    },
+    "child": {
+      "label": "Child",
+      "loading": "Loading…"
+    },
+    "old": {
+      "title": "Old debts (2022–2026)",
+      "description": "Dues from before 2027, from the old ledger.",
+      "link": "Old debts (2022–2026)",
+      "back": "Back to dues",
+      "none": "You have no old debts.",
+      "none_parent": "There are no old debts.",
+      "apart": "These are the periods before 2027. They are kept apart from the dues that start in January 2027 and are never added to them.",
+      "balanceTitle": "Old debts balance",
+      "balance": "Still owed",
+      "chargedTotal": "Due in total",
+      "paidTotal": "Paid in total",
+      "adjusted": "Adjustments",
+      "ledgerTitle": "From the ledger",
+      "since": "Payments since the ledger",
+      "adjustmentLine": "{{kind}}: {{amount}} on {{date}}",
+      "year": "Year",
+      "charged": "Due",
+      "paid": "Paid",
+      "withOriginal": "{{amount}} ({{original}} in the ledger)",
+      "opening": "Opening debt",
+      "noOpening": "None",
+      "yearsCaption": "Due and paid per year",
+      "noYears": "No yearly entries."
+    }
+  }
+}

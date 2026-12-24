@@ -11,6 +11,13 @@ import { TourDialog } from './components/TourDialog';
 import { TourContext } from './tourContext';
 import { planTour, type TourCard } from './tourSets';
 
+/**
+ * Test builds only: the full-stack browser suite (playwright.supabase.config.ts) sets
+ * VITE_E2E_NO_AUTO_TOUR so the first-sign-in tour does not cover the page every flow starts on.
+ * "Show the tour again" still opens it. Production builds never set it.
+ */
+const AUTO_TOUR_OFF = import.meta.env.VITE_E2E_NO_AUTO_TOUR === 'true';
+
 /** Screens the tour never opens over: sign-in, the first sign-in wizard, the questionnaire, consent. */
 const QUIET_PATHS: readonly string[] = [
   ROUTE_PATTERNS.login,
@@ -66,6 +73,7 @@ export function TourProvider({ children }: { children: ReactNode }) {
   const quiet = QUIET_PATHS.includes(location.pathname) || location.pathname.startsWith('/invite/');
   const hasCards = (plan?.cards.length ?? 0) > 0;
   const autoOpen =
+    !AUTO_TOUR_OFF &&
     !!userId &&
     hasCards &&
     seenQuery.isSuccess &&

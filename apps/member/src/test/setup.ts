@@ -3,6 +3,7 @@ import '@testing-library/jest-dom/vitest';
 import { cleanup, configure } from '@testing-library/react';
 import { afterEach, beforeEach } from 'vitest';
 
+import { setMockConsentVersions } from '@/data/mock/services/consents';
 import { db, setMockLatency } from '@/data/store';
 import { i18n } from '@/i18n';
 import { resetClock } from '@/lib/clock';
@@ -25,6 +26,7 @@ afterEach(async () => {
   window.localStorage.clear();
   // Forget the in-memory database; the next access re-seeds (storage was cleared).
   db.unload();
+  setMockConsentVersions(null);
   resetClock();
   mediaState.prefersDark = false;
   document.documentElement.className = '';

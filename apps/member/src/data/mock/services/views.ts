@@ -8,6 +8,7 @@ import {
   eventTarget,
 } from '@/auth/policy';
 import { assignmentsFor, db, type MemberRecord } from '@/data/store';
+import { hasPhotoConsent } from '@/domain/rules/consents';
 import { needsParentConsent } from '@/domain/rules/people';
 import { isOnPublicSite, publicMirrorState } from '@/domain/rules/announcements';
 import { computeParticipantTotals } from '@/domain/rules/events';
@@ -34,6 +35,7 @@ import { clock } from '@/lib/clock';
 import { chapterName, personRef } from '../helpers';
 
 import { isAdultUser } from './ages';
+import { consentStatusFor } from './consents';
 import { isLeaderFor } from './subjects';
 
 /** DTO projections shared by the mock repositories (the "response models" of the API). */
@@ -104,13 +106,20 @@ function mayReadEventUrl(event: Event, subject: Subject, myRsvp: EventView['myRs
 
 export function toEventView(event: Event, subject: Subject, now: Date = clock.now()): EventView {
   const myRsvp = db.get('rsvps', `${event.id}:${subject.userId}`)?.status ?? null;
+  // A member-added event shows its creator (the organizer) only to that creator and to the managers (M2i).
+  const hidden =
+    event.addedByMember &&
+    event.createdBy !== subject.userId &&
+    !can(subject, 'event.update', eventTarget(event), now);
   return {
     ...event,
+    organizerId: hidden ? null : event.organizerId,
+    createdBy: hidden ? null : event.createdBy,
     location: mayReadEventUrl(event, subject, myRsvp)
       ? event.location
       : { ...event.location, url: null },
     notes: canViewEventNotes(subject, event, now) ? event.notes : [],
-    organizer: personRef(event.organizerId),
+    organizer: hidden ? null : personRef(event.organizerId),
     chapterName: chapterName(event.chapterId),
     myRsvp,
     totals: totalsForEvent(event),
@@ -161,7 +170,14 @@ export function toCurrentMember(record: MemberRecord): CurrentMember {
           : child.private.consents.some((c) => !!c.givenByUserId)
             ? 'given'
             : 'needed';
-      return { id, displayName, parentConsent };
+      const consentStale =
+        child && parentConsent === 'given' ? consentStatusFor(child).stale.length > 0 : undefined;
+      return {
+        id,
+        displayName,
+        parentConsent,
+        ...(consentStale === undefined ? {} : { consentStale }),
+      };
     }),
   };
 }
@@ -204,7 +220,7 @@ function pendingPhoneView(record: MemberRecord): CurrentMember['pendingPhone'] {
 
 /** A photo is shown to others only when the member gave photo consent (decision 12). */
 export function sharedAvatarUrl(record: MemberRecord): string | null {
-  return record.private.consents.some((c) => c.kind === 'photo') ? record.avatarUrl : null;
+  return hasPhotoConsent(record.private.consents) ? record.avatarUrl : null;
 }
 
 /** Staff roster row: no contact data and no username (the login name is an email address). */

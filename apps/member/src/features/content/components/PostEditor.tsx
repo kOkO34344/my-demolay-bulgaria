@@ -17,7 +17,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router';
 import { toast } from 'sonner';
 
-import { announcementTarget, usePolicy, useSubject } from '@/auth';
+import { announcementTarget, OFFICE_PERMISSION, usePolicy, useSubject } from '@/auth';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { applyServerErrors } from '@/components/common/formErrors';
 import {
@@ -172,6 +172,8 @@ export function PostEditor({ post }: { post: AnnouncementView | null }) {
     : policy.canSubmitAnnouncement(candidate);
   const canPin = policy.can('post.publish', announcementTarget(candidate));
   const leadershipOnly = audience.visibility === 'leadership';
+  // Only officers may ask for the public mirror (owner, 2026-12-24); members never see the switch.
+  const canMirror = policy.can(OFFICE_PERMISSION, announcementTarget(candidate));
 
   const showErrors = (caught: unknown) => {
     if (applyServerErrors(form, caught)) {
@@ -446,7 +448,7 @@ export function PostEditor({ post }: { post: AnnouncementView | null }) {
               <p className="text-sm text-muted-foreground">
                 {t('content.editor.publicMirror.leadershipOnly')}
               </p>
-            ) : (
+            ) : canMirror ? (
               <SwitchField
                 control={form.control}
                 name="publicMirror"
@@ -459,7 +461,7 @@ export function PostEditor({ post }: { post: AnnouncementView | null }) {
                 }
                 disabled={!editable}
               />
-            )}
+            ) : null}
             {post && publicMirror && !leadershipOnly ? <PublicMirrorStatus post={post} /> : null}
             {canPin ? (
               <SwitchField

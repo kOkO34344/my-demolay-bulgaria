@@ -43,7 +43,7 @@ const accountInactive = () =>
     hint: 'account_inactive',
   });
 
-describe('all 20 repositories', () => {
+describe('all 21 repositories', () => {
   const fake = createFakeSupabase();
   const supabase = createSupabaseRepositories(fake.deps);
   const mock = createMockRepositories();
@@ -62,7 +62,7 @@ describe('all 20 repositories', () => {
       (n, repo) => n + Object.keys(repo).length,
       0,
     );
-    expect(count).toBe(155);
+    expect(count).toBe(162);
   });
 
   const implemented = new Set([
@@ -163,6 +163,11 @@ describe('all 20 repositories', () => {
     'events.cancel',
     'events.setImage',
     'events.obligatoryDayEvents',
+    // M2i.5: open events and placeholders
+    'events.addEvent',
+    'events.fillEventDetails',
+    'events.dismissPlaceholder',
+    'events.myEventPrompts',
     'events.setParticipantVisibility',
     'events.setCapacity',
     'events.rsvp',
@@ -229,6 +234,10 @@ describe('all 20 repositories', () => {
     'minors.decide',
     'minors.linkParent',
     'minors.giveParentConsent',
+    // M2i.4: accept the current legal documents again
+    'legal.consentStatus',
+    'legal.acceptCurrent',
+    'legal.parentRenew',
   ]);
 
   it('rejects every other method with NotImplementedError, which withTypedErrors turns into an AppError', async () => {

@@ -1,11 +1,17 @@
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 
 import { DateTime, SectionCard } from '@/components/common';
+import { Button } from '@/components/ui/button';
+import { useConsentStatus } from '@/data/hooks';
 import { CONSENT_KINDS, type CurrentMember } from '@/domain';
+import { paths } from '@/lib/routes';
 
 /** Read-only: only the consents that exist are listed. Withdrawing goes through the chapter secretary. */
 export function ConsentsCard({ member }: { member: CurrentMember }) {
   const { t } = useTranslation();
+  const status = useConsentStatus();
+  const newer = !!status.data && (status.data.stale.length > 0 || status.data.photoChanged);
   const records = CONSENT_KINDS.flatMap((kind) =>
     member.private.consents.filter((c) => c.kind === kind),
   );
@@ -36,6 +42,16 @@ export function ConsentsCard({ member }: { member: CurrentMember }) {
           ))}
         </ul>
       )}
+      {newer ? (
+        <div className="mt-4 flex flex-col items-start gap-2 text-sm">
+          <p role="status" className="font-medium">
+            {t('legal.consents.newer')}
+          </p>
+          <Button asChild variant="outline">
+            <Link to={paths.acceptTerms(paths.profile('consents'))}>{t('legal.gate.review')}</Link>
+          </Button>
+        </div>
+      ) : null}
       <p className="mt-4 text-sm text-muted-foreground">{t('profile.consents.withdraw')}</p>
     </SectionCard>
   );

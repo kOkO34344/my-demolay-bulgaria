@@ -39,6 +39,18 @@
     "title": "Нужни са промени: {{title}}",
     "body": "{{reviewer}}: {{note}}"
   },
+  "messages.notifications.eventAdded": {
+    "title": "Ново събитие в твоята обител",
+    "body": "В календара на твоята обител е добавено ново събитие. Отвори го, за да го прегледаш."
+  },
+  "messages.notifications.eventAddedParent": {
+    "title": "Ново събитие в обителта на вашето дете",
+    "body": "В календара на обителта на вашето дете е добавено ново събитие. Отворете го, за да видите подробностите."
+  },
+  "messages.notifications.eventAddedAdmin": {
+    "title": "Ново събитие в обител",
+    "body": "В календара на обител е добавено ново събитие. Отвори го, за да го прегледаш."
+  },
   "messages.notifications.eventPublished": {
     "title": "Ново събитие: {{title}}",
     "body": "{{date}}. {{summary}}"

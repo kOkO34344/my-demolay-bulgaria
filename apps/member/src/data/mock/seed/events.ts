@@ -50,6 +50,10 @@ interface EventSeed {
   notes?: Array<{ id: ID; authorId: ID; at: When; body: string }>;
   rsvps?: Array<[ID, RsvpStatus]>;
   attendance?: { by: ID; at: When; records: Array<[ID, AttendanceStatus]> };
+  /** A placeholder from the calendar import: an officer completes it (M2i). */
+  needsDetails?: boolean;
+  /** A member added it to the own chapter's calendar (M2i). */
+  addedByMember?: boolean;
 }
 
 const hall = (cityEn: string, cityBg: string): EventLocation => ({
@@ -882,6 +886,119 @@ Formal dress.`,
 Официално облекло.`,
     },
   },
+  // ------------------------------------------------------------------ M2i: open events and placeholders
+  // Placeholders from the calendar import (an officer completes them): two in ch-1, one in ch-2 and one with no chapter.
+  {
+    id: 'ev-ch1-placeholder-spring',
+    status: 'published',
+    chapterId: 'ch-1',
+    category: 'social',
+    starts: [21, '18:00'],
+    ends: [21, '20:00'],
+    location: { ...SOFIA_HALL, name: lt('', ''), address: lt('', '') },
+    organizerId: 'u-officer',
+    capacity: null,
+    visibility: 'organizers',
+    created: [-3, '10:00'],
+    published: [-3, '10:00'],
+    needsDetails: true,
+    translationStatus: { en: 'missing' },
+    bg: {
+      title: 'Пролетна среща на обителта',
+      summary: '',
+      description: '',
+    },
+  },
+  {
+    id: 'ev-ch1-placeholder-service',
+    status: 'published',
+    chapterId: 'ch-1',
+    category: 'service',
+    starts: [35, '10:00'],
+    ends: [35, '13:00'],
+    location: { ...SOFIA_HALL, name: lt('', ''), address: lt('', '') },
+    organizerId: 'u-officer',
+    capacity: null,
+    visibility: 'organizers',
+    created: [-3, '10:05'],
+    published: [-3, '10:05'],
+    needsDetails: true,
+    translationStatus: { en: 'missing' },
+    bg: {
+      title: 'Благотворителна акция',
+      summary: '',
+      description: '',
+    },
+  },
+  {
+    id: 'ev-ch2-placeholder-meeting',
+    status: 'published',
+    chapterId: 'ch-2',
+    category: 'meeting',
+    starts: [26, '18:30'],
+    ends: [26, '20:30'],
+    location: { ...hall('Plovdiv', 'Пловдив'), name: lt('', ''), address: lt('', '') },
+    organizerId: 'u-national-officer',
+    capacity: null,
+    visibility: 'organizers',
+    created: [-3, '10:10'],
+    published: [-3, '10:10'],
+    needsDetails: true,
+    translationStatus: { en: 'missing' },
+    bg: {
+      title: 'Работна среща на обителта',
+      summary: '',
+      description: '',
+    },
+  },
+  {
+    id: 'ev-nat-placeholder-camp',
+    status: 'published',
+    chapterId: null,
+    category: 'conference',
+    starts: [60, '09:00'],
+    ends: [62, '16:00'],
+    location: { ...SOFIA_HALL, name: lt('', ''), address: lt('', '') },
+    organizerId: 'u-admin',
+    capacity: null,
+    visibility: 'organizers',
+    created: [-3, '10:15'],
+    published: [-3, '10:15'],
+    needsDetails: true,
+    translationStatus: { en: 'missing' },
+    bg: {
+      title: 'Национален лагер',
+      summary: '',
+      description: '',
+    },
+  },
+  // An event a minor member added to the own chapter's calendar (published at once, no approval).
+  {
+    id: 'ev-ch1-open-added',
+    status: 'published',
+    chapterId: 'ch-1',
+    category: 'sports',
+    starts: [9, '16:00'],
+    ends: [9, '18:00'],
+    location: {
+      name: lt('City park (demo venue)', 'Градски парк (демо място)'),
+      address: lt('Main entrance (fictional)', 'Главен вход (измислен)'),
+      online: false,
+      url: null,
+    },
+    organizerId: 'u-member',
+    capacity: null,
+    visibility: 'organizers',
+    created: [-1, '17:00'],
+    published: [-1, '17:00'],
+    addedByMember: true,
+    translationStatus: { en: 'needs_review' },
+    en: {
+      title: 'Friendly football game',
+      summary: '',
+      description: 'A relaxed game in the park, all levels welcome. Bring water.',
+    },
+  },
 ];
 
 export interface EventsSeed {
@@ -936,6 +1053,9 @@ export function seedEvents(ctx: SeedContext): EventsSeed {
       createdBy: s.organizerId,
       createdAt,
       updatedAt: cancelledAt ?? notes.at(-1)?.createdAt ?? publishedAt ?? createdAt,
+      needsDetails: s.needsDetails ?? false,
+      revision: 1,
+      addedByMember: s.addedByMember ?? false,
     });
 
     // Replies are spread deterministically between publication and the earlier of the deadline /

@@ -23,6 +23,8 @@ import { paths } from '@/lib/routes';
 import { cn } from '@/lib/utils';
 
 import { eventCover } from '../eventPhotos';
+import { AddedByMemberBadge } from './AddedByMemberBadge';
+import { DetailsToConfirmBadge } from './DetailsToConfirmBadge';
 import { eventUrgency, type EventUrgency } from '../eventUrgency';
 
 const BORDER: Record<EventUrgency, string> = {
@@ -76,6 +78,8 @@ export function EventCard({
             {t(labelKeys.eventCategory(event.category))}
           </span>
           {event.status !== 'published' ? <StatusBadge kind="event" status={event.status} /> : null}
+          {event.needsDetails && event.status !== 'cancelled' ? <DetailsToConfirmBadge /> : null}
+          {event.addedByMember ? <AddedByMemberBadge /> : null}
           {urgency === 'startingSoon' ? (
             <span className="inline-flex items-center gap-1 font-bold text-destructive">
               <AlarmClockIcon aria-hidden="true" className="size-3.5" />

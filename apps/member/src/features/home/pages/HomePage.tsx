@@ -12,10 +12,13 @@ import { useChapterName } from '@/components/common/useChapterName';
 import { useEvents, useFeed } from '@/data/hooks';
 import { isRegistrationOpen } from '@/domain/rules';
 import { EventCard } from '@/features/events/components/EventCard';
+import { EventDetailsPromptCard } from '@/features/events/components/EventDetailsPromptCard';
 import { PostCard } from '@/features/news/components/PostCard';
 import { useLocalized } from '@/i18n/public';
 import { clock } from '@/lib/clock';
 import { paths } from '@/lib/routes';
+
+import { ParentRenewCards } from '@/features/legal/components/ParentRenewCard';
 
 import { OnboardingReminder } from '../components/OnboardingReminder';
 
@@ -182,6 +185,8 @@ export default function HomePage() {
         description={chapter ? t('home.chapterLine', { chapter }) : undefined}
       />
       <OnboardingReminder />
+      <EventDetailsPromptCard />
+      <ParentRenewCards />
       <div className="grid gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start">
         {showEvents ? <KeyDates /> : null}
         {showNews ? <LatestNews /> : null}

@@ -137,11 +137,27 @@ function asList(html: string, titles: string[]): string {
   );
 }
 
-function links(appBaseUrl: string, language: Language, accountOnly: boolean) {
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** The event a notification is about, when SQL put its id into the params. */
+function eventIdOf(key: string, params: unknown): string | null {
+  if (!key.startsWith('messages.notifications.event')) return null;
+  const id = (params as Record<string, unknown> | null)?.eventId;
+  return typeof id === 'string' && UUID.test(id) ? id.toLowerCase() : null;
+}
+
+function links(
+  appBaseUrl: string,
+  language: Language,
+  accountOnly: boolean,
+  eventId: string | null = null,
+) {
   const wrapper = renderSystem('notification.wrapper', language);
   return {
     subjectPrefix: wrapper.subjectPrefix,
-    button: { label: wrapper.button, url: `${appBaseUrl}/notifications` },
+    button: eventId
+      ? { label: wrapper.buttonEvent, url: `${appBaseUrl}/events/${eventId}` }
+      : { label: wrapper.button, url: `${appBaseUrl}/notifications` },
     footer: [wrapper.footer],
     // Account notices cannot be switched off, so they offer no way to do it.
     ...(!accountOnly && {
@@ -159,7 +175,12 @@ export function renderNotificationEmail(
   const { language, category, appBaseUrl } = input;
   const title = notificationTitle(input, language);
   const body = notificationBody(input, language);
-  const { subjectPrefix, ...rest } = links(appBaseUrl, language, category === 'account');
+  const { subjectPrefix, ...rest } = links(
+    appBaseUrl,
+    language,
+    category === 'account',
+    eventIdOf(input.key, input.params),
+  );
   const email = wrapEmail({
     lang: language,
     subject: `${subjectPrefix}${title}`,

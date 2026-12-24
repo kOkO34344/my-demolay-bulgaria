@@ -4,6 +4,7 @@ import type { ChapterRepository } from './chapterRepository';
 import type { EventRepository } from './eventRepository';
 import type { HelpdeskRepository } from './helpdeskRepository';
 import type { InvitationRepository } from './invitationRepository';
+import type { LegalRepository } from './legalRepository';
 import type { MemberRepository } from './memberRepository';
 import type { NotificationRepository } from './notificationRepository';
 import type { OnboardingRepository } from './onboardingRepository';
@@ -27,6 +28,7 @@ export type {
   EventRepository,
   HelpdeskRepository,
   InvitationRepository,
+  LegalRepository,
   MemberRepository,
   MinorRepository,
   NotificationRepository,
@@ -65,4 +67,6 @@ export interface Repositories {
   waves: WaveRepository;
   claims: ClaimRepository;
   minors: MinorRepository;
+  /** Accepting the current legal documents again (M2i). */
+  legal: LegalRepository;
 }

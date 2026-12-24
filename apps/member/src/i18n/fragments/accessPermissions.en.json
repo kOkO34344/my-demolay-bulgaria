@@ -38,7 +38,8 @@
       "specialLink": "View special assignments"
     },
     "memberColumns": {
-      "members": "Active, senior and advisor members",
+      "members": "Active members and advisors",
+      "senior": "Senior members",
       "parent": "Parent"
     },
     "scopeAbbreviation": {

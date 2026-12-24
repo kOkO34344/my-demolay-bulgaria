@@ -10,7 +10,6 @@ import {
   type MemberRecord,
 } from '@/data/store';
 import {
-  CONSENT_DOCUMENT_VERSIONS,
   CONSENT_KINDS,
   type ConsentRecord,
   type ID,
@@ -26,6 +25,7 @@ import { createId } from '@/lib/ids';
 import { validateInput } from '../helpers';
 import { activateAccount } from '../services/accounts';
 import { eraseSignup, parentOfChild, reviewItemOf } from '../services/minors';
+import { currentConsentVersions } from '../services/consents';
 import { auditText } from '../services/people';
 
 /**
@@ -234,9 +234,10 @@ export function createMockMinorRepository(): MinorRepository {
         if (child.private.consents.some((c) => !!c.givenByUserId)) return;
         const now = clock.nowIso();
         const batchId = createId('cb');
+        const current = currentConsentVersions();
         const consents: ConsentRecord[] = CONSENT_KINDS.map((kind) => ({
           kind,
-          version: CONSENT_DOCUMENT_VERSIONS[kind],
+          version: current[kind] ?? '',
           acceptedAt: now,
           batchId,
           givenByUserId: parent.userId,

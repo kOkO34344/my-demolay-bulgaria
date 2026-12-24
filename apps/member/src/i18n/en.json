@@ -525,6 +525,16 @@
           "label": "Create events",
           "description": "Create and publish events."
         },
+        "add": {
+          "label": "Add events to the chapter calendar",
+          "description": "Add an event to the own chapter's calendar; it is published at once, with no approval step."
+        },
+        "details": {
+          "fill": {
+            "label": "Fill in placeholder events",
+            "description": "Fill in the placeholder events of the chapter; the first to save wins."
+          }
+        },
         "update": {
           "label": "Edit events",
           "description": "Change event details, capacity and participant visibility."
@@ -951,7 +961,10 @@
       "capacity_changed": "Changed event capacity",
       "visibility_changed": "Changed participant visibility",
       "note_added": "Added organizer note",
-      "imported": "Imported past events"
+      "imported": "Imported past events",
+      "added": "Added event",
+      "details_filled": "Filled in a placeholder event",
+      "placeholder_dismissed": "Dismissed a placeholder event"
     },
     "attendance": {
       "recorded": "Recorded attendance"
@@ -971,6 +984,7 @@
       "phone_changed": "Changed phone number",
       "email_changed": "Changed email address",
       "consent_changed": "Changed consent",
+      "consents_reaccepted": "Accepted the current legal documents",
       "admin_bootstrapped": "Set up the first system administrator",
       "promoted_senior": "Moved to senior at 21"
     },

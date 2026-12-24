@@ -29,7 +29,7 @@ create function pg_temp.pl(tok text, k text, over jsonb default '{}') returns js
     'chapterId', 'c0a00000-0000-4000-8000-000000000002', 'demId', 'FORM-ID', 'email', 'own-' || k || '@example.org',
     'phone', '+359' || lpad((abs(hashtext(k)) % 1000000000)::text, 9, '0'), 'password', 'Str0ng!Passw0rd', 'invitationToken', tok,
     'consents', jsonb_build_object('privacy', true, 'terms', true, 'photo', true),
-    'consentVersions', jsonb_build_object('privacy', '2026-09', 'terms', '2026-09', 'photo', '2026-09')) || over
+    'consentVersions', jsonb_build_object('privacy', '2027-01', 'terms', '2027-01', 'photo', '2027-01')) || over
 $$;
 create function pg_temp.start_sql(pl jsonb, ip text default '10.9.0.1') returns text language sql as $$
   select format('select public.signup_start(%L::jsonb, %L, %L::bytea, %L::bytea)', pl, ip, '\xe1', '\xb1')

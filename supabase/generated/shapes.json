@@ -63,6 +63,13 @@
     "allowed",
     "reason"
   ],
+  "CONSENT_STATUS_FIELDS": [
+    "accepted",
+    "current",
+    "needsParent",
+    "photoChanged",
+    "stale"
+  ],
   "CURRENT_MEMBER_FIELDS": [
     "account",
     "avatarUrl",
@@ -116,6 +123,15 @@
     "path",
     "position"
   ],
+  "EVENT_PROMPT_FIELDS": [
+    "chapterId",
+    "eventId",
+    "revision",
+    "scope",
+    "startsAt",
+    "titleBg",
+    "titleEn"
+  ],
   "EVENT_TOTALS_FIELDS": [
     "capacity",
     "going",
@@ -125,6 +141,7 @@
     "spotsLeft"
   ],
   "EVENT_VIEW_FIELDS": [
+    "addedByMember",
     "cancelledAt",
     "cancelledReason",
     "capacity",
@@ -139,6 +156,7 @@
     "imageUrl",
     "location",
     "myRsvp",
+    "needsDetails",
     "notes",
     "obligatoryDay",
     "organizer",
@@ -148,6 +166,7 @@
     "photos",
     "publishedAt",
     "registrationDeadline",
+    "revision",
     "scope",
     "startsAt",
     "status",

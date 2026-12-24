@@ -113,6 +113,12 @@ export interface Event {
   createdBy: ID;
   createdAt: ISODateTime;
   updatedAt: ISODateTime;
+  /** A placeholder from the calendar import: an officer still has to fill in the details (M2i). */
+  needsDetails: boolean;
+  /** Counts content changes; a placeholder save sends the value it saw (the first save wins). */
+  revision: number;
+  /** A member added this event to the own chapter's calendar, with no approval (M2i). */
+  addedByMember: boolean;
 }
 export type OrgEvent = Event;
 
@@ -127,8 +133,14 @@ export interface ParticipantTotals {
 }
 
 /** Event as returned to the UI. `notes` is [] unless the viewer can manage the event. */
-export interface EventView extends Event {
-  organizer: PersonRef;
+export interface EventView extends Omit<Event, 'organizerId' | 'createdBy'> {
+  /**
+   * `null` for an event a member added, except for its creator and the managers (the database
+   * hides the person: a creator can be a minor).
+   */
+  organizerId: ID | null;
+  createdBy: ID | null;
+  organizer: PersonRef | null;
   chapterName: LocalizedText | null;
   myRsvp: RsvpStatus | null;
   totals: ParticipantTotals;
@@ -233,4 +245,21 @@ export interface CalendarExport {
   fileName: string;
   mimeType: 'text/calendar';
   content: string;
+}
+
+/** One placeholder event an officer is asked to complete (`my_event_prompts`). */
+export interface EventPrompt {
+  eventId: ID;
+  chapterId: ID | null;
+  scope: EventScope;
+  startsAt: ISODateTime;
+  titleBg: string | null;
+  titleEn: string | null;
+  revision: number;
+}
+
+/** The home card's data: the next placeholders and the true count. */
+export interface EventPromptList {
+  total: number;
+  items: EventPrompt[];
 }

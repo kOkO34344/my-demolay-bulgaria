@@ -1,8 +1,9 @@
-import { NewspaperIcon, SearchXIcon } from 'lucide-react';
+import { NewspaperIcon, PenLineIcon, SearchXIcon } from 'lucide-react';
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 
+import { Can } from '@/auth';
 import { EmptyState } from '@/components/common/EmptyState';
 import { ErrorState } from '@/components/common/ErrorState';
 import { ListSkeleton } from '@/components/common/LoadingSkeletons';
@@ -15,6 +16,7 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { useFeed } from '@/data/hooks';
 import { ANNOUNCEMENT_FEEDS, type AnnouncementFeed } from '@/domain';
+import { paths } from '@/lib/routes';
 
 import { PostCard } from '../components/PostCard';
 
@@ -58,7 +60,25 @@ export default function NewsFeedPage() {
 
   return (
     <>
-      <PageHeader title={t('nav.news')} description={t('news.feed.description')} />
+      <PageHeader
+        title={t('nav.news')}
+        description={t('news.feed.description')}
+        actions={
+          <Can permission="post.create">
+            <div className="flex flex-wrap gap-2">
+              <Button asChild>
+                <Link to={paths.contentCreate()}>
+                  <PenLineIcon aria-hidden="true" />
+                  {t('news.feed.write')}
+                </Link>
+              </Button>
+              <Button asChild variant="outline">
+                <Link to={paths.content()}>{t('news.feed.myPosts')}</Link>
+              </Button>
+            </div>
+          </Can>
+        }
+      />
       <PageStack>
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           <SegmentedFilter

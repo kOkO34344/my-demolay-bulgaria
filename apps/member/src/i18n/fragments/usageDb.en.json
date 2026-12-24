@@ -1,0 +1,12 @@
+{
+  "usageDb": {
+    "errors": {
+      "invalidRange": "Choose a period of at most 400 days, with the start before the end.",
+      "invalidDimension": "That view is not known.",
+      "forbidden": "You cannot see usage figures.",
+      "rateLimited": "Too many usage records at once. Try again later.",
+      "notFound": "That person was not found.",
+      "invalidEvents": "The usage events are not valid."
+    }
+  }
+}

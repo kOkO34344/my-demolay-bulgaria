@@ -203,6 +203,30 @@
     "title": "В публичния сайт: {{title}}",
     "body": "{{approver}} одобри публикацията ти за публичните новини."
   },
+  "messages.notifications.resourcePending": {
+    "title": "Файл чака одобрение",
+    "body": "Нов {{type}} за {{chapter}} чака преглед в библиотеката."
+  },
+  "messages.notifications.resourceApproved": {
+    "title": "Файлът е в библиотеката",
+    "body": "Изпратеният файл е одобрен и вече е в библиотеката."
+  },
+  "messages.notifications.resourceRejected": {
+    "title": "Файлът не е одобрен",
+    "body": "Изпратеният файл не е одобрен. Причината е в „Моите файлове“."
+  },
+  "messages.notifications.parentPostPending": {
+    "title": "Публикация на родител чака одобрение",
+    "body": "Нова {{kind}} от родител чака преглед в раздела за родители."
+  },
+  "messages.notifications.parentPostApproved": {
+    "title": "Публикацията ви е публикувана",
+    "body": "Публикацията ви в раздела за родители е одобрена и всички могат да я прочетат."
+  },
+  "messages.notifications.parentPostRejected": {
+    "title": "Публикацията ви не е публикувана",
+    "body": "Публикацията ви в раздела за родители не е одобрена. Причината е в „Моите публикации“."
+  },
   "comms.notifications.broadcast": {
     "title": "{{title}}",
     "body": "{{body}}"

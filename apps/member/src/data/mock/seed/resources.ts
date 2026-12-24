@@ -40,6 +40,30 @@ interface ResourceSeed {
 
 const RESOURCES: ResourceSeed[] = [
   {
+    // The parents' section (M2g.3): read by every signed-in member type.
+    id: 'res-parents-guide',
+    category: 'parents',
+    language: 'bg',
+    fileType: 'pdf',
+    fileName: 'parents-guide-placeholder.pdf',
+    fileSize: 412_000,
+    version: '1.0',
+    visibility: 'parents',
+    uploadedBy: 'u-admin',
+    createdDaysAgo: 20,
+    downloads: 4,
+    en: {
+      title: 'A guide for parents (placeholder)',
+      description:
+        'What DeMolay is, how a chapter meets and whom to ask. Fictional placeholder text.',
+    },
+    bg: {
+      title: 'Наръчник за родители (заместител)',
+      description:
+        'Какво е Дьо Моле, как се събира обителта и към кого да се обърнете. Измислен текст за пример.',
+    },
+  },
+  {
     id: 'res-ritual-initiatory',
     category: 'rituals',
     language: 'bg',

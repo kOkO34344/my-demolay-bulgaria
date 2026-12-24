@@ -4105,6 +4105,232 @@ export type Database = {
           },
         ];
       };
+      usage_daily: {
+        Row: {
+          chapter_id: string | null;
+          city: string | null;
+          country_code: string | null;
+          day: string;
+          device_class: string | null;
+          events: number;
+          feature_key: string;
+          id: number;
+          is_minor: boolean;
+          kind: string;
+          sessions: number;
+          users: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          chapter_id?: string | null;
+          city?: string | null;
+          country_code?: string | null;
+          day: string;
+          device_class?: string | null;
+          events: number;
+          feature_key: string;
+          id?: never;
+          is_minor: boolean;
+          kind: string;
+          sessions: number;
+          users: number;
+        };
+        Update: {
+          chapter_id?: string | null;
+          city?: string | null;
+          country_code?: string | null;
+          day?: string;
+          device_class?: string | null;
+          events?: number;
+          feature_key?: string;
+          id?: never;
+          is_minor?: boolean;
+          kind?: string;
+          sessions?: number;
+          users?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'usage_daily_chapter_id_fkey';
+            columns: ['chapter_id'];
+            isOneToOne: false;
+            referencedRelation: 'chapters';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'usage_daily_chapter_id_fkey';
+            columns: ['chapter_id'];
+            isOneToOne: false;
+            referencedRelation: 'public_chapters';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      usage_events: {
+        Row: {
+          chapter_id: string | null;
+          feature_key: string;
+          id: number;
+          is_minor: boolean;
+          kind: string;
+          occurred_at: string;
+          session_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          chapter_id?: string | null;
+          feature_key: string;
+          id?: never;
+          is_minor: boolean;
+          kind: string;
+          occurred_at?: string;
+          session_id: string;
+          user_id: string;
+        };
+        Update: {
+          chapter_id?: string | null;
+          feature_key?: string;
+          id?: never;
+          is_minor?: boolean;
+          kind?: string;
+          occurred_at?: string;
+          session_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'usage_events_chapter_id_fkey';
+            columns: ['chapter_id'];
+            isOneToOne: false;
+            referencedRelation: 'chapters';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'usage_events_chapter_id_fkey';
+            columns: ['chapter_id'];
+            isOneToOne: false;
+            referencedRelation: 'public_chapters';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'usage_events_session_id_fkey';
+            columns: ['session_id'];
+            isOneToOne: false;
+            referencedRelation: 'usage_sessions';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'usage_events_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
+      usage_geo_attribution: {
+        Row: {
+          id: number;
+          loaded_at: string;
+          source: string;
+          version: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          id: number;
+          loaded_at?: string;
+          source: string;
+          version: string;
+        };
+        Update: {
+          id?: number;
+          loaded_at?: string;
+          source?: string;
+          version?: string;
+        };
+        Relationships: [];
+      };
+      usage_sessions: {
+        Row: {
+          chapter_id: string | null;
+          city: string | null;
+          country_code: string | null;
+          device_class: string | null;
+          id: string;
+          ip: unknown;
+          ip_truncated: boolean;
+          is_minor: boolean;
+          last_seen_at: string;
+          lat: number | null;
+          lon: number | null;
+          member_type: string | null;
+          region: string | null;
+          started_at: string;
+          ua_family: string | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          chapter_id?: string | null;
+          city?: string | null;
+          country_code?: string | null;
+          device_class?: string | null;
+          id?: string;
+          ip?: unknown;
+          ip_truncated?: boolean;
+          is_minor: boolean;
+          last_seen_at: string;
+          lat?: number | null;
+          lon?: number | null;
+          member_type?: string | null;
+          region?: string | null;
+          started_at?: string;
+          ua_family?: string | null;
+          user_id: string;
+        };
+        Update: {
+          chapter_id?: string | null;
+          city?: string | null;
+          country_code?: string | null;
+          device_class?: string | null;
+          id?: string;
+          ip?: unknown;
+          ip_truncated?: boolean;
+          is_minor?: boolean;
+          last_seen_at?: string;
+          lat?: number | null;
+          lon?: number | null;
+          member_type?: string | null;
+          region?: string | null;
+          started_at?: string;
+          ua_family?: string | null;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'usage_sessions_chapter_id_fkey';
+            columns: ['chapter_id'];
+            isOneToOne: false;
+            referencedRelation: 'chapters';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'usage_sessions_chapter_id_fkey';
+            columns: ['chapter_id'];
+            isOneToOne: false;
+            referencedRelation: 'public_chapters';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'usage_sessions_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'members';
+            referencedColumns: ['user_id'];
+          },
+        ];
+      };
     };
     Views: {
       position_role_mappings_v: {
@@ -4814,6 +5040,7 @@ export type Database = {
         Args: { p_event_id: string; p_records: Json; p_request_id?: string };
         Returns: Json;
       };
+      record_usage_events: { Args: { p_events: Json; p_session_id: string }; Returns: number };
       registry_import_apply: {
         Args: { p_import_id: string; p_plan_hash: string; p_request_id?: string };
         Returns: Json;
@@ -4934,6 +5161,24 @@ export type Database = {
         Returns: Json;
       };
       service_senior_transition_run: { Args: { p_at?: string }; Returns: Json };
+      service_usage_geo_attribution_set: {
+        Args: { p_source: string; p_version: string };
+        Returns: Json;
+      };
+      service_usage_record_session: {
+        Args: {
+          p_city?: string;
+          p_country?: string;
+          p_device?: string;
+          p_ip: unknown;
+          p_lat?: number;
+          p_lon?: number;
+          p_region?: string;
+          p_ua_family?: string;
+          p_user: string;
+        };
+        Returns: Json;
+      };
       service_wave_claim_batch: {
         Args: { p_actor: string; p_filter?: Json; p_request_id?: string; p_wave: number };
         Returns: Json;
@@ -5024,6 +5269,22 @@ export type Database = {
         };
         Returns: Json;
       };
+      usage_breakdown: {
+        Args: {
+          p_dimension: string;
+          p_feature?: string;
+          p_from: string;
+          p_include_minors?: boolean;
+          p_to: string;
+        };
+        Returns: Json;
+      };
+      usage_overview: {
+        Args: { p_from: string; p_include_minors?: boolean; p_to: string };
+        Returns: Json;
+      };
+      usage_recent_sessions: { Args: { p_before?: string; p_limit?: number }; Returns: Json };
+      usage_user_detail: { Args: { p_from: string; p_to: string; p_user: string }; Returns: Json };
       verification_decide: {
         Args: { p_decision: string; p_reason: string; p_request_id?: string; p_user_id: string };
         Returns: Json;

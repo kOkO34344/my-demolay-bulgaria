@@ -203,6 +203,30 @@
     "title": "On the public site: {{title}}",
     "body": "{{approver}} approved your post for the public news page."
   },
+  "messages.notifications.resourcePending": {
+    "title": "A file is waiting for approval",
+    "body": "A new {{type}} for {{chapter}} is waiting for review in the library."
+  },
+  "messages.notifications.resourceApproved": {
+    "title": "Your file is in the library",
+    "body": "The file you sent has been approved and is now in the library."
+  },
+  "messages.notifications.resourceRejected": {
+    "title": "Your file was not approved",
+    "body": "The file you sent was not approved. The reason is in My submissions."
+  },
+  "messages.notifications.parentPostPending": {
+    "title": "A parents' post is waiting for approval",
+    "body": "A new {{kind}} from a parent is waiting for review in the parents' section."
+  },
+  "messages.notifications.parentPostApproved": {
+    "title": "Your post is published",
+    "body": "Your post in the parents' section has been approved and everyone can read it."
+  },
+  "messages.notifications.parentPostRejected": {
+    "title": "Your post was not published",
+    "body": "Your post in the parents' section was not approved. The reason is in My posts."
+  },
   "comms.notifications.broadcast": {
     "title": "{{title}}",
     "body": "{{body}}"

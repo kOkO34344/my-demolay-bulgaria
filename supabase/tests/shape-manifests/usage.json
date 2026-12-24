@@ -1,0 +1,36 @@
+{
+  "entries": [
+    {
+      "kind": "rpc",
+      "name": "usage_overview",
+      "persona": "u-admin",
+      "sql": "select public.usage_overview('2026-01-01', '2026-01-31')",
+      "contract": "usage",
+      "schema": "usageOverviewSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "usage_breakdown",
+      "persona": "u-admin",
+      "sql": "select public.usage_breakdown('chapter', '2026-01-01', '2026-01-31')",
+      "contract": "usage",
+      "schema": "usageBreakdownSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "usage_user_detail",
+      "persona": "u-admin",
+      "sql": "select public.usage_user_detail('fef1bc71-c77b-c43c-5a11-bfbafea37bca'::uuid, '2026-01-01', '2026-01-31')",
+      "contract": "usage",
+      "schema": "usageUserDetailSchema"
+    },
+    {
+      "kind": "rpc",
+      "name": "usage_recent_sessions",
+      "persona": "u-admin",
+      "sql": "select public.usage_recent_sessions(10)",
+      "contract": "usage",
+      "schema": "usageRecentSessionsSchema"
+    }
+  ]
+}

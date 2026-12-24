@@ -63,6 +63,13 @@
     "allowed",
     "reason"
   ],
+  "CONSENT_STATUS_FIELDS": [
+    "accepted",
+    "current",
+    "needsParent",
+    "photoChanged",
+    "stale"
+  ],
   "CURRENT_MEMBER_FIELDS": [
     "account",
     "avatarUrl",

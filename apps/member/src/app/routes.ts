@@ -173,9 +173,8 @@ export const APP_ROUTES: readonly AppRouteDefinition[] = [
     titleKey: 'shell.routes.acceptTerms',
     section: null,
     owner: 'shell',
-    // PLACEHOLDER: M2i.4 points this at src/features/legal/pages/AcceptTermsPage.tsx.
-    file: 'src/features/shell/pages/ComingSoonPage.tsx',
-    load: () => import('@/features/shell/pages/ComingSoonPage'),
+    file: 'src/features/legal/pages/AcceptTermsPage.tsx',
+    load: () => import('@/features/legal/pages/AcceptTermsPage'),
     skeleton: 'form',
     access: { routeId: 'acceptTerms' },
   },

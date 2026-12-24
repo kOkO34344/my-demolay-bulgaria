@@ -2,29 +2,33 @@ import { useForm } from 'react-hook-form';
 import { describe, expect, it, vi } from 'vitest';
 
 import { Form } from '@/components/ui/form';
-import { axeViolations, renderWithProviders, screen, summarizeViolations, within } from '@/test';
+import { axeViolations, renderWithProviders, screen, summarizeViolations } from '@/test';
 
-import { ConsentBox } from './ConsentBox';
+import { ConsentBoxes } from './ConsentBox';
 
 interface Values {
-  box: boolean;
+  terms: boolean;
+  privacy: boolean;
+  photo: boolean;
 }
 
 function Harness({
-  onCheckedChange = () => undefined,
+  onCheckedChange,
   parentConfirms = false,
+  withPhoto = true,
 }: {
-  onCheckedChange?: (checked: boolean) => void;
+  onCheckedChange?: (kind: string, checked: boolean) => void;
   parentConfirms?: boolean;
+  withPhoto?: boolean;
 }) {
-  const form = useForm<Values>({ defaultValues: { box: false } });
+  const form = useForm<Values>({ defaultValues: { terms: false, privacy: false, photo: false } });
   return (
     <Form {...form}>
       <form>
-        <ConsentBox
+        <ConsentBoxes
           control={form.control}
-          name="box"
-          versions={{ terms: '2026-09', privacy: '2026-10', photo: '2026-11' }}
+          names={{ terms: 'terms', privacy: 'privacy', ...(withPhoto ? { photo: 'photo' } : {}) }}
+          versions={{ terms: '2027-01', privacy: '2027-02', photo: '2027-03' }}
           onCheckedChange={onCheckedChange}
           parentConfirms={parentConfirms}
         />
@@ -33,45 +37,58 @@ function Harness({
   );
 }
 
-describe('ConsentBox', () => {
-  it('is one unchecked checkbox named by all four phrases', () => {
+describe('ConsentBoxes', () => {
+  it('shows three separate unchecked boxes, each with its own version', () => {
     renderWithProviders(<Harness />, { persona: null });
-    const box = screen.getByRole('checkbox', {
-      name: /^I accept the terms of use\s*, the privacy notice\s*, the data-protection information\s*and the use of my photographs in the member area$/,
-    });
-    expect(box).not.toBeChecked();
-    expect(screen.getAllByRole('checkbox')).toHaveLength(1);
+    const boxes = screen.getAllByRole('checkbox');
+    expect(boxes).toHaveLength(3);
+    for (const box of boxes) expect(box).not.toBeChecked();
+    expect(screen.getByRole('checkbox', { name: /terms of use/ })).toHaveAttribute(
+      'aria-required',
+      'true',
+    );
+    expect(screen.getByRole('checkbox', { name: /privacy notice/ })).toHaveAttribute(
+      'aria-required',
+      'true',
+    );
+    expect(screen.getByRole('checkbox', { name: /Photos of me/ })).toHaveAttribute(
+      'aria-required',
+      'false',
+    );
+    expect(screen.getByText('Version 2027-01')).toBeInTheDocument();
+    expect(screen.getByText(/Version 2027-02/)).toBeInTheDocument();
+    expect(screen.getByText(/Version 2027-03/)).toBeInTheDocument();
   });
 
-  it('reports the new state', async () => {
+  it('links the documents of each box, the youth policy and the parent consent from the terms box', () => {
+    renderWithProviders(<Harness />, { persona: null });
+    const link = (name: RegExp) => screen.getByRole('link', { name });
+    expect(link(/^terms of use/)).toHaveAttribute('href', '/legal/terms');
+    expect(link(/youth protection policy/)).toHaveAttribute('href', '/legal/youth');
+    expect(link(/parent consent/)).toHaveAttribute('href', '/legal/parent');
+    expect(link(/privacy notice/)).toHaveAttribute('href', '/legal/privacy');
+    expect(link(/photo and video consent/)).toHaveAttribute('href', '/legal/photo');
+    for (const anchor of screen.getAllByRole('link')) {
+      expect(anchor).toHaveAttribute('target', '_blank');
+      expect(anchor).toHaveAttribute('rel', 'noopener noreferrer');
+    }
+  });
+
+  it('reports each box on its own and ticking one leaves the others alone', async () => {
     const onCheckedChange = vi.fn();
     const { user } = renderWithProviders(<Harness onCheckedChange={onCheckedChange} />, {
       persona: null,
     });
-    await user.click(screen.getByRole('checkbox'));
-    expect(onCheckedChange).toHaveBeenLastCalledWith(true);
-    expect(screen.getByRole('checkbox')).toBeChecked();
-    await user.click(screen.getByRole('checkbox'));
-    expect(onCheckedChange).toHaveBeenLastCalledWith(false);
+    await user.click(screen.getByRole('checkbox', { name: /privacy notice/ }));
+    expect(onCheckedChange).toHaveBeenLastCalledWith('privacy', true);
+    expect(screen.getByRole('checkbox', { name: /privacy notice/ })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: /terms of use/ })).not.toBeChecked();
+    expect(screen.getByRole('checkbox', { name: /Photos of me/ })).not.toBeChecked();
   });
 
-  it('opens each phrase as a document dialog with the right version, without ticking the box', async () => {
-    const { user } = renderWithProviders(<Harness />, { persona: null });
-    const expected: Array<[string, string]> = [
-      ['terms of use', 'Version 2026-09.'],
-      ['privacy notice', 'Version 2026-10.'],
-      ['data-protection information', 'Version 2026-10.'],
-      ['use of my photographs in the member area', 'Version 2026-11.'],
-    ];
-    for (const [name, version] of expected) {
-      await user.click(screen.getByRole('button', { name }));
-      const dialog = await screen.findByRole('dialog');
-      expect(within(dialog).getByText(version)).toBeInTheDocument();
-      await user.keyboard('{Escape}');
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-      expect(screen.getByRole('button', { name })).toHaveFocus();
-    }
-    expect(screen.getByRole('checkbox')).not.toBeChecked();
+  it('leaves the photo box out when it is not asked for', () => {
+    renderWithProviders(<Harness withPhoto={false} />, { persona: null });
+    expect(screen.getAllByRole('checkbox')).toHaveLength(2);
   });
 
   it('says a parent will confirm it for a person under 14', () => {
@@ -79,11 +96,13 @@ describe('ConsentBox', () => {
     expect(screen.getByText(/a parent will confirm this for you/)).toBeInTheDocument();
   });
 
-  it('reads in Bulgarian', () => {
-    renderWithProviders(<Harness />, { persona: null, lang: 'bg' });
+  it('reads in Bulgarian, in the singular', () => {
+    renderWithProviders(<Harness parentConfirms />, { persona: null, lang: 'bg' });
     expect(
-      screen.getByRole('checkbox', { name: /Приемам условията за ползване\s*, известието/ }),
+      screen.getByRole('checkbox', { name: /Приемам условията за ползване/ }),
     ).toBeInTheDocument();
+    expect(screen.getByText(/Можеш да се присъединиш и без него/)).toBeInTheDocument();
+    expect(screen.getByText(/родител ще потвърди това вместо теб/)).toBeInTheDocument();
   });
 
   it('has no axe violations in either language', async () => {

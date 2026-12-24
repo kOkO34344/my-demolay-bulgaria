@@ -3,6 +3,7 @@ import { Navigate } from 'react-router';
 import { RequireAuth, useAuth } from '@/auth';
 import { FullPageLoader } from '@/components/common/LoadingSkeletons';
 import { useSessionEnded } from '@/data/hooks';
+import { RequireCurrentConsent } from '@/features/legal/components/RequireCurrentConsent';
 import { paths } from '@/lib/routes';
 
 import { AppLayout } from './AppLayout';
@@ -16,8 +17,9 @@ import { useIsSigningOut } from './signOutState';
  * `/login?redirect=<page>`) around the app frame. After a deliberate sign-out it goes to a clean
  * `/login` instead, so the next person to sign in is not sent to the previous user's page.
  * A pending parent (restricted session) sees only the parent screen (RestrictedParentGate).
- * New accounts are sent to the onboarding questionnaire once (OnboardingGate).
  * The two-step gate (MfaGate) comes first: until the code is entered nothing else mounts.
+ * Then a person who has not accepted the current legal documents is sent to /accept-terms
+ * (RequireCurrentConsent), then new accounts to the onboarding questionnaire once (OnboardingGate).
  */
 export function ProtectedLayout() {
   const { status } = useAuth();
@@ -32,9 +34,11 @@ export function ProtectedLayout() {
     <RequireAuth loadingFallback={<FullPageLoader />}>
       <MfaGate>
         <RestrictedParentGate>
-          <OnboardingGate>
-            <AppLayout />
-          </OnboardingGate>
+          <RequireCurrentConsent>
+            <OnboardingGate>
+              <AppLayout />
+            </OnboardingGate>
+          </RequireCurrentConsent>
         </RestrictedParentGate>
       </MfaGate>
     </RequireAuth>

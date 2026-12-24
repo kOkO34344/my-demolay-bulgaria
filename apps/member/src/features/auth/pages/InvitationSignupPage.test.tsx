@@ -35,6 +35,7 @@ async function completeInvitedSignup(user: User, demId = 'DEM-BG-10950', age = 1
   await user.type(screen.getByLabelText('Confirm password'), 'Test!Invite2026');
   await user.click(screen.getByRole('button', { name: 'Continue' }));
   await user.click(await screen.findByRole('checkbox', { name: /terms of use/ }));
+  await user.click(screen.getByRole('checkbox', { name: /privacy notice/ }));
   await user.click(screen.getByRole('button', { name: 'Create account' }));
 
   const notice = await screen.findByText('Simulated codes');

@@ -3636,10 +3636,15 @@ export type Database = {
       claim_mine: { Args: Record<PropertyKey, never>; Returns: Json };
       claim_set_step: { Args: { p_step: string }; Returns: Json };
       close_ticket: { Args: { p_request_id?: string; p_ticket_id: string }; Returns: Json };
+      consent_accept_current: {
+        Args: { p_kinds: string[]; p_photo?: boolean; p_request_id?: string };
+        Returns: Json;
+      };
       consent_set: {
         Args: { p_accepted: boolean; p_kind: string; p_request_id?: string };
         Returns: Json;
       };
+      consent_status: { Args: Record<PropertyKey, never>; Returns: Json };
       create_chapter: { Args: { p_input: Json; p_request_id?: string }; Returns: Json };
       create_event: {
         Args: { p_event_id?: string; p_input: Json; p_publish?: boolean; p_request_id?: string };
@@ -3834,6 +3839,10 @@ export type Database = {
         Returns: number;
       };
       parent_consent_give: { Args: { p_child_id: string; p_request_id?: string }; Returns: Json };
+      parent_consent_renew: {
+        Args: { p_child_id: string; p_photo?: boolean; p_request_id?: string };
+        Returns: Json;
+      };
       parent_link_add: {
         Args: { p_child_id: string; p_parent_id: string; p_request_id?: string };
         Returns: Json;

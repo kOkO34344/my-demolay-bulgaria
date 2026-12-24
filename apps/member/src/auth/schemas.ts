@@ -189,7 +189,8 @@ function checkConsents(value: ConsentValues, ctx: z.RefinementCtx): void {
       ctx.addIssue({
         code: 'custom',
         path: ['consents', kind],
-        message: 'signup.errors.consentRequired',
+        // Each required box has its own text (M2i.4).
+        message: kind === 'terms' ? 'legal.boxes.errors.terms' : 'legal.boxes.errors.privacy',
       });
     }
   }

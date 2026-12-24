@@ -2,13 +2,13 @@
 
 The five legal documents of My DeMolay Bulgaria, one Markdown file per document and language:
 
-| Document | Files |
-| --- | --- |
-| Privacy notice | `privacy.bg.md`, `privacy.en.md` |
-| Terms of use | `terms.bg.md`, `terms.en.md` |
-| Youth protection and messaging policy | `youth.bg.md`, `youth.en.md` |
-| Photo and video consent | `photo.bg.md`, `photo.en.md` |
-| Parent consent | `parent.bg.md`, `parent.en.md` |
+| Document                              | Files                            |
+| ------------------------------------- | -------------------------------- |
+| Privacy notice                        | `privacy.bg.md`, `privacy.en.md` |
+| Terms of use                          | `terms.bg.md`, `terms.en.md`     |
+| Youth protection and messaging policy | `youth.bg.md`, `youth.en.md`     |
+| Photo and video consent               | `photo.bg.md`, `photo.en.md`     |
+| Parent consent                        | `parent.bg.md`, `parent.en.md`   |
 
 The Bulgarian text is the binding one. The files are rendered by the app (`/legal`, `/legal/:slug`)
 through a small parser for a restricted subset of Markdown (`src/features/legal/markdownParse.ts`).

@@ -44,4 +44,11 @@ describe('OnboardingGate and the first sign-in wizard', () => {
     renderApp('/events');
     expect(await screen.findByText('at /events')).toBeInTheDocument();
   });
+
+  it('leaves the accept-again page alone: consent comes first, the wizard second', async () => {
+    bindPerson(USER);
+    db.remove('onboarding', USER);
+    renderApp('/accept-terms');
+    expect(await screen.findByText('at /accept-terms')).toBeInTheDocument();
+  });
 });

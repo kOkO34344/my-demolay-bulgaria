@@ -40,6 +40,7 @@ async function claim(page: Page, token: string, birthDate?: string) {
   await page.getByRole('textbox', { name: 'Confirm password' }).fill(PASSWORD);
   await page.getByRole('button', { name: 'Continue' }).click();
   await page.getByRole('checkbox', { name: /terms of use/ }).check();
+  await page.getByRole('checkbox', { name: /privacy notice/ }).check();
   await page.getByRole('button', { name: 'Create account' }).click();
   const notice = page.getByText('Simulated codes').locator('..').locator('..');
   const codes = await notice.getByText(/^\d{6}$/).allTextContents();

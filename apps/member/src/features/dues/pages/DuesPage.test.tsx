@@ -104,7 +104,7 @@ describe('DuesPage, a member', () => {
     expect(button).toBeEnabled();
     await user.click(button);
     await waitFor(() => expect(go).toHaveBeenCalledTimes(1));
-    expect(go.mock.calls[0]?.[0]).toMatch(/^\/dues\?payment=return&session=/);
+    expect(go.mock.calls[0]?.[0]).toMatch(/^\/dues\?person=[^&]+&checkout=success&session=/);
     expect(auditEntries('dues.checkout_started')).toHaveLength(1);
   });
 
@@ -119,14 +119,6 @@ describe('DuesPage, a member', () => {
     await waitFor(() =>
       expect(screen.getByTestId('location')).toHaveTextContent('/dues?person=u-member'),
     );
-  });
-
-  it('reads the return of the demo mock as a success', async () => {
-    setClock(JAN_2027);
-    renderDues({ route: '/dues?payment=return&session=s1' });
-    expect(
-      await screen.findByText('Payment received. We are confirming it with the bank…'),
-    ).toBeInTheDocument();
   });
 
   it('says nothing was charged after a cancelled card payment', async () => {

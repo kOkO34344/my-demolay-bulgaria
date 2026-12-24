@@ -763,7 +763,14 @@ export function createMockDuesRepository(): DuesRepository {
         });
         session.state = 'paid';
         storeState(state);
-        return { url: `/dues?payment=return&session=${encodeURIComponent(sessionId)}` };
+        // the return address of the payment-checkout function (M2f.5 `returnUrls`), so the page reads one contract
+        const page = session.ledger === 'legacy' ? '/dues/old' : '/dues';
+        const params = new URLSearchParams({
+          person: session.subjectId,
+          checkout: 'success',
+          session: sessionId,
+        });
+        return { url: `${page}?${params.toString()}` };
       }),
   };
 }

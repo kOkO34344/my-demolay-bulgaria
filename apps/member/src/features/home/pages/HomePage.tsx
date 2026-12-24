@@ -19,7 +19,7 @@ import { clock } from '@/lib/clock';
 import { paths } from '@/lib/routes';
 
 import { ParentRenewCards } from '@/features/legal/components/ParentRenewCard';
-
+import { ChapterQuestionnaireCard } from '../components/ChapterQuestionnaireCard';
 import { OnboardingReminder } from '../components/OnboardingReminder';
 
 const KEY_DATES = 4;
@@ -187,6 +187,7 @@ export default function HomePage() {
       <OnboardingReminder />
       <EventDetailsPromptCard />
       <ParentRenewCards />
+      <ChapterQuestionnaireCard />
       <div className="grid gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start">
         {showEvents ? <KeyDates /> : null}
         {showNews ? <LatestNews /> : null}

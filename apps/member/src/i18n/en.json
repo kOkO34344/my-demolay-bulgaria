@@ -369,7 +369,8 @@
       "audit": "Audit log",
       "sync": "Registry import",
       "people": "People",
-      "waves": "Waves"
+      "waves": "Waves",
+      "chapterQuestionnaire": "Chapter questionnaire"
     },
     "verification": "Account verification",
     "invitations": "Invitations"
@@ -931,7 +932,8 @@
     "audit": "Audit log",
     "verification": "Verification",
     "person": "Person record",
-    "wave": "Rollout wave"
+    "wave": "Rollout wave",
+    "setting": "Setting"
   },
   "auditActions": {
     "auth": {
@@ -1058,6 +1060,11 @@
       "chapter_picked": "Picked a chapter at first sign-in",
       "claim_sent": "Sent a claim link",
       "claimed": "Claimed a person record"
+    },
+    "chapter_questionnaire": {
+      "saved": "Saved answers to the chapter questionnaire",
+      "reviewed": "Marked a chapter's questionnaire answers reviewed",
+      "switched": "Switched the chapter questionnaire"
     },
     "wave": {
       "opened": "Opened a rollout wave",

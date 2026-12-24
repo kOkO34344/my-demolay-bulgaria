@@ -10,6 +10,8 @@ import type {
   NotificationListQuery,
   PageQuery,
   ResourceListQuery,
+  UsageDimension,
+  UsageRange,
   RoleAssignmentQuery,
   SpecialAssignmentQuery,
   SyncExceptionQuery,
@@ -185,6 +187,15 @@ export const queryKeys = {
   tours: {
     all: [...root, 'tours'] as const,
     seen: () => [...root, 'tours', 'seen'] as const,
+  },
+  usage: {
+    all: [...root, 'usage'] as const,
+    overview: (range: UsageRange) => [...root, 'usage', 'overview', range] as const,
+    breakdown: (dimension: UsageDimension, range: UsageRange, feature: string | null) =>
+      [...root, 'usage', 'breakdown', dimension, range, feature] as const,
+    user: (userId: ID, from: string, to: string) =>
+      [...root, 'usage', 'user', userId, from, to] as const,
+    recent: (limit: number) => [...root, 'usage', 'recent', limit] as const,
   },
 } as const;
 

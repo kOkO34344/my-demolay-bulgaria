@@ -16,6 +16,7 @@ import { seedHelpdesk } from './helpdesk';
 import { seedChapterQuestionnaire } from './chapterQuestionnaire';
 import { seedOnboarding } from './onboarding';
 import { seedPersonRegistry } from './personRegistry';
+import { seedUsage } from './usage';
 import { MOCK_REGISTRY_SALT, lastSeededSyncFinishedAt, seededJobFinishedAt } from './sync';
 
 /**
@@ -159,6 +160,11 @@ export function buildSeedState(now: Date): DatabaseState {
   const helpdesk = seedHelpdesk(ctx, (userId) => collections.members[userId]?.chapterId ?? null);
   put('tickets', helpdesk.tickets);
   put('ticketMessages', helpdesk.messages);
+
+  // Usage analytics (M2g.4): fictional sign-ins and feature use of the seeded members.
+  const usage = seedUsage(ctx, collections.members, collections.users);
+  put('usageSessions', usage.sessions);
+  put('usageEvents', usage.events);
 
   const meta = defaultMeta(now.toISOString());
   meta.registrySalt = MOCK_REGISTRY_SALT;

@@ -54,6 +54,16 @@ export const ROUTE_ACCESS: Record<RouteId, RouteAccessRule> = {
   chapter: { allOf: ['chapter.read'] },
   /** Open to every signed-in person; the page asks the database whether the beta switch is on. */
   chapterQuestionnaire: AUTHENTICATED,
+  /** Everyone who reads the chapter sees titles and holders; recording is gated inside (M2e.2). */
+  chapterOffices: { allOf: ['chapter.read'] },
+  minutes: { allOf: ['minutes.read'] },
+  /**
+   * Every minutes reader may reach the editor route: the Master, Senior and Junior Councillor draft
+   * from their office term while there is no Scribe (owner answer 2 of 2026-12-24), which no grant
+   * expresses. The page asks the repository for the drafting right and the server re-checks.
+   */
+  minutesNew: { allOf: ['minutes.read'] },
+  minutesDetail: { allOf: ['minutes.read'] },
   resources: { allOf: ['resource.read'] },
   notifications: { allOf: ['notification.read'] },
   profile: AUTHENTICATED,
@@ -246,6 +256,13 @@ export const NAV_ITEMS: NavItem[] = [
     id: 'helpdeskQueue',
     path: ROUTE_PATTERNS.helpdeskQueue,
     labelKey: 'nav.helpdeskQueue',
+    group: 'workspace',
+    placements: ['sidebar', 'mobileMore'],
+  },
+  {
+    id: 'minutes',
+    path: ROUTE_PATTERNS.minutes,
+    labelKey: 'nav.minutes',
     group: 'workspace',
     placements: ['sidebar', 'mobileMore'],
   },

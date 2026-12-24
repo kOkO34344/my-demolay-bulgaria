@@ -3,6 +3,7 @@ import {
   BellIcon,
   CalendarDaysIcon,
   ClipboardListIcon,
+  ScrollTextIcon,
   EllipsisIcon,
   FileTextIcon,
   FolderOpenIcon,
@@ -42,6 +43,7 @@ export const NAV_ICONS: Record<NavSection, LucideIcon> = {
   dues: BanknoteIcon,
   treasury: HandCoinsIcon,
   abroad: GlobeIcon,
+  minutes: ScrollTextIcon,
   admin: Settings2Icon,
 };
 

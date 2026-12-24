@@ -64,8 +64,7 @@ describe('docs/ROLES-AND-PERMISSIONS.md section 4', () => {
           const fromType = row.permissions.filter(
             (p) =>
               !cells[p][role] &&
-              (memberColumnCell('members', p) !== null ||
-                memberColumnCell('advisor', p) !== null),
+              (memberColumnCell('members', p) !== null || memberColumnCell('advisor', p) !== null),
           );
           expect(grantedFromRole.length + fromType.length, `${row.capability} / ${role}`).toBe(
             row.permissions.length,

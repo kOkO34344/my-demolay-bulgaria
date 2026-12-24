@@ -40,6 +40,12 @@ export const ROUTE_PATTERNS = {
   eventAttendance: '/events/:eventId/attendance',
   chapter: '/chapter',
   chapterQuestionnaire: '/chapter/questionnaire',
+  /** The chapter's officers, terms and history (M2e.2); a sibling of My Chapter, linked as a tab. */
+  chapterOffices: '/chapter/offices',
+  /** The chapter meeting minutes (Протокол) and their attendance list (M2e.3, M2e.4). */
+  minutes: '/minutes',
+  minutesNew: '/minutes/new',
+  minutesDetail: '/minutes/:minutesId',
   /** The legal documents; public, also open for a signed-in person (M2i). */
   legalIndex: '/legal',
   legalDocument: '/legal/:slug',
@@ -117,6 +123,13 @@ export const paths = {
   eventAttendance: (eventId: string) => `/events/${enc(eventId)}/attendance`,
   chapter: () => ROUTE_PATTERNS.chapter,
   chapterQuestionnaire: () => ROUTE_PATTERNS.chapterQuestionnaire,
+  /** `chapter` for an admin or a national officer; `office` highlights one office (317.9 flag). */
+  chapterOffices: (query?: { chapter?: string; office?: string }) =>
+    withQuery(ROUTE_PATTERNS.chapterOffices, query),
+  minutes: (query?: { chapter?: string }) => withQuery(ROUTE_PATTERNS.minutes, query),
+  minutesNew: (query?: { chapter?: string }) => withQuery(ROUTE_PATTERNS.minutesNew, query),
+  minutesDetail: (minutesId: string, query?: { tab?: string; chapter?: string }) =>
+    withQuery(`/minutes/${enc(minutesId)}`, query),
   /** The administrator's review of one chapter's questionnaire answers. */
   adminChapterQuestionnaire: (chapterId?: string) =>
     withQuery(ROUTE_PATTERNS.adminChapterQuestionnaire, { chapter: chapterId }),

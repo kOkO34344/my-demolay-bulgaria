@@ -730,7 +730,7 @@ describe('navigation visibility per persona', () => {
   const BASE = ['home', 'news', 'events', 'chapter', 'resources', 'notifications'];
 
   it.each<[DemoPersonaId, string[]]>([
-    ['active_member', [...BASE, 'dues', 'abroad', 'helpdesk', 'profile']],
+    ['active_member', [...BASE, 'minutes', 'dues', 'abroad', 'helpdesk', 'profile']],
     [
       'parent',
       ['home', 'news', 'events', 'resources', 'notifications', 'dues', 'helpdesk', 'profile'],
@@ -743,6 +743,7 @@ describe('navigation visibility per persona', () => {
         'content',
         'members',
         'invitations',
+        'minutes',
         'dues',
         'abroad',
         'helpdesk',
@@ -757,6 +758,7 @@ describe('navigation visibility per persona', () => {
         'content',
         'members',
         'invitations',
+        'minutes',
         'admin',
         'treasury',
         'dues',
@@ -765,7 +767,10 @@ describe('navigation visibility per persona', () => {
         'profile',
       ],
     ],
-    ['chapter_treasurer', [...BASE, 'treasury', 'dues', 'abroad', 'helpdesk', 'profile']],
+    [
+      'chapter_treasurer',
+      [...BASE, 'minutes', 'treasury', 'dues', 'abroad', 'helpdesk', 'profile'],
+    ],
     [
       'national_coordinator',
       [
@@ -775,6 +780,7 @@ describe('navigation visibility per persona', () => {
         'invitations',
         'verification',
         'helpdeskQueue',
+        'minutes',
         'admin',
         'dues',
         'abroad',
@@ -792,6 +798,7 @@ describe('navigation visibility per persona', () => {
         'invitations',
         'verification',
         'helpdeskQueue',
+        'minutes',
         'admin',
         'treasury',
         'dues',
@@ -1243,10 +1250,9 @@ describe('canChangeMemberStatus (shared by the roster buttons and the repository
 describe('chapter governance holders (M2e; owner answers of 2026-12-22 and 2026-12-24)', () => {
   const holdersAt = (permission: (typeof PERMISSIONS)[number], levels: string[]) =>
     ROLES.filter((role) =>
-      effectivePermissions(
-        buildSubject('parent', [{ role, scope: defaultScope(role) }]),
-        NOW,
-      ).some((g) => g.permission === permission && levels.includes(g.scope.level)),
+      effectivePermissions(buildSubject('parent', [{ role, scope: defaultScope(role) }]), NOW).some(
+        (g) => g.permission === permission && levels.includes(g.scope.level),
+      ),
     ).sort();
   const national = ['national', 'system'];
 
@@ -1307,5 +1313,16 @@ describe('chapter governance holders (M2e; owner answers of 2026-12-22 and 2026-
     expect(can(buildSubject('active', []), 'chapter.setup.answer', IN_CH1, NOW)).toBe(false);
     expect(can(buildSubject('senior', []), 'chapter.setup.answer', IN_CH1, NOW)).toBe(false);
     expect(can(S.parent, 'chapter.setup.answer', IN_CH1, NOW)).toBe(false);
+  });
+});
+
+describe('chapter governance routes (M2e.0 d)', () => {
+  it('Offices opens for chapter readers, the minutes routes for minutes readers; parents get neither', () => {
+    for (const persona of ['active_member', 'chapter_secretary', 'national_coordinator'] as const) {
+      for (const route of ['chapterOffices', 'minutes', 'minutesNew', 'minutesDetail'] as const)
+        expect(canAccessRoute(S[persona], route, NOW), `${persona} ${route}`).toBe(true);
+    }
+    for (const route of ['chapterOffices', 'minutes', 'minutesNew', 'minutesDetail'] as const)
+      expect(canAccessRoute(S.parent, route, NOW), route).toBe(false);
   });
 });

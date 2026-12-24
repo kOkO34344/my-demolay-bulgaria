@@ -376,7 +376,8 @@
     "verification": "Account verification",
     "invitations": "Invitations",
     "dues": "Dues",
-    "treasury": "Treasury"
+    "treasury": "Treasury",
+    "minutes": "Minutes"
   },
   "chapterTerm": {
     "singular": "Chapter",

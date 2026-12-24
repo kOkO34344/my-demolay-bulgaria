@@ -41,6 +41,7 @@ export type NavSection =
   | 'dues'
   | 'treasury'
   | 'abroad'
+  | 'minutes'
   | 'admin';
 
 export type FeatureOwner =
@@ -66,7 +67,9 @@ export type FeatureOwner =
   | 'sync'
   | 'dues'
   | 'treasury'
-  | 'receipts';
+  | 'receipts'
+  | 'offices'
+  | 'minutes';
 
 type PageModule = { default: ComponentType };
 
@@ -239,6 +242,50 @@ export const APP_ROUTES: readonly AppRouteDefinition[] = [
     load: () => import('@/features/chapterQuestionnaire/pages/ChapterQuestionnairePage'),
     skeleton: 'form',
     access: { routeId: 'chapterQuestionnaire' },
+  },
+  {
+    id: 'chapterOffices',
+    path: P.chapterOffices,
+    titleKey: 'shell.routes.chapterOffices',
+    section: 'chapter',
+    owner: 'offices',
+    file: 'src/features/chapter/pages/ChapterOfficesPage.tsx',
+    load: () => import('@/features/chapter/pages/ChapterOfficesPage'),
+    skeleton: 'list',
+    access: { routeId: 'chapterOffices' },
+  },
+  {
+    id: 'minutes',
+    path: P.minutes,
+    titleKey: 'nav.minutes',
+    section: 'minutes',
+    owner: 'minutes',
+    file: 'src/features/minutes/pages/MinutesListPage.tsx',
+    load: () => import('@/features/minutes/pages/MinutesListPage'),
+    skeleton: 'list',
+    access: { routeId: 'minutes' },
+  },
+  {
+    id: 'minutesNew',
+    path: P.minutesNew,
+    titleKey: 'shell.routes.minutesNew',
+    section: 'minutes',
+    owner: 'minutes',
+    file: 'src/features/minutes/pages/MinutesEditorPage.tsx',
+    load: () => import('@/features/minutes/pages/MinutesEditorPage'),
+    skeleton: 'form',
+    access: { routeId: 'minutesNew' },
+  },
+  {
+    id: 'minutesDetail',
+    path: P.minutesDetail,
+    titleKey: 'shell.routes.minutesDetail',
+    section: 'minutes',
+    owner: 'minutes',
+    file: 'src/features/minutes/pages/MinutesReadPage.tsx',
+    load: () => import('@/features/minutes/pages/MinutesReadPage'),
+    skeleton: 'detail',
+    access: { routeId: 'minutesDetail' },
   },
   {
     id: 'resources',

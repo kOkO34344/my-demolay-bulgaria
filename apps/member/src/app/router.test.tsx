@@ -239,6 +239,12 @@ describe('route table helpers', () => {
     expect(matchAppRoute('/helpdesk/queue').id).toBe('helpdeskQueue');
     expect(matchAppRoute('/search').id).toBe('search');
     expect(matchAppRoute('/admin/roles').id).toBe('adminRoles');
+    // M2e: Offices is a sibling route of My Chapter (like the questionnaire), minutes have their own.
+    expect(matchAppRoute('/chapter/offices').id).toBe('chapterOffices');
+    expect(matchAppRoute('/chapter').id).toBe('chapter');
+    expect(matchAppRoute('/minutes').id).toBe('minutes');
+    expect(matchAppRoute('/minutes/new').id).toBe('minutesNew');
+    expect(matchAppRoute('/minutes/m-1').id).toBe('minutesDetail');
     expect(matchAppRoute('/nowhere').id).toBe('notFound');
   });
 

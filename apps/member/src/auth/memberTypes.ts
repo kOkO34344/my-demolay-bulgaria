@@ -59,7 +59,10 @@ const FEED_POST_GRANTS: PermissionGrant[] = (
 const MINUTES_GRANTS: PermissionGrant[] = (['minutes.read', 'minutes.ballot.read'] as const).map(
   (permission): PermissionGrant => ({ permission, scope: 'chapter' }),
 );
-const SETUP_ANSWER_GRANT: PermissionGrant = { permission: 'chapter.setup.answer', scope: 'chapter' };
+const SETUP_ANSWER_GRANT: PermissionGrant = {
+  permission: 'chapter.setup.answer',
+  scope: 'chapter',
+};
 
 export const MEMBER_TYPE_GRANTS: Record<MemberType, PermissionGrant[]> = {
   active: [...MEMBER_BASE, ADD_EVENT_GRANT, ...FEED_POST_GRANTS, ...MINUTES_GRANTS],

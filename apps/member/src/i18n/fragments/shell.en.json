@@ -10,7 +10,10 @@
       "eventEdit": "Edit event",
       "eventAttendance": "Attendance",
       "contentCreate": "New post",
-      "contentEdit": "Edit post"
+      "contentEdit": "Edit post",
+      "chapterOffices": "Chapter officers",
+      "minutesNew": "New minutes",
+      "minutesDetail": "Minutes"
     },
     "nav": {
       "profileAndSettings": "Profile & settings",

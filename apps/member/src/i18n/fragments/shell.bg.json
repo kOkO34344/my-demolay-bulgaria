@@ -10,7 +10,10 @@
       "eventEdit": "Редактиране на събитие",
       "eventAttendance": "Присъствие",
       "contentCreate": "Нова публикация",
-      "contentEdit": "Редактиране на публикация"
+      "contentEdit": "Редактиране на публикация",
+      "chapterOffices": "Длъжностни лица",
+      "minutesNew": "Нов протокол",
+      "minutesDetail": "Протокол"
     },
     "nav": {
       "profileAndSettings": "Профил и настройки",

@@ -21,6 +21,7 @@ import type {
   DuesOverviewQuery,
   PaymentsJournalQuery,
 } from '@/domain/types/dues';
+import type { OfficeTermQuery } from '@/domain/types/offices';
 import type { PersonQuery, WaveFilter, WaveNumber } from '@/domain/types/people';
 
 /**
@@ -185,6 +186,18 @@ export const queryKeys = {
   tours: {
     all: [...root, 'tours'] as const,
     seen: () => [...root, 'tours', 'seen'] as const,
+  },
+  /** Chapter governance (M2e). Keys carry ids and codes only, never names. */
+  offices: {
+    all: [...root, 'offices'] as const,
+    officers: (chapterId: ID) => [...root, 'offices', 'officers', chapterId] as const,
+    terms: (query: OfficeTermQuery) => [...root, 'offices', 'terms', query] as const,
+  },
+  minutes: {
+    all: [...root, 'minutes'] as const,
+  },
+  chapterSetup: {
+    all: [...root, 'chapterSetup'] as const,
   },
 } as const;
 

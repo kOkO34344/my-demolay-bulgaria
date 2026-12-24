@@ -3,6 +3,7 @@ import type { Repositories } from '@/data/repositories';
 import { createMockAuditRepository } from './repositories/auditRepository';
 import { createMockAuthRepository } from './repositories/authRepository';
 import { createMockChapterRepository } from './repositories/chapterRepository';
+import { createMockChapterSetupRepository } from './repositories/chapterSetupRepository';
 import { createMockDuesRepository } from './repositories/duesRepository';
 import { createMockEventRepository } from './repositories/eventRepository';
 import { createMockHelpdeskRepository } from './repositories/helpdeskRepository';
@@ -14,6 +15,8 @@ import { createMockChapterQuestionnaireRepository } from './repositories/chapter
 import { createMockOnboardingRepository } from './repositories/onboardingRepository';
 import { createMockClaimRepository } from './repositories/claimRepository';
 import { createMockMinorRepository } from './repositories/minorRepository';
+import { createMockMinutesRepository } from './repositories/minutesRepository';
+import { createMockOfficeRepository } from './repositories/officeRepository';
 import { createMockPersonRepository } from './repositories/personRepository';
 import { createMockPostRepository } from './repositories/postRepository';
 import { createMockResourceRepository } from './repositories/resourceRepository';
@@ -52,5 +55,8 @@ export function createMockRepositories(): Repositories {
     legal: createMockLegalRepository(),
     dues: createMockDuesRepository(),
     tours: createMockTourRepository(),
+    offices: createMockOfficeRepository(),
+    minutes: createMockMinutesRepository(),
+    chapterSetup: createMockChapterSetupRepository(),
   };
 }

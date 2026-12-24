@@ -5,6 +5,7 @@ import { createSupabaseClient, createSwitchableStorage } from './client';
 import { createSupabaseAuditRepository } from './repositories/auditRepository';
 import { createSupabaseAuthRepository } from './repositories/authRepository';
 import { createSupabaseChapterRepository } from './repositories/chapterRepository';
+import { createSupabaseChapterSetupRepository } from './repositories/chapterSetupRepository';
 import { createSupabaseDuesRepository } from './repositories/duesRepository';
 import { createSupabaseEventRepository } from './repositories/eventRepository';
 import { createSupabaseClaimRepository } from './repositories/claimRepository';
@@ -13,8 +14,10 @@ import { createSupabaseInvitationRepository } from './repositories/invitationRep
 import { createSupabaseLegalRepository } from './repositories/legalRepository';
 import { createSupabaseMemberRepository } from './repositories/memberRepository';
 import { createSupabaseMinorRepository } from './repositories/minorRepository';
+import { createSupabaseMinutesRepository } from './repositories/minutesRepository';
 import { createSupabaseNotificationRepository } from './repositories/notificationRepository';
 import { createSupabaseChapterQuestionnaireRepository } from './repositories/chapterQuestionnaireRepository';
+import { createSupabaseOfficeRepository } from './repositories/officeRepository';
 import { createSupabaseOnboardingRepository } from './repositories/onboardingRepository';
 import { createSupabasePersonRepository } from './repositories/personRepository';
 import { createSupabasePostRepository } from './repositories/postRepository';
@@ -44,7 +47,7 @@ export function createDeps(): SupabaseDeps {
   };
 }
 
-/** All 24 repositories on one set of dependencies. */
+/** All 27 repositories on one set of dependencies. */
 export function createSupabaseRepositories(deps: SupabaseDeps = createDeps()): Repositories {
   return {
     auth: createSupabaseAuthRepository(deps),
@@ -71,5 +74,8 @@ export function createSupabaseRepositories(deps: SupabaseDeps = createDeps()): R
     legal: createSupabaseLegalRepository(deps),
     dues: createSupabaseDuesRepository(deps),
     tours: createSupabaseTourRepository(deps),
+    offices: createSupabaseOfficeRepository(deps),
+    minutes: createSupabaseMinutesRepository(deps),
+    chapterSetup: createSupabaseChapterSetupRepository(deps),
   };
 }

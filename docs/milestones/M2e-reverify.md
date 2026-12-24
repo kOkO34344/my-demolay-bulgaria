@@ -68,3 +68,11 @@ Members are addressed with ти, parents with вие, and the chapter is "оби
 3. **Chapter detail questions.** The beta questionnaire (#86) already collects meeting details and the contact email. Should M2e.5 drop its chapter detail questions, or reuse #86's answers? Contact email and term length have no chapter field today.
 4. **Manual and office roles side by side.** Where a sysadmin already gave a Treasurer or Chairman role by hand, should recording the office close the manual row, skip the projection, or keep both (the current default)?
 5. **Wizard step.** Should "About your chapter" reuse the stored step `chapter` that the chapter picker already uses, or get its own step value?
+
+## Owner answers (2026-12-24, binding for M2e.0)
+
+1. **`nat_mc` keeps two-step sign-in.** It stays on the MFA list, although the holder may be a minor.
+2. **Minutes drafting follows the office term.** The Senior Councilor, the Junior Councilor and the Master Councilor may draft minutes and take attendance while their term runs. The right comes from the recorded office, not from a role the sysadmin gives by hand. It covers minutes and attendance only.
+3. **No duplicate chapter questions.** M2e.5 drops the chapter details the beta questionnaire (#86) already asks: meeting place, meeting day and planned events. It keeps only the officer-specific questions.
+4. **The office wins over a manual role.** When an office is recorded for someone who already holds the matching role by hand, the manual row is closed with its audit entry, and only the office-based role remains. The owner added "also chapter chairman": the same rule applies to the Chapter Chairman role. M2e.0 confirms whether the answer also lets the Chairman record offices.
+5. **Own wizard step.** "About your chapter" gets its own stored step value, separate from M2d's `chapter` step. It is shown mainly from the My Chapter card.

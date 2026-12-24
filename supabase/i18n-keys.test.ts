@@ -25,6 +25,7 @@ const NAMESPACES = [
   'peopleDb',
   'legalDb',
   'eventsOpenDb',
+  'toursDb',
   'messages',
   'events',
   'signup',

@@ -13,6 +13,7 @@ import { ago, at, type SeedContext } from './context';
 import { seedDemoAccounts } from './demoAccounts';
 import { seedDues } from './dues';
 import { seedHelpdesk } from './helpdesk';
+import { seedChapterQuestionnaire } from './chapterQuestionnaire';
 import { seedOnboarding } from './onboarding';
 import { seedPersonRegistry } from './personRegistry';
 import { MOCK_REGISTRY_SALT, lastSeededSyncFinishedAt, seededJobFinishedAt } from './sync';
@@ -129,6 +130,22 @@ export function buildSeedState(now: Date): DatabaseState {
     ago(ctx, { days: 20 }),
   )) {
     collections.onboarding[record.id] = record;
+  }
+
+  const upcoming = Object.values(collections.events)
+    .filter(
+      (e) => e.chapterId === 'ch-1' && e.status === 'published' && e.startsAt > now.toISOString(),
+    )
+    .sort((a, b) => a.startsAt.localeCompare(b.startsAt))[0];
+  const otherChapter = Object.values(collections.members).find(
+    (m) => m.chapterId === 'ch-2' && collections.users[m.userId]?.status === 'active',
+  );
+  for (const record of seedChapterQuestionnaire(ctx, upcoming, {
+    secretary: 'u-officer',
+    chairman: 'u-advisor',
+    other: otherChapter ? { userId: otherChapter.userId, chapterId: 'ch-2' } : null,
+  })) {
+    collections.questionnaireResponses[record.id] = record;
   }
 
   // The registry of pre-loaded people (fictional), the rollout waves and the demo claim links.

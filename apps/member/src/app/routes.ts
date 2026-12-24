@@ -228,6 +228,17 @@ export const APP_ROUTES: readonly AppRouteDefinition[] = [
     access: { routeId: 'chapter' },
   },
   {
+    id: 'chapterQuestionnaire',
+    path: P.chapterQuestionnaire,
+    titleKey: 'chapterQuestionnaire.documentTitle',
+    section: 'chapter',
+    owner: 'chapter',
+    file: 'src/features/chapterQuestionnaire/pages/ChapterQuestionnairePage.tsx',
+    load: () => import('@/features/chapterQuestionnaire/pages/ChapterQuestionnairePage'),
+    skeleton: 'form',
+    access: { routeId: 'chapterQuestionnaire' },
+  },
+  {
     id: 'resources',
     path: P.resources,
     titleKey: 'nav.resources',
@@ -555,6 +566,14 @@ export const APP_ROUTES: readonly AppRouteDefinition[] = [
         'admin',
         'src/features/admin/waves/pages/WavesPage.tsx',
         () => import('@/features/admin/waves/pages/WavesPage'),
+      ],
+      [
+        'adminChapterQuestionnaire',
+        P.adminChapterQuestionnaire,
+        'nav.admin.chapterQuestionnaire',
+        'admin',
+        'src/features/admin/chapterQuestionnaire/pages/ChapterQuestionnaireReviewPage.tsx',
+        () => import('@/features/admin/chapterQuestionnaire/pages/ChapterQuestionnaireReviewPage'),
       ],
     ] as const
   ).map(([id, path, titleKey, owner, file, load]): AppRouteDefinition => ({

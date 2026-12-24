@@ -52,6 +52,8 @@ export const ROUTE_ACCESS: Record<RouteId, RouteAccessRule> = {
   eventEdit: { anyOf: ['event.update', 'event.add'] },
   eventAttendance: { anyOf: ['attendance.read', 'attendance.manage'] },
   chapter: { allOf: ['chapter.read'] },
+  /** Open to every signed-in person; the page asks the database whether the beta switch is on. */
+  chapterQuestionnaire: AUTHENTICATED,
   resources: { allOf: ['resource.read'] },
   notifications: { allOf: ['notification.read'] },
   profile: AUTHENTICATED,
@@ -89,6 +91,7 @@ export const ROUTE_ACCESS: Record<RouteId, RouteAccessRule> = {
       'adminSync',
       'adminPeople',
       'adminWaves',
+      'adminChapterQuestionnaire',
     ],
   },
   adminMembers: { allOf: ['system.manage', 'member.access.manage'] },
@@ -109,6 +112,7 @@ export const ROUTE_ACCESS: Record<RouteId, RouteAccessRule> = {
   treasury: { anyOf: ['payment.read.all', 'payment.read.chapter'] },
   /** The repository decides which receipts the person may open. */
   duesReceipt: { anyOf: ['payment.pay', 'payment.read.all', 'payment.read.chapter'] },
+  adminChapterQuestionnaire: { allOf: ['system.manage'] },
 };
 
 /** The only signed-in route a restricted session (a pending parent) may open. */
@@ -317,6 +321,11 @@ export const ADMIN_TABS: AdminTab[] = [
   { section: 'sync', routeId: 'adminSync', labelKey: 'nav.admin.sync' },
   { section: 'people', routeId: 'adminPeople', labelKey: 'nav.admin.people' },
   { section: 'waves', routeId: 'adminWaves', labelKey: 'nav.admin.waves' },
+  {
+    section: 'chapter-questionnaire',
+    routeId: 'adminChapterQuestionnaire',
+    labelKey: 'nav.admin.chapterQuestionnaire',
+  },
 ];
 
 export function visibleAdminTabs(subject: Subject | null | undefined, now?: Date): AdminTab[] {

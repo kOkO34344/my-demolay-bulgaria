@@ -107,6 +107,11 @@ export function isMappedRole(row: Pick<RoleAssignmentView, 'source'>): boolean {
   return row.source === 'mapping';
 }
 
+/** True when the row is projected from an office term (M2e): it ends only through the office. */
+export function isOfficeRole(row: Pick<RoleAssignmentView, 'source'>): boolean {
+  return row.source === 'office';
+}
+
 function matches(text: string, needle: string): boolean {
   return text.toLocaleLowerCase().includes(needle.trim().toLocaleLowerCase());
 }

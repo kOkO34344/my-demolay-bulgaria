@@ -120,7 +120,7 @@ export const roleAssignmentSchema = z.strictObject({
   userId: id,
   role: z.string(),
   scope,
-  source: z.enum(['mapping', 'manual']),
+  source: z.enum(['mapping', 'manual', 'office']),
   mappingId: id.nullable(),
   assignedBy: id.nullable(),
   assignedAt: isoDateTime,

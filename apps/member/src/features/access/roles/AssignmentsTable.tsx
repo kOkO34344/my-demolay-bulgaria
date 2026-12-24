@@ -165,6 +165,13 @@ export function AssignmentsTable({
         interactive: true,
         cell: (row) => {
           if (row.endedAt) return null;
+          if (row.source === 'office') {
+            return (
+              <span className="text-sm text-muted-foreground">
+                {t('accessRoles.row.fromOffice')}
+              </span>
+            );
+          }
           if (row.source === 'mapping') {
             const title = positionTitle(row.mappingId);
             return (

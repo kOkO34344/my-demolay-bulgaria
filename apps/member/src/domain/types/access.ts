@@ -175,7 +175,11 @@ export interface RoleDefinition {
   grants: PermissionGrant[];
 }
 
-export const ASSIGNMENT_SOURCES = ['mapping', 'manual'] as const;
+/**
+ * 'office' (M2e): projected from an open office term (`office_terms`); ended only through the
+ * office, never by hand.
+ */
+export const ASSIGNMENT_SOURCES = ['mapping', 'manual', 'office'] as const;
 export type AssignmentSource = (typeof ASSIGNMENT_SOURCES)[number];
 
 /**
@@ -189,7 +193,10 @@ export interface RoleAssignment {
   userId: ID;
   role: Role;
   scope: Scope;
-  /** 'mapping' = derived from the imported position by a PositionRoleMapping; 'manual' = set by an admin. */
+  /**
+   * 'mapping' = derived from the imported position by a PositionRoleMapping; 'manual' = set by an
+   * admin; 'office' = projected from a recorded office term (M2e).
+   */
   source: AssignmentSource;
   /** Mapping id when source = 'mapping'. */
   mappingId: ID | null;

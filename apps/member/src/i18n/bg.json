@@ -947,7 +947,8 @@
   },
   "assignmentSource": {
     "mapping": "От съответствие на позиция",
-    "manual": "Присвоено ръчно"
+    "manual": "Присвоено ръчно",
+    "office": "От вписана длъжност"
   },
   "entityTypes": {
     "announcement": "Съобщение",

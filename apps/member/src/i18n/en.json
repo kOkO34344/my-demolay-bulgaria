@@ -947,7 +947,8 @@
   },
   "assignmentSource": {
     "mapping": "From position mapping",
-    "manual": "Assigned manually"
+    "manual": "Assigned manually",
+    "office": "From a recorded office"
   },
   "entityTypes": {
     "announcement": "Announcement",

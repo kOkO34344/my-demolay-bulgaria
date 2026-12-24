@@ -60,7 +60,8 @@
       "fromPosition": "Comes from the position {{title}}. Change the position or the mapping.",
       "fromPositionUnknown": "Comes from a position. Change the position or the mapping.",
       "showMore": "Show more",
-      "showLess": "Show less"
+      "showLess": "Show less",
+      "fromOffice": "Comes from a recorded office. End it on the chapter's Offices page."
     },
     "empty": {
       "assignmentsTitle": "No roles to show",

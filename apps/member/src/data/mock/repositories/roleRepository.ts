@@ -335,8 +335,10 @@ export function createMockRoleRepository(): RoleRepository {
         ) {
           throw new NotFoundError('role_assignment', data.assignmentId);
         }
-        // A role from a position mapping changes with the position or the mapping, not by hand.
-        if (assignment.source === 'mapping') throw new ForbiddenError('invalid_transition');
+        // A role from a position mapping changes with the position or the mapping, not by hand; an
+        // office role (M2e) ends only through the office (SQL end_role refuses both the same way).
+        if (assignment.source === 'mapping' || assignment.source === 'office')
+          throw new ForbiddenError('invalid_transition');
         const check = checkAssignRole(subject, assignment.role, assignment.scope, {
           userId: assignment.userId,
           currentRoles: assignmentsFor(assignment.userId)

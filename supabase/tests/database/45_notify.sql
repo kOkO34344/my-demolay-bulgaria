@@ -6,7 +6,7 @@ select plan(30);
 -- default_notification_prefs
 select is(
   (select array_agg(k order by k) from jsonb_object_keys(internal.default_notification_prefs() -> 'categories') k),
-  array['account', 'announcements', 'approvals', 'chapter', 'events', 'resources', 'system'], 'default prefs hold the seven categories');
+  array['account', 'announcements', 'approvals', 'chapter', 'chat', 'events', 'resources', 'system'], 'default prefs hold the eight categories');
 select is(internal.default_notification_prefs() ->> 'digest', 'off', 'default digest is off');
 select is((select bool_and((v ->> 'inApp')::boolean) from jsonb_each(internal.default_notification_prefs() -> 'categories') e (k, v)), true, 'every category is in-app by default');
 select is(internal.valid_notification_categories('{"events": {"inApp": true}}'), false, 'a partial categories object is rejected by the check');

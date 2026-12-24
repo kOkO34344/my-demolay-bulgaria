@@ -45,7 +45,6 @@ export const notificationPreferencesFixture = {
     approvals: channel,
     account: channel,
     system: channel,
-    chat: channel,
   },
   digest: 'off' as const,
 };

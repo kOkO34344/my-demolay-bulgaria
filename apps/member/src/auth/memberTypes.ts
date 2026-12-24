@@ -15,9 +15,6 @@ const PERSONAL: PermissionGrant[] = [
   { permission: 'member.profile.update', scope: 'self' },
   { permission: 'notification.read', scope: 'self' },
   { permission: 'helpdesk.create', scope: 'self' },
-  // M2h: private messages and group chats (chat.use) and comments on posts (comment.create).
-  { permission: 'chat.use', scope: 'self' },
-  { permission: 'comment.create', scope: 'self' },
 ];
 
 /** Active members, seniors and advisors: read everything, use the directory, RSVP, pay own dues. */

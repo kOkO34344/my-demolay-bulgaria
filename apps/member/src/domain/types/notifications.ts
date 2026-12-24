@@ -15,8 +15,6 @@ export const NOTIFICATION_CATEGORIES = [
   'approvals',
   'account',
   'system',
-  /** Messages and comments (M2h): in-app on, e-mail off by default; messages are never e-mailed. */
-  'chat',
 ] as const;
 export type NotificationCategory = (typeof NOTIFICATION_CATEGORIES)[number];
 

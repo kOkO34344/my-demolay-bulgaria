@@ -18,7 +18,6 @@ export const ADMIN_SECTIONS = [
   'people',
   'waves',
   'chapter-questionnaire',
-  'reports',
 ] as const;
 export type AdminSection = (typeof ADMIN_SECTIONS)[number];
 
@@ -85,15 +84,6 @@ export const ROUTE_PATTERNS = {
   /** One numbered payment receipt (M2f). */
   duesReceipt: '/dues/receipt/:paymentId',
   adminChapterQuestionnaire: '/admin/chapter-questionnaire',
-  /** Private messages and group chats (M2h). */
-  messages: '/messages',
-  /** The reports queue of the system administrators (M2h). */
-  adminReports: '/admin/reports',
-  /** The public application form for new members; no sign-in (M2h). */
-  apply: '/apply',
-  /** The chapter Chairman's applications (M2h). */
-  applications: '/applications',
-  applicationDetail: '/applications/:applicationId',
 } as const;
 
 export type RouteId = keyof typeof ROUTE_PATTERNS;
@@ -172,16 +162,6 @@ export const paths = {
     chapter?: string;
     person?: string;
   }) => withQuery(ROUTE_PATTERNS.treasury, query),
-  /** Messages; `c` opens a conversation, `new` the new-message dialog, `view` filters the list (M2h). */
-  messages: (query?: { c?: string; new?: '1'; view?: 'people' | 'groups' }) =>
-    withQuery(ROUTE_PATTERNS.messages, query),
-  adminReports: (query?: { status?: 'open' | 'closed'; report?: string }) =>
-    withQuery(ROUTE_PATTERNS.adminReports, query),
-  /** The public application form; `chapter` preselects a chapter (M2h). */
-  apply: (query?: { chapter?: string }) => withQuery(ROUTE_PATTERNS.apply, query),
-  applications: (query?: { status?: string; chapter?: string }) =>
-    withQuery(ROUTE_PATTERNS.applications, query),
-  applicationDetail: (applicationId: string) => `/applications/${enc(applicationId)}`,
   admin: () => ROUTE_PATTERNS.admin,
   adminSection: (section: AdminSection) => `/admin/${section}`,
 } as const;

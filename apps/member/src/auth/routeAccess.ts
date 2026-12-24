@@ -98,7 +98,6 @@ export const ROUTE_ACCESS: Record<RouteId, RouteAccessRule> = {
       'adminPeople',
       'adminWaves',
       'adminChapterQuestionnaire',
-      'adminReports',
     ],
   },
   adminMembers: { allOf: ['system.manage', 'member.access.manage'] },
@@ -120,15 +119,6 @@ export const ROUTE_ACCESS: Record<RouteId, RouteAccessRule> = {
   /** The repository decides which receipts the person may open. */
   duesReceipt: { anyOf: ['payment.pay', 'payment.read.all', 'payment.read.chapter'] },
   adminChapterQuestionnaire: { allOf: ['system.manage'] },
-  /** Messages (M2h): members, seniors, advisors and parents (`chat.use`, self scope). */
-  messages: { allOf: ['chat.use'] },
-  /** The reports queue: only the reviewers of reports (the system administrators). */
-  adminReports: { allOf: ['chat.report.review'] },
-  /** The application form is public and also opens for a signed-in person (M2h). */
-  apply: { public: true },
-  /** The Chairman reviews; holders of `person.restricted.read` read every chapter's, read-only. */
-  applications: { anyOf: ['application.review', 'person.restricted.read'] },
-  applicationDetail: { anyOf: ['application.review', 'person.restricted.read'] },
 };
 
 /** The only signed-in route a restricted session (a pending parent) may open. */
@@ -217,13 +207,6 @@ export const NAV_ITEMS: NavItem[] = [
     placements: ['sidebar', 'mobileMore'],
   },
   {
-    id: 'messages',
-    path: ROUTE_PATTERNS.messages,
-    labelKey: 'nav.messages',
-    group: 'main',
-    placements: ['sidebar', 'mobileMore'],
-  },
-  {
     id: 'officerWorkspace',
     path: ROUTE_PATTERNS.officerWorkspace,
     labelKey: 'nav.officerWorkspace',
@@ -242,13 +225,6 @@ export const NAV_ITEMS: NavItem[] = [
     id: 'members',
     path: ROUTE_PATTERNS.members,
     labelKey: 'nav.memberManagement',
-    group: 'workspace',
-    placements: ['sidebar', 'mobileMore'],
-  },
-  {
-    id: 'applications',
-    path: ROUTE_PATTERNS.applications,
-    labelKey: 'nav.applications',
     group: 'workspace',
     placements: ['sidebar', 'mobileMore'],
   },
@@ -363,7 +339,6 @@ export const ADMIN_TABS: AdminTab[] = [
     routeId: 'adminChapterQuestionnaire',
     labelKey: 'nav.admin.chapterQuestionnaire',
   },
-  { section: 'reports', routeId: 'adminReports', labelKey: 'nav.admin.reports' },
 ];
 
 export function visibleAdminTabs(subject: Subject | null | undefined, now?: Date): AdminTab[] {

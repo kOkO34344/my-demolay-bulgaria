@@ -17823,42 +17823,6 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "chat.use",
-      "subject": "role:sysadmin"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1111111111111111111111",
-      "permission": "chat.moderate",
-      "subject": "role:sysadmin"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1111111111111111111111",
-      "permission": "chat.report.review",
-      "subject": "role:sysadmin"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "comment.create",
-      "subject": "role:sysadmin"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1111111111111111111111",
-      "permission": "help.manage",
-      "subject": "role:sysadmin"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1111111111111111111111",
-      "permission": "application.review",
-      "subject": "role:sysadmin"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
       "bits": "1111111111111111111111",
       "permission": "system.manage",
       "subject": "role:sysadmin"
@@ -18191,42 +18155,6 @@
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "wave.manage",
-      "subject": "role:exec_director"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "chat.use",
-      "subject": "role:exec_director"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.moderate",
-      "subject": "role:exec_director"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.report.review",
-      "subject": "role:exec_director"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "comment.create",
-      "subject": "role:exec_director"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "help.manage",
-      "subject": "role:exec_director"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "application.review",
       "subject": "role:exec_director"
     },
     {
@@ -18567,42 +18495,6 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "chat.use",
-      "subject": "role:nat_rep"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.moderate",
-      "subject": "role:nat_rep"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.report.review",
-      "subject": "role:nat_rep"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "comment.create",
-      "subject": "role:nat_rep"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "help.manage",
-      "subject": "role:nat_rep"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "application.review",
-      "subject": "role:nat_rep"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "role:nat_rep"
@@ -18935,42 +18827,6 @@
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "wave.manage",
-      "subject": "role:nat_sec"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "chat.use",
-      "subject": "role:nat_sec"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.moderate",
-      "subject": "role:nat_sec"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.report.review",
-      "subject": "role:nat_sec"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "comment.create",
-      "subject": "role:nat_sec"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "help.manage",
-      "subject": "role:nat_sec"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "application.review",
       "subject": "role:nat_sec"
     },
     {
@@ -19307,42 +19163,6 @@
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "wave.manage",
-      "subject": "role:nat_coord"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "chat.use",
-      "subject": "role:nat_coord"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.moderate",
-      "subject": "role:nat_coord"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.report.review",
-      "subject": "role:nat_coord"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "comment.create",
-      "subject": "role:nat_coord"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "help.manage",
-      "subject": "role:nat_coord"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "application.review",
       "subject": "role:nat_coord"
     },
     {
@@ -19683,42 +19503,6 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "chat.use",
-      "subject": "role:nat_mc"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.moderate",
-      "subject": "role:nat_mc"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.report.review",
-      "subject": "role:nat_mc"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "comment.create",
-      "subject": "role:nat_mc"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "help.manage",
-      "subject": "role:nat_mc"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "application.review",
-      "subject": "role:nat_mc"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "role:nat_mc"
@@ -20051,42 +19835,6 @@
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "wave.manage",
-      "subject": "role:nat_treas"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "chat.use",
-      "subject": "role:nat_treas"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.moderate",
-      "subject": "role:nat_treas"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.report.review",
-      "subject": "role:nat_treas"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "comment.create",
-      "subject": "role:nat_treas"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "help.manage",
-      "subject": "role:nat_treas"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "application.review",
       "subject": "role:nat_treas"
     },
     {
@@ -20427,42 +20175,6 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "chat.use",
-      "subject": "role:ch_chairman"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1100000101100110010110",
-      "permission": "chat.moderate",
-      "subject": "role:ch_chairman"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.report.review",
-      "subject": "role:ch_chairman"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "comment.create",
-      "subject": "role:ch_chairman"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "help.manage",
-      "subject": "role:ch_chairman"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1100000101100110010110",
-      "permission": "application.review",
-      "subject": "role:ch_chairman"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "role:ch_chairman"
@@ -20795,42 +20507,6 @@
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "wave.manage",
-      "subject": "role:ch_mc"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "chat.use",
-      "subject": "role:ch_mc"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.moderate",
-      "subject": "role:ch_mc"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.report.review",
-      "subject": "role:ch_mc"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "comment.create",
-      "subject": "role:ch_mc"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "help.manage",
-      "subject": "role:ch_mc"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "application.review",
       "subject": "role:ch_mc"
     },
     {
@@ -21171,42 +20847,6 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "chat.use",
-      "subject": "role:ch_sc"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.moderate",
-      "subject": "role:ch_sc"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.report.review",
-      "subject": "role:ch_sc"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "comment.create",
-      "subject": "role:ch_sc"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "help.manage",
-      "subject": "role:ch_sc"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "application.review",
-      "subject": "role:ch_sc"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "role:ch_sc"
@@ -21539,42 +21179,6 @@
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "wave.manage",
-      "subject": "role:ch_jc"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "chat.use",
-      "subject": "role:ch_jc"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.moderate",
-      "subject": "role:ch_jc"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.report.review",
-      "subject": "role:ch_jc"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "comment.create",
-      "subject": "role:ch_jc"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "help.manage",
-      "subject": "role:ch_jc"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "application.review",
       "subject": "role:ch_jc"
     },
     {
@@ -21915,42 +21519,6 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "chat.use",
-      "subject": "role:ch_sec"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.moderate",
-      "subject": "role:ch_sec"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.report.review",
-      "subject": "role:ch_sec"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "comment.create",
-      "subject": "role:ch_sec"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "help.manage",
-      "subject": "role:ch_sec"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "application.review",
-      "subject": "role:ch_sec"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "role:ch_sec"
@@ -22287,42 +21855,6 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "chat.use",
-      "subject": "role:ch_treas"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.moderate",
-      "subject": "role:ch_treas"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.report.review",
-      "subject": "role:ch_treas"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "comment.create",
-      "subject": "role:ch_treas"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "help.manage",
-      "subject": "role:ch_treas"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "application.review",
-      "subject": "role:ch_treas"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "role:ch_treas"
@@ -22659,42 +22191,6 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "chat.use",
-      "subject": "role:advisor"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.moderate",
-      "subject": "role:advisor"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.report.review",
-      "subject": "role:advisor"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "comment.create",
-      "subject": "role:advisor"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "help.manage",
-      "subject": "role:advisor"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "application.review",
-      "subject": "role:advisor"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "role:advisor"
@@ -23027,42 +22523,6 @@
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "wave.manage",
-      "subject": "child"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000011011011",
-      "permission": "chat.use",
-      "subject": "child"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.moderate",
-      "subject": "child"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.report.review",
-      "subject": "child"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000011011011",
-      "permission": "comment.create",
-      "subject": "child"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "help.manage",
-      "subject": "child"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "application.review",
       "subject": "child"
     },
     {
@@ -23403,42 +22863,6 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "chat.use",
-      "subject": "type:active"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.moderate",
-      "subject": "type:active"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.report.review",
-      "subject": "type:active"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "comment.create",
-      "subject": "type:active"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "help.manage",
-      "subject": "type:active"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "application.review",
-      "subject": "type:active"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "type:active"
@@ -23771,42 +23195,6 @@
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "wave.manage",
-      "subject": "type:senior"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "chat.use",
-      "subject": "type:senior"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.moderate",
-      "subject": "type:senior"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.report.review",
-      "subject": "type:senior"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "comment.create",
-      "subject": "type:senior"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "help.manage",
-      "subject": "type:senior"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "application.review",
       "subject": "type:senior"
     },
     {
@@ -24147,42 +23535,6 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "chat.use",
-      "subject": "type:advisor"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.moderate",
-      "subject": "type:advisor"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.report.review",
-      "subject": "type:advisor"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "comment.create",
-      "subject": "type:advisor"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "help.manage",
-      "subject": "type:advisor"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "application.review",
-      "subject": "type:advisor"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "type:advisor"
@@ -24515,42 +23867,6 @@
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "wave.manage",
-      "subject": "type:parent"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "chat.use",
-      "subject": "type:parent"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.moderate",
-      "subject": "type:parent"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.report.review",
-      "subject": "type:parent"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "comment.create",
-      "subject": "type:parent"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "help.manage",
-      "subject": "type:parent"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "application.review",
       "subject": "type:parent"
     },
     {
@@ -24891,42 +24207,6 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "chat.use",
-      "subject": "parent:linked"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.moderate",
-      "subject": "parent:linked"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.report.review",
-      "subject": "parent:linked"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "comment.create",
-      "subject": "parent:linked"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "help.manage",
-      "subject": "parent:linked"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "application.review",
-      "subject": "parent:linked"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "parent:linked"
@@ -25259,42 +24539,6 @@
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "wave.manage",
-      "subject": "active:home3"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "chat.use",
-      "subject": "active:home3"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.moderate",
-      "subject": "active:home3"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.report.review",
-      "subject": "active:home3"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "comment.create",
-      "subject": "active:home3"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "help.manage",
-      "subject": "active:home3"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "application.review",
       "subject": "active:home3"
     },
     {
@@ -25635,42 +24879,6 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "chat.use",
-      "subject": "role:ch_sec@ch-3"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.moderate",
-      "subject": "role:ch_sec@ch-3"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.report.review",
-      "subject": "role:ch_sec@ch-3"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "comment.create",
-      "subject": "role:ch_sec@ch-3"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "help.manage",
-      "subject": "role:ch_sec@ch-3"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "application.review",
-      "subject": "role:ch_sec@ch-3"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "role:ch_sec@ch-3"
@@ -26003,42 +25211,6 @@
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "wave.manage",
-      "subject": "role:nat_coord@home3"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "chat.use",
-      "subject": "role:nat_coord@home3"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.moderate",
-      "subject": "role:nat_coord@home3"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.report.review",
-      "subject": "role:nat_coord@home3"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "comment.create",
-      "subject": "role:nat_coord@home3"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "help.manage",
-      "subject": "role:nat_coord@home3"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "application.review",
       "subject": "role:nat_coord@home3"
     },
     {
@@ -26379,42 +25551,6 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "chat.use",
-      "subject": "multi:sec1-treas2"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.moderate",
-      "subject": "multi:sec1-treas2"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.report.review",
-      "subject": "multi:sec1-treas2"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "comment.create",
-      "subject": "multi:sec1-treas2"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "help.manage",
-      "subject": "multi:sec1-treas2"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "application.review",
-      "subject": "multi:sec1-treas2"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "multi:sec1-treas2"
@@ -26747,42 +25883,6 @@
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "wave.manage",
-      "subject": "multi:chairman-ch1-ch2"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "chat.use",
-      "subject": "multi:chairman-ch1-ch2"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1110001111100110011110",
-      "permission": "chat.moderate",
-      "subject": "multi:chairman-ch1-ch2"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.report.review",
-      "subject": "multi:chairman-ch1-ch2"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "comment.create",
-      "subject": "multi:chairman-ch1-ch2"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "help.manage",
-      "subject": "multi:chairman-ch1-ch2"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1110001111100110011110",
-      "permission": "application.review",
       "subject": "multi:chairman-ch1-ch2"
     },
     {
@@ -27123,42 +26223,6 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "chat.use",
-      "subject": "multi:sec-one-of-multi"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.moderate",
-      "subject": "multi:sec-one-of-multi"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.report.review",
-      "subject": "multi:sec-one-of-multi"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "comment.create",
-      "subject": "multi:sec-one-of-multi"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "help.manage",
-      "subject": "multi:sec-one-of-multi"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "application.review",
-      "subject": "multi:sec-one-of-multi"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "multi:sec-one-of-multi"
@@ -27495,42 +26559,6 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "chat.use",
-      "subject": "odd:ch_sec-national"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.moderate",
-      "subject": "odd:ch_sec-national"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.report.review",
-      "subject": "odd:ch_sec-national"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "comment.create",
-      "subject": "odd:ch_sec-national"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "help.manage",
-      "subject": "odd:ch_sec-national"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "application.review",
-      "subject": "odd:ch_sec-national"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "odd:ch_sec-national"
@@ -27863,42 +26891,6 @@
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "wave.manage",
-      "subject": "odd:nat_sec-chapter"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "chat.use",
-      "subject": "odd:nat_sec-chapter"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.moderate",
-      "subject": "odd:nat_sec-chapter"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.report.review",
-      "subject": "odd:nat_sec-chapter"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "comment.create",
-      "subject": "odd:nat_sec-chapter"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "help.manage",
-      "subject": "odd:nat_sec-chapter"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "application.review",
       "subject": "odd:nat_sec-chapter"
     },
     {
@@ -28239,42 +27231,6 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "chat.use",
-      "subject": "odd:nat_rep-multi"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.moderate",
-      "subject": "odd:nat_rep-multi"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.report.review",
-      "subject": "odd:nat_rep-multi"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "comment.create",
-      "subject": "odd:nat_rep-multi"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "help.manage",
-      "subject": "odd:nat_rep-multi"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "application.review",
-      "subject": "odd:nat_rep-multi"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "odd:nat_rep-multi"
@@ -28607,42 +27563,6 @@
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "1111111111111111111111",
       "permission": "wave.manage",
-      "subject": "odd:sysadmin-national"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "chat.use",
-      "subject": "odd:sysadmin-national"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1111111111111111111111",
-      "permission": "chat.moderate",
-      "subject": "odd:sysadmin-national"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1111111111111111111111",
-      "permission": "chat.report.review",
-      "subject": "odd:sysadmin-national"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "comment.create",
-      "subject": "odd:sysadmin-national"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1111111111111111111111",
-      "permission": "help.manage",
-      "subject": "odd:sysadmin-national"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1111111111111111111111",
-      "permission": "application.review",
       "subject": "odd:sysadmin-national"
     },
     {
@@ -28983,42 +27903,6 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "chat.use",
-      "subject": "odd:nat_mc-chapter"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.moderate",
-      "subject": "odd:nat_mc-chapter"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.report.review",
-      "subject": "odd:nat_mc-chapter"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "comment.create",
-      "subject": "odd:nat_mc-chapter"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "help.manage",
-      "subject": "odd:nat_mc-chapter"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "application.review",
-      "subject": "odd:nat_mc-chapter"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "odd:nat_mc-chapter"
@@ -29355,42 +28239,6 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "chat.use",
-      "subject": "odd:advisor+ch_sec"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.moderate",
-      "subject": "odd:advisor+ch_sec"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.report.review",
-      "subject": "odd:advisor+ch_sec"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "comment.create",
-      "subject": "odd:advisor+ch_sec"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "help.manage",
-      "subject": "odd:advisor+ch_sec"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "application.review",
-      "subject": "odd:advisor+ch_sec"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "odd:advisor+ch_sec"
@@ -29723,42 +28571,6 @@
       "at": "2026-05-19T23:59:59.999Z",
       "bits": "0000000000000000000000",
       "permission": "wave.manage",
-      "subject": "special:chapter"
-    },
-    {
-      "at": "2026-05-19T23:59:59.999Z",
-      "bits": "1000000001000010011001",
-      "permission": "chat.use",
-      "subject": "special:chapter"
-    },
-    {
-      "at": "2026-05-19T23:59:59.999Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.moderate",
-      "subject": "special:chapter"
-    },
-    {
-      "at": "2026-05-19T23:59:59.999Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.report.review",
-      "subject": "special:chapter"
-    },
-    {
-      "at": "2026-05-19T23:59:59.999Z",
-      "bits": "1000000001000010011001",
-      "permission": "comment.create",
-      "subject": "special:chapter"
-    },
-    {
-      "at": "2026-05-19T23:59:59.999Z",
-      "bits": "0000000000000000000000",
-      "permission": "help.manage",
-      "subject": "special:chapter"
-    },
-    {
-      "at": "2026-05-19T23:59:59.999Z",
-      "bits": "0000000000000000000000",
-      "permission": "application.review",
       "subject": "special:chapter"
     },
     {
@@ -30099,42 +28911,6 @@
     },
     {
       "at": "2026-05-20T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "chat.use",
-      "subject": "special:chapter"
-    },
-    {
-      "at": "2026-05-20T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.moderate",
-      "subject": "special:chapter"
-    },
-    {
-      "at": "2026-05-20T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.report.review",
-      "subject": "special:chapter"
-    },
-    {
-      "at": "2026-05-20T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "comment.create",
-      "subject": "special:chapter"
-    },
-    {
-      "at": "2026-05-20T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "help.manage",
-      "subject": "special:chapter"
-    },
-    {
-      "at": "2026-05-20T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "application.review",
-      "subject": "special:chapter"
-    },
-    {
-      "at": "2026-05-20T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "special:chapter"
@@ -30467,42 +29243,6 @@
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "wave.manage",
-      "subject": "special:chapter"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "chat.use",
-      "subject": "special:chapter"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.moderate",
-      "subject": "special:chapter"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.report.review",
-      "subject": "special:chapter"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "comment.create",
-      "subject": "special:chapter"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "help.manage",
-      "subject": "special:chapter"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "application.review",
       "subject": "special:chapter"
     },
     {
@@ -30843,42 +29583,6 @@
     },
     {
       "at": "2026-06-29T23:59:59.999Z",
-      "bits": "1000000001000010011001",
-      "permission": "chat.use",
-      "subject": "special:chapter"
-    },
-    {
-      "at": "2026-06-29T23:59:59.999Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.moderate",
-      "subject": "special:chapter"
-    },
-    {
-      "at": "2026-06-29T23:59:59.999Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.report.review",
-      "subject": "special:chapter"
-    },
-    {
-      "at": "2026-06-29T23:59:59.999Z",
-      "bits": "1000000001000010011001",
-      "permission": "comment.create",
-      "subject": "special:chapter"
-    },
-    {
-      "at": "2026-06-29T23:59:59.999Z",
-      "bits": "0000000000000000000000",
-      "permission": "help.manage",
-      "subject": "special:chapter"
-    },
-    {
-      "at": "2026-06-29T23:59:59.999Z",
-      "bits": "0000000000000000000000",
-      "permission": "application.review",
-      "subject": "special:chapter"
-    },
-    {
-      "at": "2026-06-29T23:59:59.999Z",
       "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "special:chapter"
@@ -31215,42 +29919,6 @@
     },
     {
       "at": "2026-06-30T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "chat.use",
-      "subject": "special:chapter"
-    },
-    {
-      "at": "2026-06-30T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.moderate",
-      "subject": "special:chapter"
-    },
-    {
-      "at": "2026-06-30T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.report.review",
-      "subject": "special:chapter"
-    },
-    {
-      "at": "2026-06-30T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "comment.create",
-      "subject": "special:chapter"
-    },
-    {
-      "at": "2026-06-30T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "help.manage",
-      "subject": "special:chapter"
-    },
-    {
-      "at": "2026-06-30T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "application.review",
-      "subject": "special:chapter"
-    },
-    {
-      "at": "2026-06-30T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "special:chapter"
@@ -31583,42 +30251,6 @@
       "at": "2026-07-15T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "wave.manage",
-      "subject": "special:chapter"
-    },
-    {
-      "at": "2026-07-15T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "chat.use",
-      "subject": "special:chapter"
-    },
-    {
-      "at": "2026-07-15T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.moderate",
-      "subject": "special:chapter"
-    },
-    {
-      "at": "2026-07-15T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.report.review",
-      "subject": "special:chapter"
-    },
-    {
-      "at": "2026-07-15T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "comment.create",
-      "subject": "special:chapter"
-    },
-    {
-      "at": "2026-07-15T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "help.manage",
-      "subject": "special:chapter"
-    },
-    {
-      "at": "2026-07-15T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "application.review",
       "subject": "special:chapter"
     },
     {
@@ -31959,42 +30591,6 @@
     },
     {
       "at": "2026-05-25T11:59:59.999Z",
-      "bits": "1000000001000010011001",
-      "permission": "chat.use",
-      "subject": "special:national-revoked"
-    },
-    {
-      "at": "2026-05-25T11:59:59.999Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.moderate",
-      "subject": "special:national-revoked"
-    },
-    {
-      "at": "2026-05-25T11:59:59.999Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.report.review",
-      "subject": "special:national-revoked"
-    },
-    {
-      "at": "2026-05-25T11:59:59.999Z",
-      "bits": "1000000001000010011001",
-      "permission": "comment.create",
-      "subject": "special:national-revoked"
-    },
-    {
-      "at": "2026-05-25T11:59:59.999Z",
-      "bits": "0000000000000000000000",
-      "permission": "help.manage",
-      "subject": "special:national-revoked"
-    },
-    {
-      "at": "2026-05-25T11:59:59.999Z",
-      "bits": "0000000000000000000000",
-      "permission": "application.review",
-      "subject": "special:national-revoked"
-    },
-    {
-      "at": "2026-05-25T11:59:59.999Z",
       "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "special:national-revoked"
@@ -32331,42 +30927,6 @@
     },
     {
       "at": "2026-05-25T12:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "chat.use",
-      "subject": "special:national-revoked"
-    },
-    {
-      "at": "2026-05-25T12:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.moderate",
-      "subject": "special:national-revoked"
-    },
-    {
-      "at": "2026-05-25T12:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.report.review",
-      "subject": "special:national-revoked"
-    },
-    {
-      "at": "2026-05-25T12:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "comment.create",
-      "subject": "special:national-revoked"
-    },
-    {
-      "at": "2026-05-25T12:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "help.manage",
-      "subject": "special:national-revoked"
-    },
-    {
-      "at": "2026-05-25T12:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "application.review",
-      "subject": "special:national-revoked"
-    },
-    {
-      "at": "2026-05-25T12:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "special:national-revoked"
@@ -32699,42 +31259,6 @@
       "at": "2026-05-26T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "wave.manage",
-      "subject": "special:national-revoked"
-    },
-    {
-      "at": "2026-05-26T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "chat.use",
-      "subject": "special:national-revoked"
-    },
-    {
-      "at": "2026-05-26T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.moderate",
-      "subject": "special:national-revoked"
-    },
-    {
-      "at": "2026-05-26T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.report.review",
-      "subject": "special:national-revoked"
-    },
-    {
-      "at": "2026-05-26T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "comment.create",
-      "subject": "special:national-revoked"
-    },
-    {
-      "at": "2026-05-26T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "help.manage",
-      "subject": "special:national-revoked"
-    },
-    {
-      "at": "2026-05-26T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "application.review",
       "subject": "special:national-revoked"
     },
     {
@@ -33071,42 +31595,6 @@
       "at": "2026-05-10T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "wave.manage",
-      "subject": "special:national-revoked"
-    },
-    {
-      "at": "2026-05-10T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "chat.use",
-      "subject": "special:national-revoked"
-    },
-    {
-      "at": "2026-05-10T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.moderate",
-      "subject": "special:national-revoked"
-    },
-    {
-      "at": "2026-05-10T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.report.review",
-      "subject": "special:national-revoked"
-    },
-    {
-      "at": "2026-05-10T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "comment.create",
-      "subject": "special:national-revoked"
-    },
-    {
-      "at": "2026-05-10T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "help.manage",
-      "subject": "special:national-revoked"
-    },
-    {
-      "at": "2026-05-10T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "application.review",
       "subject": "special:national-revoked"
     },
     {
@@ -33447,42 +31935,6 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "chat.use",
-      "subject": "special:multi"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.moderate",
-      "subject": "special:multi"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.report.review",
-      "subject": "special:multi"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "comment.create",
-      "subject": "special:multi"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "help.manage",
-      "subject": "special:multi"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "application.review",
-      "subject": "special:multi"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "special:multi"
@@ -33819,42 +32271,6 @@
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "chat.use",
-      "subject": "special:with-role"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.moderate",
-      "subject": "special:with-role"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.report.review",
-      "subject": "special:with-role"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "1000000001000010011001",
-      "permission": "comment.create",
-      "subject": "special:with-role"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "help.manage",
-      "subject": "special:with-role"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "application.review",
-      "subject": "special:with-role"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "special:with-role"
@@ -34187,42 +32603,6 @@
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "wave.manage",
-      "subject": "locked:pending:sysadmin"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.use",
-      "subject": "locked:pending:sysadmin"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.moderate",
-      "subject": "locked:pending:sysadmin"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.report.review",
-      "subject": "locked:pending:sysadmin"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "comment.create",
-      "subject": "locked:pending:sysadmin"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "help.manage",
-      "subject": "locked:pending:sysadmin"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "application.review",
       "subject": "locked:pending:sysadmin"
     },
     {
@@ -34564,42 +32944,6 @@
     {
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
-      "permission": "chat.use",
-      "subject": "locked:pending:sec"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.moderate",
-      "subject": "locked:pending:sec"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.report.review",
-      "subject": "locked:pending:sec"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "comment.create",
-      "subject": "locked:pending:sec"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "help.manage",
-      "subject": "locked:pending:sec"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "application.review",
-      "subject": "locked:pending:sec"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "locked:pending:sec"
     },
@@ -34931,42 +33275,6 @@
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "wave.manage",
-      "subject": "locked:suspended:sysadmin"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.use",
-      "subject": "locked:suspended:sysadmin"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.moderate",
-      "subject": "locked:suspended:sysadmin"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.report.review",
-      "subject": "locked:suspended:sysadmin"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "comment.create",
-      "subject": "locked:suspended:sysadmin"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "help.manage",
-      "subject": "locked:suspended:sysadmin"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "application.review",
       "subject": "locked:suspended:sysadmin"
     },
     {
@@ -35308,42 +33616,6 @@
     {
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
-      "permission": "chat.use",
-      "subject": "locked:suspended:sec"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.moderate",
-      "subject": "locked:suspended:sec"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.report.review",
-      "subject": "locked:suspended:sec"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "comment.create",
-      "subject": "locked:suspended:sec"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "help.manage",
-      "subject": "locked:suspended:sec"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "application.review",
-      "subject": "locked:suspended:sec"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "locked:suspended:sec"
     },
@@ -35675,42 +33947,6 @@
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "wave.manage",
-      "subject": "locked:expelled:sysadmin"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.use",
-      "subject": "locked:expelled:sysadmin"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.moderate",
-      "subject": "locked:expelled:sysadmin"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.report.review",
-      "subject": "locked:expelled:sysadmin"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "comment.create",
-      "subject": "locked:expelled:sysadmin"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "help.manage",
-      "subject": "locked:expelled:sysadmin"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "application.review",
       "subject": "locked:expelled:sysadmin"
     },
     {
@@ -36052,42 +34288,6 @@
     {
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
-      "permission": "chat.use",
-      "subject": "locked:expelled:sec"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.moderate",
-      "subject": "locked:expelled:sec"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.report.review",
-      "subject": "locked:expelled:sec"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "comment.create",
-      "subject": "locked:expelled:sec"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "help.manage",
-      "subject": "locked:expelled:sec"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "application.review",
-      "subject": "locked:expelled:sec"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
       "permission": "system.manage",
       "subject": "locked:expelled:sec"
     },
@@ -36419,42 +34619,6 @@
       "at": "2026-06-01T00:00:00.000Z",
       "bits": "0000000000000000000000",
       "permission": "wave.manage",
-      "subject": "locked:suspended:parent"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.use",
-      "subject": "locked:suspended:parent"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.moderate",
-      "subject": "locked:suspended:parent"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "chat.report.review",
-      "subject": "locked:suspended:parent"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "comment.create",
-      "subject": "locked:suspended:parent"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "help.manage",
-      "subject": "locked:suspended:parent"
-    },
-    {
-      "at": "2026-06-01T00:00:00.000Z",
-      "bits": "0000000000000000000000",
-      "permission": "application.review",
       "subject": "locked:suspended:parent"
     },
     {
@@ -36475,266 +34639,266 @@
   "grants": [
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 79,
-      "md5": "b2d88c6cc627f134d904a33dc53a56ee",
+      "count": 71,
+      "md5": "59701825475dde2281deaa0780c77ffc",
       "subject": "role:sysadmin"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 59,
-      "md5": "1fb42eb1ea6f840a3b2ae5c8f1c9a212",
+      "count": 57,
+      "md5": "1112405e08979faaeac34ebcef4179f5",
       "subject": "role:exec_director"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 54,
-      "md5": "04d53cfb0549884fece5ed77bd4c82c2",
+      "count": 52,
+      "md5": "372104862966aac3aae22e050ee63451",
       "subject": "role:nat_rep"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 55,
-      "md5": "c2393923b30ebaa2e854c7a9d48adab7",
+      "count": 53,
+      "md5": "28fdb1fdcb9d0490fe32fe8dd98c4d2d",
       "subject": "role:nat_sec"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 48,
-      "md5": "e0fa6b2ad3ba31f05d04e859f3ab9d4b",
+      "count": 46,
+      "md5": "d6dbf2a65b953661ebe1a58c32cbcd8b",
       "subject": "role:nat_coord"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 30,
-      "md5": "14f8469ac4ac31aaab39360f130fc7f9",
+      "count": 28,
+      "md5": "7336701f8169e56cae9973d72a43dc8a",
       "subject": "role:nat_mc"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 26,
-      "md5": "a50806cdaa5506f0eef2a7b1596d9bbc",
+      "count": 24,
+      "md5": "12a80a76578810267b2e5f779f6252a1",
       "subject": "role:nat_treas"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 47,
-      "md5": "518cbbe99f8b34d46936204785201e2f",
+      "count": 43,
+      "md5": "6e3d99f47a6bf6bafc28ebb3469b5776",
       "subject": "role:ch_chairman"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 33,
-      "md5": "f84f3a1f32a19385b7a3fa11bbbab712",
+      "count": 31,
+      "md5": "a76e5ad4630f0724775432b6d0f76bd5",
       "subject": "role:ch_mc"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 23,
-      "md5": "14a3bfc440173297bd314a49a85a80b7",
+      "count": 21,
+      "md5": "4802161b46e705ba30d907c31055d1ac",
       "subject": "role:ch_sc"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 23,
-      "md5": "14a3bfc440173297bd314a49a85a80b7",
+      "count": 21,
+      "md5": "4802161b46e705ba30d907c31055d1ac",
       "subject": "role:ch_jc"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 33,
-      "md5": "189e6af9c9d560fd8cccd3b30263fc66",
+      "count": 31,
+      "md5": "1fbefe7f0c3b04111c525df1f7c0c882",
       "subject": "role:ch_sec"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 21,
-      "md5": "5c35a81baeb9082ed2c5dcd53decb914",
+      "count": 19,
+      "md5": "624f763224f01844e44a4d8a860c9c1c",
       "subject": "role:ch_treas"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 17,
-      "md5": "4ecef9d9dd484ceed3d8a4a996227d2b",
+      "count": 15,
+      "md5": "530a727f24fe423940677cfe03be5e28",
       "subject": "role:advisor"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 17,
-      "md5": "4ecef9d9dd484ceed3d8a4a996227d2b",
+      "count": 15,
+      "md5": "530a727f24fe423940677cfe03be5e28",
       "subject": "child"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 17,
-      "md5": "4ecef9d9dd484ceed3d8a4a996227d2b",
+      "count": 15,
+      "md5": "530a727f24fe423940677cfe03be5e28",
       "subject": "type:active"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 16,
-      "md5": "fc104821c71d29733d3dcc73783e817d",
+      "count": 14,
+      "md5": "1003546acd90cf65307192112b750ce2",
       "subject": "type:senior"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 17,
-      "md5": "4ecef9d9dd484ceed3d8a4a996227d2b",
+      "count": 15,
+      "md5": "530a727f24fe423940677cfe03be5e28",
       "subject": "type:advisor"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 14,
-      "md5": "e804b40078446873e90b0235cf4172d3",
+      "count": 12,
+      "md5": "a531ece7aaf176c6283720e4cdae3abc",
       "subject": "type:parent"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 14,
-      "md5": "e804b40078446873e90b0235cf4172d3",
+      "count": 12,
+      "md5": "a531ece7aaf176c6283720e4cdae3abc",
       "subject": "parent:linked"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 17,
-      "md5": "5e4e3ef6cd8b1372c0c5167bd3785566",
+      "count": 15,
+      "md5": "d5ecf4e7fcb536327d57224431ccc34f",
       "subject": "active:home3"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 33,
-      "md5": "2c5aac7d6e38ec62425c9f8b03fdfcd8",
+      "count": 31,
+      "md5": "eac21ee456089f0757770aac458e2b44",
       "subject": "role:ch_sec@ch-3"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 48,
-      "md5": "2d6fecb6a1d46b6e488ad79ea5d134d9",
+      "count": 46,
+      "md5": "ea9f62d3b8a1d11f8bc324045a390476",
       "subject": "role:nat_coord@home3"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 37,
-      "md5": "259965581dba5bd12b7a91cbac555ddc",
+      "count": 35,
+      "md5": "d14b89c1761d52165d6cd193044e2cb9",
       "subject": "multi:sec1-treas2"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 47,
-      "md5": "7bb83493d85c8d53186e579b728b1ead",
+      "count": 43,
+      "md5": "1989d0d686cd3817d951730ed4c99f5e",
       "subject": "multi:chairman-ch1-ch2"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 33,
-      "md5": "da53ada2df645c1a554c134c7b88daa5",
+      "count": 31,
+      "md5": "6d79b66267de1d38142b6704b2876f4e",
       "subject": "multi:sec-one-of-multi"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 33,
-      "md5": "189e6af9c9d560fd8cccd3b30263fc66",
+      "count": 31,
+      "md5": "1fbefe7f0c3b04111c525df1f7c0c882",
       "subject": "odd:ch_sec-national"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 55,
-      "md5": "d766f822acc58bf0cf42035cb89d9592",
+      "count": 53,
+      "md5": "a437e3470948e2a2056f0030f38d9f56",
       "subject": "odd:nat_sec-chapter"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 54,
-      "md5": "3717a08623c529f1a6fd8906091bcd26",
+      "count": 52,
+      "md5": "1ce547bfed2edea2945323f1cc8fbf3e",
       "subject": "odd:nat_rep-multi"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 79,
-      "md5": "eb7e670e3dfc9526f746b73638a68359",
+      "count": 71,
+      "md5": "c9855c77023547acd4acd98da2ca4d4f",
       "subject": "odd:sysadmin-national"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 30,
-      "md5": "7493b93ecf3b47482b688b936f502db4",
+      "count": 28,
+      "md5": "99b19494e2d64b304cecc5cb66ea5327",
       "subject": "odd:nat_mc-chapter"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 33,
-      "md5": "189e6af9c9d560fd8cccd3b30263fc66",
+      "count": 31,
+      "md5": "1fbefe7f0c3b04111c525df1f7c0c882",
       "subject": "odd:advisor+ch_sec"
     },
     {
       "at": "2026-05-19T23:59:59.999Z",
-      "count": 17,
-      "md5": "4ecef9d9dd484ceed3d8a4a996227d2b",
+      "count": 15,
+      "md5": "530a727f24fe423940677cfe03be5e28",
       "subject": "special:chapter"
     },
     {
       "at": "2026-05-20T00:00:00.000Z",
-      "count": 18,
-      "md5": "00f5779f094575befb299c2de3eb46eb",
+      "count": 16,
+      "md5": "8694cd630fc3b26bff80054f0a199f4f",
       "subject": "special:chapter"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 18,
-      "md5": "00f5779f094575befb299c2de3eb46eb",
+      "count": 16,
+      "md5": "8694cd630fc3b26bff80054f0a199f4f",
       "subject": "special:chapter"
     },
     {
       "at": "2026-06-29T23:59:59.999Z",
-      "count": 18,
-      "md5": "00f5779f094575befb299c2de3eb46eb",
+      "count": 16,
+      "md5": "8694cd630fc3b26bff80054f0a199f4f",
       "subject": "special:chapter"
     },
     {
       "at": "2026-06-30T00:00:00.000Z",
-      "count": 17,
-      "md5": "4ecef9d9dd484ceed3d8a4a996227d2b",
+      "count": 15,
+      "md5": "530a727f24fe423940677cfe03be5e28",
       "subject": "special:chapter"
     },
     {
       "at": "2026-07-15T00:00:00.000Z",
-      "count": 17,
-      "md5": "4ecef9d9dd484ceed3d8a4a996227d2b",
+      "count": 15,
+      "md5": "530a727f24fe423940677cfe03be5e28",
       "subject": "special:chapter"
     },
     {
       "at": "2026-05-25T11:59:59.999Z",
-      "count": 18,
-      "md5": "6edaf00e3ae9e87e4bb784a829bba614",
+      "count": 16,
+      "md5": "02ca10bfa3e6c5081b5d8fd7a85fa795",
       "subject": "special:national-revoked"
     },
     {
       "at": "2026-05-25T12:00:00.000Z",
-      "count": 17,
-      "md5": "4ecef9d9dd484ceed3d8a4a996227d2b",
+      "count": 15,
+      "md5": "530a727f24fe423940677cfe03be5e28",
       "subject": "special:national-revoked"
     },
     {
       "at": "2026-05-26T00:00:00.000Z",
-      "count": 17,
-      "md5": "4ecef9d9dd484ceed3d8a4a996227d2b",
+      "count": 15,
+      "md5": "530a727f24fe423940677cfe03be5e28",
       "subject": "special:national-revoked"
     },
     {
       "at": "2026-05-10T00:00:00.000Z",
-      "count": 18,
-      "md5": "6edaf00e3ae9e87e4bb784a829bba614",
+      "count": 16,
+      "md5": "02ca10bfa3e6c5081b5d8fd7a85fa795",
       "subject": "special:national-revoked"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 19,
-      "md5": "76ed1a6bcca8a15c22e3aeaa389a23c9",
+      "count": 17,
+      "md5": "33424e7b2b9ff68d50d3337c37cfaf91",
       "subject": "special:multi"
     },
     {
       "at": "2026-06-01T00:00:00.000Z",
-      "count": 34,
-      "md5": "90bb256f2bf328da67e4450158ab182b",
+      "count": 32,
+      "md5": "1adc13ada51202890236a3f98c8059a0",
       "subject": "special:with-role"
     },
     {
@@ -39498,234 +37662,6 @@
     },
     {
       "allowed": false,
-      "permission": "chat.use",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000001"
-        ],
-        "level": "chapter"
-      },
-      "subject": "role:sysadmin"
-    },
-    {
-      "allowed": false,
-      "permission": "chat.use",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000002"
-        ],
-        "level": "chapter"
-      },
-      "subject": "role:sysadmin"
-    },
-    {
-      "allowed": false,
-      "permission": "chat.use",
-      "scope": {
-        "level": "national"
-      },
-      "subject": "role:sysadmin"
-    },
-    {
-      "allowed": false,
-      "permission": "chat.use",
-      "scope": {
-        "level": "self"
-      },
-      "subject": "role:sysadmin"
-    },
-    {
-      "allowed": false,
-      "permission": "chat.moderate",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000001"
-        ],
-        "level": "chapter"
-      },
-      "subject": "role:sysadmin"
-    },
-    {
-      "allowed": false,
-      "permission": "chat.moderate",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000002"
-        ],
-        "level": "chapter"
-      },
-      "subject": "role:sysadmin"
-    },
-    {
-      "allowed": false,
-      "permission": "chat.moderate",
-      "scope": {
-        "level": "national"
-      },
-      "subject": "role:sysadmin"
-    },
-    {
-      "allowed": false,
-      "permission": "chat.moderate",
-      "scope": {
-        "level": "self"
-      },
-      "subject": "role:sysadmin"
-    },
-    {
-      "allowed": false,
-      "permission": "chat.report.review",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000001"
-        ],
-        "level": "chapter"
-      },
-      "subject": "role:sysadmin"
-    },
-    {
-      "allowed": false,
-      "permission": "chat.report.review",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000002"
-        ],
-        "level": "chapter"
-      },
-      "subject": "role:sysadmin"
-    },
-    {
-      "allowed": false,
-      "permission": "chat.report.review",
-      "scope": {
-        "level": "national"
-      },
-      "subject": "role:sysadmin"
-    },
-    {
-      "allowed": false,
-      "permission": "chat.report.review",
-      "scope": {
-        "level": "self"
-      },
-      "subject": "role:sysadmin"
-    },
-    {
-      "allowed": false,
-      "permission": "comment.create",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000001"
-        ],
-        "level": "chapter"
-      },
-      "subject": "role:sysadmin"
-    },
-    {
-      "allowed": false,
-      "permission": "comment.create",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000002"
-        ],
-        "level": "chapter"
-      },
-      "subject": "role:sysadmin"
-    },
-    {
-      "allowed": false,
-      "permission": "comment.create",
-      "scope": {
-        "level": "national"
-      },
-      "subject": "role:sysadmin"
-    },
-    {
-      "allowed": false,
-      "permission": "comment.create",
-      "scope": {
-        "level": "self"
-      },
-      "subject": "role:sysadmin"
-    },
-    {
-      "allowed": false,
-      "permission": "help.manage",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000001"
-        ],
-        "level": "chapter"
-      },
-      "subject": "role:sysadmin"
-    },
-    {
-      "allowed": false,
-      "permission": "help.manage",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000002"
-        ],
-        "level": "chapter"
-      },
-      "subject": "role:sysadmin"
-    },
-    {
-      "allowed": false,
-      "permission": "help.manage",
-      "scope": {
-        "level": "national"
-      },
-      "subject": "role:sysadmin"
-    },
-    {
-      "allowed": false,
-      "permission": "help.manage",
-      "scope": {
-        "level": "self"
-      },
-      "subject": "role:sysadmin"
-    },
-    {
-      "allowed": false,
-      "permission": "application.review",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000001"
-        ],
-        "level": "chapter"
-      },
-      "subject": "role:sysadmin"
-    },
-    {
-      "allowed": false,
-      "permission": "application.review",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000002"
-        ],
-        "level": "chapter"
-      },
-      "subject": "role:sysadmin"
-    },
-    {
-      "allowed": false,
-      "permission": "application.review",
-      "scope": {
-        "level": "national"
-      },
-      "subject": "role:sysadmin"
-    },
-    {
-      "allowed": false,
-      "permission": "application.review",
-      "scope": {
-        "level": "self"
-      },
-      "subject": "role:sysadmin"
-    },
-    {
-      "allowed": false,
       "permission": "system.manage",
       "scope": {
         "chapterIds": [
@@ -41847,234 +39783,6 @@
     {
       "allowed": false,
       "permission": "wave.manage",
-      "scope": {
-        "level": "self"
-      },
-      "subject": "role:exec_director"
-    },
-    {
-      "allowed": false,
-      "permission": "chat.use",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000001"
-        ],
-        "level": "chapter"
-      },
-      "subject": "role:exec_director"
-    },
-    {
-      "allowed": false,
-      "permission": "chat.use",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000002"
-        ],
-        "level": "chapter"
-      },
-      "subject": "role:exec_director"
-    },
-    {
-      "allowed": false,
-      "permission": "chat.use",
-      "scope": {
-        "level": "national"
-      },
-      "subject": "role:exec_director"
-    },
-    {
-      "allowed": false,
-      "permission": "chat.use",
-      "scope": {
-        "level": "self"
-      },
-      "subject": "role:exec_director"
-    },
-    {
-      "allowed": false,
-      "permission": "chat.moderate",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000001"
-        ],
-        "level": "chapter"
-      },
-      "subject": "role:exec_director"
-    },
-    {
-      "allowed": false,
-      "permission": "chat.moderate",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000002"
-        ],
-        "level": "chapter"
-      },
-      "subject": "role:exec_director"
-    },
-    {
-      "allowed": false,
-      "permission": "chat.moderate",
-      "scope": {
-        "level": "national"
-      },
-      "subject": "role:exec_director"
-    },
-    {
-      "allowed": false,
-      "permission": "chat.moderate",
-      "scope": {
-        "level": "self"
-      },
-      "subject": "role:exec_director"
-    },
-    {
-      "allowed": false,
-      "permission": "chat.report.review",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000001"
-        ],
-        "level": "chapter"
-      },
-      "subject": "role:exec_director"
-    },
-    {
-      "allowed": false,
-      "permission": "chat.report.review",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000002"
-        ],
-        "level": "chapter"
-      },
-      "subject": "role:exec_director"
-    },
-    {
-      "allowed": false,
-      "permission": "chat.report.review",
-      "scope": {
-        "level": "national"
-      },
-      "subject": "role:exec_director"
-    },
-    {
-      "allowed": false,
-      "permission": "chat.report.review",
-      "scope": {
-        "level": "self"
-      },
-      "subject": "role:exec_director"
-    },
-    {
-      "allowed": false,
-      "permission": "comment.create",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000001"
-        ],
-        "level": "chapter"
-      },
-      "subject": "role:exec_director"
-    },
-    {
-      "allowed": false,
-      "permission": "comment.create",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000002"
-        ],
-        "level": "chapter"
-      },
-      "subject": "role:exec_director"
-    },
-    {
-      "allowed": false,
-      "permission": "comment.create",
-      "scope": {
-        "level": "national"
-      },
-      "subject": "role:exec_director"
-    },
-    {
-      "allowed": false,
-      "permission": "comment.create",
-      "scope": {
-        "level": "self"
-      },
-      "subject": "role:exec_director"
-    },
-    {
-      "allowed": false,
-      "permission": "help.manage",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000001"
-        ],
-        "level": "chapter"
-      },
-      "subject": "role:exec_director"
-    },
-    {
-      "allowed": false,
-      "permission": "help.manage",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000002"
-        ],
-        "level": "chapter"
-      },
-      "subject": "role:exec_director"
-    },
-    {
-      "allowed": false,
-      "permission": "help.manage",
-      "scope": {
-        "level": "national"
-      },
-      "subject": "role:exec_director"
-    },
-    {
-      "allowed": false,
-      "permission": "help.manage",
-      "scope": {
-        "level": "self"
-      },
-      "subject": "role:exec_director"
-    },
-    {
-      "allowed": false,
-      "permission": "application.review",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000001"
-        ],
-        "level": "chapter"
-      },
-      "subject": "role:exec_director"
-    },
-    {
-      "allowed": false,
-      "permission": "application.review",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000002"
-        ],
-        "level": "chapter"
-      },
-      "subject": "role:exec_director"
-    },
-    {
-      "allowed": false,
-      "permission": "application.review",
-      "scope": {
-        "level": "national"
-      },
-      "subject": "role:exec_director"
-    },
-    {
-      "allowed": false,
-      "permission": "application.review",
       "scope": {
         "level": "self"
       },
@@ -44210,234 +41918,6 @@
     },
     {
       "allowed": false,
-      "permission": "chat.use",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000001"
-        ],
-        "level": "chapter"
-      },
-      "subject": "role:ch_chairman"
-    },
-    {
-      "allowed": false,
-      "permission": "chat.use",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000002"
-        ],
-        "level": "chapter"
-      },
-      "subject": "role:ch_chairman"
-    },
-    {
-      "allowed": false,
-      "permission": "chat.use",
-      "scope": {
-        "level": "national"
-      },
-      "subject": "role:ch_chairman"
-    },
-    {
-      "allowed": false,
-      "permission": "chat.use",
-      "scope": {
-        "level": "self"
-      },
-      "subject": "role:ch_chairman"
-    },
-    {
-      "allowed": false,
-      "permission": "chat.moderate",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000001"
-        ],
-        "level": "chapter"
-      },
-      "subject": "role:ch_chairman"
-    },
-    {
-      "allowed": false,
-      "permission": "chat.moderate",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000002"
-        ],
-        "level": "chapter"
-      },
-      "subject": "role:ch_chairman"
-    },
-    {
-      "allowed": false,
-      "permission": "chat.moderate",
-      "scope": {
-        "level": "national"
-      },
-      "subject": "role:ch_chairman"
-    },
-    {
-      "allowed": false,
-      "permission": "chat.moderate",
-      "scope": {
-        "level": "self"
-      },
-      "subject": "role:ch_chairman"
-    },
-    {
-      "allowed": false,
-      "permission": "chat.report.review",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000001"
-        ],
-        "level": "chapter"
-      },
-      "subject": "role:ch_chairman"
-    },
-    {
-      "allowed": false,
-      "permission": "chat.report.review",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000002"
-        ],
-        "level": "chapter"
-      },
-      "subject": "role:ch_chairman"
-    },
-    {
-      "allowed": false,
-      "permission": "chat.report.review",
-      "scope": {
-        "level": "national"
-      },
-      "subject": "role:ch_chairman"
-    },
-    {
-      "allowed": false,
-      "permission": "chat.report.review",
-      "scope": {
-        "level": "self"
-      },
-      "subject": "role:ch_chairman"
-    },
-    {
-      "allowed": false,
-      "permission": "comment.create",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000001"
-        ],
-        "level": "chapter"
-      },
-      "subject": "role:ch_chairman"
-    },
-    {
-      "allowed": false,
-      "permission": "comment.create",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000002"
-        ],
-        "level": "chapter"
-      },
-      "subject": "role:ch_chairman"
-    },
-    {
-      "allowed": false,
-      "permission": "comment.create",
-      "scope": {
-        "level": "national"
-      },
-      "subject": "role:ch_chairman"
-    },
-    {
-      "allowed": false,
-      "permission": "comment.create",
-      "scope": {
-        "level": "self"
-      },
-      "subject": "role:ch_chairman"
-    },
-    {
-      "allowed": false,
-      "permission": "help.manage",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000001"
-        ],
-        "level": "chapter"
-      },
-      "subject": "role:ch_chairman"
-    },
-    {
-      "allowed": false,
-      "permission": "help.manage",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000002"
-        ],
-        "level": "chapter"
-      },
-      "subject": "role:ch_chairman"
-    },
-    {
-      "allowed": false,
-      "permission": "help.manage",
-      "scope": {
-        "level": "national"
-      },
-      "subject": "role:ch_chairman"
-    },
-    {
-      "allowed": false,
-      "permission": "help.manage",
-      "scope": {
-        "level": "self"
-      },
-      "subject": "role:ch_chairman"
-    },
-    {
-      "allowed": false,
-      "permission": "application.review",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000001"
-        ],
-        "level": "chapter"
-      },
-      "subject": "role:ch_chairman"
-    },
-    {
-      "allowed": false,
-      "permission": "application.review",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000002"
-        ],
-        "level": "chapter"
-      },
-      "subject": "role:ch_chairman"
-    },
-    {
-      "allowed": false,
-      "permission": "application.review",
-      "scope": {
-        "level": "national"
-      },
-      "subject": "role:ch_chairman"
-    },
-    {
-      "allowed": false,
-      "permission": "application.review",
-      "scope": {
-        "level": "self"
-      },
-      "subject": "role:ch_chairman"
-    },
-    {
-      "allowed": false,
       "permission": "system.manage",
       "scope": {
         "chapterIds": [
@@ -46566,234 +44046,6 @@
     },
     {
       "allowed": false,
-      "permission": "chat.use",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000001"
-        ],
-        "level": "chapter"
-      },
-      "subject": "role:ch_sec"
-    },
-    {
-      "allowed": false,
-      "permission": "chat.use",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000002"
-        ],
-        "level": "chapter"
-      },
-      "subject": "role:ch_sec"
-    },
-    {
-      "allowed": false,
-      "permission": "chat.use",
-      "scope": {
-        "level": "national"
-      },
-      "subject": "role:ch_sec"
-    },
-    {
-      "allowed": false,
-      "permission": "chat.use",
-      "scope": {
-        "level": "self"
-      },
-      "subject": "role:ch_sec"
-    },
-    {
-      "allowed": false,
-      "permission": "chat.moderate",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000001"
-        ],
-        "level": "chapter"
-      },
-      "subject": "role:ch_sec"
-    },
-    {
-      "allowed": false,
-      "permission": "chat.moderate",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000002"
-        ],
-        "level": "chapter"
-      },
-      "subject": "role:ch_sec"
-    },
-    {
-      "allowed": false,
-      "permission": "chat.moderate",
-      "scope": {
-        "level": "national"
-      },
-      "subject": "role:ch_sec"
-    },
-    {
-      "allowed": false,
-      "permission": "chat.moderate",
-      "scope": {
-        "level": "self"
-      },
-      "subject": "role:ch_sec"
-    },
-    {
-      "allowed": false,
-      "permission": "chat.report.review",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000001"
-        ],
-        "level": "chapter"
-      },
-      "subject": "role:ch_sec"
-    },
-    {
-      "allowed": false,
-      "permission": "chat.report.review",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000002"
-        ],
-        "level": "chapter"
-      },
-      "subject": "role:ch_sec"
-    },
-    {
-      "allowed": false,
-      "permission": "chat.report.review",
-      "scope": {
-        "level": "national"
-      },
-      "subject": "role:ch_sec"
-    },
-    {
-      "allowed": false,
-      "permission": "chat.report.review",
-      "scope": {
-        "level": "self"
-      },
-      "subject": "role:ch_sec"
-    },
-    {
-      "allowed": false,
-      "permission": "comment.create",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000001"
-        ],
-        "level": "chapter"
-      },
-      "subject": "role:ch_sec"
-    },
-    {
-      "allowed": false,
-      "permission": "comment.create",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000002"
-        ],
-        "level": "chapter"
-      },
-      "subject": "role:ch_sec"
-    },
-    {
-      "allowed": false,
-      "permission": "comment.create",
-      "scope": {
-        "level": "national"
-      },
-      "subject": "role:ch_sec"
-    },
-    {
-      "allowed": false,
-      "permission": "comment.create",
-      "scope": {
-        "level": "self"
-      },
-      "subject": "role:ch_sec"
-    },
-    {
-      "allowed": false,
-      "permission": "help.manage",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000001"
-        ],
-        "level": "chapter"
-      },
-      "subject": "role:ch_sec"
-    },
-    {
-      "allowed": false,
-      "permission": "help.manage",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000002"
-        ],
-        "level": "chapter"
-      },
-      "subject": "role:ch_sec"
-    },
-    {
-      "allowed": false,
-      "permission": "help.manage",
-      "scope": {
-        "level": "national"
-      },
-      "subject": "role:ch_sec"
-    },
-    {
-      "allowed": false,
-      "permission": "help.manage",
-      "scope": {
-        "level": "self"
-      },
-      "subject": "role:ch_sec"
-    },
-    {
-      "allowed": false,
-      "permission": "application.review",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000001"
-        ],
-        "level": "chapter"
-      },
-      "subject": "role:ch_sec"
-    },
-    {
-      "allowed": false,
-      "permission": "application.review",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000002"
-        ],
-        "level": "chapter"
-      },
-      "subject": "role:ch_sec"
-    },
-    {
-      "allowed": false,
-      "permission": "application.review",
-      "scope": {
-        "level": "national"
-      },
-      "subject": "role:ch_sec"
-    },
-    {
-      "allowed": false,
-      "permission": "application.review",
-      "scope": {
-        "level": "self"
-      },
-      "subject": "role:ch_sec"
-    },
-    {
-      "allowed": false,
       "permission": "system.manage",
       "scope": {
         "chapterIds": [
@@ -48915,234 +46167,6 @@
     {
       "allowed": false,
       "permission": "wave.manage",
-      "scope": {
-        "level": "self"
-      },
-      "subject": "type:active"
-    },
-    {
-      "allowed": false,
-      "permission": "chat.use",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000001"
-        ],
-        "level": "chapter"
-      },
-      "subject": "type:active"
-    },
-    {
-      "allowed": false,
-      "permission": "chat.use",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000002"
-        ],
-        "level": "chapter"
-      },
-      "subject": "type:active"
-    },
-    {
-      "allowed": false,
-      "permission": "chat.use",
-      "scope": {
-        "level": "national"
-      },
-      "subject": "type:active"
-    },
-    {
-      "allowed": false,
-      "permission": "chat.use",
-      "scope": {
-        "level": "self"
-      },
-      "subject": "type:active"
-    },
-    {
-      "allowed": false,
-      "permission": "chat.moderate",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000001"
-        ],
-        "level": "chapter"
-      },
-      "subject": "type:active"
-    },
-    {
-      "allowed": false,
-      "permission": "chat.moderate",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000002"
-        ],
-        "level": "chapter"
-      },
-      "subject": "type:active"
-    },
-    {
-      "allowed": false,
-      "permission": "chat.moderate",
-      "scope": {
-        "level": "national"
-      },
-      "subject": "type:active"
-    },
-    {
-      "allowed": false,
-      "permission": "chat.moderate",
-      "scope": {
-        "level": "self"
-      },
-      "subject": "type:active"
-    },
-    {
-      "allowed": false,
-      "permission": "chat.report.review",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000001"
-        ],
-        "level": "chapter"
-      },
-      "subject": "type:active"
-    },
-    {
-      "allowed": false,
-      "permission": "chat.report.review",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000002"
-        ],
-        "level": "chapter"
-      },
-      "subject": "type:active"
-    },
-    {
-      "allowed": false,
-      "permission": "chat.report.review",
-      "scope": {
-        "level": "national"
-      },
-      "subject": "type:active"
-    },
-    {
-      "allowed": false,
-      "permission": "chat.report.review",
-      "scope": {
-        "level": "self"
-      },
-      "subject": "type:active"
-    },
-    {
-      "allowed": false,
-      "permission": "comment.create",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000001"
-        ],
-        "level": "chapter"
-      },
-      "subject": "type:active"
-    },
-    {
-      "allowed": false,
-      "permission": "comment.create",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000002"
-        ],
-        "level": "chapter"
-      },
-      "subject": "type:active"
-    },
-    {
-      "allowed": false,
-      "permission": "comment.create",
-      "scope": {
-        "level": "national"
-      },
-      "subject": "type:active"
-    },
-    {
-      "allowed": false,
-      "permission": "comment.create",
-      "scope": {
-        "level": "self"
-      },
-      "subject": "type:active"
-    },
-    {
-      "allowed": false,
-      "permission": "help.manage",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000001"
-        ],
-        "level": "chapter"
-      },
-      "subject": "type:active"
-    },
-    {
-      "allowed": false,
-      "permission": "help.manage",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000002"
-        ],
-        "level": "chapter"
-      },
-      "subject": "type:active"
-    },
-    {
-      "allowed": false,
-      "permission": "help.manage",
-      "scope": {
-        "level": "national"
-      },
-      "subject": "type:active"
-    },
-    {
-      "allowed": false,
-      "permission": "help.manage",
-      "scope": {
-        "level": "self"
-      },
-      "subject": "type:active"
-    },
-    {
-      "allowed": false,
-      "permission": "application.review",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000001"
-        ],
-        "level": "chapter"
-      },
-      "subject": "type:active"
-    },
-    {
-      "allowed": false,
-      "permission": "application.review",
-      "scope": {
-        "chapterIds": [
-          "c0a00000-0000-4000-8000-000000000002"
-        ],
-        "level": "chapter"
-      },
-      "subject": "type:active"
-    },
-    {
-      "allowed": false,
-      "permission": "application.review",
-      "scope": {
-        "level": "national"
-      },
-      "subject": "type:active"
-    },
-    {
-      "allowed": false,
-      "permission": "application.review",
       "scope": {
         "level": "self"
       },

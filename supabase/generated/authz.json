@@ -1,11 +1,8 @@
 {
-  "grantsSha256": "a21d52d4184e21dfa154a4c3fe61616289e91e0fd1fa10067a8670283496796d",
+  "grantsSha256": "f2264c889a321da1eab4c151afc4119568bcd160a17ae6c36cc66fd3c0c83819",
   "limits": {
     "ADULT_AGE": 18,
-    "APPLICATION_RETENTION_MONTHS": 12,
     "BROADCAST_PER_HOUR": 5,
-    "CHAT_NEW_DIRECT_PER_DAY": 20,
-    "COMMENT_MAX_CHARS": 1000,
     "DUES_PAGE_MAX": 50,
     "EVENT_ADD_MAX_DAYS_AHEAD": 548,
     "EVENT_ADD_MAX_DAYS_BACK": 1,
@@ -16,8 +13,6 @@
     "INSIGHTS_MIN_GROUP": 5,
     "LIMIT_NOTE": 1000,
     "LIMIT_TITLE": 160,
-    "MESSAGE_MAX_CHARS": 2000,
-    "MESSAGE_RETENTION_MONTHS": 48,
     "MIN_AGE": 12,
     "MIN_REASON_LENGTH": 5,
     "PARENT_CONSENT_AGE": 14,
@@ -34,18 +29,6 @@
     {
       "linked": false,
       "memberType": "active",
-      "permission": "chat.use",
-      "scopeLevel": "self"
-    },
-    {
-      "linked": false,
-      "memberType": "active",
-      "permission": "comment.create",
-      "scopeLevel": "self"
-    },
-    {
-      "linked": false,
-      "memberType": "active",
       "permission": "event.add",
       "scopeLevel": "chapter"
     },
@@ -136,18 +119,6 @@
     {
       "linked": false,
       "memberType": "advisor",
-      "permission": "chat.use",
-      "scopeLevel": "self"
-    },
-    {
-      "linked": false,
-      "memberType": "advisor",
-      "permission": "comment.create",
-      "scopeLevel": "self"
-    },
-    {
-      "linked": false,
-      "memberType": "advisor",
       "permission": "event.add",
       "scopeLevel": "chapter"
     },
@@ -228,18 +199,6 @@
       "memberType": "advisor",
       "permission": "ritual.read",
       "scopeLevel": "chapter"
-    },
-    {
-      "linked": false,
-      "memberType": "parent",
-      "permission": "chat.use",
-      "scopeLevel": "self"
-    },
-    {
-      "linked": false,
-      "memberType": "parent",
-      "permission": "comment.create",
-      "scopeLevel": "self"
     },
     {
       "linked": false,
@@ -318,18 +277,6 @@
       "memberType": "senior",
       "permission": "chapter.read",
       "scopeLevel": "chapter"
-    },
-    {
-      "linked": false,
-      "memberType": "senior",
-      "permission": "chat.use",
-      "scopeLevel": "self"
-    },
-    {
-      "linked": false,
-      "memberType": "senior",
-      "permission": "comment.create",
-      "scopeLevel": "self"
     },
     {
       "linked": false,
@@ -421,17 +368,6 @@
       ]
     },
     {
-      "code": "application.review",
-      "grp": "people",
-      "plannedPhase": null,
-      "scopeLevels": [
-        "chapter",
-        "multi_chapter",
-        "national",
-        "system"
-      ]
-    },
-    {
       "code": "attendance.manage",
       "grp": "attendance",
       "plannedPhase": null,
@@ -504,41 +440,6 @@
         "multi_chapter",
         "national",
         "system"
-      ]
-    },
-    {
-      "code": "chat.moderate",
-      "grp": "communication",
-      "plannedPhase": null,
-      "scopeLevels": [
-        "chapter",
-        "multi_chapter",
-        "national",
-        "system"
-      ]
-    },
-    {
-      "code": "chat.report.review",
-      "grp": "communication",
-      "plannedPhase": null,
-      "scopeLevels": [
-        "system"
-      ]
-    },
-    {
-      "code": "chat.use",
-      "grp": "communication",
-      "plannedPhase": null,
-      "scopeLevels": [
-        "self"
-      ]
-    },
-    {
-      "code": "comment.create",
-      "grp": "communication",
-      "plannedPhase": null,
-      "scopeLevels": [
-        "self"
       ]
     },
     {
@@ -654,14 +555,6 @@
         "chapter",
         "multi_chapter",
         "national",
-        "system"
-      ]
-    },
-    {
-      "code": "help.manage",
-      "grp": "helpdesk",
-      "plannedPhase": null,
-      "scopeLevels": [
         "system"
       ]
     },
@@ -1043,13 +936,6 @@
     {
       "linked": false,
       "nationalOnly": false,
-      "permission": "application.review",
-      "role": "ch_chairman",
-      "scopeLevel": "chapter"
-    },
-    {
-      "linked": false,
-      "nationalOnly": false,
       "permission": "attendance.manage",
       "role": "ch_chairman",
       "scopeLevel": "chapter"
@@ -1072,13 +958,6 @@
       "linked": false,
       "nationalOnly": false,
       "permission": "chapter.update",
-      "role": "ch_chairman",
-      "scopeLevel": "chapter"
-    },
-    {
-      "linked": false,
-      "nationalOnly": false,
-      "permission": "chat.moderate",
       "role": "ch_chairman",
       "scopeLevel": "chapter"
     },
@@ -2786,13 +2665,6 @@
     {
       "linked": false,
       "nationalOnly": false,
-      "permission": "application.review",
-      "role": "sysadmin",
-      "scopeLevel": "system"
-    },
-    {
-      "linked": false,
-      "nationalOnly": false,
       "permission": "attendance.manage",
       "role": "sysadmin",
       "scopeLevel": "system"
@@ -2838,34 +2710,6 @@
       "permission": "chapter.update",
       "role": "sysadmin",
       "scopeLevel": "system"
-    },
-    {
-      "linked": false,
-      "nationalOnly": false,
-      "permission": "chat.moderate",
-      "role": "sysadmin",
-      "scopeLevel": "system"
-    },
-    {
-      "linked": false,
-      "nationalOnly": false,
-      "permission": "chat.report.review",
-      "role": "sysadmin",
-      "scopeLevel": "system"
-    },
-    {
-      "linked": false,
-      "nationalOnly": false,
-      "permission": "chat.use",
-      "role": "sysadmin",
-      "scopeLevel": "self"
-    },
-    {
-      "linked": false,
-      "nationalOnly": false,
-      "permission": "comment.create",
-      "role": "sysadmin",
-      "scopeLevel": "self"
     },
     {
       "linked": false,
@@ -2941,13 +2785,6 @@
       "linked": false,
       "nationalOnly": false,
       "permission": "feed.read",
-      "role": "sysadmin",
-      "scopeLevel": "system"
-    },
-    {
-      "linked": false,
-      "nationalOnly": false,
-      "permission": "help.manage",
       "role": "sysadmin",
       "scopeLevel": "system"
     },

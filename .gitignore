@@ -58,8 +58,4 @@ scripts/people-import/*.local.json
 *.local.csv
 scripts/events-import/local/
 scripts/library-import/local/
-# M2h calendar import: the schedule file and the report stay outside the repository
-scripts/calendar-import/local/
-scripts/calendar-import/out/
-/.calendar-import-out/
 scripts/library-import/*.local.json

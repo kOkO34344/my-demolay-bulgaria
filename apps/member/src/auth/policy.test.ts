@@ -726,23 +726,13 @@ describe('resources & member data', () => {
 describe('navigation visibility per persona', () => {
   const ids = (persona: DemoPersonaId) =>
     visibleNavItems(S[persona], 'sidebar', NOW).map((i) => i.id);
-  const BASE = ['home', 'news', 'events', 'chapter', 'resources', 'notifications', 'messages'];
+  const BASE = ['home', 'news', 'events', 'chapter', 'resources', 'notifications'];
 
   it.each<[DemoPersonaId, string[]]>([
     ['active_member', [...BASE, 'dues', 'abroad', 'helpdesk', 'profile']],
     [
       'parent',
-      [
-        'home',
-        'news',
-        'events',
-        'resources',
-        'notifications',
-        'messages',
-        'dues',
-        'helpdesk',
-        'profile',
-      ],
+      ['home', 'news', 'events', 'resources', 'notifications', 'dues', 'helpdesk', 'profile'],
     ],
     [
       'chapter_secretary',
@@ -765,7 +755,6 @@ describe('navigation visibility per persona', () => {
         'officerWorkspace',
         'content',
         'members',
-        'applications',
         'invitations',
         'admin',
         'treasury',
@@ -799,7 +788,6 @@ describe('navigation visibility per persona', () => {
         'officerWorkspace',
         'content',
         'members',
-        'applications',
         'invitations',
         'verification',
         'helpdeskQueue',

@@ -71,12 +71,6 @@ export const PERMISSIONS = [
   'person.restricted.read',
   'person.manage',
   'wave.manage',
-  'chat.use',
-  'chat.moderate',
-  'chat.report.review',
-  'comment.create',
-  'help.manage',
-  'application.review',
   'system.manage',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
